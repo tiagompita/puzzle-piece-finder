@@ -217,6 +217,7 @@ CELL_SOURCE_TXT = {("ocupada_legado", "foto"): "cheia na foto, por confirmar (co
 				   ("ocupada_legado", "tiago"): "montada, marcada por ti (sem silhueta)",
 				   ("vazia", "tiago"): "vazia, marcada por ti"}
 HINT_ACTIONS = {"cell_full": "cell_full", "cell_empty": "cell_empty"}   # POST /api/confirm acao -> confirm() kwarg
+TESTE_ACTIONS = ("teste_encaixa", "teste_nao", "teste_nenhuma", "teste_mudar")   # «Testar encaixes» (2026-11-28)
 
 
 def cell_text(cell: dict) -> str:
@@ -2181,6 +2182,114 @@ class Gui:
 		return {"t": f.get("t"), "entries": entries, "suprimidas": f.get("suprimidas", []),
 				"notes": f.get("notes", []), "rest": len(f.get("rest", []) or []), "buracos_alta": alta}
 
+	def testes_json(self) -> dict:
+		"""``GET /api/testes`` («Testar encaixes», 2026-11-28): os conjuntos ativos com o estado de cada lugar
+		(:func:`src.testes.estado`), as imagens (candidata rodada como fica no tabuleiro, vizinhas, arte do lugar) e o
+		«Ir buscar» por saco; os inativos só pelo nome."""
+		from src import testes as TS
+		pr = self.pr
+		evs = pr.events()
+		out = []
+		for s in TS.load_sets(pr):
+			if not s.get("ativo"):
+				out.append({"id": s["id"], "nome": s.get("nome"), "ativo": False})
+				continue
+			st = TS.estado(pr, s, evs)
+			for L in st["lugares"]:
+				l, c = L["cell"]
+				L["arte"] = f"/api/cell/{l}/{c}/zoom.jpg?side=art&dpi=150"
+				for v in L.get("vizinhas") or []:
+					v["img"] = f"/api/pieces/{v['piece']}.png?pose=board&size=160"
+				for cd in L["candidatas"]:
+					th = cd.get("theta_deg")
+					cd["img"] = (f"/api/pieces/{cd['piece']}.png?size=220" + (f"&theta={th}" if th is not None else "&pose=scan"))
+			out.append(st)
+		return {"versao": self.version(), "conjuntos": out}
+
+	def _teste(self, pr, acao: str, body: dict, kw: dict) -> dict:
+		"""One answer of «Testar encaixes» (under the write lock, from :meth:`confirm`): ``teste_encaixa`` /
+		``teste_nao`` {conjunto, cell, piece}, ``teste_nenhuma`` {conjunto, cell, pieces: the ones on screen} and
+		``teste_mudar`` {conjunto, cell, piece, para: encaixa | nao | null} (undo the answer in force and write the new
+		one). Events of the hole mould with origin ``teste`` (:mod:`src.testes`); returns the :func:`src.confirm.confirm`
+		dict of the last step plus ``inversa`` (the request that undoes it, for the GUI's «Desfazer»)."""
+		from src import testes as TS
+		from src.confirm import confirm
+		sid = body.get("conjunto")
+		s = TS.get_set(pr, sid) if sid else None
+		if s is None or not s.get("ativo"):
+			return {"error": f"conjunto de teste {sid!r} desconhecido ou inativo"}
+		try:
+			cell = (int(body["cell"][0]), int(body["cell"][1]))
+		except (KeyError, TypeError, ValueError, IndexError):
+			return {"error": "falta a célula"}
+		L = next((x for x in s["lugares"] if tuple(x["cell"]) == cell), None)
+		if L is None:
+			return {"error": f"o lugar {cell} não é deste conjunto"}
+		cands = {c["piece"]: c for c in L["candidatas"]}
+		ans = TS.respostas(pr.events(), sid)
+		fonte = TS._fonte_lugar(L)
+
+		def meta(pid):
+			c = cands[pid]
+			return {"rank": c["rank"], "custo": c.get("J"), "margem": L.get("margem"), "confianca": L.get("confianca"),
+					"m": L.get("m"), "conjunto": sid, "zona": L.get("zona"), "fonte_viz": fonte, "theta_deg": c.get("theta_deg")}
+
+		def rej(pid):
+			return {"url": "/api/confirm", "body": {"acao": "undo_reject", "rejeicoes": [{"piece": pid, "cell": list(cell), "origin": TS.ORIGIN}]}}
+
+		def step(kind, pid, last, nenhuma=False):
+			kk = dict(kw, requery=last)
+			if kind == "encaixa":
+				return confirm(pr, pid, hole=(cell, meta(pid)), hole_origin=TS.ORIGIN, **kk)
+			if kind == "nao":
+				m = dict(meta(pid), nenhuma=True) if nenhuma else meta(pid)
+				return confirm(pr, pid, hole_reject=(cell, m), hole_origin=TS.ORIGIN, **kk)
+			if kind == "desfaz_encaixa":
+				return confirm(pr, pid, unplace=True, desfaz=True, **kk)
+			return confirm(pr, undo_reject=[{"piece": pid, "cell": list(cell), "origin": TS.ORIGIN}], **kk)
+
+		pid = body.get("piece")
+		if acao in ("teste_encaixa", "teste_nao", "teste_mudar") and pid not in cands:
+			return {"error": "esta peça não é candidata deste lugar"}
+		if acao in ("teste_encaixa", "teste_nao"):
+			if (cell, pid) in ans:
+				return {"error": "esta peça já tem resposta neste lugar: usa «Mudar resposta»"}
+			kind = "encaixa" if acao == "teste_encaixa" else "nao"
+			r = step(kind, pid, True)
+			inv = ({"url": "/api/confirm", "body": {"acao": "unplace", "piece": pid, "desfaz": True}} if kind == "encaixa" else rej(pid))
+		elif acao == "teste_nenhuma":
+			ps = [p for p in (body.get("pieces") or []) if p in cands and (cell, p) not in ans
+				  and TS._indisponivel(pr, p, cell) is None]
+			if not ps:
+				return {"error": "não há candidatas por responder neste lugar"}
+			for k, p in enumerate(ps):
+				r = step("nao", p, k == len(ps) - 1, nenhuma=True)
+				if "error" in r:
+					return r
+			inv = {"url": "/api/confirm", "body": {"acao": "undo_reject", "rejeicoes": [{"piece": p, "cell": list(cell), "origin": TS.ORIGIN} for p in ps]}}
+		else:
+			para = body.get("para")
+			if para not in ("encaixa", "nao", None):
+				return {"error": f"resposta inválida {para!r}"}
+			old = ans.get((cell, pid), {}).get("resposta")
+			if old == para:
+				return {"error": "a resposta já é essa"}
+			steps = []
+			if old == "encaixa":
+				steps.append("desfaz_encaixa")
+			elif old == "nao":
+				steps.append("desfaz_nao")
+			if para:
+				steps.append(para)
+			for k, kind in enumerate(steps):
+				r = step(kind, pid, k == len(steps) - 1)
+				if "error" in r:
+					return r
+			inv = {"url": "/api/confirm", "body": {"acao": "teste_mudar", "conjunto": sid, "cell": list(cell), "piece": pid, "para": old}}
+		if "error" not in r:
+			r["inversa"] = inv
+		return r
+
 	def montar_json(self, saco_atual: Optional[int] = None) -> dict:
 		"""``GET /api/montar`` (GUI nova, ESPEC §4.1): a fila da «Próxima peça» por saco (:func:`src.montar.fila`), o
 		progresso do topo (P12) e o estado das sugestões pelo encaixe (a calcular / em pausa)."""
@@ -3060,6 +3169,8 @@ class Gui:
 				if not isinstance(rs, list) or not rs:
 					return {"error": "falta a lista de rejeições a desfazer"}
 				r = confirm(pr, undo_reject=rs, **kw)
+			elif acao in TESTE_ACTIONS:
+				r = self._teste(pr, acao, body, kw)
 			elif acao in HINT_ACTIONS:
 				try:
 					hc = (int(cell[0]), int(cell[1]))
@@ -3090,6 +3201,9 @@ class Gui:
 				extra["vizinhas"] = extra["celula"]["vizinhas"]
 			if modo:
 				extra["modo"] = modo
+			if acao in TESTE_ACTIONS:
+				extra["inversa"] = r.get("inversa")
+				self.emit("testes_changed", {"conjunto": body.get("conjunto"), "celula": cell})
 			return {"ok": True, "mensagens": r.get("messages", []), "invariantes": r.get("invariants", []),
 					"n_propostas": len([e for e in r.get("entries", []) if e.get("piece")]),
 					"segundos": round(time.time() - t0, 2), "escritos": self._written_since(off), **extra}
@@ -4282,6 +4396,13 @@ def create_app(gui: Gui):
 	@app.get("/api/legend")
 	def legend(ui: Optional[str] = None):
 		return JSON(legend_for(gui.pr.profile, ui if ui == NOVO_UI else None))
+
+	@app.get("/api/testes")
+	def testes():
+		ready()
+		gui.after_detail()
+		with gui.foreground():
+			return JSON(gui.read(gui.testes_json))
 
 	@app.get("/api/montar")
 	def montar(saco: Optional[int] = None):

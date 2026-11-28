@@ -1,0 +1,1185 @@
+{
+ "versao": 1,
+ "conjuntos": [
+  {
+   "id": "medir_pi_1128",
+   "nome": "Céu: a peça certa já está digitalizada?",
+   "ativo": true,
+   "criado": "2026-11-28T21:51:35",
+   "fonte": "docs/diagnostico/ceu/MEDIR_PI/dados.json",
+   "mostrar": 3,
+   "max": 3,
+   "p_topk": 0.94,
+   "semente": 1128,
+   "lugares": [
+    {
+     "cell": [
+      12,
+      61
+     ],
+     "m": 1,
+     "d1": 0.9123414902114244,
+     "margem": 1.0021835418386909,
+     "confianca": "sem",
+     "zona": "ceu",
+     "vizinhas": [
+      {
+       "piece": "P1361",
+       "dir": "E",
+       "fonte": "log"
+      }
+     ],
+     "candidatas": [
+      {
+       "piece": "P1384",
+       "rank": 1,
+       "J": 0.9123,
+       "theta_deg": 7.83
+      },
+      {
+       "piece": "P0956",
+       "rank": 2,
+       "J": 0.9143,
+       "theta_deg": 20.43
+      },
+      {
+       "piece": "P0148",
+       "rank": 3,
+       "J": 0.9387,
+       "theta_deg": -95.42
+      }
+     ]
+    },
+    {
+     "cell": [
+      8,
+      9
+     ],
+     "m": 1,
+     "d1": 1.9044249862758573,
+     "margem": 1.0350983105080995,
+     "confianca": "sem",
+     "zona": "ceu",
+     "vizinhas": [
+      {
+       "piece": "P0788",
+       "dir": "N",
+       "fonte": "legado_scan"
+      }
+     ],
+     "candidatas": [
+      {
+       "piece": "P0160",
+       "rank": 1,
+       "J": 1.9044,
+       "theta_deg": 88.55
+      },
+      {
+       "piece": "P0136",
+       "rank": 2,
+       "J": 1.9713,
+       "theta_deg": -158.59
+      },
+      {
+       "piece": "P1284",
+       "rank": 3,
+       "J": 2.0536,
+       "theta_deg": -83.72
+      }
+     ]
+    },
+    {
+     "cell": [
+      5,
+      38
+     ],
+     "m": 1,
+     "d1": 1.376947403467264,
+     "margem": 1.060674520149874,
+     "confianca": "sem",
+     "zona": "ceu",
+     "vizinhas": [
+      {
+       "piece": "P0095",
+       "dir": "N",
+       "fonte": "log"
+      }
+     ],
+     "candidatas": [
+      {
+       "piece": "P1039",
+       "rank": 1,
+       "J": 1.3769,
+       "theta_deg": -178.81
+      },
+      {
+       "piece": "P1261",
+       "rank": 2,
+       "J": 1.4605,
+       "theta_deg": 95.31
+      },
+      {
+       "piece": "P1187",
+       "rank": 3,
+       "J": 1.7734,
+       "theta_deg": -88.84
+      }
+     ]
+    },
+    {
+     "cell": [
+      7,
+      25
+     ],
+     "m": 1,
+     "d1": 1.2834510922932867,
+     "margem": 1.073063919452462,
+     "confianca": "sem",
+     "zona": "ceu",
+     "vizinhas": [
+      {
+       "piece": "P1423",
+       "dir": "N",
+       "fonte": "log"
+      }
+     ],
+     "candidatas": [
+      {
+       "piece": "P1326",
+       "rank": 1,
+       "J": 1.2835,
+       "theta_deg": 3.74
+      },
+      {
+       "piece": "P0110",
+       "rank": 2,
+       "J": 1.3772,
+       "theta_deg": 4.72
+      },
+      {
+       "piece": "P0107",
+       "rank": 3,
+       "J": 1.4034,
+       "theta_deg": -2.16
+      }
+     ]
+    },
+    {
+     "cell": [
+      5,
+      34
+     ],
+     "m": 1,
+     "d1": 1.3311237102661897,
+     "margem": 1.1158957931587445,
+     "confianca": "sem",
+     "zona": "ceu",
+     "vizinhas": [
+      {
+       "piece": "P1420",
+       "dir": "N",
+       "fonte": "log"
+      }
+     ],
+     "candidatas": [
+      {
+       "piece": "P0951",
+       "rank": 1,
+       "J": 1.3311,
+       "theta_deg": -82.64
+      },
+      {
+       "piece": "P1042",
+       "rank": 2,
+       "J": 1.4854,
+       "theta_deg": 0.02
+      },
+      {
+       "piece": "P0193",
+       "rank": 3,
+       "J": 1.4872,
+       "theta_deg": -46.84
+      }
+     ]
+    },
+    {
+     "cell": [
+      7,
+      6
+     ],
+     "m": 1,
+     "d1": 1.1357387471845435,
+     "margem": 1.1201892155868969,
+     "confianca": "sem",
+     "zona": "ceu",
+     "vizinhas": [
+      {
+       "piece": "P0139",
+       "dir": "E",
+       "fonte": "log"
+      }
+     ],
+     "candidatas": [
+      {
+       "piece": "P0117",
+       "rank": 1,
+       "J": 1.1357,
+       "theta_deg": 85.79
+      },
+      {
+       "piece": "P0949",
+       "rank": 2,
+       "J": 1.2722,
+       "theta_deg": 61.23
+      },
+      {
+       "piece": "P1206",
+       "rank": 3,
+       "J": 1.2976,
+       "theta_deg": -87.41
+      }
+     ]
+    },
+    {
+     "cell": [
+      6,
+      31
+     ],
+     "m": 1,
+     "d1": 1.1115204093887319,
+     "margem": 1.2439391315568074,
+     "confianca": "sem",
+     "zona": "ceu",
+     "vizinhas": [
+      {
+       "piece": "P1158",
+       "dir": "N",
+       "fonte": "log"
+      }
+     ],
+     "candidatas": [
+      {
+       "piece": "P0997",
+       "rank": 1,
+       "J": 1.1115,
+       "theta_deg": -87.42
+      },
+      {
+       "piece": "P0994",
+       "rank": 2,
+       "J": 1.3827,
+       "theta_deg": -7.75
+      },
+      {
+       "piece": "P1225",
+       "rank": 3,
+       "J": 1.3943,
+       "theta_deg": -93.59
+      }
+     ]
+    },
+    {
+     "cell": [
+      7,
+      26
+     ],
+     "m": 1,
+     "d1": 1.0558644454841695,
+     "margem": 1.2774019544240849,
+     "confianca": "sem",
+     "zona": "ceu",
+     "vizinhas": [
+      {
+       "piece": "P0109",
+       "dir": "N",
+       "fonte": "log"
+      }
+     ],
+     "candidatas": [
+      {
+       "piece": "P0936",
+       "rank": 1,
+       "J": 1.0559,
+       "theta_deg": -54.8
+      },
+      {
+       "piece": "P1136",
+       "rank": 2,
+       "J": 1.3488,
+       "theta_deg": -5.19
+      },
+      {
+       "piece": "P0110",
+       "rank": 3,
+       "J": 1.4712,
+       "theta_deg": -83.21
+      }
+     ]
+    },
+    {
+     "cell": [
+      7,
+      18
+     ],
+     "m": 1,
+     "d1": 0.9289827019358565,
+     "margem": 1.2966882354159948,
+     "confianca": "sem",
+     "zona": "ceu",
+     "vizinhas": [
+      {
+       "piece": "P0731",
+       "dir": "N",
+       "fonte": "legado_scan"
+      }
+     ],
+     "candidatas": [
+      {
+       "piece": "P0102",
+       "rank": 1,
+       "J": 0.929,
+       "theta_deg": -172.87
+      },
+      {
+       "piece": "P1342",
+       "rank": 2,
+       "J": 1.2046,
+       "theta_deg": 177.66
+      },
+      {
+       "piece": "P0134",
+       "rank": 3,
+       "J": 1.2546,
+       "theta_deg": 170.57
+      }
+     ]
+    },
+    {
+     "cell": [
+      5,
+      42
+     ],
+     "m": 1,
+     "d1": 1.2364260681974664,
+     "margem": 1.3877507351542904,
+     "confianca": "sem",
+     "zona": "ceu",
+     "vizinhas": [
+      {
+       "piece": "P1082",
+       "dir": "N",
+       "fonte": "log"
+      }
+     ],
+     "candidatas": [
+      {
+       "piece": "P1123",
+       "rank": 1,
+       "J": 1.2364,
+       "theta_deg": 179.62
+      },
+      {
+       "piece": "P0113",
+       "rank": 2,
+       "J": 1.7159,
+       "theta_deg": 175.37
+      },
+      {
+       "piece": "P1414",
+       "rank": 3,
+       "J": 1.7887,
+       "theta_deg": 59.29
+      }
+     ]
+    },
+    {
+     "cell": [
+      7,
+      19
+     ],
+     "m": 1,
+     "d1": 1.0807766005014163,
+     "margem": 1.4280104964831608,
+     "confianca": "sem",
+     "zona": "ceu",
+     "vizinhas": [
+      {
+       "piece": "P0725",
+       "dir": "N",
+       "fonte": "legado_scan"
+      }
+     ],
+     "candidatas": [
+      {
+       "piece": "P1241",
+       "rank": 1,
+       "J": 1.0808,
+       "theta_deg": 89.81
+      },
+      {
+       "piece": "P1057",
+       "rank": 2,
+       "J": 1.5434,
+       "theta_deg": 89.37
+      },
+      {
+       "piece": "P1125",
+       "rank": 3,
+       "J": 1.5743,
+       "theta_deg": 93.63
+      }
+     ]
+    },
+    {
+     "cell": [
+      8,
+      13
+     ],
+     "m": 1,
+     "d1": 0.9606989481582618,
+     "margem": 1.5339875865475767,
+     "confianca": "media",
+     "zona": "ceu",
+     "vizinhas": [
+      {
+       "piece": "P0983",
+       "dir": "N",
+       "fonte": "log"
+      }
+     ],
+     "candidatas": [
+      {
+       "piece": "P0134",
+       "rank": 1,
+       "J": 0.9607,
+       "theta_deg": 82.7
+      },
+      {
+       "piece": "P1306",
+       "rank": 2,
+       "J": 1.4737,
+       "theta_deg": 93.76
+      },
+      {
+       "piece": "P1352",
+       "rank": 3,
+       "J": 1.5673,
+       "theta_deg": 97.15
+      }
+     ]
+    },
+    {
+     "cell": [
+      5,
+      35
+     ],
+     "m": 1,
+     "d1": 0.6741088727910032,
+     "margem": 1.6898924491129295,
+     "confianca": "media",
+     "zona": "ceu",
+     "vizinhas": [
+      {
+       "piece": "P0999",
+       "dir": "N",
+       "fonte": "log"
+      }
+     ],
+     "candidatas": [
+      {
+       "piece": "P1318",
+       "rank": 1,
+       "J": 0.6741,
+       "theta_deg": -148.14
+      },
+      {
+       "piece": "P0964",
+       "rank": 2,
+       "J": 1.1392,
+       "theta_deg": -177.17
+      },
+      {
+       "piece": "P1019",
+       "rank": 3,
+       "J": 1.1672,
+       "theta_deg": -178.18
+      }
+     ]
+    },
+    {
+     "cell": [
+      5,
+      40
+     ],
+     "m": 1,
+     "d1": 0.8005747477036391,
+     "margem": 1.712421266189885,
+     "confianca": "media",
+     "zona": "ceu",
+     "vizinhas": [
+      {
+       "piece": "P0126",
+       "dir": "N",
+       "fonte": "log"
+      }
+     ],
+     "candidatas": [
+      {
+       "piece": "P0151",
+       "rank": 1,
+       "J": 0.8006,
+       "theta_deg": 173.79
+      },
+      {
+       "piece": "P1261",
+       "rank": 2,
+       "J": 1.3709,
+       "theta_deg": 6.34
+      },
+      {
+       "piece": "P0146",
+       "rank": 3,
+       "J": 1.4379,
+       "theta_deg": 175.61
+      }
+     ]
+    },
+    {
+     "cell": [
+      5,
+      41
+     ],
+     "m": 1,
+     "d1": 0.9188282427215728,
+     "margem": 2.6488082101666315,
+     "confianca": "media",
+     "zona": "ceu",
+     "vizinhas": [
+      {
+       "piece": "P1235",
+       "dir": "N",
+       "fonte": "log"
+      }
+     ],
+     "candidatas": [
+      {
+       "piece": "P1284",
+       "rank": 1,
+       "J": 0.9188,
+       "theta_deg": -83.72
+      },
+      {
+       "piece": "P0118",
+       "rank": 2,
+       "J": 2.4338,
+       "theta_deg": 93.51
+      },
+      {
+       "piece": "P1123",
+       "rank": 3,
+       "J": 2.4717,
+       "theta_deg": 90.25
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "montanha_15_59",
+   "nome": "Montanha à volta da linha 15 · coluna 59",
+   "ativo": true,
+   "criado": "2026-11-28T21:51:38",
+   "fonte": "docs/diagnostico/montanha/M15_59/dados.json",
+   "mostrar": 3,
+   "max": 10,
+   "p_topk": null,
+   "semente": null,
+   "lugares": [
+    {
+     "cell": [
+      13,
+      60
+     ],
+     "m": 1,
+     "d1": 0.6088086405907793,
+     "margem": 1.6902843091671946,
+     "confianca": "media",
+     "zona": "ceu",
+     "vizinhas": [
+      {
+       "piece": "P1185",
+       "dir": "S",
+       "fonte": "log"
+      }
+     ],
+     "candidatas": [
+      {
+       "piece": "P0127",
+       "rank": 1,
+       "J": 0.6088,
+       "theta_deg": 176.79
+      },
+      {
+       "piece": "P1007",
+       "rank": 2,
+       "J": 1.0291,
+       "theta_deg": -88.85
+      },
+      {
+       "piece": "P0153",
+       "rank": 3,
+       "J": 1.069,
+       "theta_deg": 82.46
+      },
+      {
+       "piece": "P1300",
+       "rank": 4,
+       "J": 1.102,
+       "theta_deg": 92.78
+      },
+      {
+       "piece": "P1286",
+       "rank": 5,
+       "J": 1.3185,
+       "theta_deg": 91.26
+      },
+      {
+       "piece": "P1005",
+       "rank": 6,
+       "J": 1.3212,
+       "theta_deg": -85.12
+      },
+      {
+       "piece": "P1398",
+       "rank": 7,
+       "J": 1.4182,
+       "theta_deg": 87.34
+      },
+      {
+       "piece": "P1382",
+       "rank": 8,
+       "J": 1.4566,
+       "theta_deg": 93.61
+      },
+      {
+       "piece": "P1060",
+       "rank": 9,
+       "J": 1.5305,
+       "theta_deg": -90.85
+      },
+      {
+       "piece": "P0963",
+       "rank": 10,
+       "J": 1.548,
+       "theta_deg": 92.37
+      }
+     ]
+    },
+    {
+     "cell": [
+      13,
+      61
+     ],
+     "m": 2,
+     "d1": 1.092108892953848,
+     "margem": 1.16736399441499,
+     "confianca": "media",
+     "zona": "ceu",
+     "vizinhas": [
+      {
+       "piece": "P1425",
+       "dir": "E",
+       "fonte": "log"
+      },
+      {
+       "piece": "P0840",
+       "dir": "S",
+       "fonte": "legado_scan"
+      }
+     ],
+     "candidatas": [
+      {
+       "piece": "P1297",
+       "rank": 1,
+       "J": 1.0921,
+       "theta_deg": -2.51
+      },
+      {
+       "piece": "P1002",
+       "rank": 2,
+       "J": 1.2749,
+       "theta_deg": -88.03
+      },
+      {
+       "piece": "P0910",
+       "rank": 3,
+       "J": 1.7173,
+       "theta_deg": 90.62
+      },
+      {
+       "piece": "P1007",
+       "rank": 4,
+       "J": 1.7528,
+       "theta_deg": 90.09
+      },
+      {
+       "piece": "P1312",
+       "rank": 5,
+       "J": 1.8251,
+       "theta_deg": -87.23
+      },
+      {
+       "piece": "P0148",
+       "rank": 6,
+       "J": 1.8788,
+       "theta_deg": 85.04
+      },
+      {
+       "piece": "P1337",
+       "rank": 7,
+       "J": 2.0462,
+       "theta_deg": -175.26
+      },
+      {
+       "piece": "P1344",
+       "rank": 8,
+       "J": 2.0754,
+       "theta_deg": 91.75
+      },
+      {
+       "piece": "P1190",
+       "rank": 9,
+       "J": 2.0854,
+       "theta_deg": -86.05
+      },
+      {
+       "piece": "P0101",
+       "rank": 10,
+       "J": 2.0982,
+       "theta_deg": 91.33
+      }
+     ]
+    },
+    {
+     "cell": [
+      14,
+      59
+     ],
+     "m": 2,
+     "d1": 1.3074247388789768,
+     "margem": 1.1079907732884589,
+     "confianca": "media",
+     "zona": "ceu",
+     "vizinhas": [
+      {
+       "piece": "P1185",
+       "dir": "E",
+       "fonte": "log"
+      },
+      {
+       "piece": "P0847",
+       "dir": "S",
+       "fonte": "legado_scan"
+      }
+     ],
+     "candidatas": [
+      {
+       "piece": "P1223",
+       "rank": 1,
+       "J": 1.3074,
+       "theta_deg": 173.19
+      },
+      {
+       "piece": "P0153",
+       "rank": 2,
+       "J": 1.4486,
+       "theta_deg": -6.1
+      },
+      {
+       "piece": "P1188",
+       "rank": 3,
+       "J": 1.478,
+       "theta_deg": 179.49
+      },
+      {
+       "piece": "P0978",
+       "rank": 4,
+       "J": 1.5617,
+       "theta_deg": -177.51
+      },
+      {
+       "piece": "P1312",
+       "rank": 5,
+       "J": 1.6077,
+       "theta_deg": -87.23
+      },
+      {
+       "piece": "P0127",
+       "rank": 6,
+       "J": 1.6205,
+       "theta_deg": 87.27
+      },
+      {
+       "piece": "P1053",
+       "rank": 7,
+       "J": 1.6421,
+       "theta_deg": -90.5
+      },
+      {
+       "piece": "P0980",
+       "rank": 8,
+       "J": 1.6462,
+       "theta_deg": 179.01
+      },
+      {
+       "piece": "P0148",
+       "rank": 9,
+       "J": 1.6512,
+       "theta_deg": 85.04
+      },
+      {
+       "piece": "P1001",
+       "rank": 10,
+       "J": 1.8436,
+       "theta_deg": 94.56
+      }
+     ]
+    },
+    {
+     "cell": [
+      15,
+      58
+     ],
+     "m": 1,
+     "d1": 1.5590361698149167,
+     "margem": 1.0293406104287324,
+     "confianca": "sem",
+     "zona": "montanha",
+     "vizinhas": [
+      {
+       "piece": "P0847",
+       "dir": "E",
+       "fonte": "legado_scan"
+      }
+     ],
+     "candidatas": [
+      {
+       "piece": "P1056",
+       "rank": 1,
+       "J": 1.559,
+       "theta_deg": 3.57
+      },
+      {
+       "piece": "P1041",
+       "rank": 2,
+       "J": 1.6048,
+       "theta_deg": 175.14
+      },
+      {
+       "piece": "P0965",
+       "rank": 3,
+       "J": 1.7592,
+       "theta_deg": 178.05
+      },
+      {
+       "piece": "P1019",
+       "rank": 4,
+       "J": 1.9813,
+       "theta_deg": -174.5
+      },
+      {
+       "piece": "P1242",
+       "rank": 5,
+       "J": 2.0741,
+       "theta_deg": -96.16
+      },
+      {
+       "piece": "P0161",
+       "rank": 6,
+       "J": 2.13,
+       "theta_deg": -95.01
+      },
+      {
+       "piece": "P1171",
+       "rank": 7,
+       "J": 2.1578,
+       "theta_deg": -178.32
+      },
+      {
+       "piece": "P0115",
+       "rank": 8,
+       "J": 2.3737,
+       "theta_deg": -85.9
+      },
+      {
+       "piece": "P1049",
+       "rank": 9,
+       "J": 2.3993,
+       "theta_deg": 90.04
+      },
+      {
+       "piece": "P1364",
+       "rank": 10,
+       "J": 2.4307,
+       "theta_deg": -95.88
+      }
+     ]
+    },
+    {
+     "cell": [
+      16,
+      59
+     ],
+     "m": 1,
+     "d1": 1.4124430431103252,
+     "margem": 1.2580587063314772,
+     "confianca": "sem",
+     "zona": "montanha",
+     "vizinhas": [
+      {
+       "piece": "P0847",
+       "dir": "N",
+       "fonte": "legado_scan"
+      }
+     ],
+     "candidatas": [
+      {
+       "piece": "P1056",
+       "rank": 1,
+       "J": 1.4124,
+       "theta_deg": 93.57
+      },
+      {
+       "piece": "P1041",
+       "rank": 2,
+       "J": 1.7769,
+       "theta_deg": 85.14
+      },
+      {
+       "piece": "P1094",
+       "rank": 3,
+       "J": 1.8837,
+       "theta_deg": 88.47
+      },
+      {
+       "piece": "P1242",
+       "rank": 4,
+       "J": 2.0324,
+       "theta_deg": 173.84
+      },
+      {
+       "piece": "P1049",
+       "rank": 5,
+       "J": 2.1932,
+       "theta_deg": 0.04
+      },
+      {
+       "piece": "P1062",
+       "rank": 6,
+       "J": 2.2922,
+       "theta_deg": -0.44
+      },
+      {
+       "piece": "P1394",
+       "rank": 7,
+       "J": 2.3348,
+       "theta_deg": -90.12
+      },
+      {
+       "piece": "P0136",
+       "rank": 8,
+       "J": 2.4449,
+       "theta_deg": 115.82
+      },
+      {
+       "piece": "P1274",
+       "rank": 9,
+       "J": 2.5185,
+       "theta_deg": 98.38
+      },
+      {
+       "piece": "P1419",
+       "rank": 10,
+       "J": 2.65,
+       "theta_deg": 107.48
+      }
+     ]
+    },
+    {
+     "cell": [
+      16,
+      60
+     ],
+     "m": 1,
+     "d1": 1.6218026939827137,
+     "margem": 1.0329440494934385,
+     "confianca": "sem",
+     "zona": "montanha",
+     "vizinhas": [
+      {
+       "piece": "P0848",
+       "dir": "N",
+       "fonte": "legado_scan"
+      }
+     ],
+     "candidatas": [
+      {
+       "piece": "P1415",
+       "rank": 1,
+       "J": 1.6218,
+       "theta_deg": 27.59
+      },
+      {
+       "piece": "P1062",
+       "rank": 2,
+       "J": 1.6752,
+       "theta_deg": 90.74
+      },
+      {
+       "piece": "P1049",
+       "rank": 3,
+       "J": 1.76,
+       "theta_deg": 90.33
+      },
+      {
+       "piece": "P1041",
+       "rank": 4,
+       "J": 2.069,
+       "theta_deg": 85.14
+      },
+      {
+       "piece": "P0965",
+       "rank": 5,
+       "J": 2.1341,
+       "theta_deg": 88.05
+      },
+      {
+       "piece": "P1394",
+       "rank": 6,
+       "J": 2.8284,
+       "theta_deg": -90.12
+      },
+      {
+       "piece": "P1036",
+       "rank": 7,
+       "J": 2.8778,
+       "theta_deg": 96.04
+      },
+      {
+       "piece": "P0115",
+       "rank": 8,
+       "J": 3.0517,
+       "theta_deg": -175.9
+      },
+      {
+       "piece": "P0136",
+       "rank": 9,
+       "J": 3.1786,
+       "theta_deg": 21.41
+      },
+      {
+       "piece": "P1295",
+       "rank": 10,
+       "J": 3.1901,
+       "theta_deg": -87.13
+      }
+     ]
+    },
+    {
+     "cell": [
+      16,
+      61
+     ],
+     "m": 1,
+     "d1": 1.7535269063172587,
+     "margem": 1.040802758983928,
+     "confianca": "sem",
+     "zona": "montanha",
+     "vizinhas": [
+      {
+       "piece": "P0839",
+       "dir": "N",
+       "fonte": "legado_scan"
+      }
+     ],
+     "candidatas": [
+      {
+       "piece": "P1056",
+       "rank": 1,
+       "J": 1.7535,
+       "theta_deg": 179.35
+      },
+      {
+       "piece": "P1094",
+       "rank": 2,
+       "J": 1.8251,
+       "theta_deg": -91.53
+      },
+      {
+       "piece": "P1041",
+       "rank": 3,
+       "J": 1.8398,
+       "theta_deg": -94.86
+      },
+      {
+       "piece": "P1049",
+       "rank": 4,
+       "J": 1.9461,
+       "theta_deg": -179.96
+      },
+      {
+       "piece": "P1193",
+       "rank": 5,
+       "J": 2.4209,
+       "theta_deg": -175.45
+      },
+      {
+       "piece": "P1270",
+       "rank": 6,
+       "J": 2.4433,
+       "theta_deg": 166.82
+      },
+      {
+       "piece": "P0970",
+       "rank": 7,
+       "J": 2.4494,
+       "theta_deg": 175.33
+      },
+      {
+       "piece": "P1171",
+       "rank": 8,
+       "J": 2.4868,
+       "theta_deg": 3.69
+      },
+      {
+       "piece": "P1092",
+       "rank": 9,
+       "J": 2.5044,
+       "theta_deg": 170.9
+      },
+      {
+       "piece": "P1105",
+       "rank": 10,
+       "J": 2.5366,
+       "theta_deg": 89.32
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ceu_1vizinha",
+   "nome": "Céu: todos os lugares com 1 vizinha",
+   "ativo": false,
+   "criado": "2026-11-28T21:51:38",
+   "regra": {
+    "zona": "ceu",
+    "m": 1
+   },
+   "mostrar": 3,
+   "max": 3,
+   "p_topk": null,
+   "lugares": []
+  }
+ ]
+}

@@ -313,7 +313,8 @@ body.cor-tabuleiro #raster, body.cor-tabuleiro #detail { filter: brightness(var(
   .brand { flex: 1 1 0; }
   .progress { flex: 0 0 40px; }      /* o «⋯» fica na 1.ª linha; a lupa tem a sua, por baixo dos separadores */
   #tabs { order: 5; flex: 1 1 100%; margin-left: 0; }
-  #tabs button { flex: 1; padding: 0 6px; }
+  #tabs button { flex: 1; padding: 0 4px; }
+  #tabs button .ico { display: none; }      /* 4 separadores a 390 px: só o texto (2026-11-28, «Testar») */
   #search { order: 6; flex: 1 1 100%; }
   .lupa-botoes .lupa-b { flex: 1; }
   .lupa-caixa { left: 0; right: 0; width: auto; }
@@ -436,3 +437,37 @@ body.cor-tabuleiro #raster, body.cor-tabuleiro #detail { filter: brightness(var(
 .grp-peca-topo { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .grp-peca-topo .grp-peca { flex: 1 1 auto; }
 .grp-recorte, .grp-errado { min-height: 44px; padding: 0 10px; font-size: 14px; gap: 6px; }
+
+/* ------------------------------------------------------------ «Testar encaixes» (2026-11-28, testes.js) */
+.t-head { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+.t-sets { display: flex; gap: 6px; flex-wrap: wrap; }
+.t-sets .btn { flex: 1 1 140px; justify-content: center; white-space: normal; text-align: center; line-height: 1.2; padding: 6px 10px; }
+.t-count { font-weight: 700; color: var(--amber); }
+.t-buscar { background: var(--bg3); border-radius: 12px; padding: 8px 12px; margin-bottom: 12px; }
+.t-buscar summary { cursor: pointer; font-weight: 700; min-height: var(--tap); display: flex; align-items: center; }
+.t-buscar ul { margin: 4px 0 6px; padding-left: 18px; }
+.t-buscar li { margin: 3px 0; }
+.t-top { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+.t-top figure { margin: 0; text-align: center; font-size: 12px; color: var(--muted); }
+.t-top img { width: 110px; height: 110px; object-fit: contain; background: var(--bg2); border-radius: 8px; display: block; }
+.t-cands { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.t-cand { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 4px 12px; align-items: center; background: var(--bg2);
+  border-radius: 10px; padding: 8px; }
+.t-cand.indisp { opacity: .45; }
+.t-img { width: 96px; height: 96px; object-fit: contain; cursor: zoom-in; grid-row: span 2; }
+.t-ord { font-size: 13px; color: var(--muted); }
+.t-onde { font-size: 18px; font-weight: 700; }
+.t-resp { display: inline-flex; align-items: center; gap: 4px; font-weight: 700; margin-top: 4px; }
+.t-resp.encaixa { color: var(--ok); }
+.t-resp.nao { color: var(--red); }
+.t-acts { display: flex; gap: 8px; flex-wrap: wrap; }
+.t-acts .btn { flex: 1 1 120px; min-height: 48px; justify-content: center; }
+.t-feitos { margin-top: 14px; }
+.t-feitos summary { cursor: pointer; font-weight: 700; min-height: var(--tap); display: flex; align-items: center; }
+@media (max-width: 900px) {
+  .t-top img { width: 84px; height: 84px; }
+  .t-cand { grid-template-columns: 80px minmax(0, 1fr); }
+  .t-img { width: 80px; height: 80px; }
+  .t-acts { grid-column: 1 / -1; }
+  .t-acts .btn { min-height: 52px; }
+}

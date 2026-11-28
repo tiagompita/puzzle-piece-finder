@@ -177,7 +177,10 @@ def _cell(v) -> Optional[tuple]:
 	return None if v is None else (int(v[0]), int(v[1]))
 
 
-HOLE_META = ("rank", "custo", "margem", "confianca", "m", "fit_version", "nota")   # hole_confirmed / hole_rejected (M11)
+HOLE_META = ("rank", "custo", "margem", "confianca", "m", "fit_version", "nota",   # hole_confirmed / hole_rejected (M11)
+			 "conjunto", "zona", "fonte_viz", "nenhuma")      # + the «Testar encaixes» answers (origin teste, 2026-11-28)
+HOLE_ORIGINS = ("buraco", "teste")   # teste: «Testar encaixes» (GUI nova); no counter of the suggestions takes it
+_HOLE_STR = ("confianca", "fit_version", "nota", "conjunto", "zona", "fonte_viz")
 
 
 def _activity_line(ev: dict) -> None:
@@ -207,7 +210,8 @@ def _hole_meta(meta: dict) -> dict:
 	for k in HOLE_META:
 		if k in meta and meta[k] is not None:
 			v = meta[k]
-			out[k] = int(v) if k in ("rank", "m") else (str(v) if k in ("confianca", "fit_version", "nota") else float(v))
+			out[k] = (int(v) if k in ("rank", "m") else bool(v) if k == "nenhuma"
+					  else str(v) if k in _HOLE_STR else float(v))
 	return out
 
 
@@ -1182,11 +1186,15 @@ class Project:
 
 	# ------------------------------------------------------------ hole mould (M11): ranking confirmed / refused physically
 	def hole_confirm(self, piece_id: str, cell, *, meta: Optional[dict] = None, theta_deg: Optional[float] = None,
-					 place_origin: str = "buraco") -> dict:
+					 place_origin: str = "buraco", origin: str = "buraco") -> dict:
 		"""The user placed ``piece_id`` in the hole ``cell`` from the «candidatas para este buraco» list: log
 		``hole_confirmed`` (origin ``buraco`` + ``meta``: rank, custo, margem, confianca, m, fit_version; the
 		ground truth of :func:`src.fit.report`) and then :meth:`place` with ``origin=place_origin`` (``buraco``;
-		``gemeo`` when the same piece / cell was also the accepted twin proposal: one card, both records)."""
+		``gemeo`` when the same piece / cell was also the accepted twin proposal: one card, both records).
+		``origin`` ``teste``: an answer of «Testar encaixes» (2026-11-28): same events, origin ``teste``; the ``alta``
+		counter, :func:`src.fit.report` and :func:`src.montar.track_record` only take origin ``buraco``."""
+		if origin not in HOLE_ORIGINS:
+			raise StateError(f"origem inválida {origin!r}")
 		meta = dict(meta or {})
 		p = self.piece(piece_id)
 		cell = self._check_cell(cell)
@@ -1194,7 +1202,7 @@ class Project:
 			raise StateError(f"{piece_id} está '{p.estado}': não pode ser colocada")
 		if self.board[cell]["estado"] == "colocada":
 			raise StateError(f"célula {cell} já tem a peça {self.board[cell]['peca_id']}")
-		ev = self._emit("hole_confirmed", piece=piece_id, cell=cell, origin="buraco", **_hole_meta(meta))
+		ev = self._emit("hole_confirmed", piece=piece_id, cell=cell, origin=origin, **_hole_meta(meta))
 		self.place(piece_id, cell, origin=place_origin, rank=meta.get("rank"), score=meta.get("custo"), theta_deg=theta_deg)
 		return ev
 
@@ -1204,14 +1212,17 @@ class Project:
 		(M11_CRITERIOS §8). Same log-compatibility note as :meth:`set_pose`."""
 		return self._emit("holes_alta_resumed", autor=str(autor or "tiago"), nota=str(nota or ""))
 
-	def hole_reject(self, piece_id: str, cell, *, meta: Optional[dict] = None) -> dict:
+	def hole_reject(self, piece_id: str, cell, *, meta: Optional[dict] = None, origin: str = "buraco") -> dict:
 		"""The user says ``piece_id`` does not fit the hole ``cell``: log ``hole_rejected`` (origin ``buraco`` + meta);
-		the pair ``(piece, cell)`` joins ``rejections`` and is never ranked again for that cell."""
+		the pair ``(piece, cell)`` joins ``rejections`` and is never ranked again for that cell (only that cell).
+		``origin`` ``teste``: an answer of «Testar encaixes» (see :meth:`hole_confirm`)."""
+		if origin not in HOLE_ORIGINS:
+			raise StateError(f"origem inválida {origin!r}")
 		p = self.piece(piece_id)
 		cell = self._check_cell(cell)
 		if p.estado not in _PLACEABLE_FROM:
 			raise StateError(f"{piece_id} está '{p.estado}': não é candidata")
-		return self._emit("hole_rejected", piece=piece_id, cell=cell, origin="buraco", **_hole_meta(dict(meta or {})))
+		return self._emit("hole_rejected", piece=piece_id, cell=cell, origin=origin, **_hole_meta(dict(meta or {})))
 
 	def undo_rejection(self, piece_id: str, cell, origin: str, *, ref_t: Optional[str] = None) -> dict:
 		"""Undo a ``twin_rejected`` / ``hole_rejected`` (ESPEC §5.1): log ``rejection_undone`` (state event: the

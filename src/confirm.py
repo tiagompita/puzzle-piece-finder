@@ -155,7 +155,7 @@ def confirm(pr, piece_id: Optional[str] = None, *, cell=None, origin: Optional[s
 			pose_repor: bool = False, nota: str = "", hole=None, hole_reject=None, gemea: bool = False,
 			desfaz: bool = False, undo_reject=None, clear_position: bool = False, theta_force: bool = False,
 			reposicao: bool = False, anchor_meta: Optional[dict] = None, same_as: Optional[str] = None,
-			same_as_undo: bool = False) -> dict:
+			same_as_undo: bool = False, hole_origin: str = "buraco") -> dict:
 	"""Apply one confirmation; returns ``{messages, affected_cells, affected_pieces, entries, invariants}``
 	or ``{'error': str}`` (nothing applied in that case, except steps already logged before the error).
 
@@ -180,6 +180,9 @@ def confirm(pr, piece_id: Optional[str] = None, *, cell=None, origin: Optional[s
 
 	``undo_reject``: list of rejections to undo (ESPEC §5.1), each ``{piece, cell, origin}`` (``twin_rejected`` /
 	``hole_rejected``) or ``{pair}`` (``pair_rejected``); the proposals come back with the re-query.
+
+	``hole_origin`` (with ``hole`` / ``hole_reject``): ``teste`` for an answer of «Testar encaixes» (events with origin
+	``teste``, the placement with origin ``teste``, never a twin event; see :meth:`src.state.Project.hole_confirm`).
 
 	``same_as`` = the id of the other piece: ``piece_id`` is a second scan of it (:meth:`src.state.Project.mark_same_as`,
 	``reason`` stored as ``motivo``); ``same_as_undo``: undo it (``same_as_cleared``). Both re-query the pieces and the
@@ -238,7 +241,7 @@ def confirm(pr, piece_id: Optional[str] = None, *, cell=None, origin: Optional[s
 			hc, meta = (hole if hole is not None else hole_reject)
 			hc = (int(hc[0]), int(hc[1]))
 			meta = dict(meta or {})
-			e0 = _cell_entry(pr, piece_id, hc) if gemea else {}
+			e0 = _cell_entry(pr, piece_id, hc) if (gemea and hole_origin == "buraco") else {}
 			tw_ok = bool(gemea and e0.get("origin") in ("gemeo", "borda"))
 			if gemea and not tw_ok:
 				msgs.append(f"aviso: {piece_id} não tem proposta de gémea para {hc} na lista atual; registado só como buraco")
@@ -247,15 +250,15 @@ def confirm(pr, piece_id: Optional[str] = None, *, cell=None, origin: Optional[s
 				if th is None and tw_ok:
 					th = _entry_theta(e0)
 				pr.hole_confirm(piece_id, hc, meta=meta, theta_deg=(None if th is None else float(th)),
-								place_origin=(e0["origin"] if tw_ok else "buraco"))
+								place_origin=(e0["origin"] if tw_ok else hole_origin), origin=hole_origin)
 				if tw_ok:
 					pr.log_event(_CONFIRM_ACTION[e0["origin"]], piece=piece_id, cell=hc, origin=e0["origin"], query=e0.get("query"))
-				msgs.append(f"{piece_id} colocada em {hc} (origem {e0['origin'] if tw_ok else 'buraco'}"
+				msgs.append(f"{piece_id} colocada em {hc} (origem {e0['origin'] if tw_ok else hole_origin}"
 							+ (" + buraco" if tw_ok else "") + f", rank {meta.get('rank')}, confiança {meta.get('confianca')}"
 							+ (f", pose {float(th):.2f}°)" if th is not None else ")"))
 				cells |= _around(pr, hc)
 			else:
-				pr.hole_reject(piece_id, hc, meta=meta)
+				pr.hole_reject(piece_id, hc, meta=meta, origin=hole_origin)
 				if tw_ok:
 					pr.log_event(_REJECT_ACTION[e0["origin"]], piece=piece_id, cell=hc, origin=e0["origin"], query=e0.get("query"))
 				msgs.append(f"{piece_id} rejeitada para o buraco {hc} (rank {meta.get('rank')}, confiança {meta.get('confianca')}"

@@ -1106,6 +1106,9 @@ function showTab(t) {
   $$("#tabs button").forEach((b) => { const on = b.dataset.tab === t; b.classList.toggle("on", on); b.setAttribute("aria-selected", on ? "true" : "false"); });
   $$("#panel .tab").forEach((x) => x.classList.toggle("on", x.id === `tab-${t}`));
   if (t === "importar") renderImportar();
+  if (t === "testar") renderTestar();
+  else if (S.achado && S.tabAnterior === "testar") setAchado(null);   // o lugar marcado pelo «Testar» sai com o separador
+  S.tabAnterior = t;
   if (t === "pecas") renderPecas();
   drawTarget(false);
 }
@@ -1359,6 +1362,7 @@ function connectEvents() {
   // o «fetch_changed» de uma escrita chega logo a seguir ao «board_changed»: a recarga dessa escrita já o cobre
   es.addEventListener("fetch_changed", () => { if (!(reloadV === S.ver && performance.now() - reloadT < 400)) scheduleReload(false); });
   es.addEventListener("grupos_changed", () => { loadGrupos(); });
+  es.addEventListener("testes_changed", () => { if (S.tab === "testar" && !S.busy) loadTestes(); });
   // 2026-11-25 (A2): um report novo, fechado ou reaberto muda a flag vermelha da peça e do grupo
   es.addEventListener("suspeitas_changed", () => { loadGrupos(); if (S.modo === "painel" && !S.busy && !(S.painel && S.painel.report)) refreshPainel().catch(() => {}); });
   es.addEventListener("holes_changed", () => { S.holesProgress = null; scheduleReload(false); });
@@ -1397,6 +1401,7 @@ function initMenu() {
   document.addEventListener("click", (e) => { if (menuAberto() && !e.target.closest("#menu") && !e.target.closest("#menu-btn")) close(); });
   $("#m-atividade").onclick = () => { lsSet("atividade-open", "1"); window.open("/", "_blank"); close(); };
   $("#m-definicoes").onclick = () => { close(); openDefinicoes(); };
+  $("#m-testar").onclick = () => { close(); showTab("testar"); };
   const bind = (id, key, prop, after) => {
     const el = $(id); el.checked = !!S[prop];
     el.onchange = () => { S[prop] = el.checked; lsSet(key, el.checked ? "1" : "0"); after(); };

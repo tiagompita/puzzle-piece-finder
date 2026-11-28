@@ -36,7 +36,7 @@ import guarda  # noqa: E402  (único caminho permitido para copiar/apagar cópia
 __all__ = ["VPS", "ECRAS", "em_branco", "scroll_horizontal", "falhas_de", "indice_html", "main"]
 
 VPS = {"1366": (1366, 768), "390": (390, 844)}
-ECRAS = ("montar", "tabuleiro", "detalhe", "peca", "lugar", "lupa", "grupos", "grupo", "menu", "definicoes", "reports")
+ECRAS = ("montar", "tabuleiro", "detalhe", "peca", "lugar", "lupa", "grupos", "grupo", "menu", "definicoes", "testar", "reports")
 _PRONTO_S = 900
 
 
@@ -198,13 +198,18 @@ def _passos(cel: dict) -> list:
 		pg.wait_for_selector("#definicoes", timeout=10_000)
 		pg.wait_for_timeout(800)
 
+	def testar(pg):
+		pg.evaluate("showTab('testar')")
+		pg.wait_for_selector("#tab-testar.on [data-estado], #tab-testar.on #t-lugar", timeout=30_000)
+		pg.wait_for_timeout(2500)
+
 	def reports(pg):
 		pg.evaluate("showTab('reports')")
 		pg.wait_for_timeout(3000)
 
 	return [("montar", "/novo/", montar), ("tabuleiro", "/novo/", tabuleiro), ("detalhe", "/novo/", detalhe),
 			("peca", "/novo/", peca), ("lugar", "/novo/", lugar), ("lupa", "/novo/", lupa), ("grupos", "/novo/", grupos),
-			("grupo", "/novo/", grupo), ("menu", "/novo/", menu), ("definicoes", "/novo/", definicoes),
+			("grupo", "/novo/", grupo), ("menu", "/novo/", menu), ("definicoes", "/novo/", definicoes), ("testar", "/novo/", testar),
 			("reports", "/", reports)]
 
 
