@@ -6,7 +6,7 @@ Lê isto primeiro numa sessão nova; no fim, atualiza-o e fecha o ficheiro do pr
 
 1. **Montanha à volta da linha 15 · coluna 59.** Abre `docs/diagnostico/montanha/M15_59/index.html` no browser. Para cada lugar, vê as peças (saco e nº) e diz quais das 2–3 peças que tens para ali estão na página e em que lugar (ou que não estão). Observar: se a peça certa aparece entre as 3 primeiras ou só mais abaixo.
 2. **Céu: a peça certa já está digitalizada?** Abre `docs/diagnostico/ceu/MEDIR_PI/index.html`. Para cada um dos 15 lugares, vai buscar as 3 peças (saco e nº), experimenta-as no lugar e anota qual encaixa (1, 2, 3) ou «nenhuma». Envia a lista de 15 respostas.
-3. **Decidir:** queres que, ao tocar num lugar vazio com só uma peça ao lado, o programa mostre «Peças a experimentar» (3 peças), sabendo que a certa está lá mais ou menos 3 vezes em 4?
+3. **Decidido (2026-11-28):** a lista «Peças a experimentar» nos lugares com uma só peça ao lado só se decide depois do teste dos 15 lugares do céu (ponto 2).
 4. **Confirmar na mesa (quando calhar):** a peça P0980 parece a mesma que a P1113 (já colocada); se for, o programa marca-a como repetida.
 5. **Ainda de antes:** o teste físico dos grupos soltos (ver sessões de 2026-11-24/25).
 
