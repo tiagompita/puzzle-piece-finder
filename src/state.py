@@ -154,6 +154,7 @@ ACTIONS = (
 	"report", "report_closed", "report_edited", "report_reopened", "report_deleted", "report_restored",
 	"piece_resegmented", "suspect_dismissed", "suspect_restored", "pose_set", "pose_cleared", "holes_alta_resumed",
 	"rejection_undone", "pair_unrejected", "rejection_noted", "position_cleared", "pair_unconfirmed",
+	"same_as_cleared",
 )
 REJECTION_MOTIVES = ("forma", "imagem", "nao_sei")   # rejection_noted: «Porquê?» after «Não encaixa» (ESPEC §4.2)
 RESEGMENT_FIELDS = ("bbox", "cls", "n_flat", "chords_mm", "area_mm2", "shape_ok", "flags", "mean_lab")  # piece_resegmented
@@ -603,6 +604,8 @@ def apply(m: Model, ev: dict) -> None:
 			s.notes = ev["notes"]
 	elif a == "same_as":
 		_piece(m, ev["piece"]).same_as = ev["other"]
+	elif a == "same_as_cleared":
+		_piece(m, ev["piece"]).same_as = None
 	elif a == "piece_resegmented":
 		p = _piece(m, ev["piece"])
 		for k in RESEGMENT_FIELDS:
@@ -1536,13 +1539,29 @@ class Project:
 			raise StateError(f"{piece_id} está numa secção")
 		return self._emit("piece_discarded", piece=piece_id, reason=reason)
 
-	def mark_same_as(self, piece_id: str, other_id: str) -> dict:
-		"""``piece_id`` is a re-scan of ``other_id`` (it leaves the loose pool)."""
-		self.piece(piece_id)
+	def mark_same_as(self, piece_id: str, other_id: str, *, motivo: str = "") -> dict:
+		"""``piece_id`` is a re-scan of ``other_id`` (it leaves the loose pool; a section piece is not placed by its
+		anchor). Idempotent (``{'action': 'noop'}`` when already a re-scan of ``other_id``); a re-scan of another
+		piece is refused (:meth:`unmark_same_as` first). ``motivo``: free note stored in the event (only when given)."""
+		p = self.piece(piece_id)
 		self.piece(other_id)
 		if piece_id == other_id:
 			raise StateError("same_as precisa de duas peças diferentes")
-		return self._emit("same_as", piece=piece_id, other=other_id)
+		if p.same_as == other_id:
+			return {"action": "noop", "piece": piece_id, "other": other_id}
+		if p.same_as:
+			raise StateError(f"{piece_id} já é um segundo scan de {p.same_as}: desfaz primeiro")
+		extra = {"motivo": motivo} if motivo else {}
+		return self._emit("same_as", piece=piece_id, other=other_id, **extra)
+
+	def unmark_same_as(self, piece_id: str, *, motivo: str = "") -> dict:
+		"""Undo :meth:`mark_same_as` (event ``same_as_cleared``, 2026-11-28): the piece is no longer a re-scan; a loose
+		one is back in the pool. Nothing else changes (state, cell, section). Refused when it is not a re-scan."""
+		p = self.piece(piece_id)
+		if not p.same_as:
+			raise StateError(f"{piece_id} não está marcada como segundo scan de outra peça")
+		extra = {"motivo": motivo} if motivo else {}
+		return self._emit("same_as_cleared", piece=piece_id, other=p.same_as, **extra)
 
 	def fetch_listed(self, entries: list) -> dict:
 		"""Log a "go fetch" list (compact: order, piece, cell, origin, decision, pair; since ronda 7 also the
@@ -1672,6 +1691,8 @@ class Project:
 		for p in self.pieces.values():
 			if p.estado == "colocada" and seen.get(p.id) != p.celula:
 				errs.append(f"{p.id} colocada sem célula consistente ({p.celula})")
+			if p.same_as is not None and (p.same_as == p.id or p.same_as not in self.pieces):
+				errs.append(f"{p.id}: same_as {p.same_as!r} não é outra peça do projeto")
 			if p.pose_manual is not None:
 				if p.estado != "colocada":
 					errs.append(f"{p.id} com pose manual e estado '{p.estado}'")

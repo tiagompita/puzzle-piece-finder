@@ -14,6 +14,8 @@ Usage::
 	python -m src.confirm --vazia L,C [L,C ...]      # the user says these cells are empty
 	python -m src.confirm P0123 --pose THETA DX DY [--nota TXT]   # manual board pose of a placed piece
 	python -m src.confirm P0123 --pose-repor                      # back to the automatic pose
+	python -m src.confirm P0395 --mesma P0021 [--nota TXT]        # P0395 is a second scan of P0021
+	python -m src.confirm P0395 --mesma-desfazer [--nota TXT]     # undo it
 
 ``--cheia`` / ``--vazia`` (also ``python -m src.photo --cheia/--vazia``) log
 ``cell_occupied_by_user`` / ``cell_cleared_by_user`` (ground truth, ``fonte='tiago'``; see the
@@ -152,7 +154,8 @@ def confirm(pr, piece_id: Optional[str] = None, *, cell=None, origin: Optional[s
 			use_image: bool = True, unplace: bool = False, theta_deg: Optional[float] = None, pose=None,
 			pose_repor: bool = False, nota: str = "", hole=None, hole_reject=None, gemea: bool = False,
 			desfaz: bool = False, undo_reject=None, clear_position: bool = False, theta_force: bool = False,
-			reposicao: bool = False, anchor_meta: Optional[dict] = None) -> dict:
+			reposicao: bool = False, anchor_meta: Optional[dict] = None, same_as: Optional[str] = None,
+			same_as_undo: bool = False) -> dict:
 	"""Apply one confirmation; returns ``{messages, affected_cells, affected_pieces, entries, invariants}``
 	or ``{'error': str}`` (nothing applied in that case, except steps already logged before the error).
 
@@ -177,6 +180,10 @@ def confirm(pr, piece_id: Optional[str] = None, *, cell=None, origin: Optional[s
 
 	``undo_reject``: list of rejections to undo (ESPEC §5.1), each ``{piece, cell, origin}`` (``twin_rejected`` /
 	``hole_rejected``) or ``{pair}`` (``pair_rejected``); the proposals come back with the re-query.
+
+	``same_as`` = the id of the other piece: ``piece_id`` is a second scan of it (:meth:`src.state.Project.mark_same_as`,
+	``reason`` stored as ``motivo``); ``same_as_undo``: undo it (``same_as_cleared``). Both re-query the pieces and the
+	cells around the other piece's cell (when it has one).
 
 	``pose`` = ``(theta_deg, dx_mm, dy_mm)``: manual board pose of a placed piece (``nota`` stored with it);
 	``pose_repor``: drop it (see the module docstring).
@@ -371,6 +378,21 @@ def confirm(pr, piece_id: Optional[str] = None, *, cell=None, origin: Optional[s
 			msgs.append(f"{unanchor}: «{AQUI_TXT}» desfeito, {len(ev['placements'])} peças voltam a ficar sem lugar")
 			for pl in ev["placements"]:
 				cells |= _around(pr, tuple(pl["cell"]))
+		elif same_as is not None or same_as_undo:
+			p = pr.piece(piece_id)
+			if same_as_undo:
+				other = p.same_as
+				pr.unmark_same_as(piece_id, motivo=reason or nota)
+				msgs.append(f"{piece_id}: «segundo scan de {other}» desfeito")
+			else:
+				other = same_as
+				ev = pr.mark_same_as(piece_id, other, motivo=reason or nota)
+				msgs.append(f"{piece_id} já estava marcada como segundo scan de {other}" if ev.get("action") == "noop"
+							else f"{piece_id} marcada como segundo scan de {other}")
+			pieces.update(x for x in (piece_id, other) if x)
+			for x in (piece_id, other):
+				if x and pr.piece(x).celula is not None:
+					cells |= _around(pr, tuple(pr.piece(x).celula))
 		elif discard:
 			pr.discard(piece_id, reason)
 			msgs.append(f"{piece_id} descartada")
@@ -456,6 +478,8 @@ def main(argv=None) -> int:
 	g.add_argument("--vazia", nargs="+", metavar="L,C", help="células que o utilizador diz estarem vazias")
 	g.add_argument("--pose", nargs=3, type=float, metavar=("THETA", "DX", "DY"),
 				   help="pose manual da peça colocada: graus (sentido dos ponteiros no ecrã), dx e dy em mm (y para baixo)")
+	g.add_argument("--mesma", metavar="P", help="a peça é um segundo scan da peça P (same_as)")
+	g.add_argument("--mesma-desfazer", action="store_true", help="desfaz o «segundo scan de» da peça")
 	g.add_argument("--pose-repor", action="store_true", help="retira a pose manual (volta ao registo automático)")
 	g.add_argument("--buraco", nargs=2, type=int, metavar=("L", "C"),
 				   help="M11: coloca a peça no buraco (L, C) a partir da lista «candidatas para este buraco» (rank/custo/margem/confiança do src.fit)")
@@ -467,7 +491,7 @@ def main(argv=None) -> int:
 	ap.add_argument("--rot", type=int, default=0)
 	ap.add_argument("--mirror", action="store_true")
 	ap.add_argument("--reason", default="")
-	ap.add_argument("--nota", default="", help="nota da pose manual (--pose)")
+	ap.add_argument("--nota", default="", help="nota da pose manual (--pose) ou do --mesma/--mesma-desfazer")
 	ap.add_argument("--no-image", action="store_true")
 	ap.add_argument("--no-requery", action="store_true")
 	add_project_args(ap)
@@ -497,7 +521,8 @@ def main(argv=None) -> int:
 			return 1
 		print("fetch.md/fetch.json ainda têm os números antigos: corre `python -m src.query` para os atualizar")
 		return 0
-	needs_piece = args.cell or args.unplace or args.reject or args.position_known or args.discard or args.pose or args.pose_repor
+	needs_piece = (args.cell or args.unplace or args.reject or args.position_known or args.discard or args.pose
+				   or args.pose_repor or args.mesma or args.mesma_desfazer)
 	if needs_piece and not args.piece_id:
 		print("erro: falta o id da peça")
 		return 1
@@ -527,7 +552,8 @@ def main(argv=None) -> int:
 					position_known=args.position_known, anchor=args.anchor, rot=args.rot, mirror=args.mirror,
 					unanchor=args.unanchor, discard=args.discard, reason=args.reason, cell_full=full, cell_empty=empty,
 					requery=not args.no_requery, use_image=not args.no_image, unplace=args.unplace, theta_deg=args.theta,
-					pose=args.pose, pose_repor=args.pose_repor, nota=args.nota)
+					pose=args.pose, pose_repor=args.pose_repor, nota=args.nota, same_as=args.mesma,
+					same_as_undo=args.mesma_desfazer)
 	except ImportError as e:
 		print(f"aplicado, mas a nova consulta falhou: {e}")
 		return 1
