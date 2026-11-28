@@ -2109,7 +2109,7 @@
    "celula": null,
    "theta_deg": null,
    "seccao_id": "G0033",
-   "same_as": null,
+   "same_as": "P0021",
    "flags": {
     "touches_frame": true,
     "touches_strip": false,

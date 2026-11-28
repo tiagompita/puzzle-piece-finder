@@ -1,4 +1,4 @@
-# Lista «ir buscar» — 2026-11-28T18:43:24
+# Lista «ir buscar» — 2026-11-28T20:39:25
 
 Projeto `alpes`; 1433 peças; por estado {'solta': 523, 'emparelhada': 1, 'posicao_conhecida': 0, 'colocada': 699, 'em_seccao': 205, 'descartada': 5}; tabuleiro 699 ocupadas / 3008.
 p_twin_placed = 0.035 (len(pending_twins) / n_por_colocar = 81 / 2309).
@@ -30,14 +30,13 @@ p_twin_placed = 0.035 (len(pending_twins) / n_por_colocar = 81 / 2309).
 | 23 | — | — | G0094 | (42,59) | — | seccao | por_ancorar | 1.04 | — | 1 peças; top-3 [([42, 59], 0), ([42, 58], 90), ([42, 59], 270)] | — |
 | 24 | — | — | G0097 | (16,57) | — | seccao | por_ancorar | 1.03 | — | 1 peças; top-3 [([16, 57], 0), ([16, 56], 0), ([16, 58], 0)] | — |
 | 25 | — | — | G0069 | (13,20) | — | seccao | por_ancorar | 1.03 | — | 5 peças; top-3 [([13, 20], 180), ([13, 18], 180), ([8, 23], 180)] | — |
-| 26 | — | — | G0033 | (34,64) | — | seccao | por_ancorar | 1.02 | — | 1 peças; top-3 [([34, 64], 270), ([37, 64], 270), ([46, 64], 270)] | — |
-| 27 | — | — | G0081 | (14,16) | — | seccao | por_ancorar | 1.02 | — | 7 peças; top-3 [([14, 16], 90), ([14, 15], 90), ([14, 14], 90)] | — |
-| 28 | — | — | G0070 | (8,14) | — | seccao | por_ancorar | 1.01 | — | 4 peças; top-3 [([8, 14], 0), ([8, 12], 0), ([8, 13], 0)] | — |
-| 29 | — | — | G0072 | (10,37) | — | seccao | por_ancorar | 1.01 | — | 3 peças; top-3 [([10, 37], 90), ([9, 41], 90), ([11, 42], 180)] | — |
-| 30 | — | — | G0098 | (42,59) | — | seccao | por_ancorar | 1.00 | — | 1 peças; top-3 [([42, 59], 180), ([42, 57], 180), ([42, 57], 90)] | — |
-| 31 | — | — | G0082 | (29,55) | — | seccao | por_ancorar | 1.00 | — | 4 peças; top-3 [([29, 55], 0), ([33, 57], 0), ([36, 57], 0)] | — |
-| 32 | — | — | G0083 | (16,56) | — | seccao | por_ancorar | 1.00 | — | 3 peças; top-3 [([16, 56], 270), ([16, 59], 270), ([20, 30], 270)] | — |
-| 33 | — | — | G0049 | (44,37) | — | seccao | por_ancorar | 0.87 | — | 1 peças; top-3 [([44, 37], 180), ([45, 47], 180), ([28, 13], 0)] | — |
+| 26 | — | — | G0081 | (14,16) | — | seccao | por_ancorar | 1.02 | — | 7 peças; top-3 [([14, 16], 90), ([14, 15], 90), ([14, 14], 90)] | — |
+| 27 | — | — | G0070 | (8,14) | — | seccao | por_ancorar | 1.01 | — | 4 peças; top-3 [([8, 14], 0), ([8, 12], 0), ([8, 13], 0)] | — |
+| 28 | — | — | G0072 | (10,37) | — | seccao | por_ancorar | 1.01 | — | 3 peças; top-3 [([10, 37], 90), ([9, 41], 90), ([11, 42], 180)] | — |
+| 29 | — | — | G0098 | (42,59) | — | seccao | por_ancorar | 1.00 | — | 1 peças; top-3 [([42, 59], 180), ([42, 57], 180), ([42, 57], 90)] | — |
+| 30 | — | — | G0082 | (29,55) | — | seccao | por_ancorar | 1.00 | — | 4 peças; top-3 [([29, 55], 0), ([33, 57], 0), ([36, 57], 0)] | — |
+| 31 | — | — | G0083 | (16,56) | — | seccao | por_ancorar | 1.00 | — | 3 peças; top-3 [([16, 56], 270), ([16, 59], 270), ([20, 30], 270)] | — |
+| 32 | — | — | G0049 | (44,37) | — | seccao | por_ancorar | 0.87 | — | 1 peças; top-3 [([44, 37], 180), ([45, 47], 180), ([28, 13], 0)] | — |
 
 pose = rotação (graus, positiva no sentido dos ponteiros do relógio) que leva a peça, tal como está na folha do scan, à sua posição no tabuleiro; «?» = desconhecida (ver pose_reason em fetch.json).
 
