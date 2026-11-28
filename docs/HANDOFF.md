@@ -1,13 +1,26 @@
-# HANDOFF — 2026-11-25 (reports nos grupos, imagem dos grupos e R0036 feitos; a seguir, o teste físico do Tiago aos grupos)
+# HANDOFF — 2026-11-28 (P0395 = P0021 com desfazer; π do céu alto; páginas para o Tiago)
 
 Lê isto primeiro numa sessão nova; no fim, atualiza-o e fecha o ficheiro do prompt em `docs/prompts/`.
+
+## Para o Tiago testar / decidir
+
+1. **Montanha à volta da linha 15 · coluna 59.** Abre `docs/diagnostico/montanha/M15_59/index.html` no browser. Para cada lugar, vê as peças (saco e nº) e diz quais das 2–3 peças que tens para ali estão na página e em que lugar (ou que não estão). Observar: se a peça certa aparece entre as 3 primeiras ou só mais abaixo.
+2. **Céu: a peça certa já está digitalizada?** Abre `docs/diagnostico/ceu/MEDIR_PI/index.html`. Para cada um dos 15 lugares, vai buscar as 3 peças (saco e nº), experimenta-as no lugar e anota qual encaixa (1, 2, 3) ou «nenhuma». Envia a lista de 15 respostas.
+3. **Decidir:** queres que, ao tocar num lugar vazio com só uma peça ao lado, o programa mostre «Peças a experimentar» (3 peças), sabendo que a certa está lá mais ou menos 3 vezes em 4?
+4. **Confirmar na mesa (quando calhar):** a peça P0980 parece a mesma que a P1113 (já colocada); se for, o programa marca-a como repetida.
+5. **Ainda de antes:** o teste físico dos grupos soltos (ver sessões de 2026-11-24/25).
+
+## Sessão de 2026-11-28: `docs/prompts/2026-11-28-p0395-ceu-pi.md` (fechado)
+- **Feito [V]:** `same_as` com desfazer (`same_as_cleared`, `--mesma`/`--mesma-desfazer`, `ff6d724`); P0395 marcada segundo scan de P0021 (`7ba6146`); R0036 fechado (`6910f0e`).
+- **Medido [V], sem mudar regras** (`docs/diagnostico/ceu/PI_ALTO.md`): grupos sem lugar sobretudo por margem da imagem < 1,5 (16) e candidatos ocupados (8); montanha (15,59) sem sugestões por 1 vizinha e margens baixas, custos 2× os do céu; π do céu ≈ 0,7 [0,5; 0,9]: o limite é a margem das peças de lotes com 1 vizinha, não a falta de peças.
+- **Para decidir (técnico):** propostas 1–8 de PI_ALTO.md §5.
 
 ## Sessão de 2026-11-25 (4): `docs/prompts/2026-11-25-reports-grupos-png.md`
 - **Feito [V]:** flag vermelha nos reports abertos (peça, grupo, lista; `/api/grupos` com `reports_abertos`/`tem_report`) e seta de voltar no painel do grupo (`503103b`); imagem dos grupos mostrados/movidos: causa `pngsP` preso em `carregarPngs`, corrigida com 2 novas tentativas e erro para o registo (`c66faf6`); Montar aponta para «Grupos soltos» (`001ca99`, capturas `docs/gui/screenshots/2026-11-25/D_*.png`).
 - **R0036 / P0395:** o índice do contorno manual lia a faixa do scanner (13,85 mm fora); agora limitado a 2 mm da aresta (`d2e49e9`, `c8272bc`; BBFT 22,0/20,2/21,4/18,2 → BFBT 18,31/18,53/18,23/18,38); `overrides.jsonl` igual byte a byte. P0395 = segundo scan de P0021 em (47,56); `same_as` não aplicado (sem desfazer).
 - **Medido:** «abrir + 1.º salto» −0,139 s, IC t [−0,450, +0,172] [F], limite +0,10 s, máquina a abrandar a meio, não repetido; arrasto com 32 grupos: 0 frames > 25 ms [V].
 - **Regras novas (CLAUDE.md):** contorno manual do Tiago = verdade de terreno (D5); borda completa 218/218 (D6); Claude pode fechar um report corrigido e verificado (D2).
-- **Para decidir:** R0036 fica aberto até o Tiago confirmar na mesa que P0395 é P0021 (47,56); decidir se `same_as` ganha desfazer; repetir o critério «abrir + 1.º salto» com a máquina parada.
+- **Para decidir:** repetir o critério «abrir + 1.º salto» com a máquina parada. (R0036 e o desfazer do `same_as`: feitos em 2026-11-28.)
 
 ## Sessão de 2026-11-25 (3): `docs/prompts/2026-11-25-registo-rede-gui.md` (fechado)
 - **Feito [V]** (`13a1d95`): `tests/conftest.py` regista por página `requestfailed`, HTTP >= 400, `pageerror` e `console.error` (Playwright, `Browser.new_page`/`BrowserContext.new_page`) e junta-os ao relatório só de testes que falham (setup, call, teardown); `pytest.ini` com `addopts = -p pytester`; `tests/test_net_log.py` (2 testes, `slow`). Suite 909 passed, 1 skipped.
