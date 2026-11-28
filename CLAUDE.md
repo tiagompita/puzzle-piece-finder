@@ -96,6 +96,7 @@ Agentes definidos em `.claude/agents/`:
 
 ### Routing
 
+- **Regra de modelo (desde 2026-11-28, decisão do Tiago):** Sonnet (helper, ou a sessão principal em Sonnet) só para tarefas bem definidas, com passos claros. Tarefas que pedem exploração ou uma implementação mais complexa vão para Opus: o subagente implementer, ou a própria sessão principal quando está em Opus (nesse caso pode fazer o trabalho sem lançar subagente). Na dúvida, Opus.
 - Cadeia atual: **helper (Sonnet) → implementer (Opus)**. Começa-se no nível mais barato que consiga fazer a tarefa; só se escala para o implementer quando o helper não chega.
 - Subagentes não lançam subagentes: «escalar» é parar e dizer ao gestor o que falta e porquê.
 - Mapeamento para os marcos atuais: dados, ferramentas, docs e GUI → helper; análises que definem uma métrica (E-sym, linhas de corte, extrapolação da margem), M2–M4, M10, M11 e M6 → implementer.
@@ -137,7 +138,13 @@ O estado corrente e as decisões que esperam pelo Tiago vivem em `docs/HANDOFF.m
 
 **No início ler `docs/HANDOFF.md`; no fim atualizá-lo e fechar o ficheiro do prompt em `docs/prompts/`** (formato em `docs/prompts/README.md`: Porquê / Decisões / Prompt verbatim / Resultado).
 
-No fim de cada prompt, o relatório final vai palavra por palavra para o «Resultado» do ficheiro da ronda antes de responder.
+No fim de cada prompt, o relatório final vai palavra por palavra para o «Resultado para o Tiago» do ficheiro da ronda (o pormenor vai para o «Resultado técnico») antes de responder.
+
+**Comunicação com o Tiago (desde 2026-11-28, decisão do Tiago):** o Tiago não lê pormenores de implementação. O Claude Code e o Claude do Project falam entre si pelos ficheiros (`docs/prompts/`, `docs/HANDOFF.md`, `docs/decisoes.md`, `docs/FUNCIONALIDADES.md`); o Tiago só leva os prompts de um lado para o outro.
+- A resposta final ao Tiago tem só três blocos, em linguagem simples, sem nomes de funções, variáveis, ficheiros de código nem números técnicos (mm, ΔE, margens, tempos, hashes): **Consegui** (o que funciona agora, dito como funcionalidade), **Não consegui / ficou por fazer** (e porquê, numa frase), **Onde verificar** (os caminhos dos ficheiros que o Claude do Project deve ler para rever o trabalho). Se houver uma decisão que só o Tiago pode tomar, um quarto bloco **Precisa de ti**, em palavras de quem usa o programa.
+- Todo o pormenor técnico (commits, números, testes, medições, [V]/[NT]/[F]) vai para o «Resultado técnico» do ficheiro da ronda e para `docs/decisoes.md`, nunca para a resposta ao Tiago.
+- Testes físicos e decisões do Tiago: cada ronda que precise de um teste na mesa ou de uma decisão de utilizador acrescenta-o à secção «Para o Tiago testar / decidir» no topo de `docs/HANDOFF.md` (o que testar, passo a passo, e o que observar), e tira de lá o que já foi feito. Decisões muito técnicas não vão para essa lista: ficam entre o Claude do Project e o Claude Code, registadas em `docs/decisoes.md`. O Claude do Project só escreve o prompt seguinte depois de o Tiago testar e dar o feedback.
+- No fim de cada ronda, atualizar `docs/FUNCIONALIDADES.md` (Pronto / Em curso / Planeado, uma linha por funcionalidade, em linguagem de utilizador) e `docs/HANDOFF.md`.
 
 ## Reports
 
