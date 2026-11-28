@@ -1,14 +1,22 @@
-# HANDOFF — 2026-11-28 (P0395 = P0021 com desfazer; π do céu alto; páginas para o Tiago)
+# HANDOFF — 2026-11-28 (modo «Testar encaixes»; π do céu alto; P0395 = P0021)
 
 Lê isto primeiro numa sessão nova; no fim, atualiza-o e fecha o ficheiro do prompt em `docs/prompts/`.
 
 ## Para o Tiago testar / decidir
 
-1. **Montanha à volta da linha 15 · coluna 59.** Abre `docs/diagnostico/montanha/M15_59/index.html` no browser. Para cada lugar, vê as peças (saco e nº) e diz quais das 2–3 peças que tens para ali estão na página e em que lugar (ou que não estão). Observar: se a peça certa aparece entre as 3 primeiras ou só mais abaixo.
-2. **Céu: a peça certa já está digitalizada?** Abre `docs/diagnostico/ceu/MEDIR_PI/index.html`. Para cada um dos 15 lugares, vai buscar as 3 peças (saco e nº), experimenta-as no lugar e anota qual encaixa (1, 2, 3) ou «nenhuma». Envia a lista de 15 respostas.
-3. **Decidido (2026-11-28):** a lista «Peças a experimentar» nos lugares com uma só peça ao lado só se decide depois do teste dos 15 lugares do céu (ponto 2).
-4. **Confirmar na mesa (quando calhar):** a peça P0980 parece a mesma que a P1113 (já colocada); se for, o programa marca-a como repetida.
-5. **Ainda de antes:** o teste físico dos grupos soltos (ver sessões de 2026-11-24/25).
+1. **Usar o modo «Testar encaixes»** (substitui as duas páginas de imagens). Abre a mesa de montagem (`tools/abrir_mesa.ps1`), toca em «Testar» (ao lado de «Montar»; também no menu ☰ › «Testar encaixes»).
+   - Escolhe em cima o conjunto: «Céu: a peça certa já está digitalizada?» (15 lugares) ou «Montanha à volta da linha 15 · coluna 59» (7 lugares).
+   - Abre «Ir buscar» e tira de cada saco as peças da lista (um saco de cada vez).
+   - Para cada lugar: toca no alvo para ver o lugar no tabuleiro; experimenta cada peça na mesa e toca «Encaixa» (a peça fica no lugar) ou «Não encaixa»; se nenhuma encaixar, «Nenhuma encaixa». Na montanha, «Ver mais» mostra até 10 peças.
+   - Enganaste-te? «Desfazer» no topo, ou abre o lugar em «Já testados» e «Mudar resposta».
+   - Observar: o contador «N de M testados» sobe; as peças já usadas noutro lugar aparecem esbatidas com o motivo; nada disto mexe nas sugestões normais.
+2. **Decidido (2026-11-28):** a lista «Peças a experimentar» nos lugares com uma só peça ao lado só se decide depois do teste do céu (ponto 1).
+3. **Confirmar na mesa (quando calhar):** a peça P0980 parece a mesma que a P1113 (já colocada); se for, o programa marca-a como repetida.
+4. **Grupos soltos:** o feedback de 2026-11-28 já foi dado; a lista nova de testes vem depois do prompt dos grupos.
+
+## Sessão de 2026-11-28 (2): `docs/prompts/2026-11-28-testar-encaixes.md` (fechado)
+- **Feito [V]:** modo «Testar encaixes» na GUI nova (separador «Testar» + menu): conjuntos fixos em `projects/alpes/testes/conjuntos.json` (`medir_pi_1128` 15 lugares, `montanha_15_59` 7 lugares até 10 candidatas, `ceu_1vizinha` por regra, inativo), respostas no log como eventos do molde do buraco com origem `teste` (fora do contador «alta», do `fit.report` e do `track_record`), desfazer e «Mudar resposta», «Ir buscar» por saco, candidatas indisponíveis esbatidas com o motivo; `python -m src.testes --relatorio`.
+- **Para decidir (técnico):** ativar `ceu_1vizinha` depois do resultado do céu; propostas de PI_ALTO.md §5.
 
 ## Sessão de 2026-11-28: `docs/prompts/2026-11-28-p0395-ceu-pi.md` (fechado)
 - **Feito [V]:** `same_as` com desfazer (`same_as_cleared`, `--mesma`/`--mesma-desfazer`, `ff6d724`); P0395 marcada segundo scan de P0021 (`7ba6146`); R0036 fechado (`6910f0e`).

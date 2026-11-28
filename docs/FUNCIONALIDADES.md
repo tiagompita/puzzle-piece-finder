@@ -18,10 +18,11 @@ Atualizado no fim de cada ronda (regra de 2026-11-28 no `CLAUDE.md`, «Sessões�
 - Avisos de peças que parecem mal postas ou mal recortadas, com «falso alarme».
 - Reportar um problema a partir do ecrã (com captura), e ver a lista de reports.
 - Marcar uma peça como segundo scan de outra (e desfazer).
+- Testar encaixes: listas fixas de lugares com 3 (até 10) peças para experimentar na mesa; «Encaixa» põe a peça no lugar, «Não encaixa» e «Nenhuma encaixa» ficam registados; desfazer e mudar a resposta; peças a buscar agrupadas por saco.
 
 ## Em curso
 
-- Mais sugestões no céu: as contas mostram que a maioria das peças em falta já está digitalizada; falta decidir como mostrar os lugares com só uma peça ao lado (páginas de teste para o Tiago).
+- Mais sugestões no céu: as contas mostram que a maioria das peças em falta já está digitalizada; o Tiago mede-o com «Testar encaixes» antes de decidir como mostrar os lugares com só uma peça ao lado.
 - Lugar provável dos grupos soltos: hoje nenhum grupo tem lugar; há propostas para usar também a forma.
 
 ## Planeado
