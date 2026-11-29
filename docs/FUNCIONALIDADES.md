@@ -13,8 +13,8 @@ Atualizado no fim de cada ronda (regra de 2026-11-28 no `CLAUDE.md`, «Sessões�
 - Pôr uma peça à mão num lugar, rodá-la, tirá-la e desfazer o último passo.
 - Procurar uma peça pelo saco e número, ou um lugar pela linha e coluna.
 - Grupos soltos (peças já encaixadas entre si fora do tabuleiro): pré-visualizar no tabuleiro, localizar, mover, rodar, fixar, tirar do tabuleiro e tirar do lugar (volta à lista); cada passo com «Desfazer»; um grupo só pré-visualizado vê-se tracejado com a etiqueta «solto»; a imagem do grupo mostra as peças encostadas, desenhadas como no tabuleiro; um grupo sem lugar provável aparece já deitado (peças mais largas do que altas, como no puzzle), e no máximo é preciso dar-lhe meia volta.
-- Corrigir o recorte de uma peça com o editor por traços.
-- Ajustar à mão a posição de uma peça no tabuleiro.
+- Corrigir o recorte de uma peça com o editor por traços, também na interface nova (a partir da peça no tabuleiro, da peça solta e do grupo): «Tirar» e «Acrescentar», tamanho do pincel, «Como fica», usar o recorte da peça gémea, voltar ao recorte automático; depois de guardar, «Desfazer» volta ao recorte de antes; a imagem da peça e do grupo atualiza-se sozinha.
+- Ajustar à mão a posição de uma peça no tabuleiro, também na interface nova («Mais opções» › «Ajustar posição»): arrastar e rodar até 15 graus, folgas com as vizinhas em números, gravar, repor a automática e desfazer.
 - Avisos de peças que parecem mal postas ou mal recortadas, com «falso alarme».
 - Reportar um problema a partir do ecrã (com captura), e ver a lista de reports.
 - Marcar uma peça como segundo scan de outra (e desfazer).
@@ -24,7 +24,7 @@ Atualizado no fim de cada ronda (regra de 2026-11-28 no `CLAUDE.md`, «Sessões�
 
 ## Em curso
 
-- Acabar os ecrãs da interface nova: Peças e Importar feitos (à espera do teste do Tiago); a seguir Corrigir recorte / Ajustar posição / Diagnóstico, depois a interface nova passa a ser a única.
+- Acabar os ecrãs da interface nova: Peças, Importar, Corrigir recorte e Ajustar posição feitos (à espera do teste do Tiago); a seguir o Diagnóstico, depois a interface nova passa a ser a única.
 
 - Mais sugestões no céu: as contas mostram que a maioria das peças em falta já está digitalizada; o Tiago mede-o com «Testar encaixes» antes de decidir como mostrar os lugares com só uma peça ao lado.
 - Lugar provável dos grupos soltos: hoje nenhum grupo tem lugar; há propostas para usar também a forma.

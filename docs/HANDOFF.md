@@ -1,17 +1,24 @@
-# HANDOFF — 2026-11-29 (correções dos grupos soltos; ordem das fases; imagem dos grupos sem riscas; grupos deitados; F3 Peças e Importar)
+# HANDOFF — 2026-11-29 (correções dos grupos soltos; ordem das fases; imagem dos grupos sem riscas; grupos deitados; F3 Peças e Importar; F5 parte 1 Corrigir recorte e Ajustar posição)
 
 Lê isto primeiro numa sessão nova; no fim, atualiza-o e fecha o ficheiro do prompt em `docs/prompts/`.
 
 ## Para o Tiago testar / decidir
 
-1. **Testar «Peças» e «Importar scan» na interface nova** (F3, 2026-11-29). No PC e no telemóvel:
+1. **Testar «Corrigir recorte» e «Ajustar posição» na interface nova** (F5 parte 1, 2026-11-29). No PC e no telemóvel:
+   - Corrigir o recorte de uma peça solta (em «Peças», toca na peça › «Corrigir recorte»), de uma peça já no tabuleiro (toca nela › «Corrigir recorte») e de uma peça de um grupo solto (painel do grupo › «Corrigir recorte»). Pinta com «Tirar» por cima da sombra e com «Acrescentar» onde a peça ficou cortada; olha para «Como fica»; «Guardar». Volta ao sítio de onde vieste e a imagem da peça (e a do grupo) já mostra o recorte novo, sem recarregar a página.
+   - Logo a seguir, «Desfazer» no topo: o recorte volta a ser o de antes.
+   - Numa peça que já corrigiste: «Mais opções» › «Voltar ao recorte automático» › confirma. Depois «Desfazer» devolve o teu recorte.
+   - Pinta qualquer coisa e toca em «Cancelar» (ou na seta): o programa pergunta se queres descartar; «Continuar a editar» deixa-te continuar.
+   - Ajustar a posição de uma peça no tabuleiro: toca na peça › «Mais opções» › «Ajustar posição». Arrasta a peça para a mover e a bola âmbar para a rodar; vê as folgas com as vizinhas em números; «Mostrar contornos» mostra os contornos. Ao rodar muito, a peça pára nos 15 graus e aparece o aviso. «Gravar», depois «Desfazer»; ou «Repor automática», depois «Desfazer».
+   - Diz se o duplo clique na imagem (para ver a peça inteira) te atrapalha a pintar.
+2. **Testar «Peças» e «Importar scan» na interface nova** (F3, 2026-11-29). No PC e no telemóvel:
    - Abre «Peças»: vês um bloco por saco (o mais recente em cima) e, no fim, as peças antigas por folha. Toca nos filtros («Para ir buscar», «Em grupos soltos», «Já no tabuleiro», «À espera»): a grelha mostra só essas, e a cor da moldura é a do ponto no filtro.
    - Toca numa peça que já está no tabuleiro: abre o painel do lugar; «Voltar às peças» volta ao mesmo sítio da lista.
    - Toca numa peça solta: vês a peça, a folha com ela marcada, o saco e o nº; a seta volta à lista no mesmo sítio.
    - Numa peça repetida ou que não é peça: «Mais opções» › «Não é uma peça / está repetida» › «Sim, pôr de lado»; ela fica riscada e só aparece em «Todas». «Desfazer» no topo põe-na outra vez como estava.
    - Abre «Importar scan» com as duas folhas de um saco novo: larga-as (ou escolhe-as), confirma o número do saco proposto, toca «Importar». Vê a linha da fila avançar; no fim lê «Encontrei N peças no saco…» e toca «Ver o saco» (e depois «Ir montar»).
    - Na lupa, procura uma peça solta (por exemplo a P0980, saco 4 nº 22): aparece o painel com a imagem da peça.
-2. **Testar os grupos soltos na interface nova** (substitui a lista de 2026-11-24/25). Abre a mesa de montagem e toca em «Grupos soltos».
+3. **Testar os grupos soltos na interface nova** (substitui a lista de 2026-11-24/25). Abre a mesa de montagem e toca em «Grupos soltos».
    - Escolhe um grupo «ainda fora do tabuleiro» e toca «Pré-visualizar»: o grupo aparece no tabuleiro e no topo aparece «Desfazer».
    - Volta à lista: o botão desse grupo passa a «Localizar». Toca: o tabuleiro vai até ao grupo e o contorno pisca.
    - Com o grupo escolhido, toca no X vermelho no canto do grupo (ou «Tirar do tabuleiro» no painel): o grupo sai e volta à lista. «Desfazer» põe-no outra vez onde estava.
@@ -21,13 +28,18 @@ Lê isto primeiro numa sessão nova; no fim, atualiza-o e fecha o ficheiro do pr
    - Num grupo, toca numa peça → «Corrigir recorte», grava o recorte e volta: a imagem do grupo deve atualizar-se.
    - Ver um grupo solto: as peças encostam sem riscas transparentes.
    - Pré-visualizar um grupo: aparece deitado (peças mais largas do que altas, como no puzzle). Experimenta G0072 e G0080. Se a imagem estiver de pernas para o ar, basta meia volta («Rodar» duas vezes); diz se algum grupo aparece de lado.
-3. **Fase do céu (a seguir aos ecrãs, nada feito agora):** o lote 10 foi importado depois de procurar as peças lisas de céu na caixa; com 90–95 % do céu digitalizado ainda falta mais de metade no tabuleiro, e as sugestões do lote 10 seguidas bateram todas certo. Os conjuntos do «Testar» foram feitos antes do lote 10: as respostas ficam válidas e os conjuntos refazem-se nessa fase.
-4. **Ainda de antes:** usar o modo «Testar encaixes» (lista de 2026-11-28 no ficheiro `docs/prompts/2026-11-28-testar-encaixes.md`); confirmar na mesa se P0980 é a mesma peça que P1113.
+4. **Fase do céu (a seguir aos ecrãs, nada feito agora):** o lote 10 foi importado depois de procurar as peças lisas de céu na caixa; com 90–95 % do céu digitalizado ainda falta mais de metade no tabuleiro, e as sugestões do lote 10 seguidas bateram todas certo. Os conjuntos do «Testar» foram feitos antes do lote 10: as respostas ficam válidas e os conjuntos refazem-se nessa fase.
+5. **Ainda de antes:** usar o modo «Testar encaixes» (lista de 2026-11-28 no ficheiro `docs/prompts/2026-11-28-testar-encaixes.md`); confirmar na mesa se P0980 é a mesma peça que P1113.
+
+## Sessão de 2026-11-29 (5): `docs/prompts/2026-11-29-f5-recorte-pose.md` (fechado)
+- **Feito [V]:** F5 parte 1 da GUI nova: «Corrigir recorte» (`src/web/novo/recorte.js`, entradas no painel do lugar, da peça solta e do grupo; a ponte para a GUI antiga saiu), miniaturas vivas (`piece_changed` → `S.pecaV`), «Ajustar posição» em «Mais opções» (`src/web/novo/posicao.js`, ±15°, folgas em números). Motor partilhado com a GUI antiga (`src/web/editor_core.js`, `src/web/pose_core.js`). Recorte com desfazer (`POST /api/pieces/{id}/contorno/repor`). Pormenor em `docs/decisoes.md` 2026-11-29e e no ficheiro da ronda.
+- **Fica para a F5 parte 2:** Diagnóstico (selos, áreas, atalhos, a fila inteira, ▲/▼).
+- **Para decidir (técnico):** ver a lista no fim do ficheiro da ronda.
 
 ## Sessão de 2026-11-29 (4): `docs/prompts/2026-11-29-f3-pecas-importar.md` (fechado)
 - **Feito [V]:** F3 da GUI nova: separador «Peças» (`src/pecas.py`, `GET /api/pecas`, `src/web/novo/pecas.js`) e «Importar scan» (`src/web/novo/importar.js`, `proximo_saco` em `GET /api/import_queue`), os dois na largura toda; painel da peça solta (também pela lupa: resolve o bug da P0980, confirmado numa cópia); «Descartar» com «Desfazer» (ação nova no log `piece_undiscarded`, ida e volta = replay de antes). Pormenor em `docs/decisoes.md` 2026-11-29d e no ficheiro da ronda (inventário linha a linha).
 - **Fica para a F5:** «Corrigir recorte» ainda abre a interface antiga; ▲/▼ da fila de importação, a fila inteira e a nota dos ficheiros (I7, I8) continuam na interface antiga.
-- **Para decidir (técnico):** versão das miniaturas de «Peças» fixa por sessão (um recorte corrigido só muda a miniatura depois de recarregar); «Mudar de saco» e importar montado/blocos só no CLI.
+- **Para decidir (técnico):** «Mudar de saco» e importar montado/blocos só no CLI. (A versão das miniaturas fixa por sessão ficou resolvida na F5 parte 1.)
 
 ## Sessão de 2026-11-29 (3): `docs/prompts/2026-11-29-grupos-rotacao-inicial.md` (fechado)
 - **Feito [V]:** «Pré-visualizar» de um grupo sem lugar provável põe-no deitado: `grupos.lying_rotation` (cordas médias horizontais/verticais na pose de rotação 0) escolhe 0 ou 90; se rodado não cabe, rotação 0; `rodado` continua `false` (`docs/decisoes.md` 2026-11-29c).
