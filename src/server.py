@@ -2531,9 +2531,29 @@ class Gui:
 							   "n": len(scans[sid]), "url": f"/api/sheets/{sid}.jpg"})
 			out.append({"lote": lote, "n": len(pcs), "por_estado": dict(cnt), "folhas": sheets,
 						"pecas": [{"id": p.id, "n_no_lote": p.n_no_lote, "estado": p.estado, "scan_id": p.scan_id,
-								   "celula": list(p.celula) if p.celula else None, "seccao_id": p.seccao_id}
+								   "celula": list(p.celula) if p.celula else None, "seccao_id": p.seccao_id,
+								   "same_as": p.same_as}
 								  for p in sorted(pcs, key=lambda q: (q.n_no_lote or 10 ** 6, q.id))]})
 		return out
+
+	def pecas_json(self) -> dict:
+		"""``GET /api/pecas`` (GUI nova, ecrã «Peças», F3): as peças por saco com o filtro de cada uma
+		(:func:`src.pecas.vista`): a fila do Montar (:meth:`montar_json`), os sacos (:meth:`lots_json`) e os grupos soltos
+		visíveis (:func:`src.mesa.is_loose`). Sem cache própria: o custo é o do ``/api/montar``."""
+		from src import mesa as ME
+		from src import pecas as PC
+		m = self.montar_json()
+		soltos = [gid for gid in self.pr.sections if ME.is_loose(self.pr, gid)]
+		return dict(PC.vista(self.lots_json(), m["itens"], soltos), versao=self.version(), a_preparar=m["a_preparar"])
+
+	def proximo_saco(self) -> int:
+		"""O nº de saco proposto em «Importar scan»: 1 + o maior saco do projeto e dos trabalhos em fila / a correr
+		(as duas GUIs usam este, F3)."""
+		used = [int(sc.get("lote") or 0) for sc in list(self.pr.model.scans.values())]
+		if self.iq is not None:
+			with self._qcond:
+				used += [int(j.get("lote") or 0) for j in self.iq.snapshot() if j["estado"] in ("em_fila", "a_correr")]
+		return 1 + max([0] + used)
 
 	def sections_json(self) -> list:
 		from src.state import section_cell
@@ -3209,6 +3229,8 @@ class Gui:
 				r = confirm(pr, unanchor=body["section"], **kw)
 			elif acao == "discard":
 				r = confirm(pr, pid, discard=True, reason=str(body.get("reason") or "gui"), **kw)
+			elif acao == "undiscard":
+				r = confirm(pr, pid, undiscard=True, **kw)                # «Desfazer» de «Descartar» (GUI nova, F3)
 			elif acao == "unplace" and body.get("desfaz"):
 				r = confirm(pr, pid, unplace=True, desfaz=True, **kw)     # «desfazer» de «Encaixa» (GUI nova)
 			elif acao == "unplace" and body.get("tirar"):
@@ -4160,14 +4182,14 @@ class Gui:
 	def queue_json(self) -> dict:
 		""" ``GET /api/import_queue``: ``{fila: snapshot (running, queued in order, the last finished), resumo}``."""
 		if self.iq is None:
-			return {"fila": [], "resumo": None, "ativa": False}
+			return {"fila": [], "resumo": None, "ativa": False, "proximo_saco": self.proximo_saco()}
 		with self._qcond:
 			snap = self.iq.snapshot()
 			summ = self.iq.summary()
 		done = [j for j in snap if j["estado"] in ("concluido", "falhado", "cancelado")]
 		keep = {j["id"] for j in done[:QUEUE_DONE_KEEP]}
 		snap = [j for j in snap if j["estado"] not in ("concluido", "falhado", "cancelado") or j["id"] in keep]
-		return {"fila": snap, "resumo": summ, "ativa": True, "job": self.job}
+		return {"fila": snap, "resumo": summ, "ativa": True, "job": self.job, "proximo_saco": self.proximo_saco()}
 
 	def _emit_queue(self) -> None:
 		self.emit("queue_changed", self.queue_json())
@@ -4547,6 +4569,7 @@ def create_app(gui: Gui):
 									 origem_txt=ORIGIN_TXT.get(e.get("origin"), e.get("origin")),
 									 grupo=fetch_group(gui.pr, e)) for e in gui.fetch_entries()
 								if e.get("piece") == pid],
+					 reports_abertos=gui._open_reports_by_piece().get(pid, []),
 					 img=f"/api/pieces/{pid}.png?pose=board", img_scan=f"/api/pieces/{pid}.png?pose=scan",
 					 folha=f"/api/sheets/{gui.pr.piece(pid).scan_id}.jpg?highlight={pid}")
 			return d
@@ -4688,6 +4711,13 @@ def create_app(gui: Gui):
 	def lots():
 		ready()
 		return JSON(gui.read(gui.lots_json))
+
+	@app.get("/api/pecas")
+	def pecas():
+		ready()
+		gui.after_detail()             # P-a: a detail region being composed goes first (as /api/montar)
+		with gui.foreground():
+			return JSON(gui.read(gui.pecas_json))
 
 	@app.get("/api/sections")
 	def sections():

@@ -18,6 +18,7 @@ function queueApply(d) {
   Q.jobs = d.fila || [];
   Q.resumo = d.resumo || null;
   Q.job = d.job || null;
+  Q.proximo = d.proximo_saco || null;          // F3: o nº de saco proposto vem do servidor (o mesmo nas duas GUIs)
   Q.loaded = true;
   queueRender();
   queueRenderSummary();

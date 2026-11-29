@@ -21,7 +21,10 @@ const S = {
   // F2e: toque duplo no tabuleiro (board.js), só com ponteiro touch
   toqueDuplo: true,
   // F1d: as peças «por confirmar» (posição conhecida) desenham-se no lugar por omissão; o menu esconde-as
-  showBorda: lsGet("novo-borda") === "1", showGuardadas: lsGet("novo-por-confirmar") !== "0", lots: null, importando: null,
+  showBorda: lsGet("novo-borda") === "1", showGuardadas: lsGet("novo-por-confirmar") !== "0", lots: null,
+  // F3 (pecas.js, importar.js): o separador «Peças», o painel da peça solta e «Importar scan»
+  pecas: null, pecasErro: null, pecasFiltro: ssGet("novo-pecas-filtro", "todas"), pecasSujo: true, solta: null,
+  imp: { files: [], lote: null, editado: false, dpi: "", fila: null, enviados: [], erro: null, a_enviar: false },
 };
 
 // ------------------------------------------------------------ ícones (Lucide, ISC; SVG locais em icons/, ver icons/LICENSE-lucide.txt)
@@ -110,6 +113,7 @@ async function loadMontar() {
   }
   drawProgress();
   renderMontar();
+  if (S.tab === "importar" && typeof drawImpFim === "function") drawImpFim();       // F3: «K podes ir já buscar» segue a fila
 }
 async function loadAll() { await loadBoard(); await loadMontar(); }   // os grupos soltos não atrasam a abertura: chegam em fundo (loadGruposFundo)
 /** Depois de «pronto»: os grupos soltos (e as suas imagens) só se pedem quando não atrasam o 1.º salto: no fim do 1.º
@@ -383,6 +387,7 @@ function renderMontar() {
   renderMontar1();
   if (prev && !$("#tab-montar .painel-anim")) lancarSaida(prev.el, prev.rect);      // saiu do painel: só a imagem desliza
   drawTrabalho();
+  if (typeof drawPcUltimo === "function") drawPcUltimo();                          // F3: a faixa «Desfazer» também em «Peças»
 }
 // ------------------------------------------------------------ F2e: transições (≈ 180 ms, ease-out; sem animação com prefers-reduced-motion)
 // A entrada é CSS (``@keyframes entra-lado``). A saída é só visual: o elemento já foi escondido ou trocado (o estado lógico
@@ -423,6 +428,7 @@ function renderMontar1() {
   const ult = undoStrip();
   if (ult) T.append(ult);
   if (S.modo === "painel" && S.painel) { renderPainel(T); drawTarget(false); return; }
+  if (S.modo === "solta" && S.solta && S.solta.onde === "montar") { T.append(soltaEl(S.solta)); drawTarget(false); return; }   // F3: vindo da lupa
   if (S.modo === "por_mao" && S.porMao) { renderPorMao(T); drawTarget(false); return; }
   if (!cur) {
     T.append(emptyScreen(m));
@@ -670,12 +676,13 @@ function lightboxPeca(src, cap) { lightbox(src, cap); $("#lb-img").classList.add
 function lightboxFolha(src, cap) { lightbox(src, cap); $("#lb-img").classList.remove("peca-img"); }
 
 /** ``deCartao`` (F2e): a peça do cartão de onde veio «Ver lugar»; o painel mostra essa sugestão ao lado da arte. */
-async function openPainel(l, c, deCartao = null) {
+async function openPainel(l, c, deCartao = null, dePecas = false) {
   if (S.tab !== "montar") showTab("montar");
   closeLupa();
+  if (S.solta && S.solta.onde === "montar") S.solta = null;
   if (S.vista !== "pecas") { S.vista = "pecas"; drawVistaSw(); drawGrupos(); }
   S.modo = "painel"; S.porMao = null;
-  S.painel = { cell: [l, c], d: null, erro: null, seq: (S.painel ? S.painel.seq : 0) + 1, report: null, deCartao };
+  S.painel = { cell: [l, c], d: null, erro: null, seq: (S.painel ? S.painel.seq : 0) + 1, report: null, deCartao, dePecas };
   renderMontar();
   await refreshPainel();
 }
@@ -720,8 +727,10 @@ function renderPainel(T) {
     if (kind === "peca" || kind === "por_confirmar") painelPeca(box, d, kind);
     else painelVazio(box, d, kind);
   }
-  box.append(h("div", { class: "links" }, h("button", { class: "linkish", type: "button", id: "p-voltar", onclick: voltarFila },
-    ico("arrow-left"), cartaoDoPainel(P) ? "Voltar ao cartão" : "Voltar à fila")));
+  // F3: aberto a partir de «Peças», volta lá (com o filtro e o scroll de antes)
+  box.append(h("div", { class: "links" }, h("button", { class: "linkish", type: "button", id: "p-voltar",
+    onclick: P.dePecas ? () => { voltarFila(); showTab("pecas"); } : voltarFila },
+    ico("arrow-left"), P.dePecas ? "Voltar às peças" : (cartaoDoPainel(P) ? "Voltar ao cartão" : "Voltar à fila"))));
 }
 /** Uma ação de um painel: «A gravar…», depois a faixa «Desfazer» com o pedido inverso; o painel recarrega o lugar. */
 async function actPainel(req, pend, undo) {
@@ -792,8 +801,10 @@ function painelPeca(box, d, kind) {
 }
 const REPORT_TIPOS = [["mal_lida", "O recorte está mal"], ["mal_colocada", "Está no lugar errado"], ["nao_encaixa", "Não encaixa"],
   ["outro", "Outra coisa"]];
-function reportBlock(box, d, pc) {
-  const P = S.painel;
+/** ``ctx`` (F3): o painel dono do formulário (``P``), como redesenhá-lo e recarregá-lo; por omissão o painel do lugar. */
+function reportBlock(box, d, pc, ctx = null) {
+  const C = ctx || { P: S.painel, render: renderMontar, refresh: refreshPainel, vista: "novo/painel" };
+  const P = C.P;
   for (const r of d.reports_abertos || []) {
     const t = (REPORT_TIPOS.find((x) => x[0] === r.tipo) || [null, "algo"])[1];
     box.append(h("p", { class: "small muted p-reportado" }, `Já reportaste: ${t.toLowerCase()}${r.texto ? ` («${r.texto}»)` : ""}.`));
@@ -802,7 +813,7 @@ function reportBlock(box, d, pc) {
     const tem = (d.reports_abertos || []).length > 0;
     box.append(h("div", { class: "btn-col" }, h("button", { class: "btn" + (tem ? " tem-report" : ""), type: "button", id: "p-errado",
       title: tem ? "Tem um report aberto" : null, "aria-label": tem ? "Algo está errado (tem um report aberto)" : null,
-      onclick: () => { P.report = { tipo: null }; renderMontar(); } }, ico("flag"), "Algo está errado")));
+      onclick: () => { P.report = { tipo: null }; C.render(); } }, ico("flag"), "Algo está errado")));
     return;
   }
   const rb = h("div", { class: "report-box", id: "p-report" }, h("strong", {}, "O que está errado?"));
@@ -814,11 +825,11 @@ function reportBlock(box, d, pc) {
     h("button", { class: "btn primary", type: "button", id: "p-report-enviar", onclick: async () => {
       if (!P.report.tipo) { toast("Escolhe o que está errado."); return; }
       try {
-        await post("/api/report", { piece: pc ? pc.id : null, cell: d.cell, tipo: P.report.tipo, texto: txt.value || "", vista: "novo/painel" });
-        P.report = null; toast("Obrigado. Fica registado."); await refreshPainel();
+        await post("/api/report", { piece: pc ? pc.id : null, cell: d.cell, tipo: P.report.tipo, texto: txt.value || "", vista: C.vista });
+        P.report = null; toast("Obrigado. Fica registado."); await C.refresh();
       } catch (e) { toast(e.message, true); }
     } }, "Enviar"),
-    h("button", { class: "btn", type: "button", onclick: () => { P.report = null; renderMontar(); } }, "Cancelar")));
+    h("button", { class: "btn", type: "button", onclick: () => { P.report = null; C.render(); } }, "Cancelar")));
   box.append(rb);
 }
 function painelVazio(box, d, kind) {
@@ -1109,58 +1120,17 @@ function showTab(t) {
   $("#vista-sw").hidden = t !== "montar";
   $$("#tabs button").forEach((b) => { const on = b.dataset.tab === t; b.classList.toggle("on", on); b.setAttribute("aria-selected", on ? "true" : "false"); });
   $$("#panel .tab").forEach((x) => x.classList.toggle("on", x.id === `tab-${t}`));
+  // F3: «Peças» e «Importar scan» ocupam a largura toda (o tabuleiro fica por baixo, escondido mas com o tamanho dele)
+  $("#app").classList.toggle("largo", t === "pecas" || t === "importar");
+  $("#board-wrap").toggleAttribute("inert", t === "pecas" || t === "importar");
+  if (t === "pecas" || t === "importar") closeLupa();             // o resultado da lupa é do tabuleiro, que fica escondido
   if (t === "importar") renderImportar();
   if (t === "testar") renderTestar();
   else if (S.achado && S.tabAnterior === "testar") setAchado(null);   // o lugar marcado pelo «Testar» sai com o separador
   S.tabAnterior = t;
-  if (t === "pecas") renderPecas();
+  if (t === "pecas") { renderPecas(); if (S.pecasSujo && S.pecas) loadPecas(); }
   drawTarget(false);
 }
-function renderPecas() {
-  const T = $("#tab-pecas"); T.replaceChildren(
-    h("div", { class: "empty" }, h("strong", {}, "Peças chega na próxima fase."),
-      h("p", {}, "Por agora, os sacos e as peças estão na interface completa."),
-      h("a", { class: "btn", href: "/" }, ico("layout-dashboard"), "Abrir a interface completa")));
-}
-async function renderImportar() {
-  const T = $("#tab-importar");
-  if (T.dataset.built) { importStatus(); return; }
-  T.dataset.built = "1";
-  let next = 1;
-  try { const lots = await api("/api/lots"); next = 1 + Math.max(0, ...lots.map((x) => Number(x.lote) || 0)); } catch (e) { /* fica 1 */ }
-  const form = h("form", { class: "form", id: "import-form" },
-    h("ol", { class: "steps" },
-      h("li", {}, h("label", {}, "Escolhe o scan do saco (imagem ou PDF; várias folhas podem ir juntas)",
-        h("input", { type: "file", name: "files", accept: ".pdf,application/pdf,image/*", multiple: true, required: true }))),
-      h("li", {}, h("label", {}, "Número do saco", h("input", { type: "number", name: "lote", min: 1, step: 1, value: next, required: true }))),
-      h("li", {}, h("button", { class: "btn primary big", type: "submit", id: "import-btn" }, ico("scan-line"), "Importar"))));
-  form.addEventListener("submit", async (ev) => {
-    ev.preventDefault();
-    const fd = new FormData(form);
-    $("#import-btn").disabled = true;
-    try {
-      const r = await api("/api/ingest", { method: "POST", body: fd });
-      S.importando = { lote: Number(fd.get("lote")), msg: null };
-      toast(`Saco ${fd.get("lote")} na fila (${r.folhas} folha${r.folhas === 1 ? "" : "s"}).`);
-      form.reset();
-      importStatus();
-    } catch (e) { toast(e.message, true); } finally { $("#import-btn").disabled = false; }
-  });
-  T.append(h("h2", {}, "Importar scan"), form,
-    h("p", { class: "chip-line", id: "import-chip", hidden: true }),
-    h("ul", { class: "rules" },
-      h("li", {}, h("span", { class: "rule-ico verde", "aria-hidden": "true" }), "Peças sobre papel verde"),
-      h("li", {}, h("span", { class: "rule-ico afastadas", "aria-hidden": "true" }), "Peças afastadas umas das outras"),
-      h("li", {}, h("span", { class: "rule-ico dpi", "aria-hidden": "true" }), "Scanner a 300 dpi")));
-  importStatus();
-}
-function importStatus() {
-  const c = $("#import-chip");
-  if (!c) return;
-  if (S.importando) { c.hidden = false; c.textContent = S.importando.msg || `a importar saco ${S.importando.lote}…`; }
-  else c.hidden = true;
-}
-
 // ------------------------------------------------------------ procurar peça ou lugar (lupa, F2c)
 // Um grupo «Procurar» com dois botões, «Peça» e «Lugar»; cada um abre UMA caixa de texto que desliza (≤ 200 ms, sem animação com
 // prefers-reduced-motion); abrir um fecha o outro e nenhum tapa os botões. O último modo usado fica guardado neste
@@ -1236,12 +1206,14 @@ function initSearch() {
 }
 async function onSearch(modo) {
   let erro = null;
+  // F3: a lupa leva ao tabuleiro («Peças» e «Importar scan» escondem-no); só quando o texto é válido
+  const largo = () => { if (S.tab === "pecas" || S.tab === "importar") showTab("montar"); };
   if (modo === "pos") {
     const r = parsePosicao($("#lupa-q-pos").value);
-    erro = r.erro || await findPlace(r.l, r.c);
+    erro = r.erro || (largo(), await findPlace(r.l, r.c));
   } else {
     const r = parsePeca($("#lupa-q-peca").value);
-    erro = r.erro || (r.pid ? await findPiece(r.pid) : await findBagNumber(r.lote, r.n));
+    erro = r.erro || (largo(), r.pid ? await findPiece(r.pid) : await findBagNumber(r.lote, r.n));
   }
   if (erro) { lupaMsg(modo, erro); const q = $(`#lupa-q-${modo}`); q.focus(); q.select(); return; }
   $(`#lupa-q-${modo}`).value = "";
@@ -1304,6 +1276,8 @@ async function findPiece(pid) {
   if (!pc.celula && withCell.length) { alvo = withCell[0].cell; saltoLupa(withCell[0].cell[0], withCell[0].cell[1]); }
   const inQ = queue().find((it) => it.piece === pid);
   if (inQ) porAcao(() => { S.pick = pid; S.modo = "cartao"; showTab("montar"); renderMontar(); });
+  // F3 (backlog P0980): uma peça solta sem cartão abre o painel da peça solta (imagem, folha, saco · nº) ao lado do tabuleiro
+  else if (["solta", "emparelhada", "descartada"].includes(pc.estado)) abrirSolta(pid, "montar");
   showLupa(nome, linhas, props, "peca");
   setAchado(alvo);
   return null;
@@ -1361,24 +1335,24 @@ function scheduleReload(board) {
 function connectEvents() {
   const es = new EventSource("/api/events");
   // F2b: ligação perdida → faixa; ao voltar (o servidor pode ter reiniciado) recarrega o tabuleiro e as sugestões
-  if (typeof watchConnection === "function") watchConnection(es, () => { S.lots = null; S.holesProgress = null; if (document.body.dataset.ready === "1") { loadAll().catch(() => {}); loadGrupos().catch(() => {}); } });
-  es.addEventListener("board_changed", (e) => { const d = JSON.parse(e.data); if (d.versao !== S.ver) boardChanged(d.versao); });
+  if (typeof watchConnection === "function") watchConnection(es, () => { S.lots = null; S.holesProgress = null; if (document.body.dataset.ready === "1") { loadAll().catch(() => {}); loadGrupos().catch(() => {}); pecasMudou(); if (S.tab === "importar") loadFila(); } });
+  es.addEventListener("board_changed", (e) => { const d = JSON.parse(e.data); pecasMudou(); if (d.versao !== S.ver) boardChanged(d.versao); });
   // o «fetch_changed» de uma escrita chega logo a seguir ao «board_changed»: a recarga dessa escrita já o cobre
-  es.addEventListener("fetch_changed", () => { if (!(reloadV === S.ver && performance.now() - reloadT < 400)) scheduleReload(false); });
-  es.addEventListener("grupos_changed", () => { loadGrupos(); });
+  es.addEventListener("fetch_changed", () => { pecasMudou(); if (!(reloadV === S.ver && performance.now() - reloadT < 400)) scheduleReload(false); });
+  es.addEventListener("grupos_changed", () => { loadGrupos(); pecasMudou(); });
+  es.addEventListener("queue_changed", (e) => { filaMudou(JSON.parse(e.data)); });
   es.addEventListener("testes_changed", () => { if (S.tab === "testar" && !S.busy) loadTestes(); });
   // 2026-11-25 (A2): um report novo, fechado ou reaberto muda a flag vermelha da peça e do grupo
   es.addEventListener("suspeitas_changed", () => { loadGrupos(); if (S.modo === "painel" && !S.busy && !(S.painel && S.painel.report)) refreshPainel().catch(() => {}); });
-  es.addEventListener("holes_changed", () => { S.holesProgress = null; scheduleReload(false); });
+  es.addEventListener("holes_changed", () => { S.holesProgress = null; scheduleReload(false); pecasMudou(); });
   es.addEventListener("holes_progress", (e) => {
     S.holesProgress = JSON.parse(e.data);
     drawTrabalho();
   });
   es.addEventListener("ingest_progress", (e) => {
     const d = JSON.parse(e.data);
-    if (d.fim) { S.importando = null; toast(d.etapa === "erro" ? "A importação falhou (ver Diagnóstico)." : "Importação acabada.", d.etapa === "erro"); }
-    else if (S.importando) S.importando.msg = `a importar saco ${S.importando.lote}…`;
-    importStatus();
+    if (d.fim && S.tab !== "importar") toast(d.etapa === "erro" ? "A importação falhou (ver «Importar scan»)." : "Importação acabada (ver «Importar scan»).", d.etapa === "erro");
+    impProgresso(d);
   });
   es.addEventListener("prepare_progress", (e) => { const d = JSON.parse(e.data); if (d.texto) { S.prep = d; if (S.preparando) renderPrep(); } });
   es.addEventListener("ready", () => { S.preparando = false; if (document.body.dataset.ready !== "1") boot2(); });
@@ -1424,6 +1398,7 @@ function onKey(e) {
     if (!$("#lightbox").hidden) { $("#lightbox").hidden = true; return; }
     if ($("#definicoes")) { $("#definicoes").remove(); return; }
     if (S.modo === "por_mao") { cancelPorMao(); return; }            // F2: volta ao painel do lugar
+    if (S.solta && (S.tab === "pecas" || S.modo === "solta")) { fecharSolta(); return; }   // F3: o painel da peça solta
     if (S.fixarConf) { cancelarFixar(); return; }                      // F4 B4: a confirmação de «Fixar aqui»
     if (S.mover) { cancelarMover(); return; }                          // F4 B4: «Mover» repõe a posição e fica no grupo
     if (S.vista === "grupos" && S.grupoSel) { voltarLista(); return; }   // F4 B4: do grupo escolhido para a lista

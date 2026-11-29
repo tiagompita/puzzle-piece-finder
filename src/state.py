@@ -154,7 +154,7 @@ ACTIONS = (
 	"report", "report_closed", "report_edited", "report_reopened", "report_deleted", "report_restored",
 	"piece_resegmented", "suspect_dismissed", "suspect_restored", "pose_set", "pose_cleared", "holes_alta_resumed",
 	"rejection_undone", "pair_unrejected", "rejection_noted", "position_cleared", "pair_unconfirmed",
-	"same_as_cleared",
+	"same_as_cleared", "piece_undiscarded",
 )
 REJECTION_MOTIVES = ("forma", "imagem", "nao_sei")   # rejection_noted: «Porquê?» after «Não encaixa» (ESPEC §4.2)
 RESEGMENT_FIELDS = ("bbox", "cls", "n_flat", "chords_mm", "area_mm2", "shape_ok", "flags", "mean_lab")  # piece_resegmented
@@ -583,6 +583,13 @@ def apply(m: Model, ev: dict) -> None:
 		p.pose_manual = None
 		for key in [k for k in m.falsos_alarmes if k[0] == p.id]:
 			del m.falsos_alarmes[key]
+	elif a == "piece_undiscarded":
+		# the «Desfazer» of «Descartar» (F3, 2026-11-29): the state, cell and false alarms the discard took away
+		p = _piece(m, ev["piece"])
+		p.estado = ev["to"]
+		p.celula = _cell(ev["cell"]) if ev.get("cell") else None
+		for fa in ev.get("falsos_alarmes") or []:
+			m.falsos_alarmes[(p.id, fa["grau"])] = {k: fa.get(k) for k in ("assinatura", "cell", "nota", "t")}
 	elif a == "suspect_dismissed":
 		_piece(m, ev["piece"])
 		m.falsos_alarmes[(ev["piece"], ev["grau"])] = {"assinatura": ev["assinatura"], "cell": _cell_list(ev.get("cell")),
@@ -1549,6 +1556,37 @@ class Project:
 		if p.estado == "em_seccao":
 			raise StateError(f"{piece_id} está numa secção")
 		return self._emit("piece_discarded", piece=piece_id, reason=reason)
+
+	def undiscard(self, piece_id: str, *, desfaz: bool = True) -> dict:
+		"""Undo :meth:`discard` (event ``piece_undiscarded``, F3 2026-11-29): the piece gets back the state it had right
+		before its last ``piece_discarded`` (``solta`` / ``emparelhada`` / ``posicao_conhecida`` with its cell) and the
+		false alarms the discard dropped, so ``replay`` gives the model of before the discard. What changed since is
+		respected: ``emparelhada`` without an active pair now is ``solta``; a kept-aside cell taken by a placed piece (or
+		by another kept-aside piece) is not given back (``solta`` / ``emparelhada``). Same log-compatibility note as
+		:meth:`set_pose` (a new action: an old checkout no longer reads a log that has it)."""
+		p = self.piece(piece_id)
+		if p.estado != "descartada":
+			raise StateError(f"{piece_id} está '{p.estado}': não está descartada")
+		evs = self.events()
+		idx = max((i for i, ev in enumerate(evs) if ev.get("action") == "piece_discarded" and ev.get("piece") == piece_id),
+				  default=None)
+		if idx is None:
+			raise StateError(f"{piece_id}: não há descarte no log")
+		before = _replay_model(evs[:idx], self.profile)
+		q = before.pieces[piece_id]
+		to, cell = q.estado, q.celula
+		if to == "posicao_conhecida" and cell is not None:
+			taken = self.board[cell]["estado"] == "colocada" or any(
+				o.id != piece_id and o.estado == "posicao_conhecida" and o.celula == cell for o in self.pieces.values())
+			if taken:
+				to, cell = "solta", None
+		if to in ("emparelhada", "solta"):
+			to = "emparelhada" if _active_pair(self.model, piece_id) else "solta"
+			cell = None
+		fas = [dict(v, grau=k[1]) for k, v in sorted(before.falsos_alarmes.items()) if k[0] == piece_id]
+		extra = {"desfaz": True} if desfaz else {}
+		return self._emit("piece_undiscarded", piece=piece_id, to=to, cell=cell, falsos_alarmes=fas,
+						  discard_t=evs[idx].get("t"), **extra)
 
 	def mark_same_as(self, piece_id: str, other_id: str, *, motivo: str = "") -> dict:
 		"""``piece_id`` is a re-scan of ``other_id`` (it leaves the loose pool; a section piece is not placed by its

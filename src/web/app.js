@@ -1047,7 +1047,8 @@ function showSugPicker(items, l, c, cx, cy) {
 
 // ------------------------------------------------------------ importar (fila: queue.js, docs/gui-design.md §24)
 function nextFreeLote() {
-  const used = [...((S.lots || []).map((l) => l.lote || 0)), ...fetchPieces().map((e) => e.lote || 0),
+  const used = [(typeof Q !== "undefined" && Q.proximo ? Q.proximo - 1 : 0),    // F3: o do servidor (Gui.proximo_saco)
+    ...((S.lots || []).map((l) => l.lote || 0)), ...fetchPieces().map((e) => e.lote || 0),
     ...((typeof Q !== "undefined" ? Q.jobs : []).filter((j) => j.estado === "em_fila" || j.estado === "a_correr").map((j) => j.lote || 0))];
   return Math.max(0, ...used) + 1;
 }

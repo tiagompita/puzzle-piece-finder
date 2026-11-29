@@ -155,7 +155,7 @@ def confirm(pr, piece_id: Optional[str] = None, *, cell=None, origin: Optional[s
 			pose_repor: bool = False, nota: str = "", hole=None, hole_reject=None, gemea: bool = False,
 			desfaz: bool = False, undo_reject=None, clear_position: bool = False, theta_force: bool = False,
 			reposicao: bool = False, anchor_meta: Optional[dict] = None, same_as: Optional[str] = None,
-			same_as_undo: bool = False, hole_origin: str = "buraco") -> dict:
+			same_as_undo: bool = False, hole_origin: str = "buraco", undiscard: bool = False) -> dict:
 	"""Apply one confirmation; returns ``{messages, affected_cells, affected_pieces, entries, invariants}``
 	or ``{'error': str}`` (nothing applied in that case, except steps already logged before the error).
 
@@ -187,6 +187,9 @@ def confirm(pr, piece_id: Optional[str] = None, *, cell=None, origin: Optional[s
 	``same_as`` = the id of the other piece: ``piece_id`` is a second scan of it (:meth:`src.state.Project.mark_same_as`,
 	``reason`` stored as ``motivo``); ``same_as_undo``: undo it (``same_as_cleared``). Both re-query the pieces and the
 	cells around the other piece's cell (when it has one).
+
+	``undiscard``: undo :meth:`src.state.Project.discard` (``piece_undiscarded`` with ``desfaz``, F3 2026-11-29): the
+	piece goes back to the state it had before the discard and is re-queried.
 
 	``pose`` = ``(theta_deg, dx_mm, dy_mm)``: manual board pose of a placed piece (``nota`` stored with it);
 	``pose_repor``: drop it (see the module docstring).
@@ -400,6 +403,12 @@ def confirm(pr, piece_id: Optional[str] = None, *, cell=None, origin: Optional[s
 			pr.discard(piece_id, reason)
 			msgs.append(f"{piece_id} descartada")
 			pieces.add(piece_id)
+		elif undiscard:
+			ev = pr.undiscard(piece_id)
+			msgs.append(f"{piece_id}: descarte desfeito (volta a '{ev['to']}')")
+			pieces.add(piece_id)
+			if ev.get("cell"):
+				cells |= _around(pr, tuple(ev["cell"]))
 		else:
 			return {"error": "nada a fazer (indica --cell, --unplace, --reject, --position-known, --anchor, --unanchor, --discard, --buraco ou --buraco-rejeitar)"}
 	except ValueError as e:
@@ -476,6 +485,7 @@ def main(argv=None) -> int:
 	g.add_argument("--anchor", nargs=3, metavar=("G", "L", "C"))
 	g.add_argument("--unanchor", metavar="G")
 	g.add_argument("--discard", action="store_true")
+	g.add_argument("--desfazer-descarte", action="store_true", help="desfaz o --discard (a peça volta ao estado de antes)")
 	g.add_argument("--relot", nargs="+", metavar="S", help="scans (folhas) a mudar de lote; exige --lote")
 	g.add_argument("--cheia", nargs="+", metavar="L,C", help="células que o utilizador diz estarem montadas")
 	g.add_argument("--vazia", nargs="+", metavar="L,C", help="células que o utilizador diz estarem vazias")
@@ -524,7 +534,7 @@ def main(argv=None) -> int:
 			return 1
 		print("fetch.md/fetch.json ainda têm os números antigos: corre `python -m src.query` para os atualizar")
 		return 0
-	needs_piece = (args.cell or args.unplace or args.reject or args.position_known or args.discard or args.pose
+	needs_piece = (args.cell or args.unplace or args.reject or args.position_known or args.discard or args.desfazer_descarte or args.pose
 				   or args.pose_repor or args.mesma or args.mesma_desfazer)
 	if needs_piece and not args.piece_id:
 		print("erro: falta o id da peça")
@@ -556,7 +566,7 @@ def main(argv=None) -> int:
 					unanchor=args.unanchor, discard=args.discard, reason=args.reason, cell_full=full, cell_empty=empty,
 					requery=not args.no_requery, use_image=not args.no_image, unplace=args.unplace, theta_deg=args.theta,
 					pose=args.pose, pose_repor=args.pose_repor, nota=args.nota, same_as=args.mesma,
-					same_as_undo=args.mesma_desfazer)
+					same_as_undo=args.mesma_desfazer, undiscard=args.desfazer_descarte)
 	except ImportError as e:
 		print(f"aplicado, mas a nova consulta falhou: {e}")
 		return 1

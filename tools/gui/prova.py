@@ -37,7 +37,7 @@ __all__ = ["VPS", "ECRAS", "em_branco", "scroll_horizontal", "falhas_de", "indic
 
 VPS = {"1366": (1366, 768), "390": (390, 844)}
 ECRAS = ("montar", "tabuleiro", "detalhe", "peca", "lugar", "lupa", "grupos", "grupo", "grupo_mostrado", "menu", "definicoes",
-		 "testar", "reports")
+		 "testar", "pecas", "pecas_solta", "importar", "reports")
 _PRONTO_S = 900
 
 
@@ -214,6 +214,25 @@ def _passos(cel: dict) -> list:
 		pg.wait_for_selector("#tab-testar.on [data-estado], #tab-testar.on #t-lugar", timeout=30_000)
 		pg.wait_for_timeout(2500)
 
+	def pecas(pg):
+		# F3 (2026-11-29): o separador «Peças» (blocos por saco, filtros, miniaturas da área visível)
+		pg.evaluate("showTab('pecas')")
+		pg.wait_for_selector("#tab-pecas[data-ready='1'] .pc-tile", timeout=60_000)
+		pg.wait_for_timeout(2500)
+
+	def pecas_solta(pg):
+		# o painel da peça solta aberto a partir de «Peças» (a primeira peça à espera)
+		pecas(pg)
+		pg.evaluate("(() => { const t = document.querySelector(\".pc-tile[data-filtro='espera']:not(.por-confirmar)\") "
+					"|| document.querySelector('.pc-tile'); if (t) t.click(); })()")
+		pg.wait_for_selector("#painel-solta, #painel", timeout=60_000)
+		pg.wait_for_timeout(2000)
+
+	def importar(pg):
+		pg.evaluate("showTab('importar')")
+		pg.wait_for_selector("#imp-fila li", timeout=30_000)
+		pg.wait_for_timeout(1000)
+
 	def reports(pg):
 		pg.evaluate("showTab('reports')")
 		pg.wait_for_timeout(3000)
@@ -221,6 +240,7 @@ def _passos(cel: dict) -> list:
 	return [("montar", "/novo/", montar), ("tabuleiro", "/novo/", tabuleiro), ("detalhe", "/novo/", detalhe),
 			("peca", "/novo/", peca), ("lugar", "/novo/", lugar), ("lupa", "/novo/", lupa), ("grupos", "/novo/", grupos),
 			("grupo", "/novo/", grupo), ("grupo_mostrado", "/novo/", grupo_mostrado), ("menu", "/novo/", menu), ("definicoes", "/novo/", definicoes), ("testar", "/novo/", testar),
+			("pecas", "/novo/", pecas), ("pecas_solta", "/novo/", pecas_solta), ("importar", "/novo/", importar),
 			("reports", "/", reports)]
 
 
