@@ -717,3 +717,41 @@ def test_desfazer_fixar_com_rodar_volta_a_dar_tiago(env):
 	d2 = cl.post(f"/api/grupos/{g1}/fixar", json={}).json()
 	assert d2["rot_fonte"] == "tiago" and d2["confianca"] == "confirmado"
 	_ok_on_disk(gui.path)
+
+
+def test_group_png_rule_in_url_and_cache_key(env, monkeypatch):
+	"""2026-11-29b: the image of a group follows the board's corner poses and loop; its rule (``grupos.PNG_REGRA``)
+	is in the image URL (the browser keeps a PNG of the old rule an hour) and in the server's LRU key (a new rule never
+	serves an old PNG); the PNG still changes after a contour correction (``piece_asset_sig`` in the key)."""
+	from src import grupos as GR
+	gui, cl, ids = env
+	url = _grupo(cl, ids["G2"])["imagem"]["url"]
+	assert url == f"/api/grupos/{ids['G2']}.png?rot=0&r={GR.PNG_REGRA}"
+	r = cl.get(url)
+	assert r.status_code == 200
+	n = len(gui._grupo_pngs)
+	assert cl.get(url).content == r.content and len(gui._grupo_pngs) == n      # cached
+	monkeypatch.setattr(GR, "PNG_REGRA", GR.PNG_REGRA + "-outra")
+	assert cl.get(url).status_code == 200
+	assert len(gui._grupo_pngs) == n + 1                                         # another rule = another key
+	assert _grupo(cl, ids["G2"])["imagem"]["url"].endswith("-outra")
+
+
+def test_group_png_seam_has_no_transparent_stripe(env):
+	"""The served image of the 2-piece group G2 has no transparent stripe across the seam between its two cells
+	(the board's bleed pass under the pieces, 2026-11-29b)."""
+	gui, cl, ids = env
+	info = _grupo(cl, ids["G2"])["imagem"]
+	im = cv2.imdecode(np.frombuffer(cl.get(info["url"]).content, np.uint8), cv2.IMREAD_UNCHANGED)
+	ppc, m = info["ppc"], info["margem"]
+	prof = gui.pr.profile
+	ppm = ppc / prof.cell_mm["w"]
+	xs, half = int(round((m + 1) * ppc)), int(round(3.0 * ppm))
+	h = prof.cell_mm["h"] * ppm
+	worst = 0
+	for y in range(int(round((m + 0.08) * h)), int(round((m + 0.92) * h))):
+		run = 0
+		for v in im[y, xs - half:xs + half, 3] < 128:
+			run = run + 1 if v else 0
+			worst = max(worst, run)
+	assert worst / ppm < 0.1

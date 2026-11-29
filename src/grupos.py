@@ -23,8 +23,9 @@ holds what the server needs around it (``docs/gui/redesenho/F4_PLANO.md`` §1 «
   are this module's; never :func:`src.consistency.evaluate` over the board; an invalid position is refused before;
 * :func:`verdict`, :func:`confidence` (decisions 1 and 2 of Tiago, C1): the global word of the neighbours and the
   ``confianca`` of the anchor;
-* :func:`group_rgba`: the image of the assembled group in its local frame (fixed scale per cell; poses of
-  :func:`src.render.initial_theta` with a hypothetical anchor at (0, 0); crops of :func:`src.render.piece_ready`).
+* :func:`group_rgba`: the image of the assembled group in its local frame (fixed scale per cell; the board's corner
+  poses in the group's own cells, :func:`group_placements`; crops of :func:`src.render.piece_ready`; the board's piece
+  loop, so the seams look as on the board).
 """
 
 from __future__ import annotations
@@ -41,7 +42,7 @@ from src.state import section_cell
 __all__ = [
 	"footprint", "effective_position", "valid", "initial_position", "likely_place", "rotate", "sobreposto",
 	"count_loose", "place_calibrated", "auto_positions", "AUTO_ORIGEM", "margin_min", "rotation_check", "verdict", "confidence", "VIZINHAS", "NAO_CABE_RODADO",
-	"AVISO_DISCORDAM", "aviso_discordam", "MARGIN_ROUND", "group_theta", "group_frame", "group_rgba", "PNG_MARGIN_CELLS",
+	"AVISO_DISCORDAM", "aviso_discordam", "MARGIN_ROUND", "group_theta", "group_frame", "group_placements", "group_rgba", "PNG_MARGIN_CELLS", "PNG_REGRA",
 ]
 
 footprint = mesa.footprint
@@ -52,6 +53,8 @@ NAO_CABE_RODADO = "Não cabe aqui rodado: move primeiro."
 AVISO_DISCORDAM = "As peças ao lado dizem outra rotação."
 MARGIN_ROUND = 0.002            # likely_place: a stored candidate set the stored margin if its score ratio is this close
 								# (the stored margins and scores are rounded to 3 decimals)
+PNG_REGRA = "cantos-1"          # rule of the group image (cache keys and the image URL): poses of the board's corner rule
+								# and its piece loop (2026-11-29b); before, the body centre on the cell centre (no tag)
 PNG_MARGIN_CELLS = 0.5          # transparent margin of the group image around its cells (the tabs stick out ≈ 0.3)
 
 
@@ -464,34 +467,65 @@ def group_frame(profile, section, rot: int, ppc: float) -> dict:
 			"H": int(round((r1 - r0 + 1 + 2 * m) * h_mm * ppm))}
 
 
+def group_placements(project, gid: str, rot: int, cache: Optional[dict] = None) -> dict:
+	"""``{pid: placement entry}`` of the group ``gid`` at ``rot`` in the frame of :func:`group_frame`: the cell of each
+	piece is its local cell at ``rot`` counted from the top-left cell of the box = (1, 1) (board mm of that frame = the
+	group image's mm minus the margin), and its pose is the board's (2026-11-29b): :func:`src.render.register_at`
+	(corners / F lines, rule «cantos») from :func:`group_theta`, i.e. the pose the board would give the piece if the
+	group were anchored there at ``rot``. A piece with a manual pose (only an anchored group: a manual pose belongs to
+	the piece's current cell) keeps it, turned by ``rot`` minus the anchor's rotation. Pieces without a shape are
+	left out."""
+	from src import render
+	s = project.sections[gid]
+	a = {"l0": 0, "c0": 0, "rot": int(rot) % 360, "mirror": False}
+	cells = {pid: section_cell(a, rc) for pid, rc in s.cells_local.items()}
+	r0, q0, _, _ = _box(cells.values())
+	cache = cache if cache is not None else {}
+	out = {}
+	for pid, (dr, dc) in cells.items():
+		cell = (dr - r0 + 1, dc - q0 + 1)
+		pm = render.manual_pose(project, pid)
+		if pm is not None:
+			d = float(rot) - float(s.anchor.get("rot") or 0)
+			R = render._R(d)
+			dd = R @ np.array([float(pm["dx_mm"]), float(pm["dy_mm"])])
+			out[pid] = {"cell": list(cell), "theta_deg": float(pm["theta_deg"]) + d, "dx_mm": float(dd[0]),
+						"dy_mm": float(dd[1]), "pivot_mm": [float(v) for v in pm["pivot_mm"]], "method": "manual",
+						"manual": True}
+			continue
+		if project.shape(pid) is None:
+			continue
+		e = render.register_at(project, pid, cell, group_theta(project, pid, rot, cache))
+		if "error" not in e:
+			out[pid] = e
+	return out
+
+
 def group_rgba(project, gid: str, rot: int, ppc: float, ready=None) -> np.ndarray:
 	"""The assembled group as straight RGBA uint8 (RGB order) in its local frame (:func:`group_frame`), transparent
-	around the pieces: each piece's crop (``ready(pid)`` = :func:`src.render.piece_ready`, e.g. the server's cache) at
-	:func:`group_theta` about its body centre on its local cell centre, drawn in cell order with «over»."""
+	around the pieces, drawn as the board draws (2026-11-29b): the poses of :func:`group_placements` (the board's
+	corner rule in the group's own cells), the crops ``ready(pid)`` (:func:`src.render.piece_ready`, e.g. the server's
+	cache: the cleaned crop, the shadow rim dropped, the bleed) and the piece loop of :func:`src.render.compose_board`
+	(bleed pass, then the pieces with depth priority, in cell order) over a transparent base."""
 	from src import render
-	from src.locate import body_center_mm
 	s = project.sections[gid]
 	prof = project.profile
 	fr = group_frame(prof, s, rot, ppc)
 	ppm, W, H, m = fr["ppm"], fr["W"], fr["H"], fr["margem"]
-	r0, q0 = fr["origem_local"]
 	w_mm, h_mm = float(prof.cell_mm["w"]), float(prof.cell_mm["h"])
-	acc = np.zeros((H, W, 4), np.float32)              # premultiplied RGB + alpha
-	cache = {}
-	for pid, (dr, dc) in sorted(fr["celulas"].items(), key=lambda kv: (kv[1], kv[0])):
+	pls = group_placements(project, gid, rot)
+	jobs = []
+	for pid in sorted(pls, key=lambda q: (tuple(pls[q]["cell"]), q)):
 		rd = ready(pid) if ready is not None else render.piece_ready(project, pid)
-		sh = project.shape(pid)
-		if rd is None or sh is None:
-			continue
-		rgba, _, _, mmpp, origin = rd
-		centre = np.array([(dc - q0 + m + 0.5) * w_mm, (dr - r0 + m + 0.5) * h_mm])
-		A = render._crop_to_out(group_theta(project, pid, rot, cache), body_center_mm(sh), centre, (0.0, 0.0),
-								origin, mmpp, (ppm, ppm), (0.0, 0.0))
-		al = rgba[..., 3].astype(np.float32) / 255.0
-		w = render._warp(np.dstack([rgba[..., :3].astype(np.float32) * al[..., None], al]), A, (W, H))
-		acc = w + acc * (1.0 - w[..., 3:4])
-	a = acc[..., 3:4]
-	rgb = acc[..., :3] / np.maximum(a, 1e-6)
+		if rd is not None:
+			jobs.append((pid, pls[pid], rd))
+	passes = ("bleed", "pieces") if jobs and all(rd[1] is not None for _, _, rd in jobs) else ("pieces",)
+	acc = np.zeros((H, W, 3), np.float32)              # BGR, premultiplied (from black)
+	alpha = np.zeros((H, W), np.float32)
+	zbuf = np.full((H, W), -np.inf, np.float32)
+	render._draw_jobs(acc, zbuf, jobs, prof, ppm, -m * w_mm * ppm, -m * h_mm * ppm, W, H, passes, True, alpha=alpha)
+	a = alpha[..., None]
+	rgb = acc[..., ::-1] / np.maximum(a, 1e-6)
 	out = np.dstack([np.clip(rgb + 0.5, 0, 255), np.clip(a * 255 + 0.5, 0, 255)]).astype(np.uint8)
 	out[..., :3][out[..., 3] == 0] = 0
 	return out

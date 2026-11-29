@@ -2625,7 +2625,7 @@ class Gui:
 							   if sob else None),
 				"rodado": bool(pos.get("rodado")) if pos is not None else False,
 				"lugar_provavel": lp,
-				"imagem": {"url": f"/api/grupos/{gid}.png?rot={rot}", "ppc": GRUPO_PPC, "margem": fr["margem"],
+				"imagem": {"url": f"/api/grupos/{gid}.png?rot={rot}&r={GR.PNG_REGRA}", "ppc": GRUPO_PPC, "margem": fr["margem"],
 						   "rot": rot, "origem_local": list(fr["origem_local"]), "celulas_n": list(fr["celulas_n"])}}
 
 	def grupos_json(self) -> dict:
@@ -2852,9 +2852,16 @@ class Gui:
 			raise ValueError("rot tem de ser múltiplo de 90")
 		rot = int(rot) % 360
 		ppc = float(min(max(float(ppc or GRUPO_PPC), 16.0), 240.0))
+		# the rule of the image (GR.PNG_REGRA: corner poses, 2026-11-29b), the cell and the silhouette offset the poses
+		# use, and a manual pose (only in an anchored group) are in the key too
+		pm = {pid: render.manual_pose(pr, pid) for pid in s.cells_local}
 		sig = (tuple(sorted((pid, tuple(rc)) for pid, rc in s.cells_local.items())),
-			   tuple((pid, render.piece_asset_sig(pr, pid), tuple(pr.piece(pid).chords_mm or ()))
-					 for pid in sorted(s.cells_local)), render.display_params())
+			   tuple((pid, render.piece_asset_sig(pr, pid), tuple(pr.piece(pid).chords_mm or ()),
+					  None if pm[pid] is None else (float(pm[pid]["theta_deg"]), float(pm[pid]["dx_mm"]),
+													 float(pm[pid]["dy_mm"])))
+					 for pid in sorted(s.cells_local)), render.display_params(), GR.PNG_REGRA,
+			   (float(pr.profile.cell_mm["w"]), float(pr.profile.cell_mm["h"]), render._grow(pr.profile)),
+			   s.anchor.get("rot") if pr.sections[gid].anchor.get("anchored") else None)
 		key = (gid, rot, ppc, sig)
 		c = self._grupo_pngs.get(key)
 		if c is not None:

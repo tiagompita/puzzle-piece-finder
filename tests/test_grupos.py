@@ -224,3 +224,115 @@ def test_nothing_is_written_by_the_pure_functions(cgroups):
 	with open(pr.log_path, "rb") as f:
 		assert f.read() == log0
 	assert not os.path.exists(mesa.mesa_path(pr))
+
+
+# ---------------------------------------------------------------- image of the group (2026-11-29b: the board's poses and loop)
+def _img_project(tmp_path, scale=1.0, psis=(12.0, -31.0)):
+	"""A loose group of two synthetic pieces side by side (Y ``BTTT`` at local (0,0), Z ``TTTB`` at (0,1): Y's E tab in
+	Z's W blank), scanned at different angles ``psis`` and with different side deltas (misaligned in the scan),
+	the body scaled by ``scale`` about its centre (< 1: a hairline gap at the seam, like a die cell a bit
+	smaller than the nominal one). Crops on disk, so :func:`src.render.piece_ready` works. ``(project, gid, ids)``."""
+	import cv2
+	import numpy as np
+	from PIL import Image
+
+	import synth
+	from src.shape import analyse
+	from src.state import Project
+	from test_query import BG, _piece_px
+	from test_shape import MMPP
+	prof = synth.profile(rows=4, cols=6, p90=None)
+	pp = tmp_path / "puzzle.json"
+	prof.save(str(pp))
+	pr = Project.create(str(tmp_path / "proj"), str(pp))
+	spec = [("Y", "BTTT", psis[0], (0.3, -0.2, 0.1, 0.0)), ("Z", "TTTB", psis[1], (-0.2, 0.1, 0.3, 0.2))]
+	pts_all = [_piece_px(synth.body_mm(k, deltas=d) * scale, psi, (400 + 600 * i, 400))
+			   for i, (_, k, psi, d) in enumerate(spec)]
+	img = np.full((800, 600 * len(spec) + 200, 3), BG, np.uint8)
+	for pts, col in zip(pts_all, [(200, 40, 40), (40, 60, 200)]):
+		cv2.fillPoly(img, [np.round(pts).astype(np.int32).reshape(-1, 1, 2)], col)
+	scan = tmp_path / "scan.png"
+	Image.fromarray(img).save(scan)
+	sid = pr.add_scan(str(scan), dpi=300, lote=1)
+	os.makedirs(pr.p("crops"), exist_ok=True)
+	ids = {}
+	for i, ((name, _, _, _), pts) in enumerate(zip(spec, pts_all)):
+		x0, y0 = np.floor(pts.min(0)).astype(int) - 10
+		x1, y1 = np.ceil(pts.max(0)).astype(int) + 10
+		al = np.zeros(img.shape[:2], np.uint8)
+		cv2.fillPoly(al, [np.round(pts).astype(np.int32).reshape(-1, 1, 2)], 255)
+		rel = f"crops/P{i + 1:04d}.png"
+		Image.fromarray(np.ascontiguousarray(np.dstack([img, al])[y0:y1, x0:x1])).save(pr.p(rel))
+		ids[name] = pr.add_piece(sid, {"index_in_scan": i, "n_no_lote": i + 1, "shape": analyse(pts, MMPP),
+									   "contour": pts, "bbox": [int(x0), int(y0), int(x1 - x0), int(y1 - y0)],
+									   "crop_path": rel})
+	gid = pr.register_section(sid, "blocos", {ids["Y"]: (0, 0), ids["Z"]: (0, 1)})
+	pr.save()
+	return pr, gid, ids
+
+
+def _seam_transparent_mm(rgba, gid, pr, rot=0, ppc=96.0):
+	"""Widest transparent run (alpha < 128) across the seam between the group's two cells, over the lines from 8 % to
+	92 % of the side, within ±3 mm of the seam (mm)."""
+	import numpy as np
+	fr = GR.group_frame(pr.profile, pr.sections[gid], rot, ppc)
+	m, ppm = fr["margem"], fr["ppm"]
+	w, h = float(pr.profile.cell_mm["w"]), float(pr.profile.cell_mm["h"])
+	xs, half = int(round((m + 1) * w * ppm)), int(round(3.0 * ppm))
+	best = 0
+	for y in range(int(round((m + 0.08) * h * ppm)), int(round((m + 0.92) * h * ppm))):
+		line = rgba[y, xs - half:xs + half, 3] < 128
+		run = 0
+		for v in line:
+			run = run + 1 if v else 0
+			best = max(best, run)
+	return best / ppm
+
+
+def test_group_image_has_no_transparent_seam_in_a_misaligned_group(tmp_path):
+	"""The image of a loose group draws as the board does: the bleed pass under the pieces fills a hairline gap at a
+	seam. Without it (the image before 2026-11-29b: the cleaned crops «over», nothing under them) the seam of a
+	misaligned group with a small gap shows a transparent stripe; with it the stripe is gone."""
+	from src import render
+	pr, gid, ids = _img_project(tmp_path, scale=(18.5 - 0.4) / 18.5)
+	new = GR.group_rgba(pr, gid, 0, 96.0)
+	old_style = GR.group_rgba(pr, gid, 0, 96.0, ready=lambda pid: render.piece_ready(pr, pid, bleed_mm=0.0))
+	before, after = _seam_transparent_mm(old_style, gid, pr), _seam_transparent_mm(new, gid, pr)
+	assert before >= 0.3                       # the gap is there without the board's loop
+	assert after < 0.1 and after < before      # ... and filled with it
+	# both pieces are in the image, transparent around them
+	a = new[..., 3] > 127
+	assert 0.25 < a.mean() < 0.9
+
+
+def test_group_poses_are_the_boards_corner_poses(tmp_path):
+	""":func:`src.grupos.group_placements` = the pose :func:`src.render.register_piece` gives each piece once the group
+	is anchored at that rotation (same theta, same offset from the cell centre, same pivot), in every rotation."""
+	import numpy as np
+	from src import render
+	pr, gid, ids = _img_project(tmp_path)
+	for rot in (0, 90, 180, 270):
+		loc = GR.group_placements(pr, gid, rot)
+		l0, c0 = (2, 2) if rot in (0, 180) else (2, 3)
+		pr.anchor_section(gid, l0, c0, rot=rot)
+		for pid in ids.values():
+			b = render.register_piece(pr, pid, art=None, image=False)
+			assert "error" not in b
+			e = loc[pid]
+			assert e["theta_deg"] == pytest.approx(b["theta_deg"], abs=1e-9)
+			assert (e["dx_mm"], e["dy_mm"]) == pytest.approx((b["dx_mm"], b["dy_mm"]), abs=1e-9)
+			assert np.allclose(e["pivot_mm"], b["pivot_mm"])
+			assert e.get("rotation") == b.get("rotation") == "corners"
+		pr.unanchor_section(gid)
+
+
+def test_group_placements_frame_matches_group_frame(groups):
+	"""The cells of :func:`src.grupos.group_placements` are the local cells of :func:`src.grupos.group_frame` counted
+	from the top-left of the box = (1, 1) (the image's frame minus the margin), in every rotation."""
+	pr, g1, _, _ = groups
+	for rot in (0, 90, 180, 270):
+		fr = GR.group_frame(pr.profile, pr.sections[g1], rot, 96.0)
+		r0, q0 = fr["origem_local"]
+		pls = GR.group_placements(pr, g1, rot)
+		assert {pid: tuple(e["cell"]) for pid, e in pls.items()} == {
+			pid: (dr - r0 + 1, dc - q0 + 1) for pid, (dr, dc) in fr["celulas"].items()}

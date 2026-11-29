@@ -78,7 +78,7 @@ __all__ = [
 	"BAND_MM", "LIGHT_BAND_MAX_MM", "BG_DIST_MAX", "PIECE_P5_FRAC", "LIGHT_BAND_MM", "LIGHT_PIECE_P5_MIN", "is_light", "BG_LUMA_WEIGHT", "SHADOW_L_DELTA", "SHADOW_CHROMA_MAX", "SHADOW_DEFAULT",
 	"INTERIOR_MM", "SEAM_TRIM", "BLEED_MM", "RELAX_GAP_MM", "RELAX_MAX_MM", "DIRS",
 	"cell_corners_mm", "cell_centre_mm", "kabsch_2d", "corner_register", "pose_matrix", "board_contour",
-	"initial_theta", "baseline_placement", "image_refine", "register_piece", "register_all", "registered_theta",
+	"initial_theta", "baseline_placement", "image_refine", "register_piece", "register_at", "register_all", "registered_theta",
 	"manual_pose", "manual_pose_note", "effective_pose", "pose_brief", "candidate_entry",
 	"seam_gaps", "relax", "bg_distance", "fringe_masks", "decontaminate", "clean_crop", "clean_all", "compose_board",
 	"compose_zone_vs_art", "rebuild_assets", "rebuild_piece", "load_placements", "save_placements", "main",
@@ -210,8 +210,13 @@ def _rect_residual(P: np.ndarray, theta_deg: float, k: int) -> float:
 	return kabsch_2d(Q, T)[2]
 
 
-def corner_register(shape, profile, cell, theta0: Optional[float] = None, grow: Optional[float] = None) -> dict:
+def corner_register(shape, profile, cell, theta0: Optional[float] = None, grow: Optional[float] = None,
+					flat=None) -> dict:
 	"""Corner solution of ``shape`` in ``cell``: ``{ok, theta_deg, residual_mm, k, f_ok, dtheta0_deg, cands}``.
+
+	``flat``: the border directions of the cell (default the profile's, :meth:`PuzzleProfile.flat_directions`; a
+	hypothetical cell outside the grid, :func:`register_at`, passes an empty set: no F rule, the rotation nearest
+	``theta0`` decides).
 
 	``shape_residual_mm`` = RMS of the corners against their own best-fit rectangle (corner
 	consistency, independent of the cell size). ``cands`` = the 4 cyclic assignments ``[(k, theta, rms, f_ok)]``. Choice: among the
@@ -225,7 +230,7 @@ def corner_register(shape, profile, cell, theta0: Optional[float] = None, grow: 
 		grow = _grow(profile)
 	P = shape.c[shape.corners]
 	T = cell_corners_mm(profile, cell[0], cell[1], grow)
-	flat = profile.flat_directions(*cell)
+	flat = profile.flat_directions(*cell) if flat is None else set(flat)
 	cands = []
 	for k in range(4):
 		th, _, rms = kabsch_2d(P, np.roll(T, -k, axis=0))
@@ -728,13 +733,35 @@ def register_piece(project, pid: str, *, art: Optional[CellArt] = None, profile=
 	pm = manual_pose(project, pid)
 	if pm is not None and manual:
 		return _manual_entry(project, pid, pm, sh, profile)
-	th0 = initial_theta(project, pid, _cache)
+	return _register_core(project, pid, sh, cell, initial_theta(project, pid, _cache), profile, art=art, image=image,
+						  manual_ignorada=pm is not None)
+
+
+def register_at(project, pid: str, cell, theta0: Optional[float], *, profile=None) -> dict:
+	"""The automatic pose of ``pid`` in a hypothetical ``cell`` (any integers, inside the grid or not; e.g. the local
+	frame of a loose group, :func:`src.grupos.group_rgba`) with the initial rotation ``theta0``: the rule of
+	:func:`register_piece` (corners, F lines, the same gate; no image, :data:`REGISTER_IMAGE` is off) without the F
+	rule of the cell (``flat`` = none: the cyclic assignment nearest ``theta0`` decides, a loose group does not know its
+	border). Same return as :func:`register_piece`, ``cell`` = ``cell``. Not a manual pose (the caller handles one)."""
+	profile = profile or project.profile
+	sh = project.shape(pid)
+	if sh is None:
+		return {"error": f"{pid} sem forma"}
+	return _register_core(project, pid, sh, tuple(int(v) for v in cell), theta0, profile, art=None, image=False,
+						  flat=())
+
+
+def _register_core(project, pid: str, sh, cell: tuple, th0: Optional[float], profile, *, art: Optional[CellArt],
+				   image: bool, manual_ignorada: bool = False, flat=None) -> dict:
+	"""The automatic registration of :func:`register_piece` of ``pid`` (shape ``sh``) in ``cell`` from ``th0``
+	(``flat``: :func:`corner_register`)."""
+	p = project.piece(pid)
 	piv = body_center_mm(sh)
 	out = {"cell": list(cell), "theta0": th0, "pivot_mm": [float(v) for v in piv], "dx_mm": 0.0, "dy_mm": 0.0,
 		   "residual_mm": None, "shape_residual_mm": None, "score": None, "corner": None, "image": None}
-	if pm is not None:
+	if manual_ignorada:
 		out["manual_ignorada"] = True
-	cr = corner_register(sh, profile, cell, th0)
+	cr = corner_register(sh, profile, cell, th0, flat=flat)
 	rgba = None
 	mmpp = _scan_mmpp(project, p.scan_id)
 	if image and art is not None:
@@ -1792,13 +1819,15 @@ def _job_boxes(jobs: list, prof, ppm: float, ox: float, oy: float, W: int, H: in
 
 
 def _draw_jobs(acc: np.ndarray, zbuf: np.ndarray, jobs: list, prof, ppm: float, ox: float, oy: float, W: int, H: int,
-			   passes, depth_priority: bool, clip=None) -> int:
+			   passes, depth_priority: bool, clip=None, alpha: Optional[np.ndarray] = None) -> int:
 	"""The piece loop of :func:`compose_board` (pure, in place on ``acc`` float32 BGR and ``zbuf``): every pass of every
 	job, in that order (all bleeds, then all pieces). ``clip = (x0, y0, x1, y1)`` (output px): ``acc`` / ``zbuf`` hold
 	only that rectangle of the output; a job is warped over its whole box exactly as without ``clip`` and blended only
 	where the box meets the rectangle. Each output pixel depends only on the jobs whose box covers it, in the same
 	order, so a clipped draw from the same base gives the same bytes as the whole one there (the patch of a cached
-	region, :func:`compose_patch`). Returns the number of (job, pass) blended."""
+	region, :func:`compose_patch`). ``alpha`` (float32 H x W, same frame as ``acc``): also accumulates the coverage with
+	the same weights (the transparent image of a loose group, :func:`src.grupos.group_rgba`: ``acc`` from black is then
+	premultiplied); None (the board) changes nothing. Returns the number of (job, pass) blended."""
 	cx0, cy0, cx1, cy1 = clip if clip is not None else (0, 0, W, H)
 	s_mm = 1.0 / ppm                                   # width of the depth-priority transition (1 output px)
 	n = 0
@@ -1834,6 +1863,8 @@ def _draw_jobs(acc: np.ndarray, zbuf: np.ndarray, jobs: list, prof, ppm: float, 
 		else:
 			wt = a[..., None]
 		acc[out] = col * wt + sub * (1.0 - wt)
+		if alpha is not None:
+			alpha[out] = wt[..., 0] + alpha[out] * (1.0 - wt[..., 0])
 	return n
 
 
