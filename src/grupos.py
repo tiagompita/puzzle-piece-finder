@@ -7,7 +7,8 @@ holds what the server needs around it (``docs/gui/redesenho/F4_PLANO.md`` §1 «
 * :func:`footprint`, :func:`effective_position`, :func:`valid`: the ones of :mod:`src.mesa` (one rule, one place);
 * :func:`initial_position` (Q3): where «Mostrar no tabuleiro» puts a group never shown: candidate 1 when its
   margin is >= ``margin_min`` and its position is valid, else the valid position whose footprint centre is nearest
-  the centre of the view the browser sends (ties: row, then column of the anchor);
+  the centre of the view the browser sends (ties: row, then column of the anchor), at the rotation where the pieces
+  lie as in the puzzle (:func:`lying_rotation`, 2026-11-29; rotation 0 when lying does not fit);
 * :func:`likely_place` (Q4 b, corrected in B2b): the first stored candidate that is valid now and that the
   neighbours do not contradict, with the margin recomputed among those and >= ``margin_min``; none when a member is
   ``impossivel`` in every rotation at a valid candidate met before it;
@@ -43,6 +44,7 @@ __all__ = [
 	"footprint", "effective_position", "valid", "initial_position", "likely_place", "rotate", "sobreposto",
 	"count_loose", "place_calibrated", "auto_positions", "AUTO_ORIGEM", "margin_min", "rotation_check", "verdict", "confidence", "VIZINHAS", "NAO_CABE_RODADO",
 	"AVISO_DISCORDAM", "aviso_discordam", "MARGIN_ROUND", "group_theta", "group_frame", "group_placements", "group_rgba", "PNG_MARGIN_CELLS", "PNG_REGRA",
+	"lying_rotation", "LYING_TURN", "LYING_MIN_MM",
 ]
 
 footprint = mesa.footprint
@@ -55,6 +57,10 @@ MARGIN_ROUND = 0.002            # likely_place: a stored candidate set the store
 								# (the stored margins and scores are rounded to 3 decimals)
 PNG_REGRA = "cantos-1"          # rule of the group image (cache keys and the image URL): poses of the board's corner rule
 								# and its piece loop (2026-11-29b); before, the body centre on the cell centre (no tag)
+LYING_TURN = 90                 # lying_rotation: the quarter turn that lays a group «on its side» down (clockwise, the
+								# «Rodar» to the right; 90 and 270 lie the same way, the shape cannot tell them apart)
+LYING_MIN_MM = 0.2              # lying_rotation: the aspect the wrong way round by this much (mean chords) to turn; under
+								# it the old rule, rotation 0 (≈ 1 px of the group image at 96 px per cell)
 PNG_MARGIN_CELLS = 0.5          # transparent margin of the group image around its cells (the tabs stick out ≈ 0.3)
 
 
@@ -229,13 +235,68 @@ def _blocked(project, gid: str, shown: dict) -> set:
 	return out
 
 
+def lying_rotation(project, gid: str, cache: Optional[dict] = None) -> dict:
+	"""The rotation (0 or :data:`LYING_TURN`) at which the pieces of ``gid`` lie as in the puzzle, with the aspect of
+	the profile's cell (decision of Tiago 2026-11-29: here the cell is wider than tall, so the pieces wider than tall;
+	a group shown «on its side» opens its W|E seams and overlaps its N|S ones). Measured shape only: each piece with
+	a shape and 4 sides at its board pose at rotation 0 (:func:`group_theta`); a side whose chord points within 45° of
+	the board's horizontal is «horizontal» (N/S), else «vertical» (E/W). ``largura_mm`` / ``altura_mm`` = mean chord of
+	the horizontal / vertical sides over the group; ``rot`` = :data:`LYING_TURN` when the group at rotation 0 has the
+	cell's aspect the wrong way round by at least :data:`LYING_MIN_MM` (``altura_mm - largura_mm`` >= it for a wide
+	cell, the opposite for a tall one), else 0 (no shape, a square cell or a difference under the threshold keep the
+	old rule, rotation 0). Returns ``{rot, largura_mm, altura_mm, n_pecas}``."""
+	prof = project.profile
+	s = project.sections[gid]
+	cache = cache if cache is not None else {}
+	hs, vs, n = [], [], 0
+	for pid in s.cells_local:
+		sh = project.shape(pid)
+		if sh is None or not getattr(sh, "ok", True) or len(sh.sides) != 4:
+			continue
+		th = group_theta(project, pid, 0, cache)
+		n += 1
+		for sd in sh.sides:
+			a = math.radians(float(sd.direction_deg) + float(th))
+			(hs if abs(math.cos(a)) >= abs(math.sin(a)) else vs).append(float(sd.chord_mm))
+	w = float(np.mean(hs)) if hs else None
+	h = float(np.mean(vs)) if vs else None
+	sign = float(np.sign(float(prof.cell_mm["w"]) - float(prof.cell_mm["h"])))     # +1: the cell is wider than tall
+	rot = LYING_TURN if (sign and w is not None and h is not None and sign * (h - w) >= LYING_MIN_MM) else 0
+	return {"rot": rot, "largura_mm": None if w is None else round(w, 3),
+			"altura_mm": None if h is None else round(h, 3), "n_pecas": n}
+
+
+def _nearest(project, gid: str, rot: int, centro, shown: dict) -> Optional[tuple]:
+	"""The valid anchor at ``rot`` whose footprint centre is nearest ``centro``: ``(d², l0, c0)`` (ties: row, then
+	column), None when the group fits nowhere at ``rot``."""
+	prof = project.profile
+	s = project.sections[gid]
+	cl, cc = float(centro[0]), float(centro[1])
+	local = footprint(s, {"l0": 0, "c0": 0, "rot": rot})
+	r0, q0, r1, q1 = _box(local)
+	ml = sum(c[0] for c in local) / len(local)
+	mc = sum(c[1] for c in local) / len(local)
+	blocked = _blocked(project, gid, shown)
+	best = None
+	for l0 in range(1 - r0, prof.rows - r1 + 1):
+		for c0 in range(1 - q0, prof.cols - q1 + 1):
+			if any((l0 + dl, c0 + dc) in blocked for dl, dc in local):
+				continue
+			key = ((l0 + ml - cl) ** 2 + (c0 + mc - cc) ** 2, l0, c0)
+			if best is None or key < best:
+				best = key
+	return best
+
+
 def initial_position(project, gid: str, centro=None, shown: Optional[dict] = None) -> Optional[dict]:
 	"""Where «Mostrar no tabuleiro» puts ``gid`` (Q3): its effective position if it has one (``origem`` of
 	:func:`src.mesa.effective_position`); else the likely place (:func:`likely_place`) when it is valid and
 	:func:`place_calibrated` (the same zone filter as the served likely place, decision of Tiago 2026-11-18;
-	``origem: "candidato"``); else the valid position (rotation 0, as scanned) whose footprint centre is
-	nearest ``centro`` = (row, column) of the centre of the view, in cells (default the board centre; ties: anchor
-	row, then column; ``origem: "perto_da_vista"``); None when the group fits nowhere."""
+	``origem: "candidato"``); else the valid position whose footprint centre is nearest ``centro`` = (row, column)
+	of the centre of the view, in cells (default the board centre; ties: anchor row, then column;
+	``origem: "perto_da_vista"``) at the rotation of :func:`lying_rotation` (2026-11-29: the pieces lying wider than
+	tall), falling back to rotation 0 (the old rule) when the group fits nowhere at that rotation; None when the
+	group fits nowhere. The rotation chosen here is the program's: the caller writes ``rodado: false``."""
 	s = project.sections.get(gid)
 	if s is None or not mesa.is_loose(project, gid):
 		return None
@@ -251,23 +312,14 @@ def initial_position(project, gid: str, centro=None, shown: Optional[dict] = Non
 	prof = project.profile
 	if centro is None:
 		centro = ((prof.rows + 1) / 2.0, (prof.cols + 1) / 2.0)
-	cl, cc = float(centro[0]), float(centro[1])
-	local = footprint(s, {"l0": 0, "c0": 0, "rot": 0})
-	r0, q0, r1, q1 = _box(local)
-	ml = sum(c[0] for c in local) / len(local)
-	mc = sum(c[1] for c in local) / len(local)
-	blocked = _blocked(project, gid, shown)
-	best = None
-	for l0 in range(1 - r0, prof.rows - r1 + 1):
-		for c0 in range(1 - q0, prof.cols - q1 + 1):
-			if any((l0 + dl, c0 + dc) in blocked for dl, dc in local):
-				continue
-			key = ((l0 + ml - cl) ** 2 + (c0 + mc - cc) ** 2, l0, c0)
-			if best is None or key < best:
-				best = key
+	rot = lying_rotation(project, gid)["rot"]
+	best = _nearest(project, gid, rot, centro, shown)
+	if best is None and rot != 0:
+		rot = 0
+		best = _nearest(project, gid, 0, centro, shown)
 	if best is None:
 		return None
-	return {"l0": best[1], "c0": best[2], "rot": 0, "mirror": False, "origem": "perto_da_vista"}
+	return {"l0": best[1], "c0": best[2], "rot": rot, "mirror": False, "origem": "perto_da_vista"}
 
 
 # ---------------------------------------------------------------- «Rodar» (Q5 b) / sobreposto

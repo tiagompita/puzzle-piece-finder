@@ -21,7 +21,8 @@ sobre magenta, para ver as faixas) com o sufixo ``--sufixo``.
 
 Achado (2026-11-29b): a célula não é quadrada (18,5 × 17,9 mm); numa rotação «de lado» (as peças mais altas do que
 largas, p. ex. G0072 e G0080 a 0°, cujos candidatos dizem 90°/270°) as juntas W|E abrem e as N|S sobrepõem-se, com
-qualquer regra de pose: por isso medir também com ``--rot cand``.
+qualquer regra de pose: por isso medir também com ``--rot cand``. ``--rot inicial`` (2026-11-29c): a rotação que
+``grupos.initial_position`` dá a um grupo nunca mostrado (a «deitada» de ``grupos.lying_rotation``, sem lugar provável).
 
 Uso: ``python tools/diagnostico/gui/grupos_juntas.py <cópia do projeto> <saída.json> [--repo R] [--png-dir D
 --grupos G0072,G0080 --sufixo antes]``."""
@@ -71,7 +72,8 @@ def main():
 	ap.add_argument("--png-dir")
 	ap.add_argument("--grupos", default="")
 	ap.add_argument("--sufixo", default="")
-	ap.add_argument("--rot", default="0", help="0 | 90 | 180 | 270 | cand (a rotação do 1.º candidato guardado, 0 sem)")
+	ap.add_argument("--rot", default="0", help="0 | 90 | 180 | 270 | cand (a rotação do 1.º candidato guardado, 0 sem) | "
+					"inicial (a de grupos.initial_position para um grupo nunca mostrado, 2026-11-29c)")
 	a = ap.parse_args()
 	sys.path.insert(0, os.path.abspath(a.repo))
 	import cv2
@@ -85,6 +87,7 @@ def main():
 	new = hasattr(GR, "group_placements")
 	PPC = float(a.ppc)
 	keep = {g for g in a.grupos.split(",") if g}
+	shown = ME.effective_positions(pr) if a.rot == "inicial" else {}
 	rows = []
 	for gid in sorted(pr.sections):
 		if not ME.is_loose(pr, gid):
@@ -92,7 +95,13 @@ def main():
 		s = pr.sections[gid]
 		if len(s.cells_local) < 2 and gid not in keep:
 			continue
-		rot = int((s.candidates or [{}])[0].get("rot") or 0) if a.rot == "cand" else int(a.rot)
+		if a.rot == "cand":
+			rot = int((s.candidates or [{}])[0].get("rot") or 0)
+		elif a.rot == "inicial":
+			ip = GR.initial_position(pr, gid, None, {k: v for k, v in shown.items() if k != gid})
+			rot = 0 if ip is None else int(ip["rot"])
+		else:
+			rot = int(a.rot)
 		fr = GR.group_frame(prof, s, rot, PPC)
 		r0, q0 = fr["origem_local"]
 		m, ppm = fr["margem"], fr["ppm"]

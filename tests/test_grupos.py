@@ -10,11 +10,13 @@ groups, the likely place (Q4 b), the confidence rule (decisions 1 and 2 of Tiago
 
 import os
 
+import numpy as np
 import pytest
 
 from src import grupos as GR
 from src import mesa
-from test_mesa import _add, _photo, _w, groups, proj  # noqa: F401 - fixtures
+from src.shape import analyse
+from test_mesa import MMPP, _add, _photo, _w, groups, proj  # noqa: F401 - fixtures
 
 
 def _cand(cell0, rot=0, margin=2.0, mirror=False):
@@ -111,6 +113,83 @@ def test_initial_position_already_shown_is_the_effective_one(cgroups):
 	_w(pr, g3, 5, 2, 90)
 	p = GR.initial_position(pr, g3, centro=(1.0, 1.0))
 	assert (p["l0"], p["c0"], p["rot"], p["origem"]) == (5, 2, 90, "mesa")
+
+
+# ---------------------------------------------------------------- initial rotation: lying as in the puzzle (2026-11-29)
+_TALL = analyse(np.array([[0, 0], [210, 0], [210, 220], [0, 220]]), MMPP)     # 17.8 x 18.6 mm: «on its side» at rot 0
+
+
+@pytest.fixture
+def wide(tmp_path):
+	"""The cgroups layout in a profile whose cell is wider than tall (18.5 x 17.9 mm, like the real one): G3 (2 pieces
+	in a row, _RECT, wider than tall) and a loose piece X."""
+	from src.profile import PuzzleProfile
+	from src.state import Project
+	pp = tmp_path / "puzzle.json"
+	PuzzleProfile(id="t", grid={"cols": 8, "rows": 6}, cell_mm={"w": 18.5, "h": 17.9},
+				  symmetry={"type": "rot180"}).save(str(pp))
+	pr = Project.create(str(tmp_path / "proj"), str(pp))
+	e, f, x = _add(pr, 3)
+	g3 = pr.register_section(None, "blocos", {e: (0, 0), f: (0, 1)})
+	return pr, g3, x
+
+
+def _tall_group(pr, cells=((0, 0), (0, 1)), candidates=None):
+	sid = pr.add_scan(None, dpi=300, lote=1)
+	ps = [pr.add_piece(sid, {"index_in_scan": i, "n_no_lote": i + 1, "shape": _TALL}) for i in range(len(cells))]
+	return pr.register_section(None, "blocos", dict(zip(ps, cells)), candidates=candidates)
+
+
+def test_lying_rotation_wide_pieces_stay_and_tall_pieces_turn(wide):
+	pr, g3, x = wide
+	lr = GR.lying_rotation(pr, g3)                                # _RECT: 18.6 wide x 17.8 tall
+	assert lr["rot"] == 0 and lr["largura_mm"] > lr["altura_mm"] and lr["n_pecas"] == 2
+	gt = _tall_group(pr)
+	lt = GR.lying_rotation(pr, gt)
+	assert lt["rot"] == GR.LYING_TURN == 90 and lt["altura_mm"] - lt["largura_mm"] >= GR.LYING_MIN_MM
+
+
+def test_lying_rotation_square_cell_keeps_rot0(cgroups):
+	"""A profile with a square cell has no lying side: the old rule (rot 0), even for tall pieces."""
+	pr, g1, g2, g3, x = cgroups
+	gt = _tall_group(pr)
+	assert GR.lying_rotation(pr, gt)["rot"] == 0
+	assert GR.initial_position(pr, gt, centro=(3.0, 4.0))["rot"] == 0
+
+
+def test_initial_position_turns_a_group_on_its_side_to_lie(wide):
+	"""A group of pieces taller than wide at rot 0 and with no likely place comes out lying (rot 90), at the valid
+	position nearest the view; the same layout with wide pieces keeps rot 0."""
+	pr, g3, x = wide
+	gt = _tall_group(pr)
+	p = GR.initial_position(pr, gt, centro=(3.0, 4.0))
+	assert p["rot"] == 90 and p["origem"] == "perto_da_vista" and "rodado" not in p
+	assert GR.valid(pr, gt, p) is None
+	fp = GR.footprint(pr.sections[gt], p)
+	assert len({c[1] for c in fp}) == 1 and len({c[0] for c in fp}) == 2        # the row of 2 now stands as a column
+	assert GR.initial_position(pr, gt, centro=(3.0, 4.0)) == p                  # deterministic
+	assert GR.initial_position(pr, g3, centro=(3.0, 4.0))["rot"] == 0
+
+
+def test_initial_position_lying_does_not_fit_falls_back_to_rot0(wide):
+	"""When the lying rotation fits nowhere on the board, the old rule (rot 0) is used."""
+	pr, g3, x = wide
+	gt = _tall_group(pr)
+	for l in range(1, 7):
+		for c in range(1, 9):
+			if (l, c) not in ((6, 7), (6, 8)):                         # only a horizontal pair is left
+				pr.mark_cell_full((l, c))
+	p = GR.initial_position(pr, gt, centro=(1.0, 1.0))
+	assert (p["l0"], p["c0"], p["rot"], p["origem"]) == (6, 7, 0, "perto_da_vista")
+
+
+def test_initial_position_likely_place_keeps_its_rotation(wide):
+	"""The likely place is not touched: a tall group with a candidate of margin >= margin_min goes there at the
+	candidate's rotation (0 here), not at the lying one."""
+	pr, g3, x = wide
+	gt = _tall_group(pr, candidates=[_cand((2, 2))])
+	p = GR.initial_position(pr, gt, centro=(5.0, 7.0))
+	assert (p["l0"], p["c0"], p["rot"], p["origem"]) == (2, 2, 0, "candidato")
 
 
 # ---------------------------------------------------------------- likely place (Q4 b)

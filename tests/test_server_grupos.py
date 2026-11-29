@@ -583,6 +583,28 @@ def test_only_rodar_marks_rodado(env):
 	assert r.json()["grupo"]["rodado"] is True and r.json()["linha"]["rodado"] is True
 
 
+def test_mostrar_lying_rotation_is_the_programs_not_tiagos(env, monkeypatch):
+	"""2026-11-29 (decision of Tiago «roda logo para ficar deitado»): «Pré-visualizar» of a group with no likely place
+	writes the lying rotation of :func:`src.grupos.lying_rotation` (forced to 90 here: the synthetic cell is square),
+	at the valid position nearest the view, with ``rodado`` false (the program's rotation, not Tiago's): «Fixar» then
+	writes ``rot_fonte: programa``, never ``tiago``."""
+	from src import grupos as GR
+	gui, cl, ids = env
+	g2 = ids["G2"]
+	monkeypatch.setattr(GR, "lying_rotation",
+						lambda pr, gid, cache=None: {"rot": 90, "largura_mm": 17.0, "altura_mm": 18.5, "n_pecas": 2})
+	r = cl.post(f"/api/grupos/{g2}/mostrar", json={"centro": [1.0, 1.0]})
+	assert r.status_code == 200, r.text
+	g, linha = r.json()["grupo"], r.json()["linha"]
+	assert g["posicao"]["rot"] == 90 and g["posicao"]["origem"] == "mesa" and g["rodado"] is False
+	assert linha["rot"] == 90 and "rodado" not in linha
+	assert sorted(g["footprint"]) == [[1, 1], [2, 1]]                          # the row of 2 stands as a column
+	r = cl.post(f"/api/grupos/{g2}/fixar", json={})
+	assert r.status_code == 200, r.text
+	assert r.json()["rot_fonte"] == "programa" and gui.pr.sections[g2].anchor.get("rot_fonte") == "programa"
+	_ok_on_disk(gui.path)
+
+
 # ---------------------------------------------------------------- C1 (orientador, F4 B4): «rodado» is the state of the last line
 def _undo(cl, gid, r):
 	"""The undo of a «Mover» / «Rodar» as the GUI sends it: a «Mover» back to ``anterior`` with its ``rodado``."""
