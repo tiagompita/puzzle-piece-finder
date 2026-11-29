@@ -382,7 +382,24 @@ body.cor-tabuleiro #raster, body.cor-tabuleiro #detail { filter: brightness(var(
 .vista-sw #vista-grupos[aria-pressed="true"] { background: var(--violet); color: #1b1238; font-weight: 600; }
 #lyr-grupos { pointer-events: none; }
 .grupo-cel { fill: none; }
-.grupo.tenue .grupo-contorno { fill: none; stroke: rgba(185, 163, 255, .5); stroke-width: 1.5px; vector-effect: non-scaling-stroke; }
+/* 2026-11-29 (item c): sem seleção, um grupo só mostrado lê-se de longe: tracejado violeta 2 px, véu leve nas folgas e a
+   etiqueta «solto»; um grupo fixado não tem contorno (é peça do tabuleiro como as outras) */
+.grupo.tenue .grupo-contorno { fill: none; stroke: var(--violet); stroke-width: 2px; stroke-dasharray: 7 4; vector-effect: non-scaling-stroke; }
+.grupo.tenue .grupo-fundo .grupo-cel { fill: rgba(185, 163, 255, .16); }
+.solto-tag rect { fill: var(--violet); }
+.solto-tag text { fill: #1b1238; font-size: .17px; font-weight: 700; text-anchor: middle; font-family: var(--font); }
+.solto-tag.longe { display: none; }
+.grupo.escolhido .solto-tag { display: none; }                      /* escolhido: o painel já diz o que é, e o X está no canto */
+.grupo-x { pointer-events: auto; cursor: pointer; }
+.grupo-x circle { fill: var(--red); stroke: #fff; stroke-width: 2px; }
+.grupo-x path { stroke: #fff; stroke-width: 3.5px; stroke-linecap: round; fill: none; }
+.grupo-x:focus-visible circle { stroke: var(--amber); stroke-width: 3px; }
+/* «Localizar» (item d): o contorno pisca uma vez; sem animações fica marcado até ao próximo desenho */
+.grupo.pisca .grupo-contorno { animation: grp-pisca .45s ease-in-out 0s 2 alternate; }
+@keyframes grp-pisca { from { stroke-width: 3px; } to { stroke-width: 8px; stroke: var(--amber); } }
+.grupo.localizado .grupo-contorno { stroke: var(--amber); stroke-width: 5px; }
+@media (prefers-reduced-motion: reduce) { .grupo.pisca .grupo-contorno { animation: none; } }
+.grp-chip-provavel { align-self: center; display: inline-block; border: 1.5px dashed var(--violet); color: var(--text); border-radius: 999px; padding: 3px 10px; font-size: 13px; }
 .grupo.escolhido .grupo-contorno { fill: none; stroke: var(--violet); stroke-width: 3px; vector-effect: non-scaling-stroke; stroke-linecap: square; }
 .grupo.escolhido .grupo-fundo .grupo-cel { fill: rgba(185, 163, 255, .12); }
 .grupo-sombra .grupo-cel { fill: rgba(0, 0, 0, .45); }
@@ -392,7 +409,7 @@ body.cor-tabuleiro #raster, body.cor-tabuleiro #detail { filter: brightness(var(
 .grupo-provavel .grupo-fundo .grupo-cel { fill: rgba(185, 163, 255, .10); }
 .prov-tag rect { fill: var(--bg3); stroke: var(--violet); stroke-width: .02px; }
 .prov-tag text { fill: var(--text); font-size: .22px; font-weight: 600; text-anchor: middle; font-family: var(--font); }
-.lg-grupo { fill: rgba(185, 163, 255, .35); stroke: var(--violet); stroke-width: .12; }
+.lg-grupo { fill: rgba(185, 163, 255, .35); stroke: var(--violet); stroke-width: .12; stroke-dasharray: .22 .12; }
 .grp-intro { margin: 12px 0 10px; }
 .grp-lista { display: flex; flex-direction: column; gap: 10px; }
 .grp-row { display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px; padding: 8px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg3); }

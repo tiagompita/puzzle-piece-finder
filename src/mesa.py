@@ -26,9 +26,16 @@ the last anchor / unanchor is stale). The last counting line of each group wins 
 positions (outside the grid, ``rot`` not ×90, wrong types) are skipped and counted per reason
 (:func:`read_positions`), never an error.
 
-**Effective position** (:func:`effective_position`): the counting line → else, if the group was anchored and then
-unanchored, the position of that last anchor (Q10 a: «Tirar o grupo inteiro do lugar» leaves it where it was, with
-no extra write) → else None: a group never shown does not appear on the board (Q3).
+**Hidden** (2026-11-29, «Tirar do tabuleiro»): a line ``{"gid", "oculto": true, "t", "log_n", "log_sig"}`` takes a
+shown, not anchored group off the board (:func:`write_hidden`). It counts under the same rules as a position line; when
+the last counting line of a group is ``oculto``, the group has no position (:func:`read_hidden` lists those groups, so
+:func:`src.grupos.auto_positions` does not bring a group with a likely place back by itself). A checkout older than
+2026-11-29 reads such a line as ``linha_partida`` (only a warning).
+
+**Effective position** (:func:`effective_position`): the counting position line → else None: a group never shown,
+hidden, or anchored and then unanchored does not appear on the board (Q3). Until 2026-11-29 an unanchored group stayed
+where it had been anchored (Q10 a); decision of Tiago 2026-11-29: «Tirar o grupo inteiro do lugar» puts it back in the
+list.
 
 **Writing** (:func:`write_position`, «Mostrar» / «Mover»): validated, then appended. Refused (``{'error', 'motivo'}``,
 nothing written) for an unknown / invisible group, an anchored group, ``rot`` not ×90, a cell outside the grid, over
@@ -59,7 +66,7 @@ from src.state import read_retry, section_cell
 
 __all__ = [
 	"MESA_FILE", "MOTIVOS_LEITURA", "mesa_path", "last_anchor_index", "log_sig", "is_loose", "footprint", "read_positions",
-	"effective_position", "effective_positions", "check_position", "write_position",
+	"read_hidden", "effective_position", "effective_positions", "check_position", "write_position", "write_hidden",
 ]
 
 MESA_FILE = "mesa.jsonl"
@@ -180,8 +187,14 @@ def _is_int(v) -> bool:
 	return isinstance(v, int) and not isinstance(v, bool)
 
 
+def _is_hidden_line(d) -> bool:
+	return isinstance(d, dict) and d.get("oculto") is True
+
+
 def _shape_ok(d) -> bool:
-	return isinstance(d, dict) and all(k in d for k in ("gid", "l0", "c0", "rot", "log_n")) and isinstance(d["gid"], str)
+	if not isinstance(d, dict) or not isinstance(d.get("gid"), str) or "log_n" not in d:
+		return False
+	return _is_hidden_line(d) or all(k in d for k in ("l0", "c0", "rot"))
 
 
 def _position_ok(project, section, d) -> bool:
@@ -204,15 +217,26 @@ def _read_text(fp: str) -> Optional[str]:
 
 def read_positions(project, index: Optional[dict] = None) -> tuple:
 	"""``(positions, aviso)``: ``positions`` = {gid: {l0, c0, rot, mirror, t, log_n}} with the last counting line of
-	each group (module docstring); ``aviso`` = {reason: count} of the skipped lines (reasons in
-	:data:`MOTIVOS_LEITURA`; only the reasons seen); each position carries ``rodado`` (``rodado: true`` in that last
-	counting line). ``anterior_a_fixacao`` counts the normal stale lines (written
-	before the group's last anchor / unanchor); the other reasons are anomalies. Never raises on the file's content.
-	``index``: :func:`last_anchor_index` already in hand."""
+	each group when it is a position (module docstring; a group whose last counting line is ``oculto`` is left out);
+	``aviso`` = {reason: count} of the skipped lines (reasons in :data:`MOTIVOS_LEITURA`; only the reasons seen); each
+	position carries ``rodado`` (``rodado: true`` in that last counting line). ``anterior_a_fixacao`` counts the normal
+	stale lines (written before the group's last anchor / unanchor); the other reasons are anomalies. Never raises on
+	the file's content. ``index``: :func:`last_anchor_index` already in hand."""
+	pos, _, aviso = _read(project, index)
+	return pos, aviso
+
+
+def read_hidden(project, index: Optional[dict] = None) -> set:
+	"""The loose groups whose last counting ``mesa.jsonl`` line is ``oculto`` («Tirar do tabuleiro», 2026-11-29)."""
+	return _read(project, index)[1]
+
+
+def _read(project, index: Optional[dict] = None) -> tuple:
+	"""``(positions, hidden, aviso)``: the one pass of :func:`read_positions` / :func:`read_hidden`."""
 	text = _read_text(mesa_path(project))
-	pos, aviso = {}, {}
+	pos, hidden, aviso = {}, set(), {}
 	if not text:
-		return pos, aviso
+		return pos, hidden, aviso
 	idx = index if index is not None else last_anchor_index(project)
 	lines = text.split("\n")
 	tail = lines.pop()                            # "" when the file ends with a newline
@@ -225,6 +249,7 @@ def read_positions(project, index: Optional[dict] = None) -> tuple:
 			d = json.loads(raw)
 		except ValueError:
 			d = None
+		oculto = _is_hidden_line(d)
 		if not _shape_ok(d):
 			why = "linha_partida"
 		elif d["gid"] not in project.sections:
@@ -233,7 +258,8 @@ def read_positions(project, index: Optional[dict] = None) -> tuple:
 			why = "grupo_fixado"
 		elif not is_loose(project, d["gid"]):
 			why = "grupo_desconhecido"
-		elif not _position_ok(project, project.sections[d["gid"]], d) or d["log_n"] > idx["n"]:
+		elif (not _is_int(d["log_n"]) if oculto else not _position_ok(project, project.sections[d["gid"]], d)) \
+				or d["log_n"] > idx["n"]:
 			why = "posicao_invalida"
 		elif not isinstance(d.get("log_sig"), str):
 			why = "sem_log_sig"
@@ -241,32 +267,30 @@ def read_positions(project, index: Optional[dict] = None) -> tuple:
 			why = "log_reescrito"
 		elif d["log_n"] <= (idx["last"].get(d["gid"]) or {"idx": -1})["idx"]:
 			why = "anterior_a_fixacao"
+		elif oculto:
+			pos.pop(d["gid"], None)
+			hidden.add(d["gid"])
+			continue
 		else:
+			hidden.discard(d["gid"])
 			pos[d["gid"]] = {"l0": d["l0"], "c0": d["c0"], "rot": d["rot"] % 360, "mirror": bool(d.get("mirror")),
 							 "t": d.get("t"), "log_n": d["log_n"], "rodado": d.get("rodado") is True}
 			continue
 		aviso[why] = aviso.get(why, 0) + 1
-	return pos, aviso
+	return pos, hidden, aviso
 
 
 def effective_position(project, gid: str, positions: Optional[dict] = None, index: Optional[dict] = None) -> Optional[dict]:
-	"""Where the loose group ``gid`` is drawn: its counting ``mesa.jsonl`` line (``origem: "mesa"``) → else the
-	position of its last anchor when it was anchored and then unanchored (``origem: "fixacao"``, Q10 a) → else None
-	(never shown, or not a loose group). ``positions`` / ``index``: :func:`read_positions` / :func:`last_anchor_index`
+	"""Where the loose group ``gid`` is drawn: its counting ``mesa.jsonl`` position line (``origem: "mesa"``) → else
+	None (never shown, hidden, anchored and then unanchored, or not a loose group; the Q10 a branch «stays where it was
+	anchored» was removed on 2026-11-29). ``positions`` / ``index``: :func:`read_positions` / :func:`last_anchor_index`
 	already in hand (each is computed when omitted)."""
 	if not is_loose(project, gid):
 		return None
-	if index is None:
-		index = last_anchor_index(project)
 	if positions is None:
 		positions = read_positions(project, index)[0]
 	if gid in positions:
 		return dict(positions[gid], origem="mesa")
-	last = index["last"].get(gid)
-	if last and last["action"] == "section_unanchored" and last.get("anchor") and last["anchor"].get("l0") is not None:
-		a = last["anchor"]
-		return {"l0": int(a["l0"]), "c0": int(a["c0"]), "rot": int(a.get("rot") or 0) % 360,
-				"mirror": bool(a.get("mirror")), "t": None, "log_n": None, "rodado": False, "origem": "fixacao"}
 	return None
 
 
@@ -388,5 +412,31 @@ def write_position(project, gid: str, l0, c0, rot=0, *, wlock, mirror: bool = Fa
 		rodado = bool(cur and cur.get("rodado"))
 	if rodado:
 		rec["rodado"] = True
+	_append_line(mesa_path(project), rec)
+	return rec
+
+
+def write_hidden(project, gid: str, *, wlock, shown: Optional[dict] = None, require_shown: bool = True) -> dict:
+	"""«Tirar do tabuleiro» (2026-11-29): append ``{"gid", "oculto": true, "t", "log_n", "log_sig"}`` so the shown,
+	not anchored group ``gid`` leaves the board and goes back to the list. Refused (``{'error', 'motivo'}``, nothing
+	written) for an unknown / invisible group (``grupo_desconhecido``), an anchored group (``grupo_fixado``) or a group
+	not on the board now (``nao_mostrado``; ``shown`` = the caller's effective positions, auto-shown groups included;
+	:func:`effective_positions` when omitted). ``require_shown=False``: no ``nao_mostrado`` check (the server writes the
+	line right after an ``unanchor``, so a group with a likely place does not come back by itself: item b,
+	2026-11-29). Same lock rule as :func:`write_position`."""
+	if wlock is not None and not _holds(wlock):
+		return _refuse("sem_bloqueio", "Erro interno: escrita na mesa sem o bloqueio de escrita.")
+	s = project.sections.get(gid) if isinstance(gid, str) else None
+	if s is not None and s.anchor.get("anchored"):
+		return _refuse("grupo_fixado", "O grupo já tem lugar: usa «Tirar o grupo inteiro do lugar».")
+	if s is None or not is_loose(project, gid):
+		return _refuse("grupo_desconhecido", "Grupo desconhecido.")
+	index = last_anchor_index(project)
+	if shown is None and require_shown:
+		shown = effective_positions(project, index)
+	if require_shown and gid not in shown:
+		return _refuse("nao_mostrado", "O grupo não está no tabuleiro.")
+	rec = {"gid": gid, "oculto": True, "t": _dt.datetime.now().isoformat(timespec="seconds"),
+		   "log_n": int(index["n"]), "log_sig": log_sig(index, int(index["n"]))}
 	_append_line(mesa_path(project), rec)
 	return rec

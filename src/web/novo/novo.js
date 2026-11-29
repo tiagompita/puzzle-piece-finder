@@ -246,7 +246,8 @@ function updateAlvoTag() {
   const nx = $("#lyr-seguinte"), cpx = celulaPx();           // F2f: a camada dos ténues liga/desliga por zoom (uma classe, não por frame)
   nx.dataset.celulaPx = cpx.toFixed(1);
   nx.classList.toggle("longe", !fracosVisiveis());
-  for (const g of $$("#lyr-alvo .alvo-tag, #lyr-grupos .aviso-tag")) {
+  if (typeof updateGrupoX === "function") updateGrupoX();       // o X do grupo escolhido: tamanho fixo em px (2026-11-29)
+  for (const g of $$("#lyr-alvo .alvo-tag, #lyr-grupos .aviso-tag, #lyr-grupos .solto-tag")) {
     const t = g.querySelector("text");
     const px = parseFloat(getComputedStyle(t).fontSize) * r.width / S.vb.w;
     g.dataset.px = px.toFixed(1);
@@ -544,8 +545,9 @@ function undoStrip() {
   if (S.pendente) return h("div", { class: "ultimo", id: "m-ultimo", "data-estado": "a_gravar" }, h("span", {}, S.pendente));
   const u = S.undo;
   if (!u || !u.msg || (u.tipo === "nao" && S.modo === "nao")) return null;
-  return h("div", { class: "ultimo", id: "m-ultimo", "data-tipo": u.tipo }, h("span", { class: "ultimo-txt" }, u.msg),
-    h("button", { class: "btn", type: "button", id: "b-desfazer-ultimo", onclick: () => doUndo() }, ico("undo-2"), "Desfazer"));
+  const b = h("button", { class: "btn", type: "button", id: "b-desfazer-ultimo", onclick: () => doUndo() }, ico("undo-2"), "Desfazer");
+  if (S.busy) b.disabled = true;                               // a gravar: o clique não se perde em silêncio (A1b, F4)
+  return h("div", { class: "ultimo", id: "m-ultimo", "data-tipo": u.tipo }, h("span", { class: "ultimo-txt" }, u.msg), b);
 }
 
 // ------------------------------------------------------------ ações
@@ -765,7 +767,9 @@ function painelPeca(box, d, kind) {
   if (sec) {
     col.append(h("button", { class: "btn", type: "button", id: "p-tirar", onclick: () => actPainel(
       confirmReq({ acao: "unanchor", section: sec.id }), `A tirar o grupo de ${plural(sec.n, "peça", "peças")}…`,
-      () => ({ tipo: "tirar_grupo", msg: `Grupo de ${plural(sec.n, "peça", "peças")} tirado do lugar.`, inversa: confirmReq({ acao: "anchor", section: sec.id,
+      // 2026-11-29 (Q10 a invertida): o grupo sai do tabuleiro e volta à lista dos grupos soltos
+      () => ({ tipo: "tirar_grupo", msg: `Grupo de ${plural(sec.n, "peça", "peças")} tirado do lugar: voltou à lista dos grupos soltos.`, depois: loadGrupos,
+        inversa: confirmReq({ acao: "anchor", section: sec.id,
         cell: [sec.anchor.l0, sec.anchor.c0], rot: sec.anchor.rot || 0, mirror: !!sec.anchor.mirror, desfaz: true }) })) },   // M3: repõe a meta da âncora
     ico("arrow-up-from-line"), `Tirar o grupo inteiro do lugar (${plural(sec.n, "peça", "peças")})`));
   } else if (kind === "por_confirmar") {

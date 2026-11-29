@@ -2,8 +2,10 @@
 
 Cobre so o desenho e a lista (mover, rodar, fixar e soltar sao das etapas 2 e 3):
 
-- o comutador «Peca a peca · N | Grupos soltos · N» e a lista de grupos («N pecas», «sacos ...», «Mostrar no tabuleiro»);
-- «Mostrar no tabuleiro» (``POST /api/grupos/{gid}/mostrar`` com o centro da vista; nao entra no desfazer, C2);
+- o comutador «Peca a peca · N | Grupos soltos · N» e a lista de grupos («N pecas», «sacos ...», «Pre-visualizar» /
+  «Localizar», 2026-11-29);
+- «Pre-visualizar» (``POST /api/grupos/{gid}/mostrar`` com o centro da vista; desde 2026-11-29 entra no desfazer, o inverso
+  e «Tirar do tabuleiro»);
 - Q1 b: so o grupo escolhido se desenha com a imagem ``/api/grupos/{gid}.png?rot=``, contorno violeta e sombra; os
   outros grupos mostrados ficam com o contorno violeta tenue;
 - o painel do grupo («Grupo de N pecas · Solto», «Pecas do grupo» com Saco · no, «Levar para o lugar provavel» so com
@@ -92,7 +94,7 @@ def test_comutador_e_lista(gr, browser):
 		assert "saco 4" in txt[0].lower()
 		for i in range(2):
 			b = rows.nth(i).locator(".grp-mostrar")
-			assert b.inner_text().strip() == "Mostrar no tabuleiro"
+			assert b.inner_text().strip() == ("Localizar" if i == 0 else "Pré-visualizar")   # G1 ja no tabuleiro (F4b a)
 			assert b.bounding_box()["height"] >= 44
 			assert rows.nth(i).locator(".grp-open").bounding_box()["height"] >= 44
 		pg.click("#vista-pecas")                                    # volta ao Montar
@@ -122,8 +124,9 @@ def test_mostrar_no_tabuleiro_grava_e_desenha(gr, browser):
 		assert g2["mostrado"] and g2["posicao"]["origem"] == "mesa" and not g2["automatico"]
 		assert sum(1 for _ in open(mesa.mesa_path(gui.pr), encoding="utf-8")) == 1       # so o «Mostrar» do Tiago escreve
 		names = [n for _, n, _ in gui.events_after(seq0)]
-		assert "board_changed" not in names                                  # C2: nao toca no tabuleiro nem no desfazer
-		assert pg.locator("#m-ultimo").count() == 0                          # nao ha faixa «Desfazer»
+		assert "board_changed" not in names                                  # nao toca no tabuleiro
+		# 2026-11-29 (item g): a pre-visualizacao entra no desfazer, com a faixa
+		assert pg.inner_text("#m-ultimo .ultimo-txt") == "Grupo de 2 peças no tabuleiro, só para ver."
 		assert not errs, errs
 	finally:
 		pg.close()
@@ -220,7 +223,7 @@ def test_legenda_do_grupo_solto(gr, browser):
 	pg, errs = _abrir(browser, url)
 	try:
 		pg.wait_for_selector("#lyr-grupos [data-grupo]", timeout=10_000)                         # G1 mostrado sozinho (F4b a)
-		assert "Grupo solto: ainda não conta como montado" in pg.inner_text("#legend")
+		assert "Grupo solto (tracejado): ainda não conta como montado" in pg.inner_text("#legend")
 	finally:
 		pg.close()
 
@@ -270,7 +273,7 @@ def test_atualiza_por_sse_grupos_changed(gr, browser):
 		st, r = _post(url, f"/api/grupos/{ids['G2']}/mostrar", {"centro": [3.0, 3.0]})      # outro cliente
 		assert st == 200, r
 		pg.wait_for_selector(f"#lyr-grupos [data-grupo='{ids['G2']}']", timeout=10_000)
-		assert "Grupo solto: ainda não conta como montado" in pg.inner_text("#legend")
+		assert "Grupo solto (tracejado): ainda não conta como montado" in pg.inner_text("#legend")
 		assert not errs, errs
 	finally:
 		pg.close()
@@ -613,7 +616,7 @@ def test_desfazer_mover_e_rodar(gr, browser):
 		pg.close()
 
 
-def test_ver_no_tabuleiro_de_grupo_mostrado_nao_faz_post(gr, browser):
+def test_localizar_de_grupo_mostrado_nao_faz_post(gr, browser):
 	url, gui, ids = gr
 	_mostrar(url, ids, "G1")
 	pg, errs = _abrir(browser, url)
@@ -621,13 +624,13 @@ def test_ver_no_tabuleiro_de_grupo_mostrado_nao_faz_post(gr, browser):
 	try:
 		pg.locator("#tab-montar .grp-row").nth(0).locator(".grp-open").click()
 		pg.wait_for_selector("#g-mostrar", timeout=10_000)
-		assert pg.inner_text("#g-mostrar").strip() == "Ver no tabuleiro"
+		assert pg.inner_text("#g-mostrar").strip() == "Localizar"
 		pg.click("#g-mostrar")                                              # grupo ja mostrado: so showCell
 		pg.click("#grp-voltar")
 		pg.locator("#tab-montar .grp-row").nth(0).locator(".grp-mostrar").click()   # tambem o botao da lista
 		pg.wait_for_timeout(300)
 		assert [r for r in reqs if "/api/grupos/" in r[1]] == []            # nenhum POST
-		assert pg.locator("#m-ultimo").count() == 0                         # e «Mostrar» continua fora do desfazer (C2)
+		assert pg.locator("#m-ultimo").count() == 0                         # «Localizar» nao escreve: nada para desfazer
 		assert not errs, errs
 	finally:
 		pg.close()
@@ -976,10 +979,11 @@ def test_aviso_ambar_esta_peca_diz_outra_rotacao_e_desfazer(gr90, browser):
 		assert abs(float(cel.get_attribute("x")) - 3.0) < 1e-3 and abs(float(cel.get_attribute("y")) - hr) < 1e-3   # coluna 4, linha 2
 		for rx in PROIBIDO:
 			assert not re.search(rx, _visivel(pg)), rx                       # nunca ids
-		pg.click("#g-fixado-desfazer")                                       # o desfazer e o unanchor do /api/confirm
+		pg.wait_for_function("!S.busy", timeout=15_000)
+		pg.click("#b-desfazer-ultimo")                                       # item g: o desfazer e o da faixa (unanchor + mover repor)
 		pg.wait_for_function("document.querySelector('#g-fixado') === null && !S.busy", timeout=10_000)
 		assert any(u.endswith("/api/confirm") and json.loads(b)["acao"] == "unanchor" for m, u, b in reqs)
-		assert ids["G1"] in _ids_no_grupos(url)                              # solto outra vez, onde estava fixado (Q10 a)
+		assert ids["G1"] in _ids_no_grupos(url)                              # solto outra vez, onde estava antes de fixar
 		g = _grupo_api(url, ids["G1"])
 		assert g["mostrado"] and (g["posicao"]["l0"], g["posicao"]["c0"], g["posicao"]["rot"]) == (2, 4, 90)
 		assert pg.locator("#lyr-grupos .grupo-aviso").count() == 0
@@ -997,7 +1001,9 @@ def test_desfazer_fixar_pela_faixa_e_ctrl_z(gr, browser):
 		pg.click("#g-fixar")
 		pg.click("#g-fixar-sim")
 		pg.wait_for_selector("#g-fixado", timeout=15_000)
-		assert pg.locator("#m-ultimo").count() == 0                          # o cartao ja traz o «Desfazer»: nao ha duas faixas
+		pg.wait_for_selector("#m-ultimo", timeout=10_000)                    # item g: a faixa aparece sempre (o cartao ja nao traz botao)
+		assert pg.inner_text("#m-ultimo .ultimo-txt") == "Grupo de 1 peça fixado."
+		assert pg.locator("#g-fixado-desfazer").count() == 0
 		pg.click("#g-fixado-ok")                                             # «Está bem» fecha o cartao
 		assert pg.locator("#g-fixado").count() == 0
 		pg.keyboard.press("Control+z")
@@ -1009,7 +1015,9 @@ def test_desfazer_fixar_pela_faixa_e_ctrl_z(gr, browser):
 		pg.close()
 
 
-def test_tirar_o_grupo_inteiro_deixa_o_grupo_onde_estava_e_desfaz(gr, browser):
+def test_tirar_o_grupo_inteiro_volta_a_lista_e_desfaz(gr, browser):
+	"""2026-11-29 (item b, Q10 a invertida): o grupo sai do tabuleiro e volta a lista (mesmo G1, que tem lugar provavel e o
+	F4b a mostraria sozinho); o desfazer fixa-o outra vez."""
 	url, gui, ids = gr
 	_mostrar(url, ids, "G1")
 	st, r = _post(url, f"/api/grupos/{ids['G1']}/fixar", {})
@@ -1022,10 +1030,12 @@ def test_tirar_o_grupo_inteiro_deixa_o_grupo_onde_estava_e_desfaz(gr, browser):
 		pg.wait_for_selector("#p-tirar", timeout=10_000)
 		assert pg.inner_text("#p-tirar").strip() == "Tirar o grupo inteiro do lugar (1 peça)"
 		pg.click("#p-tirar")
-		pg.wait_for_selector(f"#lyr-grupos [data-grupo='{ids['G1']}']", timeout=15_000)   # solto, no mesmo sitio (Q10 a)
+		pg.wait_for_function("(gid) => !!grupo(gid) && !grupo(gid).mostrado && !S.busy", arg=ids["G1"], timeout=15_000)
+		assert pg.locator(f"#lyr-grupos [data-grupo='{ids['G1']}']").count() == 0
 		g = _grupo_api(url, ids["G1"])
-		assert g["mostrado"] and (g["posicao"]["l0"], g["posicao"]["c0"]) == (2, 4)
+		assert not g["mostrado"] and g["posicao"] is None
 		pg.wait_for_selector("#b-desfazer-ultimo", timeout=10_000)
+		assert pg.inner_text("#m-ultimo .ultimo-txt") == "Grupo de 1 peça tirado do lugar: voltou à lista dos grupos soltos."
 		pg.click("#b-desfazer-ultimo")
 		pg.wait_for_function("(gid) => !grupo(gid)", arg=ids["G1"], timeout=15_000)      # fixado outra vez
 		assert ids["G1"] not in _ids_no_grupos(url)
@@ -1133,8 +1143,8 @@ def _ancora(gui, gid):
 
 
 def test_m4_desfazer_fixar_depois_de_rodar_volta_a_dar_tiago(gr, browser):
-	"""Rodar → Fixar (tiago, confirmado) → «Desfazer» do cartão = ``unanchor`` + «Mover» para o mesmo sítio com
-	``rodado: true``: o grupo fica solto, no mesmo sítio e rotação, e voltar a fixar dá tiago / confirmado."""
+	"""Rodar → Fixar (tiago, confirmado) → «Desfazer» da faixa = ``unanchor`` + «Mover» com ``repor`` para o mesmo sítio
+	com ``rodado: true``: o grupo fica solto, no mesmo sítio e rotação, e voltar a fixar dá tiago / confirmado."""
 	url, gui, ids = gr
 	g1 = ids["G1"]
 	_mostrar(url, ids, "G1")
@@ -1150,13 +1160,13 @@ def test_m4_desfazer_fixar_depois_de_rodar_volta_a_dar_tiago(gr, browser):
 		assert pg.get_attribute("#g-fixado", "data-confianca") == "confirmado"
 		a = _ancora(gui, g1)
 		assert a["rot_fonte"] == "tiago"
-		pg.wait_for_function("!S.busy", timeout=15_000)                    # com S.busy o botao do cartao esta desligado (A1b): espera-se para o poder clicar
+		pg.wait_for_function("!S.busy", timeout=15_000)                    # com S.busy o botao da faixa esta desligado (A1b): espera-se para o poder clicar
 		n0 = len(reqs)
-		pg.click("#g-fixado-desfazer")
-		pg.wait_for_function("(gid) => !!grupo(gid) && !S.busy && document.querySelector('#g-fixado') === null", arg=g1, timeout=15_000)
+		pg.click("#b-desfazer-ultimo")
+		pg.wait_for_function("(gid) => !!grupo(gid) && grupo(gid).mostrado && !S.busy && document.querySelector('#g-fixado') === null", arg=g1, timeout=15_000)
 		feitos = [(u.split("/api/")[1], json.loads(b)) for m, u, b in reqs[n0:]]
 		assert feitos == [("confirm", {"acao": "unanchor", "section": g1}),
-						  (f"grupos/{g1}/mover", {"l0": a["l0"], "c0": a["c0"], "rot": a["rot"], "rodado": True})], feitos
+						  (f"grupos/{g1}/mover", {"l0": a["l0"], "c0": a["c0"], "rot": a["rot"], "mirror": False, "rodado": True, "repor": True})], feitos
 		g = _grupo_api(url, g1)
 		assert g["rodado"] is True and (g["posicao"]["l0"], g["posicao"]["c0"], g["posicao"]["rot"]) == (a["l0"], a["c0"], a["rot"])
 		st, d = _post(url, f"/api/grupos/{g1}/fixar", {})
@@ -1166,8 +1176,9 @@ def test_m4_desfazer_fixar_depois_de_rodar_volta_a_dar_tiago(gr, browser):
 		pg.close()
 
 
-def test_m4_desfazer_fixar_sem_rodar_so_faz_unanchor(gr, browser):
-	"""Sem «Rodar» (rot_fonte programa) a inversa continua a ser só o ``unanchor``."""
+def test_m4_desfazer_fixar_sem_rodar_repoe_sem_rodado(gr, browser):
+	"""Sem «Rodar» (rot_fonte programa): ``unanchor`` e, desde 2026-11-29, o «Mover» com ``repor`` e ``rodado: false`` (o
+	``unanchor`` tira o grupo do tabuleiro; o desfazer devolve-o onde estava)."""
 	url, gui, ids = gr
 	_mostrar(url, ids, "G1")
 	pg, errs = _abrir(browser, url)
@@ -1178,10 +1189,13 @@ def test_m4_desfazer_fixar_sem_rodar_so_faz_unanchor(gr, browser):
 		pg.wait_for_selector("#g-fixado", timeout=15_000)
 		pg.wait_for_function("!S.busy", timeout=15_000)                    # com S.busy o botao do cartao esta desligado (A1b): espera-se para o poder clicar
 		n0 = len(reqs)
-		pg.click("#g-fixado-desfazer")
-		pg.wait_for_function("(gid) => !!grupo(gid) && !S.busy", arg=ids["G1"], timeout=15_000)
-		assert [u.split("/api/")[1] for m, u, b in reqs[n0:]] == ["confirm"]
-		assert _grupo_api(url, ids["G1"])["rodado"] is False
+		pg.click("#b-desfazer-ultimo")
+		pg.wait_for_function("(gid) => !!grupo(gid) && grupo(gid).mostrado && !S.busy", arg=ids["G1"], timeout=15_000)
+		feitos = [(u.split("/api/")[1], json.loads(b)) for m, u, b in reqs[n0:]]
+		assert [f[0] for f in feitos] == ["confirm", f"grupos/{ids['G1']}/mover"]
+		assert feitos[1][1]["repor"] is True and feitos[1][1]["rodado"] is False
+		g = _grupo_api(url, ids["G1"])
+		assert g["rodado"] is False and g["mostrado"] and (g["posicao"]["l0"], g["posicao"]["c0"]) == (2, 4)
 		assert not errs, errs
 	finally:
 		pg.close()
@@ -1204,7 +1218,7 @@ def test_m3_desfazer_tirar_o_grupo_repoe_a_confianca(gr90, browser):
 		pg.mouse.click(a["x"], a["y"])
 		pg.wait_for_selector("#p-tirar", timeout=10_000)
 		pg.click("#p-tirar")
-		pg.wait_for_selector(f"#lyr-grupos [data-grupo='{g1}']", timeout=15_000)
+		pg.wait_for_function("(gid) => !!grupo(gid) && !grupo(gid).mostrado && !S.busy", arg=g1, timeout=15_000)   # volta a lista (2026-11-29)
 		pg.wait_for_selector("#b-desfazer-ultimo", timeout=10_000)
 		pg.click("#b-desfazer-ultimo")
 		pg.wait_for_function("(gid) => !grupo(gid) && !S.busy", arg=g1, timeout=15_000)
@@ -1248,10 +1262,10 @@ def test_a1_o_desfazer_do_cartao_so_desfaz_o_fixar(gr, browser):
 			pytest.skip("G2 nao cabe rodado +90 aqui")
 		pg.click("#g-rodar-dir")
 		pg.wait_for_function("(gid) => grupo(gid).posicao.rot === 90 && !S.busy", arg=ids["G2"], timeout=10_000)
-		assert pg.locator("#g-fixado-desfazer").count() == 0             # outra escrita substituiu o desfazer: o cartao ja la nao esta
-		assert pg.locator("#g-fixado").count() == 0
+		assert pg.locator("#g-fixado").count() == 0                       # outra escrita substituiu o desfazer: o cartao ja la nao esta
 		assert ids["G1"] not in _ids_no_grupos(url)                      # G1 continua fixado
-		# e mesmo que o cartao ficasse, o botao so aparece se o ultimo desfazer for o do fixar
+		assert pg.inner_text("#m-ultimo .ultimo-txt") == "Grupo de 2 peças rodado para a direita."   # a faixa e a do rodar
+		# o cartao nunca traz o seu proprio «Desfazer» (2026-11-29, item g: so a faixa)
 		pg.evaluate("S.fixado = { gid: %r, n: 1, confianca: 'confirmado', vizinhas: 'confirmam', discordam: [] }; renderMontar()" % ids["G1"])
 		assert pg.locator("#g-fixado").count() == 1 and pg.locator("#g-fixado-desfazer").count() == 0
 		assert not errs, errs
@@ -1259,17 +1273,17 @@ def test_a1_o_desfazer_do_cartao_so_desfaz_o_fixar(gr, browser):
 		pg.close()
 
 
-def test_a1b_desfazer_do_cartao_desligado_com_busy(gr, browser):
+def test_a1b_desfazer_da_faixa_desligado_com_busy(gr, browser):
 	url, gui, ids = gr
 	_mostrar(url, ids, "G1")
 	pg, errs = _abrir(browser, url)
 	try:
 		_fixar_g(pg, ids["G1"])
-		assert pg.locator("#g-fixado-desfazer").is_enabled()
+		assert pg.locator("#b-desfazer-ultimo").is_enabled()
 		pg.evaluate("S.busy = true; renderMontar()")                      # a gravar (o afterWrite do fixar): o clique nao se perde em silencio
-		assert pg.locator("#g-fixado-desfazer").is_disabled()
+		assert pg.locator("#b-desfazer-ultimo").is_disabled()
 		pg.evaluate("S.busy = false; renderMontar()")
-		assert pg.locator("#g-fixado-desfazer").is_enabled()
+		assert pg.locator("#b-desfazer-ultimo").is_enabled()
 	finally:
 		pg.close()
 

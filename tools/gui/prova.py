@@ -7,7 +7,7 @@ Uso::
 * copia ``--base`` para uma pasta temporária (``guarda.copytree``; nunca o projeto real) e arranca
   ``python -m src.server --ui novo`` sobre a cópia; espera pelo «pronto» e pelo fim do ranking dos buracos;
 * guarda PNG a 1366 × 768 e 390 × 844 de: Montar, tabuleiro geral, detalhe com zoom, painel da peça, painel do lugar,
-  lupa, «Grupos soltos» (lista e painel do grupo), menu, definições e Reports com as Suspeitas (GUI antiga, ``/``);
+  lupa, «Grupos soltos» (lista, painel do grupo e um grupo pré-visualizado no tabuleiro), menu, definições e Reports com as Suspeitas (GUI antiga, ``/``);
 * escreve ``indice.html`` (capturas lado a lado) e ``capturas.json`` (sha256, tempos, falhas) na pasta de saída: por
   omissão ``$PPF_SCRATCH/prova_gui/<data>`` ou ``<temp>/ppf_prova_gui/<data>`` (fora do repositório);
 * **falha** (código 1) com: erro de consola do browser (``console.error``, exceção da página, linha ``erro_cliente``
@@ -36,7 +36,8 @@ import guarda  # noqa: E402  (único caminho permitido para copiar/apagar cópia
 __all__ = ["VPS", "ECRAS", "em_branco", "scroll_horizontal", "falhas_de", "indice_html", "main"]
 
 VPS = {"1366": (1366, 768), "390": (390, 844)}
-ECRAS = ("montar", "tabuleiro", "detalhe", "peca", "lugar", "lupa", "grupos", "grupo", "menu", "definicoes", "testar", "reports")
+ECRAS = ("montar", "tabuleiro", "detalhe", "peca", "lugar", "lupa", "grupos", "grupo", "grupo_mostrado", "menu", "definicoes",
+		 "testar", "reports")
 _PRONTO_S = 900
 
 
@@ -184,10 +185,20 @@ def _passos(cel: dict) -> list:
 
 	def grupo(pg):
 		grupos(pg)
-		gid = pg.evaluate("(S.grupos && (S.grupos.grupos || []).length) ? S.grupos.grupos[0].gid : null")
+		gid = pg.evaluate("(S.grupos && (S.grupos.grupos || []).length) ? S.grupos.grupos[0].id : null")
 		if gid:
 			pg.evaluate(f"escolherGrupo({json.dumps(gid)})")
 			pg.wait_for_timeout(1500)
+
+	def grupo_mostrado(pg):
+		# 2026-11-29: um grupo pré-visualizado no tabuleiro, escolhido (X vermelho no canto), com a vista sobre ele
+		grupos(pg)
+		gid = pg.evaluate("(() => { const g = ((S.grupos && S.grupos.grupos) || []).find((x) => !x.mostrado) || "
+						  "((S.grupos && S.grupos.grupos) || [])[0]; return g ? g.id : null; })()")
+		if gid:
+			pg.evaluate(f"mostrarGrupo({json.dumps(gid)})")
+			pg.wait_for_selector(f"#lyr-grupos [data-grupo={json.dumps(gid)}]", timeout=30_000)
+			pg.wait_for_timeout(3000)
 
 	def menu(pg):
 		pg.click("#menu-btn")
@@ -209,7 +220,7 @@ def _passos(cel: dict) -> list:
 
 	return [("montar", "/novo/", montar), ("tabuleiro", "/novo/", tabuleiro), ("detalhe", "/novo/", detalhe),
 			("peca", "/novo/", peca), ("lugar", "/novo/", lugar), ("lupa", "/novo/", lupa), ("grupos", "/novo/", grupos),
-			("grupo", "/novo/", grupo), ("menu", "/novo/", menu), ("definicoes", "/novo/", definicoes), ("testar", "/novo/", testar),
+			("grupo", "/novo/", grupo), ("grupo_mostrado", "/novo/", grupo_mostrado), ("menu", "/novo/", menu), ("definicoes", "/novo/", definicoes), ("testar", "/novo/", testar),
 			("reports", "/", reports)]
 
 

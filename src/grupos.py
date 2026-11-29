@@ -166,14 +166,18 @@ def likely_place(project, gid: str, shown: Optional[dict] = None, placements: Op
 AUTO_ORIGEM = "provavel"
 
 
-def auto_positions(project, shown: dict, placements: Optional[dict] = None) -> tuple:
+def auto_positions(project, shown: dict, placements: Optional[dict] = None, hidden=None) -> tuple:
 	"""F4b (a), decision of Tiago 2026-11-24: the loose groups that have no position of their own (``shown``: the
 	``mesa.jsonl`` / fixation ones, :func:`src.mesa.effective_positions`) but have a served likely place
 	(:func:`likely_place` valid now, margin >= ``margin_min``, :func:`place_calibrated`) are shown at that place, with
 	its rotation. Derived on every call, NEVER written (only «Mover», «Rodar» and «Fixar» write). Groups are taken in
 	id order and each one is validated against ``shown`` plus the ones already taken, so two never overlap.
 	Returns ``(auto, lps)``: ``auto`` = {gid: {l0, c0, rot, mirror, rodado: False, origem: "provavel"}} and ``lps`` =
-	{gid: the served likely place or None} for every loose group evaluated (those not in ``shown``)."""
+	{gid: the served likely place or None} for every loose group evaluated (those not in ``shown``). ``hidden``: the
+	groups taken off the board by «Tirar do tabuleiro» (:func:`src.mesa.read_hidden`, read when None; 2026-11-29): they
+	are never shown by themselves (their likely place is still evaluated and returned in ``lps``)."""
+	if hidden is None:
+		hidden = mesa.read_hidden(project)
 	acc = dict(shown)
 	auto, lps = {}, {}
 	for gid in sorted(project.sections):
@@ -183,7 +187,7 @@ def auto_positions(project, shown: dict, placements: Optional[dict] = None) -> t
 		if lp is not None and not place_calibrated(project.profile, lp["footprint"]):
 			lp = None
 		lps[gid] = lp
-		if lp is None:
+		if lp is None or gid in hidden:
 			continue
 		p = {"l0": lp["cell0"][0], "c0": lp["cell0"][1], "rot": lp["rot"], "mirror": lp["mirror"]}
 		if valid(project, gid, p, acc) is not None:

@@ -147,8 +147,7 @@ def test_log_n_show_move_anchor_unanchor(groups):
 	pr.anchor_section(g1, 4, 3, rot=90)  # «Fixar» somewhere else (as the server will: at the effective position)
 	pr.unanchor_section(g1)              # «Tirar o grupo inteiro do lugar»
 	n_log = len(pr.events())
-	eff = mesa.effective_position(pr, g1)
-	assert (eff["l0"], eff["c0"], eff["rot"], eff["origem"]) == (4, 3, 90, "fixacao")
+	assert mesa.effective_position(pr, g1) is None        # 2026-11-29 (Q10 a inverted): back in the list
 	pos, aviso = mesa.read_positions(pr)
 	assert g1 not in pos and aviso == {"anterior_a_fixacao": 2}
 	assert len(pr.events()) == n_log      # no extra write
@@ -168,7 +167,7 @@ def test_log_n_rule_is_per_group(groups):
 	pr.anchor_section(g2, 6, 8)
 	pr.unanchor_section(g2)
 	assert (mesa.effective_position(pr, g1)["l0"], mesa.effective_position(pr, g1)["origem"]) == (1, "mesa")
-	assert mesa.effective_position(pr, g2)["origem"] == "fixacao"
+	assert mesa.effective_position(pr, g2) is None
 
 
 def test_never_anchored_without_line_not_shown(groups):
@@ -250,14 +249,14 @@ def test_write_validation(groups):
 	assert set(pos) == {g1} and (pos[g1]["l0"], pos[g1]["c0"]) == (4, 2)
 
 
-def test_write_refuses_group_over_group_placed_by_fixation(groups):
-	"""A group that was anchored and then unanchored stays shown at its anchor (no line): it blocks the others."""
+def test_unanchored_group_goes_back_to_the_list(groups):
+	"""2026-11-29 (Q10 a inverted): a group anchored and then unanchored has no position (back in the list), so it
+	blocks nobody."""
 	pr, g1, g2, _ = groups
 	pr.anchor_section(g2, 3, 3)
 	pr.unanchor_section(g2)
-	assert mesa.effective_position(pr, g2)["origem"] == "fixacao"
-	assert _w(pr, g1, 2, 3)["motivo"] == "outro_grupo"           # (3,3) under G2
-	assert _w(pr, g1, 1, 1).get("error") is None
+	assert mesa.effective_position(pr, g2) is None
+	assert _w(pr, g1, 2, 3).get("error") is None                 # (3,3) is free
 
 
 def test_invisible_group_is_unknown(proj):
@@ -412,8 +411,7 @@ def test_rodado_is_the_state_of_the_last_line(groups):
 	# anchor + unanchor: the «Rodar» before it does not count any more
 	pr.anchor_section(g1, 3, 3, rot=90)
 	pr.unanchor_section(g1)
-	eff = mesa.effective_position(pr, g1)
-	assert eff["origem"] == "fixacao" and eff["rodado"] is False
+	assert mesa.effective_position(pr, g1) is None
 	_w(pr, g1, 3, 3, 90)
 	assert mesa.effective_position(pr, g1)["rodado"] is False
 	_w(pr, g2, 5, 7)
@@ -430,3 +428,41 @@ def test_rodado_old_lines_and_bad_values(groups):
 	assert mesa.effective_position(pr, g1)["rodado"] is False
 	assert "error" in _w(pr, g1, 99, 99, 0, rodado=True)
 	assert mesa.effective_position(pr, g1)["rodado"] is False
+
+# ---------------------------------------------------------------- «Tirar do tabuleiro» (oculto, 2026-11-29)
+def test_hidden_line_takes_the_group_off_and_a_later_line_brings_it_back(groups):
+	pr, g1, g2, _ = groups
+	_w(pr, g1, 2, 2, 90, rodado=True)
+	_w(pr, g2, 5, 7)
+	r = mesa.write_hidden(pr, g1, wlock=None)
+	assert r["oculto"] is True and set(r) == {"gid", "oculto", "t", "log_n", "log_sig"}
+	pos, aviso = mesa.read_positions(pr)
+	assert set(pos) == {g2} and aviso == {}
+	assert mesa.read_hidden(pr) == {g1}
+	assert mesa.effective_position(pr, g1) is None
+	assert _w(pr, g2, 2, 2).get("error") is None                 # its old cells no longer block
+	# a later position line (the undo, or «Pré-visualizar» again) wins
+	_w(pr, g1, 4, 4, 90, rodado=True)
+	assert mesa.read_hidden(pr) == set()
+	eff = mesa.effective_position(pr, g1)
+	assert (eff["l0"], eff["c0"], eff["rot"], eff["rodado"]) == (4, 4, 90, True)
+
+
+def test_write_hidden_refusals(groups):
+	pr, g1, g2, _ = groups
+	assert mesa.write_hidden(pr, g1, wlock=None)["motivo"] == "nao_mostrado"
+	assert mesa.write_hidden(pr, "G9999", wlock=None)["motivo"] == "grupo_desconhecido"
+	pr.anchor_section(g2, 1, 1)
+	assert mesa.write_hidden(pr, g2, wlock=None)["motivo"] == "grupo_fixado"
+	assert mesa.write_hidden(pr, g1, wlock=threading.Lock())["motivo"] == "sem_bloqueio"
+	assert not os.path.exists(mesa.mesa_path(pr))
+
+
+def test_hidden_line_before_an_anchor_is_stale(groups):
+	pr, g1, _, _ = groups
+	_w(pr, g1, 2, 2)
+	mesa.write_hidden(pr, g1, wlock=None)
+	pr.anchor_section(g1, 3, 3)
+	pr.unanchor_section(g1)
+	assert mesa.read_hidden(pr) == set()
+	assert mesa.read_positions(pr) == ({}, {"anterior_a_fixacao": 2})

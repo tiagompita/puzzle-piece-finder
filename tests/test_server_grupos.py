@@ -15,7 +15,8 @@ rotation (``render.initial_theta``). Covers: ``GET /api/grupos`` (likely place o
 «Mostrar» / «Mover» without re-query and without ``board_changed`` (only ``grupos_changed``), criterion 11 byte for
 byte after 10 «Mover», «Fixar» = anchor with ``fonte manual``, ``rot_fonte`` decided by the server from the
 ``rodado`` lines of ``mesa.jsonl`` (C1) and the neighbours' check piece by piece (C2; one criterion with the suspects since B2b), the 2 refusals of C3,
-«Tirar o grupo inteiro do lugar» leaving the group where it was anchored (Q10 a), the PNG of the group, and a
+«Tirar o grupo inteiro do lugar» putting the group back in the list (Q10 a inverted 2026-11-29), «Tirar do
+tabuleiro» (``oculto``), the PNG of the group, and a
 «Encaixa» racing a «Mover» (20 runs).
 """
 
@@ -399,21 +400,95 @@ def test_fixar_refuses_a_group_sobreposto(env):
 	assert len(Project.open(gui.path).events()) == n0
 
 
-# ---------------------------------------------------------------- soltar (Q10 a)
-def test_soltar_leaves_the_group_where_it_was_anchored(env):
+# ---------------------------------------------------------------- soltar (Q10 a inverted, 2026-11-29)
+def test_soltar_puts_the_group_back_in_the_list(env):
+	"""2026-11-29: «Tirar o grupo inteiro do lugar» takes the group off the board, back to the list (G2: no likely
+	place, so nothing shows it by itself)."""
 	gui, cl, ids = env
-	g1 = ids["G1"]
-	cl.post(f"/api/grupos/{g1}/mostrar", json={})
-	cl.post(f"/api/grupos/{g1}/mover", json={"l0": 4, "c0": 4, "rot": 0})
-	assert cl.post(f"/api/grupos/{g1}/fixar", json={}).status_code == 200
+	g2 = ids["G2"]
+	cl.post(f"/api/grupos/{g2}/mostrar", json={})
+	assert cl.post(f"/api/grupos/{g2}/mover", json={"l0": 4, "c0": 4, "rot": 0}).status_code == 200
+	assert cl.post(f"/api/grupos/{g2}/fixar", json={}).status_code == 200
 	seq0 = gui.seq
-	r = cl.post("/api/confirm", json={"acao": "unanchor", "section": g1})
+	r = cl.post("/api/confirm", json={"acao": "unanchor", "section": g2})
 	assert r.status_code == 200, r.text
 	assert "grupos_changed" in _names(gui, seq0)
-	g = _grupo(cl, g1)
-	assert g["mostrado"] and g["posicao"]["origem"] == "fixacao" and g["footprint"] == [[4, 4]]
+	g = _grupo(cl, g2)
+	assert not g["mostrado"] and g["posicao"] is None and g["footprint"] is None
 	assert g["rodado"] is False
 	_ok_on_disk(gui.path)
+
+
+def test_soltar_a_group_with_a_likely_place_does_not_bring_it_back_by_itself(env):
+	"""G1 has a served likely place (F4b a shows it there by itself); after Fixar + «Tirar o grupo inteiro do lugar» it
+	stays in the list (the server writes an ``oculto`` line right after the unanchor)."""
+	gui, cl, ids = env
+	g1 = ids["G1"]
+	assert _grupo(cl, g1)["automatico"] is True
+	assert cl.post(f"/api/grupos/{g1}/fixar", json={}).status_code == 200
+	assert cl.post("/api/confirm", json={"acao": "unanchor", "section": g1}).status_code == 200
+	g = _grupo(cl, g1)
+	assert not g["mostrado"] and g["lugar_provavel"] is not None
+	assert mesa.read_hidden(gui.pr) == {g1}
+	# the undo (anchor desfaz) anchors it again; the hidden line becomes stale
+	assert cl.post("/api/confirm", json={"acao": "anchor", "section": g1, "cell": [2, 4], "rot": 0, "desfaz": True}).status_code == 200
+	assert mesa.read_hidden(gui.pr) == set()
+	_ok_on_disk(gui.path)
+
+
+# ---------------------------------------------------------------- «Tirar do tabuleiro» (2026-11-29)
+def test_tirar_takes_a_shown_group_off_and_repor_puts_it_back(env):
+	gui, cl, ids = env
+	g2 = ids["G2"]
+	cl.post(f"/api/grupos/{g2}/mostrar", json={})
+	assert cl.post(f"/api/grupos/{g2}/mover", json={"l0": 3, "c0": 5, "rot": 0}).status_code == 200
+	assert cl.post(f"/api/grupos/{g2}/mover", json={"rodar": 90}).status_code == 200
+	cur = _grupo(cl, g2)["posicao"]
+	n0 = len(Project.open(gui.path).events())
+	seq0 = gui.seq
+	r = cl.post(f"/api/grupos/{g2}/tirar", json={})
+	assert r.status_code == 200, r.text
+	d = r.json()
+	assert d["linha"]["oculto"] is True and d["grupo"]["mostrado"] is False
+	assert d["anterior"] == {"l0": cur["l0"], "c0": cur["c0"], "rot": cur["rot"], "mirror": False, "rodado": True}
+	assert _names(gui, seq0) == ["grupos_changed"]
+	assert len(Project.open(gui.path).events()) == n0                   # the log is not touched
+	assert not _grupo(cl, g2)["mostrado"]
+	# a 2nd «Tirar» is refused; a plain «Mover» too
+	assert cl.post(f"/api/grupos/{g2}/tirar", json={}).json()["motivo"] == "nao_mostrado"
+	assert cl.post(f"/api/grupos/{g2}/mover", json={"l0": 4, "c0": 4, "rot": 0}).json()["motivo"] == "nao_mostrado"
+	# the undo: «Mover» with repor
+	a = d["anterior"]
+	u = cl.post(f"/api/grupos/{g2}/mover", json=dict(a, repor=True))
+	assert u.status_code == 200, u.text
+	g = _grupo(cl, g2)
+	assert g["mostrado"] and g["rodado"] is True and g["posicao"]["rot"] == cur["rot"]
+	assert (g["posicao"]["l0"], g["posicao"]["c0"]) == (cur["l0"], cur["c0"])
+	_ok_on_disk(gui.path)
+
+
+def test_tirar_an_auto_shown_group_does_not_bring_it_back(env):
+	"""G1 is shown by itself at its likely place (F4b a); «Tirar do tabuleiro» hides it for good (until shown again)."""
+	gui, cl, ids = env
+	g1 = ids["G1"]
+	assert _grupo(cl, g1)["automatico"] is True
+	r = cl.post(f"/api/grupos/{g1}/tirar", json={})
+	assert r.status_code == 200, r.text
+	g = _grupo(cl, g1)
+	assert not g["mostrado"] and g["lugar_provavel"] is not None         # the likely place is still served
+	m = cl.post(f"/api/grupos/{g1}/mostrar", json={})                     # «Pré-visualizar» again shows it
+	assert m.status_code == 200 and m.json()["grupo"]["mostrado"]
+
+
+def test_tirar_refuses_an_anchored_group(env):
+	gui, cl, ids = env
+	g2 = ids["G2"]
+	cl.post(f"/api/grupos/{g2}/mostrar", json={})
+	assert cl.post(f"/api/grupos/{g2}/mover", json={"l0": 4, "c0": 4, "rot": 0}).status_code == 200
+	assert cl.post(f"/api/grupos/{g2}/fixar", json={}).status_code == 200
+	r = cl.post(f"/api/grupos/{g2}/tirar", json={})
+	assert r.status_code == 409 and r.json()["motivo"] == "grupo_fixado"
+	assert cl.post("/api/grupos/G9999/tirar", json={}).status_code == 404
 
 
 # ---------------------------------------------------------------- PNG
@@ -635,7 +710,7 @@ def test_desfazer_fixar_com_rodar_volta_a_dar_tiago(env):
 	assert d["rot_fonte"] == "tiago" and d["confianca"] == "confirmado" and d["vizinhas"] == "sem_vizinhas"
 	p = d["posicao"]
 	assert cl.post("/api/confirm", json={"acao": "unanchor", "section": g1}).status_code == 200
-	r = cl.post(f"/api/grupos/{g1}/mover", json={"l0": p["l0"], "c0": p["c0"], "rot": p["rot"], "rodado": True})
+	r = cl.post(f"/api/grupos/{g1}/mover", json={"l0": p["l0"], "c0": p["c0"], "rot": p["rot"], "rodado": True, "repor": True})
 	assert r.status_code == 200, r.text
 	g = _grupo(cl, g1)
 	assert g["rodado"] is True and (g["posicao"]["l0"], g["posicao"]["c0"], g["posicao"]["rot"]) == (p["l0"], p["c0"], p["rot"])

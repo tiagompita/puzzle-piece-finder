@@ -8,7 +8,12 @@
  *   e a sombra; os outros grupos mostrados ficam com o contorno violeta ténue. Q4 b: o lugar provável a tracejado.
  * - A camada ``#lyr-grupos`` está por baixo dos alvos das sugestões (``#lyr-seguinte``, ``#lyr-alvo``) e não apanha o toque:
  *   o toque numa célula de um grupo passa por ``grupoEm`` em ``S.onBoardTap``.
- * - «Mostrar no tabuleiro» (Q3) grava a posição inicial com o centro da vista; NÃO entra no desfazer (C2, do Tiago).
+ * - «Pré-visualizar» (Q3; antes «Mostrar no tabuleiro») grava a posição inicial com o centro da vista e, desde 2026-11-29,
+ *   entra no desfazer (o inverso é «Tirar do tabuleiro»); num grupo já no tabuleiro o botão é «Localizar» (centra e pisca).
+ * - «Tirar do tabuleiro» (2026-11-29): o X vermelho no canto do grupo escolhido e o botão do painel; ``POST …/tirar`` escreve
+ *   uma linha ``oculto`` e o grupo volta à lista (o desfazer é ``…/mover`` com ``repor``).
+ * - Sem seleção (2026-11-29, item c): um grupo só mostrado tem contorno violeta tracejado, véu leve e a etiqueta «solto»; um
+ *   grupo fixado é peça do tabuleiro como as outras (sem contorno).
  * - Os textos não mostram P####, G#### nem «âncora» (ESPEC §6): os ids só vão para atributos ``data-*`` e URLs.
  * - Etapa 2: «Mover» (Ctrl+arrastar com o rato; botão «Mover» … «Feito», que é o único caminho no telemóvel) e «Rodar» (±90).
  *   O arrasto intercepta o ``pointerdown`` em captura, antes de board.js (que não muda: sem o ponteiro no seu mapa, o
@@ -20,7 +25,7 @@
  * - Etapa 3: «Fixar aqui» (confirmação de um clique, Q8 a; ``POST …/fixar`` sem corpo), o aviso depois de fixar (Q9 c: contorno
  *   âmbar nas células das peças que discordam, «Esta peça diz outra rotação», «Desfazer» = ``unanchor``) em ``S.fixado``, e o
  *   encaixe do arrasto pela célula debaixo do ponteiro (B2). «Tirar o grupo inteiro do lugar» é o do painel da peça (F2):
- *   o servidor deixa o grupo onde estava fixado (Q10 a) e ``grupos_changed`` traz-o de volta à camada.
+ *   desde 2026-11-29 o grupo volta à lista dos grupos soltos (a Q10 a, «fica onde estava fixado», foi invertida).
  *   Estado novo: ``S.fixarConf`` (o grupo à espera da confirmação) e ``S.fixado`` ({n, confianca, discordam: [[l, c]]}). */
 "use strict";
 
@@ -198,9 +203,39 @@ function grupoEl(g, esc) {
     el.append(s("image", at));
   }
   el.append(s("path", { class: "grupo-contorno", d: contornoD(fp) }));
+  // item c (2026-11-29): a etiqueta «solto» por cima do grupo (esconde-se abaixo do limiar de texto, como a do alvo)
+  const ls = fp.map((x) => x[0]), cs = fp.map((x) => x[1]);
+  const cx = (Math.min(...cs) - 1 + Math.max(...cs)) / 2, ty = (Math.min(...ls) - 1) * S.hr - 0.04;
+  const tag = s("g", { class: "solto-tag", transform: `translate(${cx} ${ty})` });
+  tag.append(s("rect", { x: -0.42, y: -0.3, width: 0.84, height: 0.3, rx: 0.06 }), s("text", { x: 0, y: -0.09 }, document.createTextNode("solto")));
+  el.append(tag);
   const [dl, dc] = pendente(g.id);
   deslocar(el, dl, dc);
   return el;
+}
+/** Item a (2026-11-29): o X vermelho no canto superior esquerdo do grupo escolhido (só mostrado, nunca fixado; não durante
+ *  o «Mover»). Fica na camada ``#lyr-grupo-x``, por cima de todas (a grelha e os alvos tapavam o toque), com tamanho fixo
+ *  em px (:func:`updateGrupoX`). */
+function grupoXEl(g) {
+  const fp = g.footprint, ls = fp.map((x) => x[0]), cs = fp.map((x) => x[1]), k = GRP_X_R * 0.38;
+  const x = s("g", { class: "grupo-x", id: "g-x", role: "button", tabindex: "0", "aria-label": "Tirar do tabuleiro", "data-grupo-x": g.id,
+    "data-x": Math.min(...cs) - 1, "data-y": ((Math.min(...ls) - 1) * S.hr).toFixed(4) });
+  x.append(s("title", {}, document.createTextNode("Tirar do tabuleiro")), s("circle", { cx: 0, cy: 0, r: GRP_X_R }),
+    s("path", { d: `M${-k} ${-k}L${k} ${k}M${k} ${-k}L${-k} ${k}` }));
+  // o toque não chega ao board.js (nem pan nem toque no tabuleiro): só o clique tira
+  x.addEventListener("pointerdown", (e) => { e.stopPropagation(); e.preventDefault(); });
+  x.addEventListener("click", (e) => { e.stopPropagation(); tirarGrupo(g.id); });
+  x.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); tirarGrupo(g.id); } });
+  return x;
+}
+const GRP_X_R = 18;                                                     // raio do X em px de ecrã (36 px de diâmetro, ≥ 32 a 390)
+/** O X do grupo escolhido tem tamanho fixo em px: a escala inversa da vista (chamado em ``updateAlvoTag``, a cada mudança
+ *  da ``viewBox``). */
+function updateGrupoX() {
+  const x = $("#g-x"), r = svgRect();
+  if (!x || !r.width || !S.vb || !S.vb.w) return;
+  const k = S.vb.w / r.width;                                            // unidades do tabuleiro por px de ecrã
+  x.setAttribute("transform", `translate(${x.dataset.x} ${x.dataset.y}) scale(${k.toFixed(5)})`);
 }
 /** O lugar provável do grupo escolhido (Q4 b): contorno tracejado, véu violeta e o rótulo; some quando o grupo já lá está. */
 function provavelEl(g) {
@@ -224,10 +259,13 @@ function drawGrupos() {
   if (S.fixarConf && S.grupoSel !== S.fixarConf) S.fixarConf = null;
   svg().classList.toggle("modo-mover", !!S.mover);
   L.replaceChildren();
+  const LX = $("#lyr-grupo-x");
+  if (LX) LX.replaceChildren();
   const G = S.grupos;
   if (!G || !S.board) return;
   const esc = grupoEscolhido();
   for (const g of G.grupos) if (g.mostrado && g.footprint) L.append(grupoEl(g, !!esc && esc.id === g.id));
+  if (LX && esc && esc.mostrado && esc.footprint && !S.mover) LX.append(grupoXEl(esc));
   const pv = esc ? provavelEl(esc) : null;
   if (pv) L.append(pv);
   if (avisoVisivel()) {                                                      // Q9 c: a peça que discorda, a âmbar com traço próprio e a etiqueta
@@ -243,6 +281,16 @@ function drawGrupos() {
   for (const el of L.querySelectorAll("image.grupo-img:not([href])")) {
     const u = el.getAttribute("data-url");
     if (u && !pngsFalhou().has(u)) { carregarPngs(); break; }
+  }
+  if (S.grupoLoc) {                                                          // item d: «Localizar» pisca o contorno uma vez
+    const el = L.querySelector(`.grupo[data-grupo="${S.grupoLoc}"]`);
+    if (el) {
+      const rm = reducedMotion();
+      el.dataset.localizado = rm ? "marca" : "pisca";
+      el.classList.add(rm ? "localizado" : "pisca");
+      if (rm) S.grupoLoc = null;
+      else el.addEventListener("animationend", () => { el.classList.remove("pisca"); S.grupoLoc = null; }, { once: true });
+    }
   }
   if (typeof updateAlvoTag === "function") updateAlvoTag();                   // a etiqueta esconde-se abaixo do limiar de texto
   if (typeof drawLegend === "function") drawLegend();                          // a entrada da legenda só com o aviso à vista
@@ -265,7 +313,7 @@ function legendaGrupo(L) {
   if (!S.grupos || !S.grupos.n_mostrados) return;
   const sw = s("svg", { class: "lg-sw", viewBox: "0 0 1 1", "aria-hidden": "true" });
   sw.append(s("rect", { x: 0.1, y: 0.1, width: 0.8, height: 0.8, class: "lg-grupo" }));
-  L.append(h("span", { class: "lg", "data-legend": "grupo_solto" }, sw, "Grupo solto: ainda não conta como montado"));
+  L.append(h("span", { class: "lg", "data-legend": "grupo_solto" }, sw, "Grupo solto (tracejado): ainda não conta como montado"));
 }
 /** Contagem vinda do /api/montar enquanto o /api/grupos não chegou. */
 const gruposSoltosMontar = () => ((S.montar && S.montar.fora_da_fila && S.montar.fora_da_fila.grupos_soltos) || { grupos: 0, pecas: 0 });
@@ -283,25 +331,57 @@ function escolherGrupo(gid) {
   const t = $("#tab-montar"); if (t) t.scrollTop = 0;
 }
 function voltarLista() { S.grupoSel = null; S.grupoReport = null; S.grupoAviso = null; S.fixarConf = null; drawGrupos(); renderMontar(); }
-/** «Mostrar no tabuleiro» (Q3): grava a posição inicial (o servidor escolhe perto do centro da vista); não se desfaz (C2).
- * Num grupo que já está mostrado («Ver no tabuleiro») não escreve nada: só leva a vista até lá. */
+/** «Pré-visualizar» (Q3; antes «Mostrar no tabuleiro»): grava a posição inicial (o servidor escolhe perto do centro da vista)
+ * e deixa o desfazer (2026-11-29: o inverso é «Tirar do tabuleiro»). Num grupo que já está no tabuleiro é «Localizar»: não
+ * escreve nada, centra a vista no grupo e faz o contorno piscar uma vez (com ``prefers-reduced-motion`` fica marcado). */
 async function mostrarGrupo(gid) {
   const g0 = grupo(gid);
-  if (g0 && g0.mostrado && g0.footprint && g0.footprint.length) {
-    S.grupoSel = gid; S.vista = "grupos";
-    drawVistaSw(); drawGrupos(); renderMontar();
-    showCell(g0.footprint[0][0], g0.footprint[0][1]);
-    return;
-  }
+  if (g0 && g0.mostrado && g0.footprint && g0.footprint.length) { localizarGrupo(g0); return; }
+  if (S.busy) return;
   const v = S.vb, centro = [(v.y + v.h / 2) / S.hr + 0.5, v.x + v.w / 2 + 0.5];
+  const n = g0 ? g0.n : 0;
+  lockButtons(true);
   try {
     await post(`/api/grupos/${gid}/mostrar`, { centro });
-  } catch (e) { toast(e.message, true); return; }
+    const msg = `Grupo de ${pecasTxt(n)} no tabuleiro, só para ver.`;
+    S.undo = { tipo: "grupo_mostrar", painel: true, msg, depois: loadGrupos, inversa: [{ url: `/api/grupos/${gid}/tirar`, body: {} }] };
+    S.fixado = null; S.grupoAviso = null;
+    toastUndo(msg);
+  } catch (e) { toast(e.message, true); return; } finally { lockButtons(false); }
   S.grupoSel = gid; S.vista = "grupos";
   await loadGrupos();
   const g = grupo(gid);
   if (g && g.footprint && g.footprint.length) showCell(g.footprint[0][0], g.footprint[0][1]);
   drawVistaSw();
+}
+/** «Localizar» (item d): escolhe o grupo, centra a vista nele (``showCell`` forçado no centro do grupo) e pisca o contorno. */
+function localizarGrupo(g) {
+  const ls = g.footprint.map((x) => x[0]), cs = g.footprint.map((x) => x[1]);
+  S.grupoSel = g.id; S.vista = "grupos"; S.grupoLoc = g.id;
+  drawVistaSw(); drawGrupos(); renderMontar();
+  showCell(Math.round((Math.min(...ls) + Math.max(...ls)) / 2), Math.round((Math.min(...cs) + Math.max(...cs)) / 2), true);
+}
+/** «Tirar do tabuleiro» (item a, 2026-11-29): o grupo mostrado (nunca um fixado) sai do tabuleiro e volta à lista; o
+ * desfazer põe-no outra vez onde estava (``…/mover`` com ``repor`` e a ``anterior`` da resposta). */
+async function tirarGrupo(gid) {
+  const g = grupo(gid);
+  if (!g || S.busy) return;
+  const n = g.n;
+  lockButtons(true);
+  S.mover = null; S.fixarConf = null;
+  try {
+    const r = await post(`/api/grupos/${gid}/tirar`, {});
+    const a = r.anterior, msg = `Grupo de ${pecasTxt(n)} tirado do tabuleiro: voltou à lista.`;
+    S.undo = { tipo: "grupo_tirar", painel: true, msg, depois: loadGrupos,
+      inversa: [{ url: `/api/grupos/${gid}/mover`, body: { l0: a.l0, c0: a.c0, rot: a.rot, mirror: !!a.mirror, rodado: !!a.rodado, repor: true } }] };
+    S.fixado = null; S.grupoAviso = null;
+    if (S.grupoSel === gid) S.grupoSel = null;                          // de volta à lista, onde o grupo está agora
+    toastUndo(msg);
+  } catch (e) { S.grupoAviso = e.message; toast(e.message, true); }
+  finally { lockButtons(false); }
+  await loadGrupos();
+  renderMontar();
+  const t = $("#tab-montar"); if (t) t.scrollTop = 0;
 }
 /** O pedido inverso de uma escrita de posição: um ``mover`` de volta à ``anterior`` da resposta, com o ``rodado`` dela
  * explícito (o desfazer de um «Rodar» repõe o valor antigo, C1). */
@@ -335,7 +415,7 @@ async function levarGrupo(gid) {
   const g = grupo(gid), lp = g && g.lugar_provavel;
   if (!lp) return;
   const v = S.vb, centro = [(v.y + v.h / 2) / S.hr + 0.5, v.x + v.w / 2 + 0.5];
-  const ok = await gravarGrupo(gid, { l0: lp.cell0[0], c0: lp.cell0[1], rot: lp.rot, rodado: false }, "Grupo levado para o lugar provável.",
+  const ok = await gravarGrupo(gid, { l0: lp.cell0[0], c0: lp.cell0[1], rot: lp.rot, rodado: false }, `Grupo de ${pecasTxt(g.n)} levado para o lugar provável.`,
     g.mostrado ? null : () => post(`/api/grupos/${gid}/mostrar`, { centro }));
   const g2 = grupo(gid);
   if (ok && g2 && g2.footprint && g2.footprint.length) showCell(g2.footprint[0][0], g2.footprint[0][1]);
@@ -368,11 +448,13 @@ async function fixarGrupo(gid) {
     const dis = Object.entries(r.vizinhas_pecas || {}).filter(([, w]) => w === "discordam").map(([pid]) => celula[pid]).filter(Boolean);
     S.fixado = { gid, n, confianca: r.confianca, vizinhas: r.vizinhas, discordam: dis };
     const msg = `Grupo de ${pecasTxt(n)} fixado.`;
-    // o desfazer é a inversa completa: ``unanchor`` e, se a rotação era a do Tiago (``rot_fonte`` tiago), um «Mover» para o
-    // mesmo sítio com ``rodado: true``, para voltar a fixar dar tiago outra vez (M4, decisão do Tiago 2026-11-19; exceção à C1)
+    // o desfazer é a inversa completa: ``unanchor`` (que, desde 2026-11-29, tira o grupo do tabuleiro) e um «Mover» com
+    // ``repor`` para o mesmo sítio, com ``rodado: true`` se a rotação era a do Tiago (``rot_fonte`` tiago: voltar a fixar dá
+    // tiago outra vez, M4, decisão do Tiago 2026-11-19; exceção à C1)
     const inversa = [confirmReq({ acao: "unanchor", section: gid })];
-    if (r.rot_fonte === "tiago" && r.posicao) {
-      inversa.push({ url: `/api/grupos/${gid}/mover`, body: { l0: r.posicao.l0, c0: r.posicao.c0, rot: r.posicao.rot, rodado: true } });
+    if (r.posicao) {
+      inversa.push({ url: `/api/grupos/${gid}/mover`, body: { l0: r.posicao.l0, c0: r.posicao.c0, rot: r.posicao.rot,
+        mirror: !!r.posicao.mirror, rodado: r.rot_fonte === "tiago", repor: true } });
     }
     S.undo = { tipo: "fixar", gid, painel: true, msg, inversa,
       depois: async () => { S.fixado = null; S.grupoSel = gid; S.vista = "grupos"; await loadGrupos(); drawVistaSw(); } };
@@ -384,10 +466,8 @@ async function fixarGrupo(gid) {
   await loadGrupos();
   const t = $("#tab-montar"); if (t) t.scrollTop = 0;                  // o cartão do que aconteceu fica à vista
 }
-/** O «Desfazer» do cartão só existe enquanto o último desfazer for o deste fixar (A1). */
-const desfazDoFixar = () => !!S.fixado && !!S.undo && S.undo.tipo === "fixar" && S.undo.gid === S.fixado.gid;
 function fecharFixado() { S.fixado = null; drawGrupos(); renderMontar(); }
-/** O cartão que fica depois de fixar: o que aconteceu, em palavras simples, e «Desfazer». */
+/** O cartão que fica depois de fixar: o que aconteceu, em palavras simples (o «Desfazer» é o da faixa, item g). */
 function fixadoCartao() {
   const f = S.fixado;
   if (!f) return null;
@@ -399,11 +479,6 @@ function fixadoCartao() {
   }
   box.append(h("p", { class: "small muted", id: "g-fixado-rot" }, f.confianca === "confirmado" ? "A rotação está confirmada." : "A rotação ainda está por confirmar: vê na mesa se as peças estão nesta rotação."));
   const acts = h("div", { class: "actions" });
-  if (desfazDoFixar()) {
-    const d = h("button", { type: "button", class: "btn", id: "g-fixado-desfazer", onclick: () => doUndo() }, ico("undo-2"), "Desfazer");
-    if (S.busy) d.disabled = true;                                           // A1b: a gravar, o clique não se perde em silêncio
-    acts.append(d);
-  }
   acts.append(h("button", { type: "button", class: "btn", id: "g-fixado-ok", onclick: fecharFixado }, "Está bem"));
   box.append(acts);
   return box;
@@ -426,11 +501,12 @@ async function feitoMover() {
   if (!m || !g || (!m.dl && !m.dc)) { cancelarMover(); return; }
   const p = g.posicao;
   S.mover = null;                                  // o transform fica no desenho até a recarga trazer a posição gravada
-  await gravarGrupo(g.id, { l0: p.l0 + m.dl, c0: p.c0 + m.dc, rot: p.rot }, "Grupo movido.");
+  await gravarGrupo(g.id, { l0: p.l0 + m.dl, c0: p.c0 + m.dc, rot: p.rot }, `Grupo de ${pecasTxt(g.n)} movido.`);
 }
 async function rodarGrupo(gid, d) {
   S.grupoAviso = null;
-  await gravarGrupo(gid, { rodar: d }, "Grupo rodado.");
+  const g = grupo(gid);
+  await gravarGrupo(gid, { rodar: d }, `Grupo de ${pecasTxt(g ? g.n : 0)} rodado ${d < 0 ? "para a esquerda" : "para a direita"}.`);
 }
 
 /** Porque é que o grupo ``gid`` deslocado ``dl`` linhas e ``dc`` colunas não cabe (as frases do servidor, na mesma ordem:
@@ -531,7 +607,7 @@ function initArrasto() {
       return;
     }
     const pos = g.posicao;
-    gravarGrupo(a.gid, { l0: pos.l0 + a.dl, c0: pos.c0 + a.dc, rot: pos.rot }, "Grupo movido.");
+    gravarGrupo(a.gid, { l0: pos.l0 + a.dl, c0: pos.c0 + a.dc, rot: pos.rot }, `Grupo de ${pecasTxt(g.n)} movido.`);
   };
   window.addEventListener("pointerup", fim);
   window.addEventListener("pointercancel", fim);
@@ -554,7 +630,15 @@ function grupoRow(g) {
       h("span", { class: "grp-n" }, plural(g.n, "peça", "peças"), g.tem_report ? flagReport() : null),
       h("span", { class: "grp-sub small muted" }, sub),
       h("span", { class: "grp-est small" + (g.sobreposto ? " aviso" : " muted") }, g.sobreposto ? "por cima de peças já montadas" : (g.mostrado ? "no tabuleiro" : "ainda fora do tabuleiro"))),
-    h("button", { type: "button", class: "btn grp-mostrar", onclick: () => mostrarGrupo(g.id) }, ico("map-pin"), "Mostrar no tabuleiro"));
+    g.lugar_provavel ? h("span", { class: "chip grp-chip-provavel", "data-chip": "lugar_provavel" }, "lugar provável") : null,
+    mostrarBtn(g, "btn grp-mostrar", null));
+}
+/** «Pré-visualizar» (grupo fora do tabuleiro) ou «Localizar» (já no tabuleiro), item d. */
+function mostrarBtn(g, klass, id) {
+  const no = !!(g.mostrado && g.footprint);
+  const at = { type: "button", class: klass, "data-acao": no ? "localizar" : "pre_visualizar", onclick: () => mostrarGrupo(g.id) };
+  if (id) at.id = id;
+  return h("button", at, ico(no ? "locate-fixed" : "map-pin"), no ? "Localizar" : "Pré-visualizar");
 }
 /** A flag vermelha de «tem um report aberto» (2026-11-25, D1): ícone com texto alternativo; o texto «Já reportaste…» diz o quê. */
 function flagReport() {
@@ -612,7 +696,8 @@ function grupoPainel(T, g) {
     h("div", { class: "grp-estado small muted" }, h("span", { class: "dot-violeta", "aria-hidden": "true" }), `Solto · ${estadoGrupo(g)}`));
   if (g.sobreposto) box.append(h("p", { class: "small aviso", id: "g-sobreposto" }, g.sobreposto.texto || "O grupo está por cima de peças já montadas."));
   const acts = h("div", { class: "actions" });
-  acts.append(h("button", { type: "button", class: "btn big", id: "g-mostrar", onclick: () => mostrarGrupo(g.id) }, ico("map-pin"), g.mostrado ? "Ver no tabuleiro" : "Mostrar no tabuleiro"));
+  acts.append(mostrarBtn(g, "btn big", "g-mostrar"));
+  if (g.mostrado && !(S.mover && S.mover.gid === g.id)) acts.append(h("button", { type: "button", class: "btn big grp-tirar", id: "g-tirar", onclick: () => tirarGrupo(g.id) }, ico("x"), "Tirar do tabuleiro"));
   box.append(acts);
   if (g.mostrado) {
     const mod = !!S.mover && S.mover.gid === g.id;
@@ -651,11 +736,11 @@ function grupoPainel(T, g) {
 }
 /** O conteúdo de #tab-montar na vista «Grupos soltos»: a lista, o painel do grupo escolhido ou o vazio. */
 function renderGrupos(T) {
+  // item g (2026-11-29): a faixa «Desfazer» aparece sempre depois de uma ação de grupo (também depois de fixar)
+  const ult = typeof undoStrip === "function" ? undoStrip() : null;
+  if (ult) T.append(ult);
   const fx = fixadoCartao();
   if (fx) T.append(fx);
-  const repete = !!fx && desfazDoFixar() && !S.pendente;                           // o cartão já traz o «Desfazer»
-  const ult = typeof undoStrip === "function" && !repete ? undoStrip() : null;
-  if (ult) T.append(ult);
   const G = S.grupos;
   if (!G) {
     T.append(h("div", { class: "empty", "data-vista": "grupos", "data-estado": S.gruposErro ? "erro" : "a_carregar" },
@@ -670,6 +755,7 @@ function renderGrupos(T) {
     return;
   }
   T.append(h("p", { class: "small muted grp-intro" }, "Peças soltas que encaixam umas nas outras, mesmo sem tocarem no que já montaste."));
+  if (!G.grupos.some((x) => x.lugar_provavel)) T.append(h("p", { class: "small muted", id: "grp-sem-provavel" }, "Nenhum grupo tem ainda lugar provável."));
   const ul = h("div", { class: "grp-lista", "data-vista": "grupos", role: "list" });
   for (const x of G.grupos) ul.append(grupoRow(x));
   T.append(ul);

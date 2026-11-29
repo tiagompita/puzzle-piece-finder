@@ -2565,14 +2565,17 @@ class Gui:
 
 	# ------------------------------------------------------------ loose groups on the board (F4, B2)
 	def _shown_all(self, index: Optional[dict] = None) -> tuple:
-		"""``(shown, lps)``: the effective positions of the loose groups (``mesa.jsonl`` and fixation ones, plus the ones
-		F4b (a) shows by themselves at their served likely place, ``origem`` ``provavel``: derived, never written) and the
-		likely places already computed for the derived pass (:func:`src.grupos.auto_positions`)."""
+		"""``(shown, lps)``: the effective positions of the loose groups (``mesa.jsonl``, plus the ones F4b (a) shows by
+		themselves at their served likely place, ``origem`` ``provavel``: derived, never written; a group taken off the
+		board by «Tirar do tabuleiro» never comes back by itself) and the likely places already computed for the derived
+		pass (:func:`src.grupos.auto_positions`)."""
 		from src import grupos as GR
 		from src import mesa as ME
 		pr = self.pr
+		if index is None:
+			index = ME.last_anchor_index(pr)
 		own = ME.effective_positions(pr, index)
-		auto, lps = GR.auto_positions(pr, own, self.placements())
+		auto, lps = GR.auto_positions(pr, own, self.placements(), hidden=ME.read_hidden(pr, index))
 		return dict(own, **auto), lps
 
 	def _open_reports_by_piece(self) -> dict:
@@ -2712,7 +2715,10 @@ class Gui:
 		body carries ``rodado`` (bool) explicitly: the undo of a «Mover» / «Rodar» is a «Mover» back to ``anterior``
 		with its ``rodado``, and «Levar para o lugar provável» sends ``rodado: false`` (the rotation is the solve's).
 		The answer carries ``anterior`` = the effective position before the write ``{l0, c0, rot, mirror, rodado}``
-		(what the GUI's undo sends back). Refusals: 409 with the phrase and ``motivo``."""
+		(what the GUI's undo sends back). ``repor: true`` with {l0, c0, rot[, mirror], rodado} puts a group that is NOT
+		on the board back at that position (2026-11-29: the undo of «Tirar do tabuleiro» and the 2nd step of the undo of
+		«Fixar», after the ``unanchor`` left it off the board); on a group already shown it is a plain «Mover».
+		Refusals: 409 with the phrase and ``motivo``."""
 		from src import grupos as GR
 		self._grupo_begin()
 		try:
@@ -2720,11 +2726,22 @@ class Gui:
 			if bad:
 				return bad
 			cur = shown.get(gid)
-			if cur is None:
+			repor = body.get("repor") is True
+			if cur is None and not repor:
 				return {"error": "Mostra o grupo no tabuleiro primeiro.", "motivo": "nao_mostrado"}
 			rodado = body.get("rodado")
 			if rodado is not None and not isinstance(rodado, bool):
 				return {"error": "rodado = true ou false", "motivo": "pedido_invalido", "_http": 400}
+			if repor and cur is None:                   # undo of «Tirar do tabuleiro» / of «Fixar»: back on the board
+				try:
+					new = {"l0": int(body["l0"]), "c0": int(body["c0"]), "rot": int(body.get("rot") or 0),
+						   "mirror": bool(body.get("mirror"))}
+				except (KeyError, TypeError, ValueError):
+					return {"error": "repor = {l0, c0, rot}", "motivo": "pedido_invalido", "_http": 400}
+				out = self._grupo_write(gid, new, shown, rodado=bool(rodado))
+				if "error" not in out:
+					out["anterior"] = None
+				return out
 			if "rodar" in body:
 				rodado = True
 				try:
@@ -2745,6 +2762,35 @@ class Gui:
 				out["anterior"] = {"l0": int(cur["l0"]), "c0": int(cur["c0"]), "rot": int(cur["rot"]),
 								   "mirror": bool(cur["mirror"]), "rodado": bool(cur.get("rodado"))}
 			return out
+		finally:
+			self.wlock.release()
+
+	def grupo_tirar(self, gid: str) -> dict:
+		"""``POST /api/grupos/{gid}/tirar``: «Tirar do tabuleiro» (2026-11-29) = one ``oculto`` line in ``mesa.jsonl``
+		(:func:`src.mesa.write_hidden`) under the write lock; the group goes back to the list and is never shown by
+		itself again (not even at its likely place). Refused (409) for an anchored group (``grupo_fixado``) or one that
+		is not on the board (``nao_mostrado``). The answer carries ``anterior`` = {l0, c0, rot, mirror, rodado}: the
+		undo is ``POST …/mover`` with ``repor: true``. No re-query, only ``grupos_changed``."""
+		from src import mesa as ME
+		self._grupo_begin()
+		try:
+			shown, bad = self._grupo_target(gid)
+			if bad:
+				if bad.get("motivo") == "grupo_fixado":
+					bad = dict(bad, error="O grupo já tem lugar: usa «Tirar o grupo inteiro do lugar».")
+				return bad
+			cur = shown.get(gid)
+			if cur is None:
+				return {"error": "O grupo não está no tabuleiro.", "motivo": "nao_mostrado"}
+			rec = ME.write_hidden(self.pr, gid, wlock=self.wlock, shown=shown)
+			if "error" in rec:
+				return rec
+			shown2, lps2 = self._shown_all()
+			row = self._grupo_row(gid, shown2, lps2)
+			self.emit("grupos_changed", {"grupo": gid, "posicao": None})
+			return {"ok": True, "linha": rec, "grupo": row,
+					"anterior": {"l0": int(cur["l0"]), "c0": int(cur["c0"]), "rot": int(cur["rot"]),
+								 "mirror": bool(cur.get("mirror")), "rodado": bool(cur.get("rodado"))}}
 		finally:
 			self.wlock.release()
 
@@ -3190,6 +3236,11 @@ class Gui:
 					  and before[(p.celula[0] - 1) * pr.profile.cols + p.celula[1] - 1]
 					  != now[(p.celula[0] - 1) * pr.profile.cols + p.celula[1] - 1]]
 			extra = self._after_write(before, placed)
+			if acao == "unanchor":
+				# 2026-11-29 (item b, Q10 a inverted): «Tirar o grupo inteiro do lugar» puts the group back in the list;
+				# the ``oculto`` line keeps a group with a likely place from coming back by itself (F4b a)
+				from src import mesa as ME
+				ME.write_hidden(pr, body.get("section"), wlock=self.wlock, require_shown=False)
 			if acao in ("anchor", "unanchor"):
 				self.emit("grupos_changed", {"grupo": body.get("section"), "acao": acao})
 			if acao in HINT_ACTIONS:
@@ -4675,6 +4726,10 @@ def create_app(gui: Gui):
 	@app.post("/api/grupos/{gid}/mover")
 	async def post_grupo_mover(gid: str, request: Request):
 		return await _grupo_post(request, lambda b: gui.grupo_mover(gid, b))
+
+	@app.post("/api/grupos/{gid}/tirar")
+	async def post_grupo_tirar(gid: str, request: Request):
+		return await _grupo_post(request, lambda b: gui.grupo_tirar(gid))
 
 	@app.post("/api/grupos/{gid}/fixar")
 	async def post_grupo_fixar(gid: str, request: Request):
