@@ -1,18 +1,24 @@
-# HANDOFF — 2026-11-28 (modo «Testar encaixes»; π do céu alto; P0395 = P0021)
+# HANDOFF — 2026-11-29 (correções dos grupos soltos; ordem das fases)
 
 Lê isto primeiro numa sessão nova; no fim, atualiza-o e fecha o ficheiro do prompt em `docs/prompts/`.
 
 ## Para o Tiago testar / decidir
 
-1. **Usar o modo «Testar encaixes»** (substitui as duas páginas de imagens). Abre a mesa de montagem (`tools/abrir_mesa.ps1`), toca em «Testar» (ao lado de «Montar»; também no menu ☰ › «Testar encaixes»).
-   - Escolhe em cima o conjunto: «Céu: a peça certa já está digitalizada?» (15 lugares) ou «Montanha à volta da linha 15 · coluna 59» (7 lugares).
-   - Abre «Ir buscar» e tira de cada saco as peças da lista (um saco de cada vez).
-   - Para cada lugar: toca no alvo para ver o lugar no tabuleiro; experimenta cada peça na mesa e toca «Encaixa» (a peça fica no lugar) ou «Não encaixa»; se nenhuma encaixar, «Nenhuma encaixa». Na montanha, «Ver mais» mostra até 10 peças.
-   - Enganaste-te? «Desfazer» no topo, ou abre o lugar em «Já testados» e «Mudar resposta».
-   - Observar: o contador «N de M testados» sobe; as peças já usadas noutro lugar aparecem esbatidas com o motivo; nada disto mexe nas sugestões normais.
-2. **Decidido (2026-11-28):** a lista «Peças a experimentar» nos lugares com uma só peça ao lado só se decide depois do teste do céu (ponto 1).
-3. **Confirmar na mesa (quando calhar):** a peça P0980 parece a mesma que a P1113 (já colocada); se for, o programa marca-a como repetida.
-4. **Grupos soltos:** o feedback de 2026-11-28 já foi dado; a lista nova de testes vem depois do prompt dos grupos.
+1. **Testar os grupos soltos na interface nova** (substitui a lista de 2026-11-24/25). Abre a mesa de montagem e toca em «Grupos soltos».
+   - Escolhe um grupo «ainda fora do tabuleiro» e toca «Pré-visualizar»: o grupo aparece no tabuleiro e no topo aparece «Desfazer».
+   - Volta à lista: o botão desse grupo passa a «Localizar». Toca: o tabuleiro vai até ao grupo e o contorno pisca.
+   - Com o grupo escolhido, toca no X vermelho no canto do grupo (ou «Tirar do tabuleiro» no painel): o grupo sai e volta à lista. «Desfazer» põe-no outra vez onde estava.
+   - Sem nenhum grupo escolhido, olha para o tabuleiro: um grupo só pré-visualizado tem contorno tracejado e a etiqueta «solto» (com zoom); um grupo fixado parece peças normais. Diz se se distingue bem.
+   - Mover, rodar e fixar um grupo: depois de cada passo o topo diz o que fizeste, com «Desfazer».
+   - Num grupo fixado, toca numa peça → «Tirar o grupo inteiro do lugar»: o grupo sai do tabuleiro e volta à lista dos grupos soltos.
+   - Num grupo, toca numa peça → «Corrigir recorte», grava o recorte e volta: a imagem do grupo deve atualizar-se.
+2. **Fase do céu (a seguir aos ecrãs, nada feito agora):** o lote 10 foi importado depois de procurar as peças lisas de céu na caixa; com 90–95 % do céu digitalizado ainda falta mais de metade no tabuleiro, e as sugestões do lote 10 seguidas bateram todas certo. Os conjuntos do «Testar» foram feitos antes do lote 10: as respostas ficam válidas e os conjuntos refazem-se nessa fase.
+3. **Ainda de antes:** usar o modo «Testar encaixes» (lista de 2026-11-28 no ficheiro `docs/prompts/2026-11-28-testar-encaixes.md`); confirmar na mesa se P0980 é a mesma peça que P1113.
+
+## Sessão de 2026-11-29: `docs/prompts/2026-11-29-grupos-soltos-correcoes.md` (fechado)
+- **Ordem nova das fases (Tiago):** correções dos grupos soltos → F3 → F5 → F6; F4b e F4c para a fase do céu (`docs/gui/redesenho/ESPEC.md` §7).
+- **Feito:** itens a–g do feedback de 2026-11-28 (pormenor no ficheiro da ronda e em `docs/decisoes.md` 2026-11-29). Q10 a invertida; linha `oculto` no `mesa.jsonl`; `POST /api/grupos/{gid}/tirar`; `mover` com `repor`.
+- **Para decidir (técnico):** a imagem do grupo põe cada peça no centro da célula sem registo pelos cantos (folgas até ≈ 1,7 mm nas juntas); registar como o tabuleiro fica para depois.
 
 ## Sessão de 2026-11-28 (2): `docs/prompts/2026-11-28-testar-encaixes.md` (fechado)
 - **Feito [V]:** modo «Testar encaixes» na GUI nova (separador «Testar» + menu): conjuntos fixos em `projects/alpes/testes/conjuntos.json` (`medir_pi_1128` 15 lugares, `montanha_15_59` 7 lugares até 10 candidatas, `ceu_1vizinha` por regra, inativo), respostas no log como eventos do molde do buraco com origem `teste` (fora do contador «alta», do `fit.report` e do `track_record`), desfazer e «Mudar resposta», «Ir buscar» por saco, candidatas indisponíveis esbatidas com o motivo; `python -m src.testes --relatorio`.
