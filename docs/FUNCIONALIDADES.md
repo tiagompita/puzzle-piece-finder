@@ -12,7 +12,7 @@ Atualizado no fim de cada ronda (regra de 2026-11-28 no `CLAUDE.md`, «Sessões�
 - Borda completa no programa.
 - Pôr uma peça à mão num lugar, rodá-la, tirá-la e desfazer o último passo.
 - Procurar uma peça pelo saco e número, ou um lugar pela linha e coluna.
-- Grupos soltos (peças já encaixadas entre si fora do tabuleiro): pré-visualizar no tabuleiro, localizar, mover, rodar, fixar, tirar do tabuleiro e tirar do lugar (volta à lista); cada passo com «Desfazer»; um grupo só pré-visualizado vê-se tracejado com a etiqueta «solto»; a imagem do grupo mostra as peças encostadas, desenhadas como no tabuleiro.
+- Grupos soltos (peças já encaixadas entre si fora do tabuleiro): pré-visualizar no tabuleiro, localizar, mover, rodar, fixar, tirar do tabuleiro e tirar do lugar (volta à lista); cada passo com «Desfazer»; um grupo só pré-visualizado vê-se tracejado com a etiqueta «solto»; a imagem do grupo mostra as peças encostadas, desenhadas como no tabuleiro; um grupo sem lugar provável aparece já deitado (peças mais largas do que altas, como no puzzle), e no máximo é preciso dar-lhe meia volta.
 - Corrigir o recorte de uma peça com o editor por traços.
 - Ajustar à mão a posição de uma peça no tabuleiro.
 - Avisos de peças que parecem mal postas ou mal recortadas, com «falso alarme».

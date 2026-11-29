@@ -1,4 +1,4 @@
-# HANDOFF — 2026-11-29 (correções dos grupos soltos; ordem das fases; imagem dos grupos sem riscas)
+# HANDOFF — 2026-11-29 (correções dos grupos soltos; ordem das fases; imagem dos grupos sem riscas; grupos deitados)
 
 Lê isto primeiro numa sessão nova; no fim, atualiza-o e fecha o ficheiro do prompt em `docs/prompts/`.
 
@@ -12,15 +12,20 @@ Lê isto primeiro numa sessão nova; no fim, atualiza-o e fecha o ficheiro do pr
    - Mover, rodar e fixar um grupo: depois de cada passo o topo diz o que fizeste, com «Desfazer».
    - Num grupo fixado, toca numa peça → «Tirar o grupo inteiro do lugar»: o grupo sai do tabuleiro e volta à lista dos grupos soltos.
    - Num grupo, toca numa peça → «Corrigir recorte», grava o recorte e volta: a imagem do grupo deve atualizar-se.
-   - Ver um grupo solto: as peças encostam sem riscas transparentes. Se o grupo aparecer de lado (peças mais altas do que largas), roda-o um quarto de volta e diz se as riscas finas desaparecem.
-   - Decidir: um grupo que aparece pela primeira vez sem lugar provável deve vir já na orientação em que as peças ficam mais largas do que altas (como no puzzle)?
+   - Ver um grupo solto: as peças encostam sem riscas transparentes.
+   - Pré-visualizar um grupo: aparece deitado (peças mais largas do que altas, como no puzzle). Experimenta G0072 e G0080. Se a imagem estiver de pernas para o ar, basta meia volta («Rodar» duas vezes); diz se algum grupo aparece de lado.
 2. **Fase do céu (a seguir aos ecrãs, nada feito agora):** o lote 10 foi importado depois de procurar as peças lisas de céu na caixa; com 90–95 % do céu digitalizado ainda falta mais de metade no tabuleiro, e as sugestões do lote 10 seguidas bateram todas certo. Os conjuntos do «Testar» foram feitos antes do lote 10: as respostas ficam válidas e os conjuntos refazem-se nessa fase.
 3. **Ainda de antes:** usar o modo «Testar encaixes» (lista de 2026-11-28 no ficheiro `docs/prompts/2026-11-28-testar-encaixes.md`); confirmar na mesa se P0980 é a mesma peça que P1113.
+
+## Sessão de 2026-11-29 (3): `docs/prompts/2026-11-29-grupos-rotacao-inicial.md` (fechado)
+- **Feito [V]:** «Pré-visualizar» de um grupo sem lugar provável põe-no deitado: `grupos.lying_rotation` (cordas médias horizontais/verticais na pose de rotação 0) escolhe 0 ou 90; se rodado não cabe, rotação 0; `rodado` continua `false` (`docs/decisoes.md` 2026-11-29c).
+- **Medido [V]:** 17 de 29 grupos sem lugar provável saem rodados, 26 de 29 deitados; paridade igual à do 1.º candidato em 18/29; nos grupos fixados (verdade de terreno) a regra acerta 40/47 com ≥ 2 peças (rotação 0: 21/47); nas juntas dos grupos rodados a faixa transparente p95 0,83 → 0,22 mm.
+- **Para decidir (técnico):** usar o sentido (90/270) do candidato guardado quando tem a paridade certa (poupa meia volta em parte dos grupos; hoje 90 sempre).
 
 ## Sessão de 2026-11-29 (2): `docs/prompts/2026-11-29-grupos-imagem-cantos.md` (fechado)
 - **Feito [V]:** a imagem de um grupo solto (`GET /api/grupos/{gid}.png`) desenha-se como o tabuleiro: poses da regra «cantos» numa célula hipotética (`render.register_at`, `grupos.group_placements`) e o ciclo de peças do tabuleiro (`render._draw_jobs` com `alpha=`: passagem de bleed por baixo e prioridade de profundidade). Tabuleiro igual byte a byte (826 sha1, `tools/diagnostico/gui/grupos_png_iguais.py`); commit `b7dd59b`. Regra na URL e na chave da LRU (`grupos.PNG_REGRA`).
 - **Achado [V]:** as riscas vinham do desenho, não da pose: a imagem antiga tirava a orla de sombra de cada peça sem a passagem de bleed que a tapa no tabuleiro. A pose por cantos dá as mesmas folgas de cantos que a antiga (a 0,01 mm). Resta uma risca fina em grupos mostrados «de lado» (a célula não é quadrada).
-- **Para decidir:** rotação inicial dos grupos sem lugar provável pela orientação das peças (ver lista acima); contorno exterior escuro fino (o do tabuleiro).
+- **Para decidir:** ~~rotação inicial dos grupos sem lugar provável~~ feito na sessão (3); contorno exterior escuro fino (o do tabuleiro).
 
 ## Sessão de 2026-11-29: `docs/prompts/2026-11-29-grupos-soltos-correcoes.md` (fechado)
 - **Ordem nova das fases (Tiago):** correções dos grupos soltos → F3 → F5 → F6; F4b e F4c para a fase do céu (`docs/gui/redesenho/ESPEC.md` §7).
