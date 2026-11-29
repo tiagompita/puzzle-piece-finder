@@ -1,10 +1,17 @@
-# HANDOFF — 2026-11-29 (correções dos grupos soltos; ordem das fases; imagem dos grupos sem riscas; grupos deitados)
+# HANDOFF — 2026-11-29 (correções dos grupos soltos; ordem das fases; imagem dos grupos sem riscas; grupos deitados; F3 Peças e Importar)
 
 Lê isto primeiro numa sessão nova; no fim, atualiza-o e fecha o ficheiro do prompt em `docs/prompts/`.
 
 ## Para o Tiago testar / decidir
 
-1. **Testar os grupos soltos na interface nova** (substitui a lista de 2026-11-24/25). Abre a mesa de montagem e toca em «Grupos soltos».
+1. **Testar «Peças» e «Importar scan» na interface nova** (F3, 2026-11-29). No PC e no telemóvel:
+   - Abre «Peças»: vês um bloco por saco (o mais recente em cima) e, no fim, as peças antigas por folha. Toca nos filtros («Para ir buscar», «Em grupos soltos», «Já no tabuleiro», «À espera»): a grelha mostra só essas, e a cor da moldura é a do ponto no filtro.
+   - Toca numa peça que já está no tabuleiro: abre o painel do lugar; «Voltar às peças» volta ao mesmo sítio da lista.
+   - Toca numa peça solta: vês a peça, a folha com ela marcada, o saco e o nº; a seta volta à lista no mesmo sítio.
+   - Numa peça repetida ou que não é peça: «Mais opções» › «Não é uma peça / está repetida» › «Sim, pôr de lado»; ela fica riscada e só aparece em «Todas». «Desfazer» no topo põe-na outra vez como estava.
+   - Abre «Importar scan» com as duas folhas de um saco novo: larga-as (ou escolhe-as), confirma o número do saco proposto, toca «Importar». Vê a linha da fila avançar; no fim lê «Encontrei N peças no saco…» e toca «Ver o saco» (e depois «Ir montar»).
+   - Na lupa, procura uma peça solta (por exemplo a P0980, saco 4 nº 22): aparece o painel com a imagem da peça.
+2. **Testar os grupos soltos na interface nova** (substitui a lista de 2026-11-24/25). Abre a mesa de montagem e toca em «Grupos soltos».
    - Escolhe um grupo «ainda fora do tabuleiro» e toca «Pré-visualizar»: o grupo aparece no tabuleiro e no topo aparece «Desfazer».
    - Volta à lista: o botão desse grupo passa a «Localizar». Toca: o tabuleiro vai até ao grupo e o contorno pisca.
    - Com o grupo escolhido, toca no X vermelho no canto do grupo (ou «Tirar do tabuleiro» no painel): o grupo sai e volta à lista. «Desfazer» põe-no outra vez onde estava.
@@ -14,8 +21,13 @@ Lê isto primeiro numa sessão nova; no fim, atualiza-o e fecha o ficheiro do pr
    - Num grupo, toca numa peça → «Corrigir recorte», grava o recorte e volta: a imagem do grupo deve atualizar-se.
    - Ver um grupo solto: as peças encostam sem riscas transparentes.
    - Pré-visualizar um grupo: aparece deitado (peças mais largas do que altas, como no puzzle). Experimenta G0072 e G0080. Se a imagem estiver de pernas para o ar, basta meia volta («Rodar» duas vezes); diz se algum grupo aparece de lado.
-2. **Fase do céu (a seguir aos ecrãs, nada feito agora):** o lote 10 foi importado depois de procurar as peças lisas de céu na caixa; com 90–95 % do céu digitalizado ainda falta mais de metade no tabuleiro, e as sugestões do lote 10 seguidas bateram todas certo. Os conjuntos do «Testar» foram feitos antes do lote 10: as respostas ficam válidas e os conjuntos refazem-se nessa fase.
-3. **Ainda de antes:** usar o modo «Testar encaixes» (lista de 2026-11-28 no ficheiro `docs/prompts/2026-11-28-testar-encaixes.md`); confirmar na mesa se P0980 é a mesma peça que P1113.
+3. **Fase do céu (a seguir aos ecrãs, nada feito agora):** o lote 10 foi importado depois de procurar as peças lisas de céu na caixa; com 90–95 % do céu digitalizado ainda falta mais de metade no tabuleiro, e as sugestões do lote 10 seguidas bateram todas certo. Os conjuntos do «Testar» foram feitos antes do lote 10: as respostas ficam válidas e os conjuntos refazem-se nessa fase.
+4. **Ainda de antes:** usar o modo «Testar encaixes» (lista de 2026-11-28 no ficheiro `docs/prompts/2026-11-28-testar-encaixes.md`); confirmar na mesa se P0980 é a mesma peça que P1113.
+
+## Sessão de 2026-11-29 (4): `docs/prompts/2026-11-29-f3-pecas-importar.md` (fechado)
+- **Feito [V]:** F3 da GUI nova: separador «Peças» (`src/pecas.py`, `GET /api/pecas`, `src/web/novo/pecas.js`) e «Importar scan» (`src/web/novo/importar.js`, `proximo_saco` em `GET /api/import_queue`), os dois na largura toda; painel da peça solta (também pela lupa: resolve o bug da P0980, confirmado numa cópia); «Descartar» com «Desfazer» (ação nova no log `piece_undiscarded`, ida e volta = replay de antes). Pormenor em `docs/decisoes.md` 2026-11-29d e no ficheiro da ronda (inventário linha a linha).
+- **Fica para a F5:** «Corrigir recorte» ainda abre a interface antiga; ▲/▼ da fila de importação, a fila inteira e a nota dos ficheiros (I7, I8) continuam na interface antiga.
+- **Para decidir (técnico):** versão das miniaturas de «Peças» fixa por sessão (um recorte corrigido só muda a miniatura depois de recarregar); «Mudar de saco» e importar montado/blocos só no CLI.
 
 ## Sessão de 2026-11-29 (3): `docs/prompts/2026-11-29-grupos-rotacao-inicial.md` (fechado)
 - **Feito [V]:** «Pré-visualizar» de um grupo sem lugar provável põe-no deitado: `grupos.lying_rotation` (cordas médias horizontais/verticais na pose de rotação 0) escolhe 0 ou 90; se rodado não cabe, rotação 0; `rodado` continua `false` (`docs/decisoes.md` 2026-11-29c).
@@ -406,13 +418,16 @@ Lê isto primeiro numa sessão nova; no fim, atualiza-o e fecha o ficheiro do pr
 4. Anteriores: PDF vetorial (PyMuPDF no `.venv`?), lock entre processos, pares T0001/T0002/T0005, T0003/T0004, p90 por zona, P0343/P0833, corte c32|c33.
 
 ## Pendentes técnicos (por ordem)
-1. **Fase de desempenho: C parado** (decisão do Tiago sobre a mudança de píxeis na relva, `DETALHE.md` §11.10); critérios 1–2 [F] em `main` (§11.11), critério 3 fechado em 2026-11-16 (§13.10); a seguir F4 (ordem F4, F4b, F4c, F3, F5, F6).
+0. **Backlog (depois dos ecrãs; pedidos do Tiago de 2026-11-29, `docs/decisoes.md` 2026-11-29d):**
+   - grupos soltos: o «Mover» deixa de ser botão; um grupo escolhido já se arrasta; enquanto se move, «Rodar à esquerda» / «Rodar à direita»;
+   - ~~bug: a lupa na P0980 diz «ainda não foi colocada» sem a imagem da peça~~ resolvido na F3 (a lupa abre o painel da peça solta).
+1. **Fase de desempenho: C parado** (decisão do Tiago sobre a mudança de píxeis na relva, `DETALHE.md` §11.10); critérios 1–2 [F] em `main` (§11.11), critério 3 fechado em 2026-11-16 (§13.10). Ordem atual das fases (2026-11-29): F3 feita → F5 → F6; F4b e F4c na fase do céu.
 2. **Limites da F1b [NT]:**
-   - «Peças» é só uma ligação para a interface completa (F3);
+   - ~~«Peças» é só uma ligação para a interface completa (F3)~~ feito na F3 (2026-11-29);
    - «⋯ › Atividade» abre a interface antiga noutro separador (F5);
    - «Ver números» mostra as razões técnicas no painel (F5: Diagnóstico).
 3. **Traços [NT]:** os fatores de folga (½ do limite, 2× a margem mínima) não estão calibrados.
-4. **Ações novas no log** (`rejection_undone`, `pair_unrejected`, `rejection_noted`; F1c: `position_cleared`): checkouts anteriores deixam de ler um log que as tenha.
+4. **Ações novas no log** (`rejection_undone`, `pair_unrejected`, `rejection_noted`; F1c: `position_cleared`; F3: `piece_undiscarded`): checkouts anteriores deixam de ler um log que as tenha.
 5. **Limites da F1d [NT]:** a faixa «Desfazer» só existe nesta sessão do browser (recarregar perde-a; Ctrl+Z também); não testado em Firefox/Safari nem no telemóvel real; a imagem «por confirmar» só aparece com rotação conhecida (sem ela, só o tracejado da célula).
 6. Da ronda 10: fase 2 do editor (condicional, por zona), possível sobre-corte no lado S, P0045/P0071/P1064 índice manual por 1 píxel, limiares `GANHO_MIN_MM2` / `GEMEA_RUIDO_MM`, cache das miniaturas `?v=`.
 7. **Detalhe do tabuleiro** (DETALHE.md §7 e §5; depois da F2): lados erodidos em disco + formas por folha + ranking em segundo plano ao arrancar (o 1.º `/api/montar`) → E (cache por peça; único que ataca o frio de 2,9–3,5 s) → C (mosaicos). H e os saltos sem espera estão feitos.
