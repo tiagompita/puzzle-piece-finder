@@ -292,14 +292,26 @@ def test_f_corrigir_recorte_a_partir_do_grupo_mostrado_e_do_fixado(gr, browser, 
 		pg.wait_for_selector(f"#tab-montar .grp-painel[data-grupo='{ids['G2']}']", timeout=10_000)
 		links = pg.locator("#tab-montar .grp-painel .grp-recorte")
 		assert links.count() == 2
-		hrefs = sorted(links.nth(i).get_attribute("href") for i in range(2))
-		assert hrefs == sorted(f"/?peca={p}&contorno=1" for p in (ids["Y"], ids["Z"]))
+		# F5 (2026-11-29e): cada «Corrigir recorte» abre o editor da GUI nova para a sua peça
+		abertos = []
+		for i in range(2):
+			pg.locator("#tab-montar .grp-painel .grp-recorte").nth(i).click()
+			pg.wait_for_selector("#ced:not([hidden]) #ced-canvas", timeout=30_000)
+			abertos.append(pg.evaluate("S.ced.pid"))
+			pg.click("#rc-voltar")
+			pg.wait_for_selector("#ced[hidden]", state="attached", timeout=10_000)
+		assert sorted(abertos) == sorted((ids["Y"], ids["Z"]))
 		# grupo fixado: o toque abre o painel da peca, com «Corrigir recorte»
 		pg.click("#vista-pecas")
 		_tocar(pg, 2, 4)
 		pg.wait_for_selector("#painel[data-kind='peca']", timeout=10_000)
-		rec = pg.locator("#painel a", has_text="Corrigir recorte")
-		assert rec.count() == 1 and rec.get_attribute("href") == f"/?peca={ids['X']}&contorno=1"
+		rec = pg.locator("#painel #p-recorte")
+		assert rec.count() == 1 and rec.get_attribute("href") is None
+		rec.click()
+		pg.wait_for_selector("#ced:not([hidden]) #ced-canvas", timeout=30_000)
+		assert pg.evaluate("S.ced.pid") == ids["X"]
+		pg.click("#rc-voltar")
+		pg.wait_for_selector("#ced[hidden]", state="attached", timeout=10_000)
 		assert not errs, errs
 	finally:
 		pg.close()

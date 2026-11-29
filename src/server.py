@@ -4044,7 +4044,61 @@ class Gui:
 		ok, buf = cv2.imencode(".png", bgra)
 		return buf.tobytes()
 
-	def save_contour(self, pid: str, body: dict) -> dict:
+	def _contour_undo(self, pid: str) -> dict:
+		"""The «Desfazer» of the next contour write of ``pid`` (F5, 2026-11-29e): the state before it, as the body of
+		``POST /api/pieces/{pid}/contorno/repor``. ``{para: "automatico"}`` when the piece has no line or its last line
+		is a *reposição*; else ``{para: "registo", n}`` = re-append the piece's n-th line (0-based, in file order).
+		``linhas`` = the piece's line count right after the write (the undo is refused if another write came between)."""
+		lines = [o for o in OV.read_overrides(self.pr) if o.get("piece") == pid]
+		last = lines[-1] if lines else None
+		if last is None or last.get("metodo") == OV.REPOSICAO:
+			return {"para": "automatico", "linhas": len(lines) + 1}
+		return {"para": "registo", "n": len(lines) - 1, "linhas": len(lines) + 1}
+
+	def _reset_line(self, pid: str, body: dict) -> tuple:
+		"""``(contour_px, nota, extra)`` of a ``POST …/contorno/repor`` (ValueError on a bad body):
+		``para: "automatico"`` = a *reposição* line (``metodo: "reposicao"``, ``contour_px`` = the segmentation's
+		contour: the stored chain when the index is automatic, else the ``auto_contour_px`` of the piece's first line
+		that replaced the segmentation); ``para: "registo", n`` = the piece's n-th line again, unchanged (the manual
+		contour of Tiago is ground truth: the same points, edge, strokes and index), marked ``motivo: "desfazer"``,
+		``derivado_de`` = its ``t``. ``linhas`` (optional) must equal the piece's current line count."""
+		pr = self.pr
+		lines = [o for o in OV.read_overrides(pr) if o.get("piece") == pid]
+		want = body.get("linhas")
+		if want is not None and (isinstance(want, bool) or not isinstance(want, int) or want != len(lines)):
+			raise ValueError("o recorte desta peça mudou entretanto: não há nada para desfazer")
+		para = body.get("para")
+		if para == "automatico":
+			if not lines or lines[-1].get("metodo") == OV.REPOSICAO:
+				raise ValueError("a peça já está com o recorte automático")
+			if not OV.has_override(pr, pid):
+				c = pr.contour_px(pid)
+				if c is None:
+					raise ValueError(f"{pid}: contorno em falta")
+				auto = np.asarray(c, float).reshape(-1, 2)
+			else:
+				src = next((o for o in lines if o.get("auto_contour_px") and (o.get("auto_origem") or "segmentacao") == "segmentacao"),
+						   next((o for o in lines if o.get("auto_contour_px")), None))
+				if src is None:
+					raise ValueError(f"{pid}: não encontrei o contorno automático original")
+				auto = np.asarray(src["auto_contour_px"], float).reshape(-1, 2)
+			return auto, "reposição do contorno automático (GUI nova)", {"metodo": OV.REPOSICAO}
+		if para == "registo":
+			n = body.get("n")
+			if isinstance(n, bool) or not isinstance(n, int) or not 0 <= n < len(lines):
+				raise ValueError("registo do contorno inexistente")
+			o = lines[n]
+			extra = {k: o[k] for k in OV.EXTRA_KEYS if k in o}
+			extra.update(motivo="desfazer", derivado_de=o.get("t"))
+			return np.asarray(o["contour_px"], float).reshape(-1, 2), o.get("nota") or "", extra
+		raise ValueError("para deve ser «automatico» ou «registo»")
+
+	def reset_contour(self, pid: str, body: dict) -> dict:
+		"""``POST /api/pieces/{pid}/contorno/repor``: «Voltar ao recorte automático» and the «Desfazer» of a contour
+		write (F5): one line through :meth:`_reset_line`, applied by the same code as :meth:`save_contour`."""
+		return self.save_contour(pid, body, _linha=lambda: self._reset_line(pid, body))
+
+	def save_contour(self, pid: str, body: dict, _linha=None) -> dict:
 		"""``POST /api/pieces/{pid}/contorno``: validate, append to ``overrides.jsonl``, apply
 		(:func:`src.render.rebuild_piece`: npz, crop, overlay, ``piece_resegmented`` motivo ``manual``),
 		drop the server caches of the piece, re-clean / re-register it if placed, re-query what its
@@ -4068,14 +4122,18 @@ class Gui:
 			if pid not in pr.pieces:
 				return {"error": f"peça desconhecida {pid}"}
 			try:
-				pts, win = self._scan_points(pid, body)
-				extra, idx_pts = self._save_extra(pid, body, pts, win)
+				if _linha is not None:
+					idx_pts, nota, extra = _linha()
+				else:
+					pts, win = self._scan_points(pid, body)
+					extra, idx_pts = self._save_extra(pid, body, pts, win)
 			except ValueError as e:
 				return {"error": str(e)}
 			before = board_snapshot(pr.board, pr.pieces, OV.latest_arestas(pr))
 			old = self.piece_summary(pid)
 			t0 = time.time()
 			was_manual = bool(pr.piece(pid).flags.get(OV.MANUAL_FLAG))
+			desfazer = self._contour_undo(pid)
 			rec = OV.append_override(pr, pid, idx_pts, nota=(nota or "").strip(), extra=extra)
 			if "error" in rec:
 				return {"error": rec["error"]}
@@ -4144,7 +4202,7 @@ class Gui:
 					   f"{pid}: aresta gravada (só muda o desenho; a silhueta do índice fica a automática)")
 			slim = {k: v for k, v in rec.items() if k not in ("tracos", "mascara_rle", "auto_contour_px", "aresta_px")}
 			return {"ok": True, "piece": new, "antes": old, "mensagens": [msg], "invariantes": bad, "override": slim,
-					"n_propostas": n_prop, "segundos": round(time.time() - t0, 2), **extra}
+					"n_propostas": n_prop, "desfazer": desfazer, "segundos": round(time.time() - t0, 2), **extra}
 		finally:
 			self.wlock.release()
 
@@ -4669,6 +4727,22 @@ def create_app(gui: Gui):
 			return JSON({"error": str(e)}, status_code=400)
 		except FileNotFoundError as e:
 			raise HTTPException(404, detail=str(e))
+		return JSON(r)
+
+	@app.post("/api/pieces/{pid}/contorno/repor")
+	async def piece_contour_reset(pid: str, request: Request):
+		ready()
+		if pid not in gui.pr.pieces:
+			raise HTTPException(404, detail=f"peça desconhecida {pid}")
+		try:
+			body = await request.json()
+		except ValueError:
+			raise HTTPException(400, detail="corpo JSON inválido")
+		if not isinstance(body, dict):
+			return JSON({"error": "o corpo deve ser um objeto JSON"}, status_code=400)
+		r = await asyncio.to_thread(lambda: guard(lambda: gui.reset_contour(pid, body)))
+		if "error" in r:
+			return JSON(r, status_code=400)
 		return JSON(r)
 
 	@app.post("/api/pieces/{pid}/contorno")

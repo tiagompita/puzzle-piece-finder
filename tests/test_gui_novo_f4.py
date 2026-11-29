@@ -1572,10 +1572,13 @@ def test_painel_do_grupo_corrigir_recorte_e_algo_esta_errado_em_cada_peca(gr, br
 		pids = [linhas.nth(i).get_attribute("data-peca") for i in range(2)]
 		assert len(set(pids)) == 2 and all(re.fullmatch(r"P\d{4}", p) for p in pids)
 		for i, pid in enumerate(pids):
-			a = linhas.nth(i).locator("a.grp-recorte")
-			assert a.get_attribute("href") == f"/?peca={pid}&contorno=1"
-			assert a.get_attribute("target") == "_blank"
-			assert "Corrigir recorte" in a.inner_text()
+			a = linhas.nth(i).locator("button.grp-recorte")             # F5: o editor da GUI nova, não a ponte
+			assert a.get_attribute("href") is None and "Corrigir recorte" in a.inner_text()
+			a.click()
+			pg.wait_for_selector("#ced:not([hidden]) #ced-canvas", timeout=30_000)
+			assert pg.evaluate("S.ced.pid") == pid and pg.evaluate("S.ced.host.volta.tipo") == "grupo"
+			pg.click("#rc-voltar")
+			pg.wait_for_selector("#ced[hidden]", state="attached", timeout=10_000)
 			assert linhas.nth(i).locator("button.grp-errado").inner_text().strip() == "Algo está errado"
 		for pat in PROIBIDO[:3]:                                                                # nenhum P#### visível
 			assert not re.search(pat, pg.inner_text("#tab-montar"))

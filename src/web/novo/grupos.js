@@ -114,7 +114,16 @@ function deslocar(el, dl, dc) {
   else el.setAttribute("transform", `translate(${dc} ${(dl * S.hr).toFixed(4)})`);
 }
 /** O endereço da imagem de um grupo (F4b b): com a versão do tabuleiro, como sempre. */
-const pngUrl = (g) => `${g.imagem.url}&v=${S.ver}`;
+// F5: mais o contador das peças do grupo (S.pecaV): um recorte gravado numa peça muda só a imagem dos grupos dela
+const pngUrl = (g) => `${g.imagem.url}&v=${S.ver}` + ((g.pecas || []).some((p) => S.pecaV[p.id]) ? `.${(g.pecas || []).reduce((a, p) => a + (S.pecaV[p.id] || 0), 0)}` : "");
+/** F5: uma peça mudou: os grupos que a têm redesenham-se e as imagens deles pedem-se de novo (as outras ficam). */
+function gruposPecaMudou(pid) {
+  const gs = ((S.grupos && S.grupos.grupos) || []).filter((g) => (g.pecas || []).some((p) => p.id === pid));
+  if (!gs.length) return;
+  if (typeof drawGrupos === "function") drawGrupos();
+  if (S.tab === "montar" && S.vista === "grupos" && !S.busy && !S.ced) renderMontar();
+  carregarPngs();
+}
 const pngsOk = () => S.pngs || (S.pngs = new Set());               // endereços já descarregados (cache do browser)
 let pngsP = null, pngsDeNovo = false;
 /** F4b (b): descarrega em fundo, uma de cada vez, as imagens dos grupos mostrados no tabuleiro e as miniaturas das linhas da
@@ -658,8 +667,8 @@ function pecaGrupoEl(p, i, g) {
   const el = h("div", { class: "grp-peca-linha", "data-peca": p.id },
     h("div", { class: "grp-peca-topo" },
       h("span", { class: "grp-peca" }, nomePecaGrupo(p, i)),
-      h("a", { class: "btn grp-recorte", href: `/?peca=${p.id}&contorno=1`, target: "_blank", rel: "noopener",
-        title: "Abre o editor do recorte na interface completa (o editor novo chega mais tarde)" }, ico("scissors"), "Corrigir recorte"),
+      h("button", { class: "btn grp-recorte", type: "button", onclick: () => abrirRecorte(p.id, { tipo: "grupo", gid: g ? g.id : null }) },
+        ico("scissors"), "Corrigir recorte"),
       aberto ? null : h("button", { type: "button", class: "btn grp-errado" + (rep.length ? " tem-report" : ""),
         title: rep.length ? "Tem um report aberto" : null, "aria-label": rep.length ? "Algo está errado (tem um report aberto)" : null,
         onclick: () => { S.grupoReport = { pid: p.id, tipo: null }; renderMontar(); } },

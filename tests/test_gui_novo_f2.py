@@ -81,7 +81,8 @@ def test_piece_panel_sheet_and_tirar_with_undo(f2, browser):
 		assert pg.locator("#lyr-alvo rect.painel-sel").count() == 1
 		for pat in FORBIDDEN:
 			assert not re.search(pat, t), (pat, t)
-		assert pg.locator("#p-recorte").get_attribute("href") == f"/?peca={placed}&contorno=1"
+		# F5 (2026-11-29e): «Corrigir recorte» abre o editor da GUI nova (já não é uma ligação para a antiga)
+		assert pg.locator("#p-recorte").get_attribute("href") is None and pg.locator("#p-recorte").evaluate("e => e.tagName") == "BUTTON"
 		pg.click("#p-tirar")
 		pg.wait_for_selector("#m-ultimo[data-tipo='tirar']", timeout=30_000)
 		pg.wait_for_selector("#painel[data-kind='vazio']", timeout=30_000)

@@ -63,7 +63,15 @@ function pecasMudou() {
 // ------------------------------------------------------------ miniaturas (só as da área visível)
 const pcVis = new Set(), pcOk = new Set(), pcFalhou = new Set();
 let pcFila = [], pcAtivos = 0, pcObs = null;
-const pcUrl = (pid) => `/api/pieces/${pid}.png?pose=scan&size=${PC_THUMB}&v=${S.pecasV ?? 0}`;
+// F5: a versão da sessão mais o contador da peça (S.pecaV, sobe com «piece_changed»): um recorte gravado muda só esta miniatura
+const pcUrl = (pid) => `/api/pieces/${pid}.png?pose=scan&size=${PC_THUMB}&v=${S.pecasV ?? 0}.${S.pecaV[pid] || 0}`;
+/** F5: a miniatura de ``pid`` volta a descarregar já, se está à vista (senão quando entrar na área visível). */
+function pcRefrescar(pid) {
+  const t = pcTiles.get(pid);
+  if (!t || !pcVis.has(t.img)) return;
+  pcFila.push(t.img);
+  pcBomba();
+}
 async function pcDescarregar(u) {
   for (let i = 0; ; i++) {
     try {
@@ -319,16 +327,16 @@ function soltaEl(P) {
       : [h("div", { class: "bag" }, "Peça antiga")]),
     h("div", { class: "estado", id: "ps-estado", "data-estado": ek }, et));
   const folha = pc.scan_id ? h("button", { type: "button", class: "folha-btn", id: "ps-folha", "aria-label": "Ampliar a folha que digitalizaste",
-    onclick: () => lightboxFolha(`/api/sheets/${pc.scan_id}.jpg?highlight=${pc.id}&max=1400&v=${S.ver}`,
+    onclick: () => lightboxFolha(`/api/sheets/${pc.scan_id}.jpg?highlight=${pc.id}&max=1400&v=${pv(pc.id)}`,
       `Folha do saco ${pc.lote ?? "—"}: a peça nº ${pc.n_no_lote ?? "?"} está marcada a âmbar`) },
-    h("img", { src: `/api/sheets/${pc.scan_id}.jpg?highlight=${pc.id}&max=700&v=${S.ver}`, alt: "" }),
+    h("img", { src: `/api/sheets/${pc.scan_id}.jpg?highlight=${pc.id}&max=700&v=${pv(pc.id)}`, alt: "", "data-pv": pc.id }),
     h("span", {}, "Na folha que digitalizaste (toca para ampliar)")) : null;
   // C20: rodada como fica no tabuleiro quando há uma pose prevista; senão como foi digitalizada
   const pose = pc.pose_tabuleiro !== null && pc.pose_tabuleiro !== undefined ? "board" : "scan";
   box.append(h("div", { class: "painel-imgs" },
     h("div", {}, h("button", { type: "button", class: "pimg", id: "ps-peca", "aria-label": "Ampliar a peça",
-      onclick: () => lightboxPeca(`/api/pieces/${pc.id}.png?pose=${pose}&size=700&v=${S.ver}`, nome) },
-    h("img", { src: `/api/pieces/${pc.id}.png?pose=${pose}&size=240&v=${S.ver}`, alt: nome })),
+      onclick: () => lightboxPeca(`/api/pieces/${pc.id}.png?pose=${pose}&size=700&v=${pv(pc.id)}`, nome) },
+    h("img", { src: `/api/pieces/${pc.id}.png?pose=${pose}&size=240&v=${pv(pc.id)}`, alt: nome, "data-pv": pc.id })),
     h("div", { class: "small muted ps-pose", "data-pose": pose }, pose === "board" ? "rodada como fica no tabuleiro" : "como foi digitalizada")), folha));
   if (pc.estado === "em_seccao" && pc.seccao_id) {
     box.append(h("div", { class: "btn-col" }, h("button", { class: "btn", type: "button", id: "ps-grupo", onclick: () => {
@@ -346,8 +354,8 @@ function soltaEl(P) {
     box.append(ul);
   }
   const col = h("div", { class: "btn-col" });
-  col.append(h("a", { class: "btn", id: "ps-recorte", href: `/?peca=${pc.id}&contorno=1`, target: "_blank", rel: "noopener",
-    title: "Abre o editor do recorte na interface completa (o editor novo chega mais tarde)" }, ico("scissors"), "Corrigir recorte"));
+  col.append(h("button", { class: "btn", type: "button", id: "ps-recorte",
+    onclick: () => abrirRecorte(pc.id, { tipo: "solta", onde: P.onde, foco: "#ps-recorte" }) }, ico("scissors"), "Corrigir recorte"));
   box.append(col);
   reportBlock(box, { cell: null, reports_abertos: d.reports_abertos || [] }, pc, { P, render: soltaRender, refresh: refreshSolta, vista: `novo/${P.onde}/peca` });
   // «Mais opções» (P9): pôr de lado (só soltas e pares: é o que o motor aceita) ou voltar a pôr nas peças

@@ -65,6 +65,7 @@
       <g id="lyr-achado"></g>
       <g id="lyr-grelha"></g>
       <g id="lyr-grupo-x"></g>
+      <g id="pose-layer" class="sem-contornos"></g>
     </svg>
     <div class="zoom-ui">
       <button type="button" id="z-in" aria-label="Aproximar">+</button>
@@ -104,9 +105,14 @@
   <div class="lb-body"><img id="lb-img" alt=""></div>
   <div class="lb-cap" id="lb-cap"></div>
 </div>
+<div id="ced" hidden role="dialog" aria-modal="true" aria-label="Corrigir recorte"></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <script src="../core.js"></script>
 <script src="../board.js"></script>
+<script src="../editor_core.js"></script>
+<script src="../pose_core.js"></script>
+<script src="recorte.js"></script>
+<script src="posicao.js"></script>
 <script src="grupos.js"></script>
 <script src="testes.js"></script>
 <script src="pecas.js"></script>

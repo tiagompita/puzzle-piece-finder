@@ -25,7 +25,26 @@ const S = {
   // F3 (pecas.js, importar.js): o separador «Peças», o painel da peça solta e «Importar scan»
   pecas: null, pecasErro: null, pecasFiltro: ssGet("novo-pecas-filtro", "todas"), pecasSujo: true, solta: null,
   imp: { files: [], lote: null, editado: false, dpi: "", fila: null, enviados: [], erro: null, a_enviar: false },
+  // F5 (recorte.js, posicao.js): o editor do recorte (S.ced, ../editor_core.js) e a versão de cada peça nas imagens
+  // (S.pecaV[pid] sobe a cada «piece_changed»: só as imagens dessa peça e dos grupos dela voltam a descarregar)
+  ced: null, pecaV: {},
 };
+
+// ------------------------------------------------------------ F5: miniaturas vivas
+/** A versão das imagens de uma peça: a do tabuleiro mais o contador da peça (sobe com «piece_changed»). */
+const pv = (pid) => `${S.ver}.${S.pecaV[pid] || 0}`;
+/** Uma peça mudou (recorte gravado, reposto ou desfeito; pose): as imagens dela e dos grupos dela descarregam de novo,
+ *  sem recarregar a página nem as outras imagens. */
+function pecaMudou(pid) {
+  if (!pid) return;
+  S.pecaV[pid] = (S.pecaV[pid] || 0) + 1;
+  for (const im of document.querySelectorAll(`img[data-pv="${pid}"]`)) {
+    const u = im.getAttribute("src");
+    if (u) im.setAttribute("src", u.replace(/([?&]v=)[^&]*/, `$1${pv(pid)}`));
+  }
+  if (typeof pcRefrescar === "function") pcRefrescar(pid);
+  if (typeof gruposPecaMudou === "function") gruposPecaMudou(pid);
+}
 
 // ------------------------------------------------------------ ícones (Lucide, ISC; SVG locais em icons/, ver icons/LICENSE-lucide.txt)
 // Desenhados por máscara CSS (cor = currentColor); decorativos (aria-hidden): o texto ou o aria-label do botão diz o nome.
@@ -425,9 +444,10 @@ function renderMontar1() {
   if (!m) { T.append(h("div", { class: "empty", "data-estado": "a_carregar" }, h("strong", {}, "A carregar…"))); return; }
   const q = queue(), cur = current();
   if (S.modo === "nao" && S.undo && S.undo.tipo === "nao") { renderNao(T); drawTarget(false); return; }
-  const ult = undoStrip();
+  const ult = S.modo === "pose" && S.pose ? null : undoStrip();     // F5: a ajustar a posição, a faixa espera pelo fim
   if (ult) T.append(ult);
   if (S.modo === "painel" && S.painel) { renderPainel(T); drawTarget(false); return; }
+  if (S.modo === "pose" && S.pose) { renderPosicao(T); drawTarget(false); return; }   // F5: «Ajustar posição»
   if (S.modo === "solta" && S.solta && S.solta.onde === "montar") { T.append(soltaEl(S.solta)); drawTarget(false); return; }   // F3: vindo da lupa
   if (S.modo === "por_mao" && S.porMao) { renderPorMao(T); drawTarget(false); return; }
   if (!cur) {
@@ -677,6 +697,7 @@ function lightboxFolha(src, cap) { lightbox(src, cap); $("#lb-img").classList.re
 
 /** ``deCartao`` (F2e): a peça do cartão de onde veio «Ver lugar»; o painel mostra essa sugestão ao lado da arte. */
 async function openPainel(l, c, deCartao = null, dePecas = false) {
+  if (S.pose) posFechar();                                           // F5: outro lugar abandona o ajuste da posição
   if (S.tab !== "montar") showTab("montar");
   closeLupa();
   if (S.solta && S.solta.onde === "montar") S.solta = null;
@@ -764,14 +785,14 @@ function painelPeca(box, d, kind) {
   else { const dt = dataCurta(d.posta_em); est = dt ? `No lugar · posta por ti a ${dt}` : "No lugar"; key = "no_lugar"; }
   box.append(h("div", { class: "estado", id: "p-estado", "data-estado": key }, est));
   const folha = pc.scan_id ? h("button", { type: "button", class: "folha-btn", id: "p-folha", "aria-label": "Ampliar a folha que digitalizaste",
-    onclick: () => lightboxFolha(`/api/sheets/${pc.scan_id}.jpg?highlight=${pc.id}&max=1400&v=${S.ver}`,
+    onclick: () => lightboxFolha(`/api/sheets/${pc.scan_id}.jpg?highlight=${pc.id}&max=1400&v=${pv(pc.id)}`,
       `Folha do saco ${pc.lote ?? "—"}: a peça nº ${pc.n_no_lote ?? "?"} está marcada a âmbar`) },
-    h("img", { src: `/api/sheets/${pc.scan_id}.jpg?highlight=${pc.id}&max=700&v=${S.ver}`, alt: "" }),
+    h("img", { src: `/api/sheets/${pc.scan_id}.jpg?highlight=${pc.id}&max=700&v=${pv(pc.id)}`, alt: "", "data-pv": pc.id }),
     h("span", {}, "Na folha que digitalizaste (toca para ampliar)")) : null;
   box.append(h("div", { class: "painel-imgs" },
     h("button", { type: "button", class: "pimg", id: "p-peca", "aria-label": "Ampliar a peça",
-      onclick: () => lightboxPeca(`/api/pieces/${pc.id}.png?pose=board&size=700&v=${S.ver}`, nome) },
-    h("img", { src: `/api/pieces/${pc.id}.png?pose=board&size=240&v=${S.ver}`, alt: nome })), folha));
+      onclick: () => lightboxPeca(`/api/pieces/${pc.id}.png?pose=board&size=700&v=${pv(pc.id)}`, nome) },
+    h("img", { src: `/api/pieces/${pc.id}.png?pose=board&size=240&v=${pv(pc.id)}`, alt: nome, "data-pv": pc.id })), folha));
   const col = h("div", { class: "btn-col" });
   if (sec) {
     col.append(h("button", { class: "btn", type: "button", id: "p-tirar", onclick: () => actPainel(
@@ -794,10 +815,15 @@ function painelPeca(box, d, kind) {
       () => ({ tipo: "tirar", msg: `${nome} tirada do lugar.`, inversa: confirmReq({ acao: "place", piece: pc.id, cell,
         origin: "manual", theta_deg: pc.theta_deg, reposicao: true }) })) }, ico("arrow-up-from-line"), "Tirar do lugar"));
   }
-  col.append(h("a", { class: "btn", id: "p-recorte", href: `/?peca=${pc.id}&contorno=1`, target: "_blank", rel: "noopener",
-    title: "Abre o editor do recorte na interface completa (o editor novo chega mais tarde)" }, ico("scissors"), "Corrigir recorte"));
+  col.append(h("button", { class: "btn", type: "button", id: "p-recorte", onclick: () => abrirRecorte(pc.id, { tipo: "painel", foco: "#p-recorte" }) },
+    ico("scissors"), "Corrigir recorte"));
   box.append(col);
   reportBlock(box, d, pc);
+  // F5 (P8): a pose manual fica em «Mais opções», só numa peça colocada
+  // (aberto ou fechado fica entre redesenhos do painel: uma recarga por SSE não o fecha debaixo do dedo)
+  if (kind === "peca") box.append(h("details", { class: "mais", id: "p-mais", open: S.painel && S.painel.mais ? true : null,
+    ontoggle: (ev) => { if (S.painel) S.painel.mais = ev.currentTarget.open; } }, h("summary", {}, "Mais opções"),
+    h("button", { class: "btn", type: "button", id: "p-ajustar", onclick: () => abrirPosicao(pc.id) }, ico("rotate-cw"), "Ajustar posição")));
 }
 const REPORT_TIPOS = [["mal_lida", "O recorte está mal"], ["mal_colocada", "Está no lugar errado"], ["nao_encaixa", "Não encaixa"],
   ["outro", "Outra coisa"]];
@@ -1116,6 +1142,7 @@ function openDefinicoes() {
 
 // ------------------------------------------------------------ separadores
 function showTab(t) {
+  if (S.pose && t !== "montar") posFechar();
   S.tab = t;
   $("#vista-sw").hidden = t !== "montar";
   $$("#tabs button").forEach((b) => { const on = b.dataset.tab === t; b.classList.toggle("on", on); b.setAttribute("aria-selected", on ? "true" : "false"); });
@@ -1339,6 +1366,8 @@ function connectEvents() {
   es.addEventListener("board_changed", (e) => { const d = JSON.parse(e.data); pecasMudou(); if (d.versao !== S.ver) boardChanged(d.versao); });
   // o «fetch_changed» de uma escrita chega logo a seguir ao «board_changed»: a recarga dessa escrita já o cobre
   es.addEventListener("fetch_changed", () => { pecasMudou(); if (!(reloadV === S.ver && performance.now() - reloadT < 400)) scheduleReload(false); });
+  // F5: um recorte gravado, reposto ou desfeito (ou uma pose): só as imagens dessa peça e dos grupos dela
+  es.addEventListener("piece_changed", (e) => { const d = JSON.parse(e.data); pecaMudou(d.piece); pecasMudou(); });
   es.addEventListener("grupos_changed", () => { loadGrupos(); pecasMudou(); });
   es.addEventListener("queue_changed", (e) => { filaMudou(JSON.parse(e.data)); });
   es.addEventListener("testes_changed", () => { if (S.tab === "testar" && !S.busy) loadTestes(); });
@@ -1392,6 +1421,8 @@ function initMenu() {
   bind("#m-guardadas", "novo-por-confirmar", "showGuardadas", () => { drawLayers(); drawLegend(); });
 }
 function onKey(e) {
+  if (S.ced) { rcKey(e); return; }                                  // F5: o editor do recorte por cima de tudo
+  if (S.pose && posKey(e)) return;                                   // F5: «Ajustar posição»
   if (e.key === "Escape") {
     if (S.lupa) { closeCaixa(); return; }
     if (menuAberto()) { setMenu(false); return; }
@@ -1469,6 +1500,7 @@ async function boot() {
   $("#lb-close").onclick = () => { $("#lightbox").hidden = true; };
   $("#lightbox").addEventListener("click", (e) => { if (e.target.id === "lightbox" || e.target.classList.contains("lb-body")) $("#lightbox").hidden = true; });
   document.addEventListener("keydown", onKey);
+  document.addEventListener("keyup", (e) => { if (S.ced) rcKey(e); });
   corApply(corGet());
   initMenu();
   initPointer();

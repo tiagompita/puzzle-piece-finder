@@ -37,7 +37,7 @@ __all__ = ["VPS", "ECRAS", "em_branco", "scroll_horizontal", "falhas_de", "indic
 
 VPS = {"1366": (1366, 768), "390": (390, 844)}
 ECRAS = ("montar", "tabuleiro", "detalhe", "peca", "lugar", "lupa", "grupos", "grupo", "grupo_mostrado", "menu", "definicoes",
-		 "testar", "pecas", "pecas_solta", "importar", "reports")
+		 "testar", "pecas", "pecas_solta", "importar", "recorte", "recorte_mais", "pose", "reports")
 _PRONTO_S = 900
 
 
@@ -233,6 +233,29 @@ def _passos(cel: dict) -> list:
 		pg.wait_for_selector("#imp-fila li", timeout=30_000)
 		pg.wait_for_timeout(1000)
 
+	def recorte(pg):
+		# F5 (2026-11-29e): «Corrigir recorte» da peça no lugar (o editor por cima de tudo, a resolução do servidor feita)
+		peca(pg)
+		pg.click("#p-recorte")
+		pg.wait_for_selector("#ced:not([hidden]) #ced-canvas", timeout=60_000)
+		pg.wait_for_function("S.ced && S.ced.res && !S.ced.busy && !S.ced.inflight", timeout=60_000)
+		pg.wait_for_timeout(800)
+
+	def recorte_mais(pg):
+		recorte(pg)
+		pg.click("#rc-mais > summary")
+		pg.evaluate("document.querySelector('#rc-mais').scrollIntoView({block: 'end'})")
+		pg.wait_for_timeout(600)
+
+	def pose(pg):
+		# F5: «Ajustar posição» (Mais opções do painel da peça no lugar)
+		peca(pg)
+		pg.click("#p-mais > summary")
+		pg.click("#p-ajustar")
+		pg.wait_for_selector("#pos-painel", timeout=60_000)
+		pg.wait_for_function("S.pose && S.pose.res", timeout=60_000)
+		pg.wait_for_timeout(1500)
+
 	def reports(pg):
 		pg.evaluate("showTab('reports')")
 		pg.wait_for_timeout(3000)
@@ -241,6 +264,7 @@ def _passos(cel: dict) -> list:
 			("peca", "/novo/", peca), ("lugar", "/novo/", lugar), ("lupa", "/novo/", lupa), ("grupos", "/novo/", grupos),
 			("grupo", "/novo/", grupo), ("grupo_mostrado", "/novo/", grupo_mostrado), ("menu", "/novo/", menu), ("definicoes", "/novo/", definicoes), ("testar", "/novo/", testar),
 			("pecas", "/novo/", pecas), ("pecas_solta", "/novo/", pecas_solta), ("importar", "/novo/", importar),
+			("recorte", "/novo/", recorte), ("recorte_mais", "/novo/", recorte_mais), ("pose", "/novo/", pose),
 			("reports", "/", reports)]
 
 
