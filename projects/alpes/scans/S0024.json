@@ -435,29 +435,29 @@
     "touches_strip": false,
     "is_cluster": false,
     "objeto_duplo": false,
-    "recuperado_mm2": 20.52
+    "manual_override": true
    },
-   "area_mm2": 398.5,
+   "area_mm2": 403.08,
    "cls": "BTTT",
    "n_flat": 0,
    "chords_mm": [
-    18.851,
-    17.612,
-    18.16,
-    16.257
+    19.646,
+    17.412,
+    18.573,
+    16.454
    ],
    "shape_ok": true,
    "bbox": [
     98,
     1112,
-    361,
+    341,
     303
    ],
    "crop_path": "crops/P0844.png",
    "mean_lab": [
-    56.22,
-    -25.43,
-    39.63
+    56.44,
+    -25.95,
+    40.29
    ]
   },
   {
