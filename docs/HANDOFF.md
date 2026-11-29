@@ -1,4 +1,4 @@
-# HANDOFF — 2026-11-29 (correções dos grupos soltos; ordem das fases)
+# HANDOFF — 2026-11-29 (correções dos grupos soltos; ordem das fases; imagem dos grupos sem riscas)
 
 Lê isto primeiro numa sessão nova; no fim, atualiza-o e fecha o ficheiro do prompt em `docs/prompts/`.
 
@@ -12,13 +12,20 @@ Lê isto primeiro numa sessão nova; no fim, atualiza-o e fecha o ficheiro do pr
    - Mover, rodar e fixar um grupo: depois de cada passo o topo diz o que fizeste, com «Desfazer».
    - Num grupo fixado, toca numa peça → «Tirar o grupo inteiro do lugar»: o grupo sai do tabuleiro e volta à lista dos grupos soltos.
    - Num grupo, toca numa peça → «Corrigir recorte», grava o recorte e volta: a imagem do grupo deve atualizar-se.
+   - Ver um grupo solto: as peças encostam sem riscas transparentes. Se o grupo aparecer de lado (peças mais altas do que largas), roda-o um quarto de volta e diz se as riscas finas desaparecem.
+   - Decidir: um grupo que aparece pela primeira vez sem lugar provável deve vir já na orientação em que as peças ficam mais largas do que altas (como no puzzle)?
 2. **Fase do céu (a seguir aos ecrãs, nada feito agora):** o lote 10 foi importado depois de procurar as peças lisas de céu na caixa; com 90–95 % do céu digitalizado ainda falta mais de metade no tabuleiro, e as sugestões do lote 10 seguidas bateram todas certo. Os conjuntos do «Testar» foram feitos antes do lote 10: as respostas ficam válidas e os conjuntos refazem-se nessa fase.
 3. **Ainda de antes:** usar o modo «Testar encaixes» (lista de 2026-11-28 no ficheiro `docs/prompts/2026-11-28-testar-encaixes.md`); confirmar na mesa se P0980 é a mesma peça que P1113.
+
+## Sessão de 2026-11-29 (2): `docs/prompts/2026-11-29-grupos-imagem-cantos.md` (fechado)
+- **Feito [V]:** a imagem de um grupo solto (`GET /api/grupos/{gid}.png`) desenha-se como o tabuleiro: poses da regra «cantos» numa célula hipotética (`render.register_at`, `grupos.group_placements`) e o ciclo de peças do tabuleiro (`render._draw_jobs` com `alpha=`: passagem de bleed por baixo e prioridade de profundidade). Tabuleiro igual byte a byte (826 sha1, `tools/diagnostico/gui/grupos_png_iguais.py`); commit `b7dd59b`. Regra na URL e na chave da LRU (`grupos.PNG_REGRA`).
+- **Achado [V]:** as riscas vinham do desenho, não da pose: a imagem antiga tirava a orla de sombra de cada peça sem a passagem de bleed que a tapa no tabuleiro. A pose por cantos dá as mesmas folgas de cantos que a antiga (a 0,01 mm). Resta uma risca fina em grupos mostrados «de lado» (a célula não é quadrada).
+- **Para decidir:** rotação inicial dos grupos sem lugar provável pela orientação das peças (ver lista acima); contorno exterior escuro fino (o do tabuleiro).
 
 ## Sessão de 2026-11-29: `docs/prompts/2026-11-29-grupos-soltos-correcoes.md` (fechado)
 - **Ordem nova das fases (Tiago):** correções dos grupos soltos → F3 → F5 → F6; F4b e F4c para a fase do céu (`docs/gui/redesenho/ESPEC.md` §7).
 - **Feito:** itens a–g do feedback de 2026-11-28 (pormenor no ficheiro da ronda e em `docs/decisoes.md` 2026-11-29). Q10 a invertida; linha `oculto` no `mesa.jsonl`; `POST /api/grupos/{gid}/tirar`; `mover` com `repor`.
-- **Para decidir (técnico):** a imagem do grupo põe cada peça no centro da célula sem registo pelos cantos (folgas até ≈ 1,7 mm nas juntas); registar como o tabuleiro fica para depois.
+- **Para decidir (técnico):** ~~a imagem do grupo põe cada peça no centro da célula sem registo pelos cantos~~ feito na sessão (2) acima (a causa era o desenho, não a pose).
 
 ## Sessão de 2026-11-28 (2): `docs/prompts/2026-11-28-testar-encaixes.md` (fechado)
 - **Feito [V]:** modo «Testar encaixes» na GUI nova (separador «Testar» + menu): conjuntos fixos em `projects/alpes/testes/conjuntos.json` (`medir_pi_1128` 15 lugares, `montanha_15_59` 7 lugares até 10 candidatas, `ceu_1vizinha` por regra, inativo), respostas no log como eventos do molde do buraco com origem `teste` (fora do contador «alta», do `fit.report` e do `track_record`), desfazer e «Mudar resposta», «Ir buscar» por saco, candidatas indisponíveis esbatidas com o motivo; `python -m src.testes --relatorio`.
