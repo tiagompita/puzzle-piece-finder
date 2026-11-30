@@ -1083,7 +1083,7 @@ class Project:
 		self._emit("piece_added", piece=piece.to_dict())
 		return pid
 
-	def set_lote(self, scan_ids, lote: Optional[int], *, renumber: bool = True) -> dict:
+	def set_lote(self, scan_ids, lote: Optional[int], *, renumber: bool = True, numbers: Optional[dict] = None) -> dict:
 		"""Move whole scans (sheets) to bag ``lote``; logs ``lote_changed`` and returns the event.
 
 		With ``renumber`` the pieces get continuous numbers in the target bag: scans in the
@@ -1092,7 +1092,16 @@ class Project:
 		the target bag by scans not in ``scan_ids`` (same rule as :func:`src.ingest.ingest_scan`).
 		``lote=None`` numbers each scan from 1. Scans left behind keep their numbers (stable).
 		Without ``renumber`` the numbers are kept and a clash in the target bag is an error.
+		``numbers`` ``{piece_id: n}`` (every piece of the scans, 2026-11-30): these exact numbers instead (the undo of
+		a renumbering puts back the numbers of before, which a renumbering does not give in general); a missing
+		piece, a repeated number or a clash in the target bag is an error. Same ``lote_changed`` event.
 		"""
+		sids, lote, nums = self.lote_plan(scan_ids, lote, renumber=renumber, numbers=numbers)
+		return self._emit("lote_changed", scan_ids=sids, lote=lote, pieces=nums)
+
+	def lote_plan(self, scan_ids, lote: Optional[int], *, renumber: bool = True, numbers: Optional[dict] = None):
+		"""What :meth:`set_lote` would do, without logging: ``(scan_ids, lote, {piece_id: new n})`` (or ``StateError``).
+		The GUI shows it before «Mudar de saco» is confirmed (2026-11-30)."""
 		sids = [str(s) for s in scan_ids]
 		if not sids:
 			raise StateError("set_lote: nenhum scan indicado")
@@ -1107,7 +1116,22 @@ class Project:
 							   key=lambda q: (q.n_no_lote if q.n_no_lote is not None else inf, q.index_in_scan, q.id))
 				   for sid in sids}
 		nums = {}
-		if renumber:
+		if numbers is not None:
+			mine_ids = [q.id for sid in sids for q in by_scan[sid]]
+			miss = [pid for pid in mine_ids if pid not in numbers]
+			extra = [pid for pid in numbers if pid not in set(mine_ids)]
+			if miss or extra:
+				raise StateError(f"set_lote com números: faltam {miss} / a mais {extra}")
+			nums = {pid: int(numbers[pid]) for pid in mine_ids}
+			vals = list(nums.values())
+			used = set()
+			if lote is not None:
+				used = {q.n_no_lote for q in self.pieces.values()
+						if q.lote == lote and q.scan_id not in sids and q.n_no_lote is not None}
+			clash = sorted((used & set(vals)) | {n for n in vals if vals.count(n) > 1})
+			if clash or any(n < 1 for n in vals):
+				raise StateError(f"set_lote com números: números {clash or vals} inválidos ou repetidos no lote {lote}")
+		elif renumber:
 			n0 = 0
 			if lote is not None:
 				n0 = max([q.n_no_lote or 0 for q in self.pieces.values() if q.lote == lote and q.scan_id not in sids]
@@ -1127,7 +1151,7 @@ class Project:
 				clash = sorted((used & set(mine)) | {n for n in mine if mine.count(n) > 1})
 				if clash:
 					raise StateError(f"set_lote sem renumerar: números {clash} repetidos no lote {lote}")
-		return self._emit("lote_changed", scan_ids=sids, lote=lote, pieces=nums)
+		return sids, lote, nums
 
 	def place(self, piece_id: str, cell, *, origin: str = "manual", rank=None, score=None, fonte: str = "log",
 			  theta_deg: Optional[float] = None, reposicao: bool = False) -> dict:

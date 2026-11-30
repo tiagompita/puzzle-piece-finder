@@ -37,7 +37,8 @@ __all__ = ["VPS", "ECRAS", "em_branco", "scroll_horizontal", "falhas_de", "indic
 
 VPS = {"1366": (1366, 768), "390": (390, 844)}
 ECRAS = ("montar", "tabuleiro", "detalhe", "peca", "lugar", "lupa", "grupos", "grupo", "grupo_mostrado", "menu", "definicoes",
-		 "testar", "pecas", "pecas_solta", "importar", "recorte", "recorte_mais", "pose", "reports")
+		 "testar", "pecas", "pecas_solta", "importar", "recorte", "recorte_mais", "pose", "reports", "diag_numeros",
+		 "diag_rejeicoes", "diag_buracos", "diag_atividade", "importar_mais", "mudar_saco")
 _PRONTO_S = 900
 
 
@@ -256,16 +257,59 @@ def _passos(cel: dict) -> list:
 		pg.wait_for_function("S.pose && S.pose.res", timeout=60_000)
 		pg.wait_for_timeout(1500)
 
+	def diag(pg, sec):
+		# F5 parte 2 (2026-11-30): o Diagnóstico da GUI nova (antes «reports» era a aba Reports da interface completa)
+		pg.evaluate(f"abrirDiag({json.dumps(sec)})")
+		pg.wait_for_selector(f"#dg-main[data-sec={json.dumps(sec)}] .dg-sec > *", timeout=120_000)
+		pg.wait_for_timeout(2500)
+
 	def reports(pg):
-		pg.evaluate("showTab('reports')")
+		diag(pg, "reports")
+
+	def diag_numeros(pg):
+		pg.evaluate(f"abrirDiag('numeros', {{ cell: [{vl}, {vc}] }})")
+		pg.wait_for_selector("#dg-alvo", timeout=120_000)
+		pg.wait_for_timeout(2000)
+
+	def diag_rejeicoes(pg):
+		diag(pg, "rejeicoes")
+
+	def diag_buracos(pg):
+		diag(pg, "buracos")
+		pg.wait_for_selector("#dg-buracos details.dg-grupo, #dg-buracos .note", timeout=600_000)
+		pg.evaluate("(() => { const r = document.querySelector('#dg-buracos .dg-grupo[open] .dg-buraco'); if (r) r.open = true; })()")
 		pg.wait_for_timeout(3000)
+
+	def diag_atividade(pg):
+		diag(pg, "atividade")
+
+	def importar_mais(pg):
+		importar(pg)
+		pg.click("#imp-mais > summary")
+		pg.click("label:has(#imp-tipo-montado)")
+		pg.evaluate("document.querySelector('#imp-tipo').scrollIntoView({block: 'start'})")
+		pg.wait_for_timeout(800)
+
+	def mudar_saco(pg):
+		# só a previsão (nada é gravado): o painel da peça solta › Mais opções › Mudar de saco, com outro saco escolhido
+		pecas_solta(pg)
+		pg.click("#ps-mais > summary")
+		pg.click("#ms-abrir")
+		pg.wait_for_selector("#ms-prev[data-estado]", timeout=60_000)
+		pg.evaluate("(() => { const i = document.querySelector('#ms-lote'); i.value = String(Number(i.value) + 1); "
+					"i.dispatchEvent(new Event('input')); })()")
+		pg.wait_for_selector("#ms-prev[data-estado='ok']", timeout=60_000)
+		pg.evaluate("document.querySelector('#ms').scrollIntoView({block: 'end'})")
+		pg.wait_for_timeout(800)
 
 	return [("montar", "/novo/", montar), ("tabuleiro", "/novo/", tabuleiro), ("detalhe", "/novo/", detalhe),
 			("peca", "/novo/", peca), ("lugar", "/novo/", lugar), ("lupa", "/novo/", lupa), ("grupos", "/novo/", grupos),
 			("grupo", "/novo/", grupo), ("grupo_mostrado", "/novo/", grupo_mostrado), ("menu", "/novo/", menu), ("definicoes", "/novo/", definicoes), ("testar", "/novo/", testar),
 			("pecas", "/novo/", pecas), ("pecas_solta", "/novo/", pecas_solta), ("importar", "/novo/", importar),
 			("recorte", "/novo/", recorte), ("recorte_mais", "/novo/", recorte_mais), ("pose", "/novo/", pose),
-			("reports", "/", reports)]
+			("reports", "/novo/", reports), ("diag_numeros", "/novo/", diag_numeros), ("diag_rejeicoes", "/novo/", diag_rejeicoes),
+			("diag_buracos", "/novo/", diag_buracos), ("diag_atividade", "/novo/", diag_atividade),
+			("importar_mais", "/novo/", importar_mais), ("mudar_saco", "/novo/", mudar_saco)]
 
 
 def _capturar(br, base: str, out: pathlib.Path, cel: dict) -> list:

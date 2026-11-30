@@ -2,7 +2,7 @@
  * Uma pergunta: «que peça vou buscar agora e onde a ponho?». A fila, a confiança («quase certo» / «a confirmar por ti»)
  * e os traços do «Porquê» vêm do servidor (GET /api/montar, src/montar.py); aqui só a ordem da sessão («Saltar»), o
  * desfazer da última ação e o desenho. Os textos não mostram (l, c), P####, mm, margem nem ΔE (ESPEC §2, §6); os
- * números ficam no Diagnóstico (a interface completa, em /).
+ * números ficam no Diagnóstico (diagnostico.js, no menu; F5 parte 2).
  * Usa core.js e board.js; define a interface de board.js (S.board, S.showGrid, S.showGhost, S.pose, S.onBoardTap).
  */
 "use strict";
@@ -24,10 +24,12 @@ const S = {
   showBorda: lsGet("novo-borda") === "1", showGuardadas: lsGet("novo-por-confirmar") !== "0", lots: null,
   // F3 (pecas.js, importar.js): o separador «Peças», o painel da peça solta e «Importar scan»
   pecas: null, pecasErro: null, pecasFiltro: ssGet("novo-pecas-filtro", "todas"), pecasSujo: true, solta: null,
-  imp: { files: [], lote: null, editado: false, dpi: "", fila: null, enviados: [], erro: null, a_enviar: false },
+  imp: { files: [], lote: null, editado: false, dpi: "", fila: null, enviados: [], erro: null, a_enviar: false, tipo: "soltas", pagina: "", auto: true },
   // F5 (recorte.js, posicao.js): o editor do recorte (S.ced, ../editor_core.js) e a versão de cada peça nas imagens
   // (S.pecaV[pid] sobe a cada «piece_changed»: só as imagens dessa peça e dos grupos dela voltam a descarregar)
   ced: null, pecaV: {},
+  // F5 parte 2 (diagnostico.js): o ecrã «Diagnóstico» (secção, alvo dos «Números», atividade)
+  dg: null,
 };
 
 // ------------------------------------------------------------ F5: miniaturas vivas
@@ -525,7 +527,7 @@ function emptyScreen(m) {
     h("p", {}, "Nenhuma sugestão tem ainda uma peça montada ao lado para confirmar o encaixe."),
     ul,
     h("div", { class: "actions center" },
-      h("a", { class: "btn", href: "/", id: "m-completa" }, ico("layout-dashboard"), "Abrir a interface completa"),
+      h("button", { class: "btn", type: "button", id: "m-completa", onclick: () => abrirDiag("numeros") }, ico("stethoscope"), "Ver os números no Diagnóstico"),
       h("button", { class: "btn primary", type: "button", onclick: () => showTab("importar") }, ico("scan-line"), "Importar scan")));
 }
 /** Os grupos soltos vivem no comutador «Peça a peça | Grupos soltos» do Montar. */
@@ -536,7 +538,8 @@ function groupsLine(m) {
   return h("p", { class: "small muted", id: "m-grupos" }, `${plural(n, "grupo", "grupos")} sem lugar: `, h("button", { class: "linkish", type: "button", id: "m-ver-grupos", onclick: () => verGruposSoltos() }, "ver em «Grupos soltos»"));
 }
 function pauseLine() {
-  return h("p", { class: "small muted", id: "m-pausa" }, "Algumas sugestões estão em pausa. ", h("a", { href: "/" }, "Ver no Diagnóstico"));
+  return h("p", { class: "small muted", id: "m-pausa" }, "Algumas sugestões estão em pausa. ",
+    h("button", { class: "linkish", type: "button", id: "m-pausa-ver", onclick: () => abrirDiag("rejeicoes") }, "Ver no Diagnóstico"));
 }
 function renderPorque(T, it) {
   T.append(h("div", { class: "card porque", "data-piece": it.piece },
@@ -545,9 +548,8 @@ function renderPorque(T, it) {
     h("ul", { class: "why", id: "m-porque" }, (it.tracos || []).map((t) => h("li", { "data-chave": t.chave, "data-estado": t.estado },
       bars(t.tracos, t.estado === "nao_testado" ? "não verificado" : `${t.tracos} de 3`),
       h("span", {}, t.frase), t.estado === "nao_testado" ? h("em", { class: "nv" }, "não verificado") : null))),
-    h("details", { class: "numeros" }, h("summary", {}, "Ver números"),
-      h("p", { class: "small muted" }, "Os números ficam no diagnóstico."),
-      h("ul", { class: "small" }, (it.reasons || []).map((r) => h("li", {}, r)))),
+    h("div", { class: "links" }, h("button", { class: "linkish", type: "button", id: "b-numeros", onclick: () => abrirDiag("numeros", { pid: it.piece }) },
+      ico("stethoscope"), "Ver números")),
     h("div", { class: "actions" }, h("button", { class: "btn", type: "button", onclick: () => { S.modo = "cartao"; renderMontar(); } }, ico("arrow-left"), "Voltar"))));
 }
 function renderNao(T) {
@@ -656,6 +658,7 @@ async function doUndo() {
     else if (u.tipo === "encaixa") await post("/api/confirm", { acao: "unplace", piece: u.item.piece, desfaz: true });
     else if (u.tipo === "guardar") await post("/api/confirm", { acao: "position_clear", piece: u.item.piece, desfaz: true });
     else if (u.tipo === "nao" && u.rejeicoes.length) await post("/api/confirm", { acao: "undo_reject", rejeicoes: u.rejeicoes });
+    if (u.tipo === "relot") S.lots = null;              // F5 parte 2: a lupa lê os sacos de novo
     if (u.depois) await u.depois();                  // F4 B4: os grupos recarregam (não há ``board_changed`` para os trazer)
     S.undo = null; S.pendente = null;
     if (!u.painel) { S.modo = "cartao"; S.pick = u.item ? u.item.piece : null; }
@@ -751,7 +754,9 @@ function renderPainel(T) {
   // F3: aberto a partir de «Peças», volta lá (com o filtro e o scroll de antes)
   box.append(h("div", { class: "links" }, h("button", { class: "linkish", type: "button", id: "p-voltar",
     onclick: P.dePecas ? () => { voltarFila(); showTab("pecas"); } : voltarFila },
-    ico("arrow-left"), P.dePecas ? "Voltar às peças" : (cartaoDoPainel(P) ? "Voltar ao cartão" : "Voltar à fila"))));
+    ico("arrow-left"), P.dePecas ? "Voltar às peças" : (cartaoDoPainel(P) ? "Voltar ao cartão" : "Voltar à fila")),
+    // F5 parte 2: os números deste lugar (e da peça) ficam no Diagnóstico
+    d ? h("button", { class: "linkish", type: "button", id: "p-numeros", onclick: () => abrirDiag("numeros", { cell: d.cell }) }, ico("stethoscope"), "Ver números") : null));
 }
 /** Uma ação de um painel: «A gravar…», depois a faixa «Desfazer» com o pedido inverso; o painel recarrega o lugar. */
 async function actPainel(req, pend, undo) {
@@ -821,9 +826,13 @@ function painelPeca(box, d, kind) {
   reportBlock(box, d, pc);
   // F5 (P8): a pose manual fica em «Mais opções», só numa peça colocada
   // (aberto ou fechado fica entre redesenhos do painel: uma recarga por SSE não o fecha debaixo do dedo)
-  if (kind === "peca") box.append(h("details", { class: "mais", id: "p-mais", open: S.painel && S.painel.mais ? true : null,
+  // F5 parte 2: «Mudar de saco» (saco.js), na peça no lugar e na peça por confirmar; não nas peças do legado
+  const P0 = S.painel;
+  const saco = sacoBloco(pc, P0, renderMontar, actPainel);
+  if (kind === "peca" || saco) box.append(h("details", { class: "mais", id: "p-mais", open: (P0 && (P0.mais || P0.saco)) ? true : null,
     ontoggle: (ev) => { if (S.painel) S.painel.mais = ev.currentTarget.open; } }, h("summary", {}, "Mais opções"),
-    h("button", { class: "btn", type: "button", id: "p-ajustar", onclick: () => abrirPosicao(pc.id) }, ico("rotate-cw"), "Ajustar posição")));
+    kind === "peca" ? h("button", { class: "btn", type: "button", id: "p-ajustar", onclick: () => abrirPosicao(pc.id) }, ico("rotate-cw"), "Ajustar posição") : null,
+    saco));
 }
 const REPORT_TIPOS = [["mal_lida", "O recorte está mal"], ["mal_colocada", "Está no lugar errado"], ["nao_encaixa", "Não encaixa"],
   ["outro", "Outra coisa"]];
@@ -1148,10 +1157,12 @@ function showTab(t) {
   $$("#tabs button").forEach((b) => { const on = b.dataset.tab === t; b.classList.toggle("on", on); b.setAttribute("aria-selected", on ? "true" : "false"); });
   $$("#panel .tab").forEach((x) => x.classList.toggle("on", x.id === `tab-${t}`));
   // F3: «Peças» e «Importar scan» ocupam a largura toda (o tabuleiro fica por baixo, escondido mas com o tamanho dele)
-  $("#app").classList.toggle("largo", t === "pecas" || t === "importar");
-  $("#board-wrap").toggleAttribute("inert", t === "pecas" || t === "importar");
-  if (t === "pecas" || t === "importar") closeLupa();             // o resultado da lupa é do tabuleiro, que fica escondido
+  const largo = t === "pecas" || t === "importar" || t === "diagnostico";     // F5 parte 2: o Diagnóstico também
+  $("#app").classList.toggle("largo", largo);
+  $("#board-wrap").toggleAttribute("inert", largo);
+  if (largo) closeLupa();             // o resultado da lupa é do tabuleiro, que fica escondido
   if (t === "importar") renderImportar();
+  if (t === "diagnostico") renderDiagnostico();
   if (t === "testar") renderTestar();
   else if (S.achado && S.tabAnterior === "testar") setAchado(null);   // o lugar marcado pelo «Testar» sai com o separador
   S.tabAnterior = t;
@@ -1234,7 +1245,7 @@ function initSearch() {
 async function onSearch(modo) {
   let erro = null;
   // F3: a lupa leva ao tabuleiro («Peças» e «Importar scan» escondem-no); só quando o texto é válido
-  const largo = () => { if (S.tab === "pecas" || S.tab === "importar") showTab("montar"); };
+  const largo = () => { if (S.tab === "pecas" || S.tab === "importar" || S.tab === "diagnostico") showTab("montar"); };
   if (modo === "pos") {
     const r = parsePosicao($("#lupa-q-pos").value);
     erro = r.erro || (largo(), await findPlace(r.l, r.c));
@@ -1370,10 +1381,13 @@ function connectEvents() {
   es.addEventListener("piece_changed", (e) => { const d = JSON.parse(e.data); pecaMudou(d.piece); pecasMudou(); });
   es.addEventListener("grupos_changed", () => { loadGrupos(); pecasMudou(); });
   es.addEventListener("queue_changed", (e) => { filaMudou(JSON.parse(e.data)); });
+  es.addEventListener("atividade", (e) => { try { dgAtividadeLinha(JSON.parse(e.data)); } catch (err) { /* linha inválida: ignorada */ } });
   es.addEventListener("testes_changed", () => { if (S.tab === "testar" && !S.busy) loadTestes(); });
   // 2026-11-25 (A2): um report novo, fechado ou reaberto muda a flag vermelha da peça e do grupo
-  es.addEventListener("suspeitas_changed", () => { loadGrupos(); if (S.modo === "painel" && !S.busy && !(S.painel && S.painel.report)) refreshPainel().catch(() => {}); });
-  es.addEventListener("holes_changed", () => { S.holesProgress = null; scheduleReload(false); pecasMudou(); });
+  es.addEventListener("suspeitas_changed", () => { if (S.tab === "diagnostico" && S.dg && S.dg.sec === "suspeitas" && !S.busy && !S.dg.acaoAberta) drawDg(); loadGrupos(); if (S.modo === "painel" && !S.busy && !(S.painel && S.painel.report)) refreshPainel().catch(() => {}); });
+  es.addEventListener("holes_changed", () => { S.holesProgress = null; scheduleReload(false); pecasMudou();
+    // F5 parte 2: o Diagnóstico › Buracos (e o contador «alta») acabou de ser calculado
+    if (S.tab === "diagnostico" && S.dg && ["buracos", "rejeicoes"].includes(S.dg.sec) && !S.busy && !S.pendente) drawDg(); });
   es.addEventListener("holes_progress", (e) => {
     S.holesProgress = JSON.parse(e.data);
     drawTrabalho();
@@ -1406,7 +1420,9 @@ function initMenu() {
   btn.onclick = (e) => { e.stopPropagation(); setMenu(!menuAberto()); };
   $("#menu-fechar").onclick = close;
   document.addEventListener("click", (e) => { if (menuAberto() && !e.target.closest("#menu") && !e.target.closest("#menu-btn")) close(); });
-  $("#m-atividade").onclick = () => { lsSet("atividade-open", "1"); window.open("/", "_blank"); close(); };
+  // F5 parte 2: o Diagnóstico é um ecrã desta interface (já não abre a interface completa)
+  $("#m-diag").onclick = () => abrirDiag();
+  $("#m-atividade").onclick = () => abrirDiag("atividade");
   $("#m-definicoes").onclick = () => { close(); openDefinicoes(); };
   $("#m-testar").onclick = () => { close(); showTab("testar"); };
   const bind = (id, key, prop, after) => {

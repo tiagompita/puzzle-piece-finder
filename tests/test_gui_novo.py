@@ -7,7 +7,7 @@ Ctrl+Z, «Saltar» e teclas, «Porquê esta peça?» com 3 traços, e a 390 px s
 
 F1c (2026-11-14): sem vizinha montada (``guarda_posicao``) o Montar nunca diz «Nada para ir buscar»: cartão «Guardar à
 parte» (sem «Encaixa», alvo tracejado, «Guardei à parte» e «Não é esta» desfazíveis), ordem «coloca agora» primeiro,
-ecrã vazio com as contagens e a ligação à interface completa, e a lupa com as propostas da peça e do lugar.
+ecrã vazio com as contagens e a ligação ao Diagnóstico (F5 parte 2; antes a interface completa), e a lupa com as propostas da peça e do lugar.
 """
 
 import re
@@ -257,13 +257,14 @@ def test_guardar_then_undo_toast_and_ctrl_z(guarda, browser):
 	try:
 		pg.wait_for_selector("#b-guardar", timeout=30_000)
 		pg.click("#b-guardar")
-		# ecrã vazio verdadeiro: 1 guardada à parte, ligação à interface completa; nunca «Nada para ir buscar»
+		# ecrã vazio verdadeiro: 1 guardada à parte, ligação ao Diagnóstico; nunca «Nada para ir buscar»
 		pg.wait_for_selector("#tab-montar [data-estado=vazio_com_propostas]", timeout=60_000)
 		assert gui.pr.piece(tw).estado == "posicao_conhecida"
 		txt = _montar_text(pg)
 		assert NADA not in txt
 		assert "1 peça guardada à parte" in pg.locator("#m-resumo [data-k=guardadas]").inner_text()
-		assert pg.locator("#m-completa").get_attribute("href") == "/"
+		# F5 parte 2 (2026-11-30): o botão abre o Diagnóstico › Números desta interface (já não a interface completa)
+		assert pg.locator("#m-completa").get_attribute("href") is None
 		_no_forbidden(txt)
 		toast = pg.locator("#toast .undo-toast")
 		assert "por confirmar" in toast.inner_text() and not re.search(r"\bP\d{4}\b", toast.inner_text())
@@ -362,7 +363,7 @@ def test_empty_screen_counts_groups_only(guarda, browser):
 		txt = _montar_text(pg)
 		assert NADA not in txt
 		assert "2 grupos sem lugar" in pg.locator("#m-resumo [data-k=grupos]").inner_text()
-		assert pg.locator("#m-completa").get_attribute("href") == "/"
+		assert pg.locator("#m-completa").get_attribute("href") is None      # F5 parte 2: abre o Diagnóstico desta interface
 		assert "interface completa" not in pg.locator("#m-resumo [data-k=grupos]").inner_text()
 		pg.click("#m-ver-grupos")                                   # aponta para os grupos soltos, não para a interface completa
 		pg.wait_for_selector("#tab-montar [data-vista='grupos']", timeout=10_000)

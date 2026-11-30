@@ -155,7 +155,7 @@ def confirm(pr, piece_id: Optional[str] = None, *, cell=None, origin: Optional[s
 			pose_repor: bool = False, nota: str = "", hole=None, hole_reject=None, gemea: bool = False,
 			desfaz: bool = False, undo_reject=None, clear_position: bool = False, theta_force: bool = False,
 			reposicao: bool = False, anchor_meta: Optional[dict] = None, same_as: Optional[str] = None,
-			same_as_undo: bool = False, hole_origin: str = "buraco", undiscard: bool = False) -> dict:
+			same_as_undo: bool = False, hole_origin: str = "buraco", undiscard: bool = False, redo_reject=None) -> dict:
 	"""Apply one confirmation; returns ``{messages, affected_cells, affected_pieces, entries, invariants}``
 	or ``{'error': str}`` (nothing applied in that case, except steps already logged before the error).
 
@@ -180,6 +180,10 @@ def confirm(pr, piece_id: Optional[str] = None, *, cell=None, origin: Optional[s
 
 	``undo_reject``: list of rejections to undo (ESPEC §5.1), each ``{piece, cell, origin}`` (``twin_rejected`` /
 	``hole_rejected``) or ``{pair}`` (``pair_rejected``); the proposals come back with the re-query.
+
+	``redo_reject``: list ``{piece, cell, origin}`` of rejections undone by ``undo_reject`` to put back (the «Desfazer»
+	of «Anular» in the GUI's Diagnóstico, 2026-11-30): the original ``twin_rejected`` / ``hole_rejected`` is logged again
+	with the same fields (a new time), through :meth:`src.state.Project.hole_reject` for the hole ones.
 
 	``hole_origin`` (with ``hole`` / ``hole_reject``): ``teste`` for an answer of «Testar encaixes» (events with origin
 	``teste``, the placement with origin ``teste``, never a twin event; see :meth:`src.state.Project.hole_confirm`).
@@ -324,6 +328,28 @@ def confirm(pr, piece_id: Optional[str] = None, *, cell=None, origin: Optional[s
 					if rc is not None:
 						cells.add(rc)
 					msgs.append(f"{r['piece']}: rejeição para {rc if rc else '-'} ({r.get('origin')}) desfeita")
+		elif redo_reject is not None:
+			from src.diagnostico import rejection_event
+			if not redo_reject:
+				return {"error": "nada a repor"}
+			evs = pr.events()
+			for r in redo_reject:
+				rc = None if r.get("cell") is None else (int(r["cell"][0]), int(r["cell"][1]))
+				key = (r.get("piece"), rc, r.get("origin"))
+				if key in pr.model.rejections:
+					return {"error": f"{key[0]} já tem a rejeição para {rc} ({key[2]})"}
+				ev = rejection_event(evs, *key)
+				if ev is None:
+					return {"error": f"{key[0]}: nenhuma rejeição para {rc} ({key[2]}) no registo"}
+				extra = {k: v for k, v in ev.items() if k not in ("t", "action", "piece", "cell", "origin")}
+				if ev["action"] == "hole_rejected":
+					pr.hole_reject(key[0], rc, meta=extra, origin=key[2])
+				else:
+					pr.log_event(ev["action"], piece=key[0], cell=rc, origin=key[2], **extra)
+				pieces.add(key[0])
+				if rc is not None:
+					cells.add(rc)
+				msgs.append(f"{key[0]}: rejeição para {rc if rc else '-'} ({key[2]}) reposta")
 		elif pose is not None or pose_repor:
 			from src import render
 			p = pr.piece(piece_id)
@@ -448,8 +474,11 @@ def _hole_meta_for(pr, piece_id: str, cell) -> dict:
 	return meta
 
 
-def relot(pr, scan_ids, lote, *, overlays: bool = True) -> dict:
+def relot(pr, scan_ids, lote, *, overlays: bool = True, numbers=None) -> dict:
 	"""Move ``scan_ids`` to bag ``lote`` (renumbered), save, rewrite their overlays.
+
+	``numbers`` ``{piece_id: n}``: these numbers instead of the renumbering (the GUI's undo, 2026-11-30;
+	:meth:`src.state.Project.set_lote`). The CLI never passes it.
 
 	Returns ``{event, numbers: {pid: (old_lote, old_n, new_lote, new_n)}, overlays, invariants}``
 	or ``{'error': str}`` (nothing logged).
@@ -457,7 +486,7 @@ def relot(pr, scan_ids, lote, *, overlays: bool = True) -> dict:
 	from src.ingest import write_overlay
 	old = {p.id: (p.lote, p.n_no_lote) for p in pr.pieces.values() if p.scan_id in set(scan_ids)}
 	try:
-		ev = pr.set_lote(scan_ids, lote, renumber=True)
+		ev = pr.set_lote(scan_ids, lote, renumber=True, numbers=numbers)
 	except ValueError as e:
 		return {"error": str(e)}
 	pr.save()

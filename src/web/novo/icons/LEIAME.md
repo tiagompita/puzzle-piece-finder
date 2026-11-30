@@ -16,3 +16,6 @@ F2b (2026-11-14): `search`, copiado sem alterações do mesmo ramo `main` nessa 
 
 F2c (2026-11-16): `menu` (três barras do botão «Menu»), copiado sem alterações do mesmo ramo `main` nessa data; o `ellipsis`
 ficou na pasta sem uso (o menu deixou de ser «⋯»).
+
+F5 parte 2 (2026-11-30): `package` («Mudar de saco»), `chevron-up` e `chevron-down` (▲/▼ da fila de importação), copiados
+sem alterações do mesmo ramo `main` nessa data.

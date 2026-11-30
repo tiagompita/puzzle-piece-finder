@@ -1,0 +1,594 @@
+/* GUI nova, F5 parte 2 (2026-11-30): ecrã «Diagnóstico» (ESPEC §4.11, maquete Diagnostico.dc.html), na largura toda
+ * (#app.largo, como «Peças» e «Importar scan»), aberto pelo menu. É para onde vai tudo o que sai dos outros ecrãs: aqui,
+ * e só aqui, aparecem o código interno das peças (P####), a classe e os milímetros.
+ *
+ * Secções (navegação à esquerda com contadores; a 390 px uma lista em cima):
+ * 1. Números das sugestões: a peça (saco e nº, ou P####) ou o lugar (linha e coluna), a mesma entrada da lupa, ou vindo de
+ *    «Ver números» no cartão e nos painéis; tabela Medida / Valor / Limite / Passa a partir de GET /api/pieces/{id},
+ *    /api/cell/{l}/{c} e /api/holes/{l}/{c} (o que o servidor já devolve).
+ * 2. Atividade: GET /api/atividade + SSE ``atividade``, filtro por tipo e nível, o ficheiro do registo e a fila de
+ *    importação inteira (com ▲/▼).
+ * 3. Problemas reportados: GET /api/reports (abertos / todos / eliminados), captura, nota, fechar / reabrir / eliminar /
+ *    restaurar (POST /api/report/{id}/estado; reports.set_state), com «Desfazer».
+ * 4. Peças suspeitas: GET /api/suspeitas, «Mostrar no tabuleiro», «Falso alarme» / «Restaurar» (com «Desfazer»), a lista
+ *    dos falsos alarmes (ativo / obsoleto).
+ * 5. Rejeições e acertos: GET /api/rejeicoes, «Anular» (acao undo_reject; o «Desfazer» volta a gravar a rejeição), o
+ *    contador das sugestões «alta» (GET /api/holes/alta) com «Reativar».
+ * 6. Buracos: GET /api/holes por confiança (holes_core.js, o mesmo agrupamento da interface completa), as 3 candidatas
+ *    com os números, «Encaixa» e «Não encaixa».
+ * 7. Manutenção: GET /api/status (ativos, registos das peças, caches). Reconstruir os ativos desatualizados é automático no
+ *    arranque do servidor (não há outro caminho no servidor).
+ * Usa core.js, holes_core.js, importar.js (impFilaLinhas) e novo.js (S, h, ico, api, post, toast, plural, showTab,
+ * parsePeca, parsePosicao, lugarTxt, nomePeca, lightbox, doUndo, afterWrite, openPainel, setMenu).
+ */
+"use strict";
+
+const DG_SECS = [["numeros", "Números das sugestões"], ["atividade", "Atividade do programa"], ["reports", "Problemas reportados"],
+  ["suspeitas", "Peças suspeitas"], ["rejeicoes", "Rejeições e acertos"], ["buracos", "Buracos"], ["manutencao", "Manutenção"]];
+const DG_MAX_LINHAS = 300;
+const DG_REP_TIPO = { mal_lida: "o recorte está mal", mal_colocada: "está no lugar errado", nao_encaixa: "não encaixa", outro: "outra coisa" };
+const DG_REP_ESTADO = { aberto: "aberto", fechado: "fechado", eliminado: "eliminado" };
+const DG_REP_ACAO = { close: ["Fechar", "reopen", "fechado"], reopen: ["Reabrir", "close", "reaberto"], delete: ["Eliminar", "restore", "eliminado"],
+  restore: ["Restaurar", "delete", "restaurado"] };
+const DG_GRAU = { impossivel: "impossível", melhor_rotacao: "melhor rotação", recorte: "recorte" };
+const DG_ORIGEM = { gemeo: "gémea", borda: "borda", buraco: "molde do buraco", fronteira: "fronteira", par: "par de soltas", teste: "testar encaixes",
+  seccao: "grupo", manual: "à mão" };
+
+function dg() {
+  if (!S.dg) S.dg = { sec: "numeros", alvo: null, conta: {}, act: { linhas: [], seq: 0, tipos: null, niveis: new Set(["info", "aviso", "erro"]), todos: [], ficheiro: null },
+    repVer: "abertos", acaoAberta: null, holesOpen: new Set() };
+  return S.dg;
+}
+const dgCell = (c) => (c ? `(${c[0]}, ${c[1]})` : "—");
+const dgData = (t) => (t ? String(t).replace("T", " ").slice(0, 16) : "—");
+const dgNum = (v, nd = 2, un = "") => (v === null || v === undefined || Number.isNaN(Number(v)) ? "—" : `${fmt(v, nd)}${un ? " " + un : ""}`);
+const dgSaco = (x) => (x && x.lote !== null && x.lote !== undefined ? `saco ${x.lote} · nº ${x.n_no_lote ?? "?"}` : "sem saco");
+
+/** Abre o Diagnóstico numa secção; ``alvo`` (Números): ``{pid}`` ou ``{cell: [l, c]}``. */
+function abrirDiag(sec, alvo) {
+  const D = dg();
+  if (typeof setMenu === "function") setMenu(false);
+  if (sec) D.sec = sec;
+  if (alvo) D.alvo = alvo;
+  showTab("diagnostico");
+}
+function renderDiagnostico() {
+  const T = $("#tab-diagnostico");
+  const D = dg();
+  if (!T.dataset.built) {
+    T.dataset.built = "1";
+    const nav = h("nav", { class: "dg-nav", id: "dg-nav", "aria-label": "Secções do diagnóstico" });
+    for (const [k, t] of DG_SECS) {
+      nav.append(h("button", { type: "button", class: "dg-nav-b", "data-sec": k, onclick: () => { D.sec = k; drawDgNav(); drawDg(); } },
+        h("span", {}, t), h("b", { class: "dg-n", "data-n": k })));
+    }
+    T.append(h("div", { class: "largo-cont dg" },
+      h("div", { class: "dg-head" }, h("h2", { class: "dg-titulo" }, "Diagnóstico"),
+        h("p", { class: "muted" }, "Para quem desenvolve. Não é preciso para montar.")),
+      h("div", { class: "dg-corpo" }, nav, h("div", { class: "dg-main", id: "dg-main", "aria-live": "polite" }))));
+  }
+  drawDgNav();
+  drawDg();
+  dgContar();
+}
+function drawDgNav() {
+  const D = dg();
+  for (const b of $$("#dg-nav .dg-nav-b")) {
+    const on = b.dataset.sec === D.sec;
+    b.classList.toggle("on", on); b.setAttribute("aria-current", on ? "true" : "false");
+    const n = D.conta[b.dataset.sec];
+    const el = b.querySelector(".dg-n");
+    el.textContent = n === undefined || n === null ? "" : String(n);
+  }
+}
+/** Os contadores da navegação (reports abertos, suspeitas, rejeições em vigor, buracos); cada um falha sozinho. */
+async function dgContar() {
+  const D = dg();
+  const set = (k, v) => { D.conta[k] = v; drawDgNav(); };
+  api("/api/reports").then((r) => set("reports", (r.reports || []).length)).catch(() => {});
+  api("/api/suspeitas").then((r) => set("suspeitas", (r.items || []).filter((x) => !x.report_aberto).length)).catch(() => {});
+  api("/api/rejeicoes").then((r) => set("rejeicoes", r.n)).catch(() => {});
+  api("/api/holes").then((r) => set("buracos", r.a_calcular ? "…" : ((r.resumo || {}).n_buracos ?? (r.buracos || []).length))).catch(() => {});
+}
+/** A faixa «Desfazer» do Diagnóstico (o mesmo S.undo de um nível das outras ações). */
+function dgUltimo() {
+  const u = S.undo;
+  if (S.pendente) return h("div", { class: "ultimo", id: "dg-ultimo", "data-estado": "a_gravar" }, h("span", {}, S.pendente));
+  if (!u || !u.msg || !u.dg) return null;
+  const b = h("button", { class: "btn", type: "button", id: "dg-desfazer", onclick: () => doUndo() }, ico("undo-2"), "Desfazer");
+  if (S.busy) b.disabled = true;
+  return h("div", { class: "ultimo", id: "dg-ultimo", "data-tipo": u.tipo }, h("span", { class: "ultimo-txt" }, u.msg), b);
+}
+function drawDg() {
+  const D = dg(), M = $("#dg-main");
+  if (!M) return;
+  M.dataset.sec = D.sec;
+  M.replaceChildren();
+  const ult = dgUltimo();
+  if (ult) M.append(ult);
+  const titulo = (DG_SECS.find((x) => x[0] === D.sec) || [null, ""])[1];
+  M.append(h("h3", { class: "dg-sec-t" }, titulo));
+  const box = h("div", { class: "dg-sec", id: `dg-${D.sec}` });
+  M.append(box);
+  const fn = { numeros: dgNumeros, atividade: dgAtividade, reports: dgReports, suspeitas: dgSuspeitas, rejeicoes: dgRejeicoes,
+    buracos: dgBuracos, manutencao: dgManutencao }[D.sec];
+  Promise.resolve(fn(box)).catch((e) => { if (box.isConnected) box.replaceChildren(h("p", { class: "note" }, `Não consegui ler: ${e.message}`)); });
+}
+/** Uma escrita do Diagnóstico: «A gravar…», depois a faixa «Desfazer» com o pedido inverso; a secção recarrega. */
+async function dgAcao(req, pend, undo) {
+  if (S.busy) return;
+  S.busy = true; S.pendente = pend; drawDg();
+  try {
+    const r = await post(req.url, req.body);
+    if (r && r.error) throw new Error(r.error);
+    const u = undo(r);
+    // depois do «Desfazer»: redesenha quando o doUndo acabar de limpar a faixa (S.undo / S.pendente)
+    S.undo = { painel: true, dg: true, depois: async () => { setTimeout(() => { if (S.tab === "diagnostico") { drawDg(); dgContar(); } }, 0); }, ...u }; S.fixado = null;
+    S.pendente = null;
+    toast(u.msg);
+    await afterWrite();
+  } catch (e) { S.pendente = null; toast(e.message, true); }
+  finally { S.busy = false; S.pendente = null; if (S.tab === "diagnostico") { drawDg(); dgContar(); } }
+}
+const dgPost = (url, body) => ({ url, body });
+
+// ------------------------------------------------------------ 1. Números das sugestões
+function dgNumeros(box) {
+  const D = dg();
+  const fPeca = h("form", { class: "dg-q", id: "dg-f-peca", novalidate: true, autocomplete: "off" },
+    h("label", { for: "dg-q-peca" }, "Peça"),
+    h("input", { id: "dg-q-peca", type: "text", spellcheck: "false", autocapitalize: "characters", placeholder: "saco e nº, ex. 9 89, ou P1422" }),
+    h("button", { class: "btn", type: "submit" }, ico("search"), "Ver"));
+  const fPos = h("form", { class: "dg-q", id: "dg-f-pos", novalidate: true, autocomplete: "off" },
+    h("label", { for: "dg-q-pos" }, "Lugar"),
+    h("input", { id: "dg-q-pos", type: "text", spellcheck: "false", placeholder: "linha e coluna, ex. 1 29" }),
+    h("button", { class: "btn", type: "submit" }, ico("search"), "Ver"));
+  const msg = h("p", { class: "lupa-msg", id: "dg-q-msg", role: "alert", hidden: true });
+  const out = h("div", { id: "dg-num-out" });
+  fPeca.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const r = parsePeca($("#dg-q-peca").value);
+    if (r.erro) { msg.hidden = false; msg.textContent = r.erro; return; }
+    let pid = r.pid;
+    if (!pid) {
+      try { const x = await api(`/api/pieces/lookup?saco=${r.lote}&n=${r.n}`); pid = x.piece; if (!pid) throw new Error(x.estado_txt || `O saco ${r.lote} não tem a peça nº ${r.n}.`); }
+      catch (err) { msg.hidden = false; msg.textContent = err.message; return; }
+    }
+    msg.hidden = true; D.alvo = { pid }; dgNumerosFill(out);
+  });
+  fPos.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const r = parsePosicao($("#dg-q-pos").value);
+    if (r.erro) { msg.hidden = false; msg.textContent = r.erro; return; }
+    msg.hidden = true; D.alvo = { cell: [r.l, r.c] }; dgNumerosFill(out);
+  });
+  const sup = h("details", { class: "dg-razoes", id: "dg-suprimidas" }, h("summary", {}, "Sugestões não mostradas"));
+  box.append(h("div", { class: "dg-qs" }, fPeca, fPos), msg, out, sup);
+  dgNumerosFill(out);
+  api("/api/fetch").then((f) => {
+    const xs = f.suprimidas || [];
+    sup.querySelector("summary").textContent = `Sugestões não mostradas (${xs.length}): candidata única, por política`;
+    sup.append(xs.length ? h("ul", { class: "small" }, xs.map((x) => h("li", {}, `${x.piece || "—"} (${dgSaco(x)}) → ${dgCell(x.cell)}: ${x.reason || x.motivo || ""}`)))
+      : h("p", { class: "small muted" }, "Nenhuma."));
+  }).catch(() => {});
+}
+function dgTabela(rows, id) {
+  const t = h("table", { class: "dg-tab", id: id || null },
+    h("thead", {}, h("tr", {}, h("th", {}, "Medida"), h("th", {}, "Valor"), h("th", {}, "Limite"), h("th", {}, "Passa"))));
+  const tb = h("tbody");
+  for (const [m, v, lim, passa] of rows) {
+    tb.append(h("tr", { "data-passa": passa === true ? "sim" : (passa === false ? "nao" : "") },
+      h("td", {}, m), h("td", {}, v ?? "—"), h("td", {}, lim ?? "—"), h("td", {}, passa === true ? "sim" : (passa === false ? "não" : "—"))));
+  }
+  t.append(tb);
+  return t;
+}
+/** As medidas de uma proposta (entrada de /api/fetch). */
+function dgLinhasProposta(e) {
+  const enc = e.encaixe || {};
+  const rows = [
+    ["Origem", DG_ORIGEM[e.origin] || e.origin],
+    ["Decisão", e.decision || "—"],
+    ["Diferença de forma (d₁)", dgNum(e.d1_mm, 2, "mm")],
+    ["Margem para a 2.ª candidata", dgNum(e.margin, 2)],
+    ["Diferença de cor (ΔE)", dgNum(e.dE, 1)],
+    ["Rotação", e.theta_deg === null || e.theta_deg === undefined ? "—" : `${fmt(e.theta_deg, 0)}°${e.pose_known ? "" : " (por confirmar)"}`],
+  ];
+  if (e.rank !== null && e.rank !== undefined) rows.push(["Posição no ranking", String(e.rank)]);
+  if (e.score !== null && e.score !== undefined) rows.push(["Custo", dgNum(e.score, 3)]);
+  if (enc.estado) rows.push(["Encaixe com as vizinhas", enc.estado + (enc.J !== undefined && enc.J !== null ? ` (J ${fmt(enc.J, 2)})` : ""), null, enc.estado === "ok" ? true : (enc.estado === "incompativel" ? false : null)]);
+  if (e.decision_antes_encaixe) rows.push(["Decisão antes do encaixe", e.decision_antes_encaixe]);
+  if (e.twin_id) rows.push(["Gémea", `${e.twin_id} em ${dgCell(e.twin_cell)}`]);
+  if (e.query) rows.push(["Consulta", String(e.query)]);
+  return rows;
+}
+function dgProposta(e) {
+  const tit = `${e.piece || e.section || "—"} → ${dgCell(e.cell)} · ${DG_ORIGEM[e.origin] || e.origin}` + (e.piece ? ` (${dgSaco(e)})` : "");
+  return h("div", { class: "dg-card", "data-piece": e.piece || "", "data-origin": e.origin || "" },
+    h("strong", {}, tit), dgTabela(dgLinhasProposta(e)),
+    (e.reasons || []).length ? h("details", { class: "dg-razoes" }, h("summary", {}, "Razões do programa"), h("ul", { class: "small" }, e.reasons.map((r) => h("li", {}, r)))) : null);
+}
+function dgBuracoTabela(hd) {
+  const rows = [
+    ["Confiança", hd.confianca || "—", null, null],
+    ["Vizinhas montadas", String(hd.m ?? "—"), "≥ 2 para «alta»", hd.m === undefined ? null : hd.m >= 2],
+    ["Margem (2.ª / 1.ª)", fmtMargin(hd.margem), "1,50", hd.margem === null || hd.margem === undefined ? null : hd.margem >= 1.5],
+    ["Soltas com custo finito", `${hd.n_finitas ?? "—"} de ${hd.n_pool ?? "—"}`, null, null],
+    ["Afetação conjunta", hd.parcial ? "parcial (ainda a calcular)" : (hd.atribuida || "—"), null, null],
+  ];
+  const cands = h("table", { class: "dg-tab dg-cands" }, h("thead", {}, h("tr", {}, h("th", {}, "#"), h("th", {}, "Peça"), h("th", {}, "Custo"), h("th", {}, "Rotação"))));
+  const tb = h("tbody");
+  for (const cd of hd.candidatas || []) tb.append(h("tr", { "data-piece": cd.piece }, h("td", {}, String(cd.rank)), h("td", {}, `${cd.piece} (${dgSaco(cd)})`),
+    h("td", {}, dgNum(cd.J, 3)), h("td", {}, cd.theta_deg === null || cd.theta_deg === undefined ? "—" : `${fmt(cd.theta_deg, 0)}°`)));
+  cands.append(tb);
+  return h("div", { class: "dg-card", id: "dg-buraco-num" }, h("strong", {}, `Molde do buraco ${dgCell(hd.cell)}`), dgTabela(rows), h("p", { class: "small muted" }, "Outras candidatas:"), cands,
+    (hd.razoes || []).length ? h("details", { class: "dg-razoes" }, h("summary", {}, "Razões do programa"), h("ul", { class: "small" }, hd.razoes.map((r) => h("li", {}, r)))) : null);
+}
+async function dgNumerosFill(out) {
+  const D = dg(), a = D.alvo;
+  if (!a) { out.replaceChildren(h("p", { class: "muted" }, "Escolhe uma peça ou um lugar, ou toca em «Ver números» num cartão ou num painel.")); return; }
+  out.replaceChildren(h("p", { class: "muted" }, "A carregar…"));
+  const parts = [];
+  if (a.pid) {
+    const p = await api(`/api/pieces/${a.pid}`);
+    const pc = p.peca || p;
+    parts.push(h("div", { class: "dg-alvo", id: "dg-alvo" }, h("strong", {}, `${pc.id} · ${dgSaco(pc)}` + (pc.celula ? ` → ${dgCell(pc.celula)}` : "")),
+      h("div", { class: "small muted" }, `classe ${pc.cls || "—"} · ${pc.n_flat ?? "?"} lados lisos · estado ${pc.estado}` + (pc.seccao_id ? ` · grupo ${pc.seccao_id}` : ""))));
+    parts.push(dgTabela([
+      ["Cordas dos lados", (pc.chords_mm || []).map((x) => fmt(x, 2)).join(" · ") + " mm"],
+      ["Área", dgNum(pc.area_mm2, 1, "mm²")],
+      ["Rotação no tabuleiro", pc.theta_deg === null || pc.theta_deg === undefined ? "—" : `${fmt(pc.theta_deg, 1)}°`],
+      ["Recorte", pc.contorno_manual ? `corrigido à mão${pc.contorno_nota ? ` (${pc.contorno_nota})` : ""}` : "automático"],
+      ["Posição", pc.pose_manual ? `ajustada à mão (${fmt(pc.pose_manual.theta_deg, 1)}°, ${fmt(pc.pose_manual.dx_mm, 2)} / ${fmt(pc.pose_manual.dy_mm, 2)} mm)` : "automática"],
+      ["Marcas", Object.keys(pc.flags || {}).join(", ") || "—"],
+    ], "dg-peca-num"));
+    const props = p.propostas || [];
+    parts.push(h("h4", {}, props.length ? `Propostas (${props.length})` : "Sem propostas do programa"));
+    for (const e of props) parts.push(dgProposta(e));
+  } else {
+    const [l, c] = a.cell;
+    const [cel, hd] = await Promise.all([api(`/api/cell/${l}/${c}`), api(`/api/holes/${l}/${c}`).catch(() => null)]);
+    const pc = cel.peca;
+    parts.push(h("div", { class: "dg-alvo", id: "dg-alvo" }, h("strong", {}, `Lugar ${dgCell([l, c])} · ${cel.estado}`),
+      h("div", { class: "small muted" }, pc ? `${pc.id} · ${dgSaco(pc)} · classe ${pc.cls || "—"}` : "sem peça")));
+    const g = cel.gemea || {};
+    parts.push(dgTabela([
+      ["Fonte da ocupação", cel.fonte || "—"], ["Borda", cel.borda ? "sim" : "não"], ["Por confirmar (só na foto)", cel.por_confirmar ? "sim" : "não"],
+      ["Como chegou", cel.origem || "—"],
+      ["Gémea", g.cell ? `${dgCell(g.cell)} · ${g.estado || "—"}` + (g.peca ? ` · ${g.peca.id} (${dgSaco(g.peca)})` : "") : "—"],
+      ...(cel.vizinhas || []).map((v) => [`Vizinha ${v.dir}`, `${dgCell(v.cell)} · ${v.estado}` + (v.peca_id ? ` · ${v.peca_id}` : "") + (v.fonte ? ` · fonte ${v.fonte}` : "")]),
+    ], "dg-lugar-num"));
+    if (hd && hd.buraco) parts.push(dgBuracoTabela(hd));
+    else if (hd && hd.a_calcular) parts.push(h("p", { class: "note" }, "O molde dos buracos ainda está a ser calculado."));
+    const props = cel.propostas || [];
+    parts.push(h("h4", {}, props.length ? `Propostas para este lugar (${props.length})` : "Sem propostas para este lugar"));
+    for (const e of props) parts.push(dgProposta(e));
+  }
+  if (out.isConnected) out.replaceChildren(...parts);
+}
+
+// ------------------------------------------------------------ 2. Atividade
+async function dgAtividade(box) {
+  const A = dg().act;
+  const d = await api(`/api/atividade?n=${DG_MAX_LINHAS}`);
+  A.linhas = (d.linhas || []).slice(-DG_MAX_LINHAS);
+  A.seq = Math.max(A.seq, ...A.linhas.map((r) => r.seq), 0);
+  A.todos = [...new Set([...(d.tipos || []), ...A.linhas.map((r) => r.tipo)])];
+  A.ficheiro = d.ficheiro || null;
+  if (!box.isConnected) return;
+  box.replaceChildren(
+    h("p", { class: "small muted", id: "dg-act-ficheiro" }, A.ficheiro ? `O registo completo fica no ficheiro ${A.ficheiro} (um por dia).` : "Este servidor não grava o registo em disco."),
+    h("div", { class: "dg-filtros", id: "dg-act-filtros" }),
+    h("ol", { class: "dg-act", id: "dg-act" }),
+    h("div", { class: "actions" }, h("button", { class: "btn", type: "button", id: "dg-act-limpar", onclick: () => { A.linhas = []; dgActLinhas(); } }, "Limpar a vista")),
+    h("h4", {}, "Fila de importação"),
+    h("ul", { class: "imp-fila", id: "dg-fila" }));
+  dgActFiltros(); dgActLinhas();
+  drawDgFila();
+  if (!S.imp.fila) loadFila().then(drawDgFila).catch(() => {});
+}
+function dgActVisivel(rec) {
+  const A = dg().act;
+  return A.niveis.has(rec.nivel) && (!A.tipos || A.tipos.has(rec.tipo));
+}
+function dgActLinha(rec) {
+  return h("li", { class: `dg-act-l ${rec.nivel}`, "data-tipo": rec.tipo, "data-nivel": rec.nivel },
+    h("span", { class: "dg-act-t" }, String(rec.t || "").slice(11, 19)), h("span", { class: `dg-act-n ${rec.nivel}` }, rec.nivel),
+    h("span", { class: "dg-act-k" }, rec.tipo), h("span", { class: "dg-act-m" }, rec.msg));
+}
+function dgActLinhas() {
+  const ol = $("#dg-act");
+  if (!ol) return;
+  const A = dg().act;
+  ol.replaceChildren(...A.linhas.filter(dgActVisivel).map(dgActLinha));
+  ol.scrollTop = ol.scrollHeight;
+}
+function dgActFiltros() {
+  const box = $("#dg-act-filtros"), A = dg().act;
+  if (!box) return;
+  box.replaceChildren();
+  for (const t of A.todos) {
+    const on = !A.tipos || A.tipos.has(t);
+    box.append(h("button", { type: "button", class: "pc-chip dg-f", "aria-pressed": on ? "true" : "false", "data-tipo": t, onclick: () => {
+      A.tipos = A.tipos || new Set(A.todos); if (A.tipos.has(t)) A.tipos.delete(t); else A.tipos.add(t);
+      if (A.tipos.size === A.todos.length) A.tipos = null; dgActFiltros(); dgActLinhas(); } }, t));
+  }
+  for (const n of ["info", "aviso", "erro"]) {
+    box.append(h("button", { type: "button", class: `pc-chip dg-f dg-nv ${n}`, "aria-pressed": A.niveis.has(n) ? "true" : "false", "data-nivel": n,
+      onclick: () => { if (A.niveis.has(n)) A.niveis.delete(n); else A.niveis.add(n); dgActFiltros(); dgActLinhas(); } }, n));
+  }
+}
+/** SSE ``atividade`` (novo.js): uma linha nova do registo. */
+function dgAtividadeLinha(rec) {
+  if (!S.dg || !rec || typeof rec.seq !== "number") return;
+  const A = S.dg.act;
+  if (rec.seq <= A.seq) return;
+  A.seq = rec.seq;
+  A.linhas.push(rec);
+  if (A.linhas.length > DG_MAX_LINHAS) A.linhas.splice(0, A.linhas.length - DG_MAX_LINHAS);
+  if (!A.todos.includes(rec.tipo)) { A.todos.push(rec.tipo); dgActFiltros(); }
+  const ol = $("#dg-act");
+  if (ol && S.tab === "diagnostico" && dgActVisivel(rec)) { ol.append(dgActLinha(rec)); ol.scrollTop = ol.scrollHeight; }
+}
+/** A fila inteira (os trabalhos acabados todos, não só os 3 últimos de «Importar scan»), com ▲/▼. */
+function drawDgFila() {
+  const ul = $("#dg-fila");
+  if (!ul) return;
+  const F = S.imp.fila;
+  if (!F) { ul.replaceChildren(h("li", { class: "muted small" }, "A carregar…")); return; }
+  const js = F.fila || [];
+  ul.replaceChildren(...(js.length ? impFilaLinhas(js, true) : [h("li", { class: "muted small" }, "A fila está vazia.")]));
+}
+
+// ------------------------------------------------------------ 3. Problemas reportados
+async function dgReports(box) {
+  const D = dg();
+  const q = D.repVer === "todos" ? "?todos=true" : (D.repVer === "eliminados" ? "?todos=true&eliminados=true" : "");
+  const r = await api(`/api/reports${q}`);
+  let reps = r.reports || [];
+  if (D.repVer === "eliminados") reps = reps.filter((x) => x.estado === "eliminado");
+  if (!box.isConnected) return;
+  const sw = h("div", { class: "dg-filtros", role: "group", "aria-label": "Que reports mostrar", id: "dg-rep-ver" });
+  for (const [k, t] of [["abertos", "Abertos"], ["todos", "Todos"], ["eliminados", "Eliminados"]]) {
+    sw.append(h("button", { type: "button", class: "pc-chip", "data-ver": k, "aria-pressed": D.repVer === k ? "true" : "false",
+      onclick: () => { D.repVer = k; D.acaoAberta = null; drawDg(); } }, t));
+  }
+  box.replaceChildren(sw);
+  if (!reps.length) { box.append(h("p", { class: "muted", id: "dg-rep-vazio" }, "Nenhum report aqui.")); return; }
+  const ul = h("ul", { class: "dg-lista", id: "dg-reps" });
+  for (const rp of reps.slice().reverse()) ul.append(dgReport(rp));
+  box.append(ul);
+}
+function dgReport(rp) {
+  const D = dg();
+  const li = h("li", { class: "dg-card dg-rep", "data-rep": rp.id, "data-estado": rp.estado });
+  const cap = rp.captura ? h("button", { type: "button", class: "dg-cap", "aria-label": `Ver a captura do ${rp.id}`,
+    onclick: () => lightboxFolha(`/api/reports/${rp.id}/captura`, `${rp.id}: o que estava no ecrã`) },
+    h("img", { loading: "lazy", src: `/api/reports/${rp.id}/captura`, alt: "" })) : null;
+  li.append(h("div", { class: "dg-rep-top" }, cap, h("div", {},
+    h("strong", {}, `${rp.id} · ${DG_REP_TIPO[rp.tipo] || rp.tipo}`), h("span", { class: `dg-estado ${rp.estado}` }, DG_REP_ESTADO[rp.estado] || rp.estado),
+    h("div", { class: "small muted" }, `${dgData(rp.t)} · ${rp.piece ? `${rp.piece} (${dgSaco(rp)})` : "sem peça"} · ${rp.cell ? dgCell(rp.cell) : "sem lugar"}` + (rp.vista ? ` · ${rp.vista}` : "")),
+    rp.texto ? h("p", { class: "dg-rep-txt" }, `«${rp.texto}»`) : null,
+    rp.nota ? h("p", { class: "small muted" }, `nota: ${rp.nota}`) : null,
+    (rp.historico || []).length ? h("details", { class: "dg-razoes dg-hist" }, h("summary", {}, `Histórico (${rp.historico.length})`),
+      h("ul", { class: "small" }, rp.historico.map((x) => h("li", {}, `${dgData(x.t)} · ${x.estado || x.evento || ""}` + (x.nota ? ` · ${x.nota}` : ""))))) : null)));
+  const acoes = rp.estado === "aberto" ? ["close", "delete"] : (rp.estado === "fechado" ? ["reopen", "delete"] : ["restore"]);
+  const aberta = D.acaoAberta && D.acaoAberta.id === rp.id ? D.acaoAberta : null;
+  if (aberta) {
+    const nota = h("textarea", { id: "dg-rep-nota", placeholder: "Nota (opcional): o que foi feito", "aria-label": "Nota" });
+    if (aberta.acao === "edit") nota.value = rp.texto || "";
+    li.append(h("div", { class: "dg-acao" }, nota, h("div", { class: "actions" },
+      h("button", { class: "btn primary", type: "button", id: "dg-rep-ok", onclick: () => {
+        D.acaoAberta = null;
+        if (aberta.acao === "edit") {
+          const antes = rp.texto || "";
+          return dgAcao(dgPost(`/api/report/${rp.id}/edit`, { texto: nota.value }), "A gravar a nota…",
+            () => ({ tipo: "report", msg: `${rp.id}: texto mudado.`, inversa: dgPost(`/api/report/${rp.id}/edit`, { texto: antes }) }));
+        }
+        const [, inv, palavra] = DG_REP_ACAO[aberta.acao];
+        return dgAcao(dgPost(`/api/report/${rp.id}/estado`, { acao: aberta.acao, nota: nota.value }), "A gravar…",
+          () => ({ tipo: "report", msg: `${rp.id} ${palavra}.`, inversa: dgPost(`/api/report/${rp.id}/estado`, { acao: inv, nota: "desfeito na GUI" }) }));
+      } }, aberta.acao === "edit" ? "Gravar" : DG_REP_ACAO[aberta.acao][0]),
+      h("button", { class: "btn", type: "button", onclick: () => { D.acaoAberta = null; drawDg(); } }, "Cancelar"))));
+  } else {
+    const row = h("div", { class: "actions" });
+    for (const a of acoes) row.append(h("button", { class: "btn", type: "button", "data-acao": a, onclick: () => { D.acaoAberta = { id: rp.id, acao: a }; drawDg(); } }, DG_REP_ACAO[a][0]));
+    if (rp.estado !== "eliminado") row.append(h("button", { class: "btn", type: "button", "data-acao": "edit", onclick: () => { D.acaoAberta = { id: rp.id, acao: "edit" }; drawDg(); } }, "Editar o texto"));
+    if (rp.cell) row.append(h("button", { class: "btn", type: "button", "data-acao": "ver", onclick: () => dgMostrar(rp.cell) }, ico("map-pin"), "Mostrar no tabuleiro"));
+    li.append(row);
+  }
+  return li;
+}
+function dgMostrar(cell) {
+  showTab("montar");
+  if (typeof openPainel === "function") openPainel(cell[0], cell[1]);
+}
+
+// ------------------------------------------------------------ 4. Peças suspeitas
+async function dgSuspeitas(box) {
+  const D = dg();
+  const r = await api("/api/suspeitas");
+  if (!box.isConnected) return;
+  const all = r.items || [], sm = r.summary || {};
+  const items = all.filter((x) => !x.report_aberto);
+  const nRep = all.length - items.length;
+  box.replaceChildren(h("p", { class: "small muted" }, `Orientação (contra as vizinhas montadas) e recorte (contra a gémea): ${sm.n_verificadas ?? "—"} de ${sm.n_colocadas ?? "—"} peças verificadas`
+    + (nRep ? ` · ${nRep} com report aberto (ver «Problemas reportados»)` : "") + ". Nada é corrigido aqui."));
+  const ul = h("ul", { class: "dg-lista", id: "dg-susp" });
+  if (!items.length) ul.append(h("li", { class: "muted", id: "dg-susp-vazio" }, "Sem suspeitas."));
+  for (const it of items) {
+    const aberta = D.acaoAberta && D.acaoAberta.id === `s:${it.piece}` ? D.acaoAberta : null;
+    const li = h("li", { class: "dg-card dg-susp", "data-piece": it.piece, "data-grau": it.grau },
+      h("div", { class: "dg-rep-top" }, h("img", { class: "dg-thumb peca-img", loading: "lazy", src: `/api/pieces/${it.piece}.png?pose=board&size=96&v=${pv(it.piece)}`, alt: "", "data-pv": it.piece }),
+        h("div", {}, h("strong", {}, `${it.piece} · ${dgCell(it.cell)} · ${DG_GRAU[it.grau] || it.grau}`), h("p", {}, it.texto || ""),
+          (it.falhas || []).length ? h("div", { class: "small muted" }, it.falhas.join(" · ")) : null)));
+    if (aberta) {
+      const nota = h("textarea", { id: "dg-fa-nota", placeholder: "Nota (opcional)", "aria-label": "Nota" });
+      li.append(h("div", { class: "dg-acao" }, nota, h("div", { class: "actions" },
+        h("button", { class: "btn primary", type: "button", id: "dg-fa-ok", onclick: () => { D.acaoAberta = null;
+          return dgAcao(dgPost(`/api/suspeitas/${it.piece}/falso-alarme`, { grau: it.grau, nota: nota.value }), "A gravar…",
+            () => ({ tipo: "falso_alarme", msg: `${it.piece}: falso alarme.`, inversa: dgPost(`/api/suspeitas/${it.piece}/restaurar`, { grau: it.grau }) })); } }, "Marcar falso alarme"),
+        h("button", { class: "btn", type: "button", onclick: () => { D.acaoAberta = null; drawDg(); } }, "Cancelar"))));
+    } else {
+      li.append(h("div", { class: "actions" },
+        h("button", { class: "btn", type: "button", "data-acao": "ver", onclick: () => dgMostrar(it.cell) }, ico("map-pin"), "Mostrar no tabuleiro"),
+        h("button", { class: "btn", type: "button", "data-acao": "falso", onclick: () => { D.acaoAberta = { id: `s:${it.piece}` }; drawDg(); } }, "Falso alarme")));
+    }
+    ul.append(li);
+  }
+  box.append(ul);
+  const fas = r.falsos_alarmes || [];
+  const det = h("details", { class: "dg-falsos", id: "dg-falsos", open: fas.length ? true : null }, h("summary", {}, `Falsos alarmes (${fas.length})`));
+  for (const f of fas) {
+    const est = f.estado || (f.obsoleto ? "obsoleto" : "ativo");
+    det.append(h("div", { class: "dg-card dg-falso", "data-piece": f.piece, "data-estado": est },
+      h("strong", {}, `${f.piece} · ${dgCell(f.cell)} · ${DG_GRAU[f.grau] || f.grau}`), h("span", { class: `dg-estado ${est}` }, est),
+      h("div", { class: "small muted" }, `${dgData(f.t)}` + (f.nota ? ` · nota: ${f.nota}` : "") + (est === "obsoleto" ? " · a peça mudou desde então" : "")),
+      h("div", { class: "actions" }, h("button", { class: "btn", type: "button", "data-acao": "restaurar", onclick: () =>
+        dgAcao(dgPost(`/api/suspeitas/${f.piece}/restaurar`, { grau: f.grau }), "A gravar…",
+          () => ({ tipo: "restaurar", msg: `${f.piece}: suspeita restaurada.`, inversa: dgPost(`/api/suspeitas/${f.piece}/falso-alarme`, { grau: f.grau, nota: f.nota || "" }) })) }, "Restaurar"))));
+  }
+  box.append(det);
+}
+
+// ------------------------------------------------------------ 5. Rejeições e acertos
+async function dgRejeicoes(box) {
+  const [r, alta] = await Promise.all([api("/api/rejeicoes"), api("/api/holes/alta").catch(() => null)]);
+  if (!box.isConnected) return;
+  box.replaceChildren();
+  const c = alta && alta.contador;
+  const ct = h("div", { class: "dg-card", id: "dg-alta" }, h("strong", {}, "Sugestões «alta» pelo encaixe"));
+  if (!c) ct.append(h("p", { class: "small muted" }, alta && alta.a_calcular ? "A calcular o molde dos buracos…" : "Sem contador."));
+  else {
+    ct.append(dgTabela([
+      ["Acertos", String(c.acertos)], ["Falhas", String(c.falhas)], ["Total", String(c.total)],
+      ["Precisão", altaPct(c) + altaIc(c)],
+      ["Falhas nas últimas decisões", c.janela ? `${c.janela.falhas} em ${c.janela.n}` : "—", "< 3 em 20", c.janela ? c.janela.falhas < 3 : null],
+    ]));
+    if (alta.em_pausa) {
+      ct.append(h("p", { class: "note", id: "dg-pausa" }, "Em pausa: as sugestões «alta» saíram do Montar até as reativares."),
+        h("div", { class: "actions" }, h("button", { class: "btn primary", type: "button", id: "dg-reativar", onclick: () =>
+          dgAcao(dgPost("/api/holes/alta/reativar", { nota: "Diagnóstico" }), "A reativar…", () => ({ tipo: "reativar", msg: "Sugestões «alta» reativadas." })) }, "Reativar")));
+    }
+  }
+  box.append(ct);
+  const rs = r.rejeicoes || [];
+  box.append(h("h4", {}, `Rejeições em vigor (${rs.length})`),
+    h("p", { class: "small muted" }, "«A peça X não vai no lugar Y»: o programa deixa de a propor para esse lugar. «Anular» faz a proposta poder voltar."));
+  const ul = h("ul", { class: "dg-lista", id: "dg-rej" });
+  if (!rs.length) ul.append(h("li", { class: "muted", id: "dg-rej-vazio" }, "Nenhuma rejeição."));
+  for (const x of rs) {
+    const meta = x.meta || {};
+    const mt = ["rank", "custo", "margem", "confianca", "m", "fit_version"].filter((k) => meta[k] !== undefined).map((k) => `${k} ${typeof meta[k] === "number" ? fmt(meta[k], k === "rank" || k === "m" ? 0 : 2) : meta[k]}`);
+    const one = { piece: x.piece, cell: x.cell, origin: x.origin };
+    ul.append(h("li", { class: "dg-card dg-rej", "data-piece": x.piece, "data-origin": x.origin || "" },
+      h("strong", {}, `${x.piece} (${dgSaco(x)}) ✕ ${dgCell(x.cell)}`),
+      h("div", { class: "small muted" }, `${DG_ORIGEM[x.origin] || x.origin || "—"} · ${dgData(x.t)}` + (x.motivo ? ` · porquê: ${x.motivo}` : "") + (mt.length ? ` · ${mt.join(", ")}` : "")),
+      h("div", { class: "actions" }, h("button", { class: "btn", type: "button", "data-acao": "anular", onclick: () =>
+        dgAcao(dgPost("/api/confirm", { acao: "undo_reject", rejeicoes: [one] }), "A anular…",
+          (res) => ({ tipo: "anular", msg: `${x.piece}: rejeição para ${dgCell(x.cell)} anulada.`, inversa: res.inversa })) }, ico("undo-2"), "Anular"))));
+  }
+  box.append(ul);
+}
+
+// ------------------------------------------------------------ 6. Buracos
+async function dgBuracos(box) {
+  const D = dg();
+  const [d, alta] = await Promise.all([api("/api/holes"), api("/api/holes/alta").catch(() => null)]);
+  if (!box.isConnected) return;
+  box.replaceChildren();
+  if (d.a_calcular) { box.append(h("p", { class: "note" }, "A calcular os moldes dos buracos (a primeira vez demora alguns minutos).")); return; }
+  const rr = d.resumo || {};
+  if (rr.erro) { box.append(h("p", { class: "note" }, `Sem ranking de buracos: ${rr.erro}`)); return; }
+  const pc = rr.por_confianca || {};
+  box.append(h("p", { class: "small muted" }, `${rr.n_buracos ?? 0} buracos × ${rr.n_soltas ?? 0} soltas · alta ${pc.alta || 0} · média ${pc.media || 0} · sem candidata fiável ${pc.sem || 0}`));
+  const rows = (d.buracos || []).filter((x) => x.candidatas.length || x.confianca !== "sem");
+  const groups = new Map();
+  for (const x of rows) { const g = holeGroupOf(x, alta); if (!groups.has(g)) groups.set(g, []); groups.get(g).push(x); }
+  if (!rows.length) box.append(h("p", { class: "muted" }, "Nenhum buraco com candidatas."));
+  for (const g of ["alta_pausa", "media", "baixa", "sem", "conflito", "alta_buscar"]) {
+    const xs = groups.get(g);
+    if (!xs || !xs.length) continue;
+    const det = h("details", { class: "dg-grupo", "data-group": g, open: g !== "alta_buscar" && g !== "conflito" ? true : null },
+      h("summary", {}, h("span", {}, HOLE_GROUP_TXT[g]), h("b", {}, ` ${xs.length}`), h("span", { class: "small muted" }, ` ${HOLE_GROUP_HELP[g]}`)));
+    for (const x of xs) det.append(dgBuracoLinha(x, D));
+    box.append(det);
+  }
+}
+function dgBuracoLinha(x, D) {
+  const key = `${x.cell[0]},${x.cell[1]}`, c0 = x.candidatas[0];
+  const row = h("details", { class: "dg-buraco", "data-cell": key },
+    h("summary", {}, h("strong", {}, dgCell(x.cell)), h("span", { class: "small muted" }, ` ${x.m} vizinha${x.m === 1 ? "" : "s"} · ${x.zona || ""} · ${HOLE_CONF_SHORT[x.confianca] || x.confianca}`),
+      h("span", { class: "small" }, c0 ? ` → ${c0.piece} (${dgSaco(c0)})` + (x.margem !== null && x.margem !== undefined ? ` · margem ${fmtMargin(x.margem)}` : "") : " sem candidatas")));
+  const body = h("div", { class: "dg-buraco-c" }, h("p", { class: "muted small" }, "A carregar as 3 melhores…"));
+  row.append(body);
+  row.addEventListener("toggle", () => {
+    if (row.open) { D.holesOpen.add(key); dgBuracoFill(body, x.cell).catch((e) => body.replaceChildren(h("p", { class: "note" }, e.message))); }
+    else D.holesOpen.delete(key);
+  });
+  if (D.holesOpen.has(key)) row.open = true;
+  return row;
+}
+async function dgBuracoFill(body, cell) {
+  const hd = await api(`/api/holes/${cell[0]}/${cell[1]}`);
+  if (!body.isConnected) return;
+  body.replaceChildren();
+  if (!hd.buraco) { body.append(h("p", { class: "note" }, "Este lugar já não é um buraco.")); return; }
+  body.append(dgBuracoTabela(hd));
+  const [l, c] = cell;
+  const ul = h("ul", { class: "dg-cand-l" });
+  for (const cd of hd.candidatas || []) {
+    ul.append(h("li", { class: "dg-card dg-cand", "data-piece": cd.piece, "data-rank": cd.rank },
+      h("img", { class: "dg-thumb peca-img", loading: "lazy", src: `/api/pieces/${cd.piece}.png?pose=scan&size=120&v=${pv(cd.piece)}`, alt: "", "data-pv": cd.piece }),
+      h("div", {}, h("strong", {}, `#${cd.rank} · ${cd.piece} (${dgSaco(cd)})`),
+        h("div", { class: "small muted" }, `custo ${dgNum(cd.J, 3)}` + (cd.theta_deg !== null && cd.theta_deg !== undefined ? ` · rodar ${fmt(cd.theta_deg, 0)}°` : "")
+          + (hd.atribuida === cd.piece ? " · atribuída a este buraco" : "") + (cd.melhor_para ? ` · é a melhor para ${dgCell(cd.melhor_para)}` : "")),
+        (cd.por_lado || []).length ? h("ul", { class: "small dg-lados" }, cd.por_lado.map((ps) => h("li", {},
+          `${ps.direction} ${ps.piece}: forma ${dgNum(ps.rms, 2, "mm")}` + (ps.dE !== null && ps.dE !== undefined ? ` · ΔE ${fmt(ps.dE, 1)}` : " · sem imagem")
+          + ` · |ΔL| ${dgNum(ps.dl, 2, "mm")}` + (ps.pen > 0 ? ` (penalização ${fmt(ps.pen, 2)})` : "")))) : null,
+        h("div", { class: "actions" },
+          h("button", { class: "btn primary", type: "button", "data-hole-act": "confirmar", onclick: () =>
+            dgAcao(dgPost(`/api/holes/${l}/${c}/confirmar`, { piece: cd.piece }), "A pôr a peça no lugar…",
+              () => ({ tipo: "encaixa", msg: `${cd.piece} posta em ${dgCell(cell)}.`, inversa: dgPost("/api/confirm", { acao: "unplace", piece: cd.piece, desfaz: true }) })) }, ico("check"), "Encaixa"),
+          h("button", { class: "btn", type: "button", "data-hole-act": "rejeitar", onclick: () =>
+            dgAcao(dgPost(`/api/holes/${l}/${c}/rejeitar`, { piece: cd.piece }), "A gravar…",
+              () => ({ tipo: "nao", msg: `${cd.piece}: não encaixa em ${dgCell(cell)}.`,
+                inversa: dgPost("/api/confirm", { acao: "undo_reject", rejeicoes: [{ piece: cd.piece, cell: [l, c], origin: "buraco" }] }) })) }, ico("x"), "Não encaixa")))));
+  }
+  body.append(ul);
+}
+
+// ------------------------------------------------------------ 7. Manutenção
+async function dgManutencao(box) {
+  const st = await api("/api/status");
+  if (!box.isConnected) return;
+  const at = st.ativos || {}, pl = st.placements || {}, cp = st.cache_pecas || {};
+  box.replaceChildren(
+    dgTabela([
+      ["Estado do servidor", st.estado || "—"], ["Trabalho", st.job || "nenhum"], ["Versão do registo", String(st.versao ?? "—")],
+      ["Ativos desatualizados no arranque", String(at.desatualizados_antes ?? "—")], ["Folhas refeitas no arranque", String(at.refeitos ?? at.folhas ?? "—")],
+      ["Ativos ainda desatualizados", String(at.restantes ?? "—"), "0", at.restantes === undefined || at.restantes === null ? null : at.restantes === 0],
+      ["Registo das peças no tabuleiro", Object.entries(pl).map(([k, v]) => `${k} ${typeof v === "object" ? JSON.stringify(v) : v}`).join(" · ") || "—"],
+      ["Cache de peças prontas", Object.entries(cp).map(([k, v]) => `${k} ${v}`).join(" · ") || "—"],
+      ["Fila de importação", st.fila ? `${st.fila.n_em_fila} em fila${st.fila.a_correr ? ", uma a correr" : ""}` : "desligada"],
+    ], "dg-manut"),
+    h("p", { class: "small muted", id: "dg-reconstruir" }, "Reconstruir os ativos desatualizados (recortes e imagens das peças depois de atualizar o programa) faz-se sozinho no arranque do servidor; não há outro botão para isso."),
+    at.aviso ? h("p", { class: "note" }, at.aviso) : null,
+    (at.erros || []).length ? h("ul", { class: "small" }, at.erros.map((e) => h("li", {}, String(e)))) : null,
+    h("h4", {}, "Ficheiros das importações"),
+    h("p", { class: "small muted", id: "dg-ficheiros" }, "Os ficheiros importados ficam na pasta de uploads do servidor dentro do repositório (as páginas dos PDF como JPEG ao lado): "
+      + "junta-os ao git para o outro PC conseguir regenerar os recortes. Uma folha já importada (o mesmo ficheiro) é ignorada; no fim de cada "
+      + "trabalho a lista das sugestões é recalculada para todas as peças soltas."),
+    h("h4", {}, "Gestos e teclas"),
+    h("ul", { class: "small", id: "dg-teclas" },
+      h("li", {}, "Tabuleiro: roda ou pinça para aproximar; arrastar para mover; toque para abrir o lugar; toque duplo (touch) para aproximar."),
+      h("li", {}, "Montar: Enter = Encaixa · N = Não encaixa · S = Saltar · Ctrl+Z = desfazer · / = procurar · Esc = fechar."),
+      h("li", {}, "Grupos soltos: Ctrl+arrastar move o grupo escolhido."),
+      h("li", {}, "Corrigir recorte e Ajustar posição: as teclas aparecem em «Mais opções» de cada ecrã.")),
+    h("h4", {}, "Legenda completa do tabuleiro"),
+    h("ul", { class: "small", id: "dg-legenda" }, h("li", { class: "muted" }, "A carregar…")));
+  api("/api/legend").then((rows) => {
+    const ul = $("#dg-legenda");
+    if (ul) ul.replaceChildren(...(rows || []).map((r) => h("li", {}, h("strong", {}, r.rotulo || r.id), `: ${r.detalhe || r.texto || ""}`)));
+  }).catch(() => {});
+}

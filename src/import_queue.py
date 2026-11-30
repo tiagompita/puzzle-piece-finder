@@ -7,7 +7,8 @@ asks :meth:`ImportQueue.next_job`, marks :meth:`~ImportQueue.start`, one :meth:`
 calls (one lock); every call appends one event and applies it, so ``snapshot()`` of another :class:`ImportQueue` over
 the same file is identical.
 
-Events (``t`` = ISO time): ``job_added {id, lote, ficheiros, folhas: [{origem, pagina, caminho, ...}], dpi}``,
+Events (``t`` = ISO time): ``job_added {id, lote, ficheiros, folhas: [{origem, pagina, caminho, ...}], dpi, tipo,
+pagina_legado, auto_anchor}`` (``tipo`` soltas | montado | blocos, 2026-11-30; an older event without it is soltas),
 ``job_started {id}``, ``job_sheet {id, k, n, caminho, estado: ok|ignorada|erro, scan_id, n_pecas, avisos, erro}``,
 ``job_done {id, n_folhas, n_pecas, propostas, segundos}``, ``job_failed {id, erro}``, ``job_cancelled {id}``,
 ``job_retried {id, motivo, cabeca}``, ``job_moved {id, posicao}``.
@@ -43,7 +44,9 @@ def _new_job(ev: dict) -> dict:
 	return {"id": ev["id"], "lote": ev.get("lote"), "ficheiros": list(ev.get("ficheiros") or []),
 			"folhas": [dict(f) for f in ev.get("folhas") or []], "dpi": ev.get("dpi"), "estado": "em_fila",
 			"t_adicionado": ev.get("t"), "t_inicio": None, "t_fim": None, "resultados": [], "n_pecas": 0, "propostas": None,
-			"segundos": None, "erro": None, "tentativas": 0, "avisos": list(ev.get("avisos") or [])}
+			"segundos": None, "erro": None, "tentativas": 0, "avisos": list(ev.get("avisos") or []),
+			"tipo": ev.get("tipo") or "soltas", "pagina_legado": ev.get("pagina_legado"),
+			"auto_anchor": bool(ev.get("auto_anchor", True))}
 
 
 def apply_event(state: dict, ev: dict) -> None:
@@ -163,7 +166,8 @@ class ImportQueue:
 			n = len(j["folhas"])
 			k = len(j["resultados"])
 			av = list(j["avisos"]) + [a for r in j["resultados"] for a in (r.get("avisos") or [])]
-			out.append({"id": x, "lote": j["lote"], "estado": j["estado"],
+			out.append({"id": x, "lote": j["lote"], "estado": j["estado"], "tipo": j.get("tipo") or "soltas",
+						"pagina_legado": j.get("pagina_legado"), "auto_anchor": j.get("auto_anchor", True),
 						"posicao": pend.index(x) if x in pend else None, "folhas_total": n, "folhas_feitas": k,
 						"progresso": f"{k}/{n}", "n_pecas": j["n_pecas"], "propostas": j["propostas"], "avisos": av,
 						"erro": j["erro"] or next((r.get("erro") for r in j["resultados"] if r.get("erro")), None),
@@ -177,11 +181,15 @@ class ImportQueue:
 		return {"n_em_fila": len(self.pending()), "a_correr": self.running()}
 
 	# ------------------------------------------------------------ writes
-	def add(self, lote, ficheiros, folhas, *, dpi=None, avisos=None) -> str:
-		"""Append a job at the end of the queue; returns its id."""
+	def add(self, lote, ficheiros, folhas, *, dpi=None, avisos=None, tipo: str = "soltas", pagina_legado=None,
+			auto_anchor: bool = True) -> str:
+		"""Append a job at the end of the queue; returns its id. ``tipo`` ``montado`` / ``blocos`` (a legacy page,
+		``pagina_legado`` pNN, ``lote`` None): the job runs :func:`src.legacy.ingest_page` (the CLI's ``--montado`` /
+		``--blocos``); the soltas event is unchanged (no new keys)."""
 		jid = f"Q{self.state['next']:04d}"
+		extra = {} if tipo == "soltas" else {"tipo": tipo, "pagina_legado": pagina_legado, "auto_anchor": bool(auto_anchor)}
 		self._emit("job_added", id=jid, lote=lote, ficheiros=list(ficheiros), folhas=[dict(f) for f in folhas], dpi=dpi,
-				   avisos=list(avisos or []))
+				   avisos=list(avisos or []), **extra)
 		return jid
 
 	def cancel(self, jid: str) -> dict:

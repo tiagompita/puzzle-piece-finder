@@ -105,7 +105,7 @@ from src.state import Project, StateError
 
 __all__ = [
 	"LEGEND", "legend_for", "BOARD_PPC", "DEFAULT_PORT", "SPAN_CELLS", "missing_assets", "changed_cells", "patch_regions",
-	"plain_reasons", "cell_text", "undo_anchor_meta", "UNDO_ANCHOR_KEYS", "Gui", "create_app", "main",
+	"plain_reasons", "cell_text", "undo_anchor_meta", "UNDO_ANCHOR_KEYS", "LEGACY_KINDS", "job_name", "Gui", "create_app", "main",
 ]
 
 DEFAULT_PORT = 8765
@@ -647,6 +647,18 @@ class DetailFirst:
 
 class Superseded(RuntimeError):
 	"""A detail-raster request older than the newest one of the same client (dropped before composing)."""
+
+
+LEGACY_KINDS = ("montado", "blocos")          # legacy pages through the import queue (2026-11-30)
+LEGACY_KIND_TXT = {"montado": "folha de montadas", "blocos": "folha de blocos"}
+
+
+def job_name(job: dict) -> str:
+	"""«saco 9» for a bag, «folha de montadas p05» for a legacy page (labels of the import queue)."""
+	t = (job or {}).get("tipo") or "soltas"
+	if t in LEGACY_KINDS:
+		return f"{LEGACY_KIND_TXT[t]} {(job or {}).get('pagina_legado') or ''}".strip()
+	return f"saco {(job or {}).get('lote')}"
 
 
 class Gui:
@@ -2172,7 +2184,10 @@ class Gui:
 				e["grupo"] = fetch_group(self.pr, e)
 			pid = e.get("piece")
 			if pid and pid in self.pr.pieces:
-				e["estado_atual"] = self.pr.piece(pid).estado
+				q = self.pr.piece(pid)
+				e["estado_atual"] = q.estado
+				# «Mudar de saco» (2026-11-30) não reconsulta: o saco e o nº são sempre os de agora, não os da lista
+				e["lote"], e["n_no_lote"] = q.lote, q.n_no_lote
 			entries.append(e)
 		try:
 			alta = self.alta_json()
@@ -3184,6 +3199,7 @@ class Gui:
 			t0 = time.time()
 			off = self._log_size()
 			modo = None
+			inversa = None
 			th = body.get("theta_deg")
 			th = None if th is None else float(th)
 			if acao == "place":
@@ -3244,6 +3260,20 @@ class Gui:
 				if not isinstance(rs, list) or not rs:
 					return {"error": "falta a lista de rejeições a desfazer"}
 				r = confirm(pr, undo_reject=rs, **kw)
+				if "error" not in r and all(isinstance(x, dict) and not x.get("pair") for x in rs):
+					# 2026-11-30 («Anular» no Diagnóstico): o desfazer volta a gravar a rejeição original
+					inversa = {"url": "/api/confirm", "body": {"acao": "redo_reject", "rejeicoes": [
+						{"piece": x.get("piece"), "cell": x.get("cell"), "origin": x.get("origin")} for x in rs]}}
+			elif acao == "redo_reject":
+				rs = body.get("rejeicoes")
+				if not isinstance(rs, list) or not rs or not all(isinstance(x, dict) for x in rs):
+					return {"error": "falta a lista de rejeições a repor"}
+				r = confirm(pr, redo_reject=rs, **kw)
+				if "error" not in r:
+					inversa = {"url": "/api/confirm", "body": {"acao": "undo_reject", "rejeicoes": [
+						{"piece": x.get("piece"), "cell": x.get("cell"), "origin": x.get("origin")} for x in rs]}}
+			elif acao == "relot":
+				r, inversa = self._relot(pr, body)
 			elif acao in TESTE_ACTIONS:
 				r = self._teste(pr, acao, body, kw)
 			elif acao in HINT_ACTIONS:
@@ -3281,6 +3311,10 @@ class Gui:
 				extra["vizinhas"] = extra["celula"]["vizinhas"]
 			if modo:
 				extra["modo"] = modo
+			if inversa is not None:
+				extra["inversa"] = inversa
+			if acao == "relot":
+				extra["numeros"] = r.get("numeros")
 			if acao in TESTE_ACTIONS:
 				extra["inversa"] = r.get("inversa")
 				self.emit("testes_changed", {"conjunto": body.get("conjunto"), "celula": cell})
@@ -3289,6 +3323,87 @@ class Gui:
 					"segundos": round(time.time() - t0, 2), "escritos": self._written_since(off), **extra}
 		finally:
 			self.wlock.release()
+
+	def relot_preview(self, scan: str, lote) -> dict:
+		"""``GET /api/relot/previsao?scan=S&lote=N`` («Mudar de saco», 2026-11-30): what the move would do, without
+		writing (:meth:`src.state.Project.lote_plan`): ``{scan, n_pecas, lote_atual, lote_novo, igual, numeros: {pid:
+		[n0, n1]}, sacos}`` or ``{error}``. Only sheets of loose pieces (``kind`` soltas, with a bag) can move."""
+		pr = self.pr
+		sc = pr.model.scans.get(str(scan))
+		if sc is None:
+			return {"error": f"folha desconhecida {scan}"}
+		if (sc.get("kind") or "soltas") != "soltas" or sc.get("lote") is None:
+			return {"error": "esta folha não é de um saco (peças do legado)"}
+		try:
+			lote = int(lote)
+		except (TypeError, ValueError):
+			return {"error": "saco inválido"}
+		if lote < 1:
+			return {"error": "o saco tem de ser 1 ou mais"}
+		try:
+			_sids, lt, nums = pr.lote_plan([str(scan)], lote)
+		except ValueError as e:
+			return {"error": str(e)}
+		pcs = sorted((p for p in pr.pieces.values() if p.scan_id == str(scan)), key=lambda q: (q.n_no_lote or 0, q.id))
+		return {"scan": str(scan), "n_pecas": len(pcs), "lote_atual": sc.get("lote"), "lote_novo": lt,
+				"igual": lt == sc.get("lote"),
+				"numeros": {p.id: [p.n_no_lote, nums.get(p.id)] for p in pcs},
+				"sacos": sorted({int(x.get("lote")) for x in pr.model.scans.values() if x.get("lote") is not None})}
+
+	def _relot(self, pr, body: dict):
+		"""``acao: relot`` of ``POST /api/confirm`` {scans, lote, numeros?} (under ``wlock``): :func:`src.confirm.relot`
+		(the CLI's ``--relot``) and the inverse request: the old bag with the old numbers (``numeros``, because a
+		renumbering back does not give them in general; ``docs/decisoes.md`` 2026-11-30). Returns ``(r, inversa)``."""
+		from src.confirm import relot
+		sids = body.get("scans")
+		if isinstance(sids, str):
+			sids = [sids]
+		if not isinstance(sids, list) or not sids:
+			return {"error": "falta a folha"}, None
+		sids = [str(x) for x in sids]
+		try:
+			lote = int(body.get("lote"))
+		except (TypeError, ValueError):
+			return {"error": "saco inválido"}, None
+		if lote < 1:
+			return {"error": "o saco tem de ser 1 ou mais"}, None
+		olds = set()
+		for sid in sids:
+			sc = pr.model.scans.get(sid)
+			if sc is None:
+				return {"error": f"folha desconhecida {sid}"}, None
+			if (sc.get("kind") or "soltas") != "soltas" or sc.get("lote") is None:
+				return {"error": "esta folha não é de um saco (peças do legado)"}, None
+			olds.add(sc.get("lote"))
+		if len(olds) != 1:
+			return {"error": "as folhas estão em sacos diferentes"}, None
+		old_lote = olds.pop()
+		nums = body.get("numeros")
+		if nums is not None and not isinstance(nums, dict):
+			return {"error": "numeros deve ser um objeto {peça: nº}"}, None
+		old_n = {p.id: p.n_no_lote for p in pr.pieces.values() if p.scan_id in set(sids)}
+		rr = relot(pr, sids, lote, numbers=nums)
+		if "error" in rr:
+			return rr, None
+		msgs = [f"{pid}: saco {v[0]} nº {v[1]} -> saco {v[2]} nº {v[3]}" for pid, v in rr["numbers"].items()]
+		msgs += [f"AVISO: {e}" for e in rr.get("overlay_errors") or []]
+		inv = {"url": "/api/confirm", "body": {"acao": "relot", "scans": sids, "lote": old_lote, "numeros": old_n}}
+		activity.get("evento").info(f"mudar de saco: {', '.join(sids)} {old_lote} -> {lote} ({len(old_n)} peças)")
+		return {"messages": msgs, "invariants": rr.get("invariants") or [], "entries": [],
+				"numeros": {pid: [v[1], v[3]] for pid, v in rr["numbers"].items()}}, inv
+
+	def rejeicoes_json(self) -> dict:
+		"""``GET /api/rejeicoes`` (Diagnóstico › Rejeições e acertos, 2026-11-30): the active rejections
+		(:func:`src.diagnostico.rejeicoes`), cached by the log version (read only). The ``alta`` counter comes from
+		``GET /api/holes/alta``."""
+		from src import diagnostico as DG
+		ver = self.version()
+		c = getattr(self, "_rejeicoes", None)
+		if c is None or c[0] != ver:
+			pr = self.pr
+			c = (ver, DG.rejeicoes(pr.events(), set(pr.model.rejections), pr.pieces))
+			self._rejeicoes = c
+		return {"versao": ver, "rejeicoes": c[1], "n": len(c[1])}
 
 	def add_report(self, body: dict) -> dict:
 		"""``POST /api/report``: save a capture of what is on screen and append the report.
@@ -4263,15 +4378,18 @@ class Gui:
 			self._job_queue = False
 		else:
 			self._job_queue = True
-			self.job = f"na fila: saco {nxt['lote']}"
+			self.job = f"na fila: {job_name(nxt)}"
 
 	def _set_job_label(self, label: str) -> None:
 		with self._qcond:
 			self._job_queue = True                  # flag first: a reader never sees a queue label as exclusive
 			self.job = label
 
-	def enqueue(self, lote: int, ficheiros: list, sheets: list, dpi: Optional[float] = None) -> dict:
-		"""Append an import job (one bag, its sheets in order); the worker is woken. ``{ok, job, folhas, avisos, erros}``."""
+	def enqueue(self, lote: Optional[int], ficheiros: list, sheets: list, dpi: Optional[float] = None, *, tipo: str = "soltas",
+				pagina: Optional[str] = None, auto_anchor: bool = True) -> dict:
+		"""Append an import job (one bag, its sheets in order); the worker is woken. ``{ok, job, folhas, avisos, erros}``.
+		``tipo`` ``montado`` / ``blocos`` (2026-11-30): one legacy page ``pagina`` (pNN), no bag (``lote`` None), run by
+		the same :func:`src.legacy.ingest_page` as ``python -m src.ingest --montado/--blocos pNN [--no-auto-anchor]``."""
 		if self.iq is None:
 			raise Busy("fila de importação desligada")
 		rel = [self._rel(f) for f in ficheiros]
@@ -4280,11 +4398,12 @@ class Gui:
 				  for sh in sheets for a in sh.avisos]
 		erros = [sh.erro for sh in sheets if sh.erro]
 		with self._qcond:
-			jid = self.iq.add(int(lote), rel, folhas, dpi=dpi)
+			jid = self.iq.add(None if lote is None else int(lote), rel, folhas, dpi=dpi, tipo=tipo, pagina_legado=pagina,
+							  auto_anchor=auto_anchor)
 			if not self.iq.running():
 				self._queue_label_locked()
 			self._qcond.notify_all()
-		activity.get("importar").info(f"{jid}: saco {lote} na fila ({len(sheets)} folha{'s' if len(sheets) != 1 else ''}"
+		activity.get("importar").info(f"{jid}: {job_name({'lote': lote, 'tipo': tipo, 'pagina_legado': pagina})} na fila ({len(sheets)} folha{'s' if len(sheets) != 1 else ''}"
 									  f"{'; ' + str(len(erros)) + ' com erro' if erros else ''})")
 		self._emit_queue()
 		return {"ok": True, "job": jid, "folhas": len(sheets), "avisos": avisos, "erros": erros}
@@ -4331,6 +4450,43 @@ class Gui:
 		self.job_log.append(msg)
 		self.emit("ingest_progress", dict(data, msg=msg))
 
+	def _legacy_sheet(self, base: dict, sh, job: dict) -> dict:
+		"""One legacy page of an import job (2026-11-30): segmented outside the lock with the same call as
+		:func:`src.legacy.ingest_page` (``segment_scan``, ``normalize_rotation=False``; ``ingest_segment`` in tests), then
+		``ingest_page`` + ``save`` under ``wlock`` with that segmentation: the same writes as ``python -m src.ingest
+		--montado/--blocos pNN [--no-auto-anchor]``. A page already in the project is an error (as in the CLI)."""
+		from PIL import Image
+		from src import legacy
+		seg_fn = self.ingest_segment
+		if seg_fn is None:
+			from src.segmentation import segment_scan as seg_fn
+		ts = time.time()
+		try:
+			with Image.open(sh.caminho) as im:
+				photo = im.convert("RGB")
+			seg = seg_fn(photo, dpi=self.pr.profile.dpi, normalize_rotation=False)
+		except Exception as e:  # noqa: BLE001 - one sheet fails, the job reports it
+			return dict(base, estado="erro", error=f"{type(e).__name__}: {e}", avisos=list(sh.avisos))
+		if isinstance(seg, dict) and "error" in seg:
+			return dict(base, estado="erro", error=f"segment_scan: {seg['error']}", avisos=list(sh.avisos))
+		seg_s = time.time() - ts
+		with self.wlock:
+			self.sync_locked()
+			tl = time.perf_counter()
+			lr = legacy.ingest_page(self.pr, sh.caminho, job["tipo"], job.get("pagina_legado"),
+									auto_anchor=bool(job.get("auto_anchor", True)), segment=lambda *a, **k: seg)
+			if not (isinstance(lr, dict) and "error" in lr):
+				self.pr.save()
+			self._known_stat = self._log_stat()
+			held = time.perf_counter() - tl
+		if isinstance(lr, dict) and "error" in lr:
+			return dict(base, estado="erro", error=lr["error"], avisos=list(sh.avisos))
+		pieces = sorted(p.id for p in self.pr.pieces.values() if p.scan_id == lr["scan_id"])
+		return dict(base, estado="ok", scan_id=lr["scan_id"], pieces=pieces, numbers={}, rejected=[],
+					double=lr.get("double") or [], avisos=list(sh.avisos),
+					legado={k: lr.get(k) for k in ("sections", "anchored", "same_as", "questions")},
+					segundos_segmentar=round(seg_s, 1), segundos_wlock=round(held, 2))
+
 	def _queue_worker(self) -> None:
 		"""Thread ``fila-importacao``: wait on ``_qcond`` (woken by add / retry / move / cancel / the end of the start-up
 		rule / :meth:`stop`; no polling), run the first queued job, repeat."""
@@ -4343,7 +4499,7 @@ class Gui:
 				job = self.iq.next_job()
 				self.iq.start(job["id"])
 				self.job_log = []
-			self._set_job_label(f"a importar saco {job['lote']}")
+			self._set_job_label(f"a importar {job_name(job)}")
 			self._emit_queue()
 			try:
 				self._run_job(job)
@@ -4366,20 +4522,26 @@ class Gui:
 		from src.query import run_query
 		from src.sheets import Sheet
 		jid, lote = job["id"], job["lote"]
+		nome = job_name(job)
+		legado = (job.get("tipo") or "soltas") in LEGACY_KINDS
 		alog = activity.get("importar")
 		keys = set(Sheet.__dataclass_fields__)
 		sheets = [Sheet(**{k: v for k, v in f.items() if k in keys}) for f in job["folhas"]]
 		n = len(sheets)
 		t0 = time.time()
-		alog.info(f"{jid}: saco {lote}, {n} folha{'s' if n != 1 else ''}: a começar")
+		alog.info(f"{jid}: {nome}, {n} folha{'s' if n != 1 else ''}: a começar")
 		rows, lock_s = [], []
 		for k, sh in enumerate(sheets, 1):
-			self._set_job_label(f"a importar saco {lote} (folha {k}/{n})")
+			self._set_job_label(f"a importar {nome} (folha {k}/{n})")
 			name = os.path.basename(sh.caminho or sh.origem or "?")
 			base = {"k": k, "n": n, "caminho": sh.caminho, "origem": sh.origem, "pagina": sh.pagina}
-			self._jp(f"folha {k}/{n}: a segmentar {name} (saco {lote})", etapa="segmentar", job=jid, k=k, n=n)
+			self._jp(f"folha {k}/{n}: a segmentar {name} ({nome})", etapa="segmentar", job=jid, k=k, n=n)
 			if sh.erro or not sh.caminho:
 				r = dict(base, estado="erro", error=sh.erro or "folha sem imagem", avisos=list(sh.avisos))
+			elif legado:
+				r = self._legacy_sheet(base, sh, job)
+				if r["estado"] == "ok":
+					lock_s.append(r["segundos_wlock"])
 			else:
 				ts = time.time()
 				res = prepare_sheet(sh, self.pr, dpi=job.get("dpi"), segment=self.ingest_segment)
@@ -4400,7 +4562,16 @@ class Gui:
 				self.iq.sheet(jid, k, n, caminho=self._rel(sh.caminho), estado=r["estado"], scan_id=r.get("scan_id"),
 							  n_pecas=len(r.get("pieces") or []), avisos=r.get("avisos"), erro=r.get("error") or r.get("motivo"),
 							  numeros=[nums[0], nums[-1]] if nums else None)
-			if r["estado"] == "ok":
+			if r["estado"] == "ok" and legado:
+				lg = r.get("legado") or {}
+				self._jp(f"folha {k}/{n}: {r['scan_id']}, {len(r['pieces'])} peças ({nome}); {len(lg.get('sections') or [])} grupos, "
+						 f"{len(lg.get('anchored') or [])} fixados no tabuleiro, {len(lg.get('same_as') or [])} já conhecidas, "
+						 f"{len(lg.get('questions') or [])} perguntas; segmentada em {r['segundos_segmentar']:.0f} s, gravada em "
+						 f"{r['segundos_wlock']:.1f} s", etapa="segmentado", job=jid, k=k, n=n, scan_id=r["scan_id"],
+						 n_pecas=len(r["pieces"]))
+				self.emit("board_changed", {"versao": self.version(), "celulas": []})
+				self.emit("grupos_changed", {"grupo": None, "acao": "importar"})
+			elif r["estado"] == "ok":
 				msg = (f"folha {k}/{n}: {r['scan_id']}, {len(r['pieces'])} peças no saco {lote} (números {nums[0]}–{nums[-1]}; "
 					   f"{len(r['rejected'])} fragmentos rejeitados, {len(r['double'])} possivelmente duplas) em "
 					   f"{r['segundos_segmentar']:.0f} s; gravada em {r['segundos_wlock']:.1f} s") if nums else \
@@ -4427,7 +4598,7 @@ class Gui:
 			return
 		propostas, q_s = None, None
 		if ok or job.get("tentativas", 0) > 1:
-			self._set_job_label(f"a importar saco {lote} (consulta)")
+			self._set_job_label(f"a importar {nome} (consulta)")
 			self._jp("a procurar gémeas e pares para todas as peças soltas (lista completa; pode demorar alguns minutos)",
 					 etapa="consultar", job=jid)
 			with self.wlock:
@@ -4456,9 +4627,9 @@ class Gui:
 						 wlock_folhas_s=[round(x, 2) for x in lock_s], wlock_consulta_s=None if q_s is None else round(q_s, 1))
 		lk = (f"wlock: {', '.join(f'{x:.1f}' for x in lock_s)} s por folha" if lock_s else "wlock: sem gravações") + \
 			 (f", consulta {q_s:.1f} s" if q_s is not None else "")
-		alog.info(f"{jid}: saco {lote} concluído em {secs:.0f} s: {len(ok)} folhas importadas, {len(ign)} ignoradas, "
+		alog.info(f"{jid}: {nome} concluído em {secs:.0f} s: {len(ok)} folhas importadas, {len(ign)} ignoradas, "
 				  f"{len(rows) - len(ok) - len(ign)} com erro; {n_pecas} peças; {lk}")
-		txt = (f"saco {lote}: {n_pecas} peças em {len(ok)} folha{'s' if len(ok) != 1 else ''}"
+		txt = (f"{nome}: {n_pecas} peças em {len(ok)} folha{'s' if len(ok) != 1 else ''}"
 			   + (f", {len(ign)} já importada{'s' if len(ign) != 1 else ''}" if ign else "")
 			   + (f"; {propostas} propostas para estas peças" if propostas is not None else "") + f" ({secs:.0f} s)")
 		self._jp(txt, etapa="pronto", fim=True, job=jid, n=n_pecas, propostas=propostas,
@@ -4913,6 +5084,19 @@ def create_app(gui: Gui):
 		from src import reports
 		return JSON({"reports": reports.list_reports(gui.pr, only_open=not todos, eliminados=eliminados)})
 
+	@app.get("/api/rejeicoes")
+	def get_rejeicoes():
+		ready()
+		return JSON(gui.read(gui.rejeicoes_json))
+
+	@app.get("/api/relot/previsao")
+	def get_relot_previsao(scan: str, lote: int):
+		ready()
+		r = gui.read(lambda: gui.relot_preview(scan, lote))
+		if "error" in r:
+			return JSON(r, status_code=400)
+		return JSON(r)
+
 	@app.get("/api/suspeitas")
 	def get_suspeitas():
 		ready()
@@ -5055,15 +5239,43 @@ def create_app(gui: Gui):
 		return img(data, "image/png" if fp.lower().endswith(".png") else "image/jpeg", cache=False)
 
 	@app.post("/api/ingest")
-	async def post_ingest(lote: int = Form(...), dpi: Optional[str] = Form(None),
-						  files: Optional[list[UploadFile]] = File(None), file: Optional[UploadFile] = File(None)):
+	async def post_ingest(lote: Optional[str] = Form(None), dpi: Optional[str] = Form(None),
+						  files: Optional[list[UploadFile]] = File(None), file: Optional[UploadFile] = File(None),
+						  tipo: Optional[str] = Form(None), pagina: Optional[str] = Form(None),
+						  auto_anchor: Optional[str] = Form(None)):
 		"""One or more files (images / PDF) of bag ``lote`` -> one job at the end of the import queue (never 409 for an
-		import in progress). ``dpi`` empty = the file decides (PDF MediaBox / JFIF), else 300."""
+		import in progress). ``dpi`` empty = the file decides (PDF MediaBox / JFIF), else 300.
+
+		``tipo`` (2026-11-30): ``soltas`` (default, ``lote`` required), ``montado`` or ``blocos``: one legacy page
+		(exactly one file of one sheet), ``pagina`` pNN, ``auto_anchor`` (default on; off = ``--no-auto-anchor``), no
+		bag: the job runs the CLI's ``python -m src.ingest --montado/--blocos pNN``."""
 		from src.sheets import expand_sources, safe_stem
 		ready()
 		ups = [f for f in (files or []) if f is not None and (f.filename or "")] + ([file] if file is not None else [])
 		if not ups:
 			raise HTTPException(400, detail="nenhum ficheiro")
+		tipo = (tipo or "soltas").strip()
+		if tipo not in ("soltas",) + LEGACY_KINDS:
+			raise HTTPException(400, detail=f"tipo de folha inválido {tipo!r} (soltas | montado | blocos)")
+		legado = tipo in LEGACY_KINDS
+		aa = True
+		if legado:
+			pagina = (pagina or "").strip().lower()
+			if re.fullmatch(r"\d{1,3}", pagina):
+				pagina = f"p{int(pagina):02d}"
+			if not re.fullmatch(r"p\d{1,3}", pagina):
+				raise HTTPException(400, detail=f"página inválida {pagina!r}: escreve pNN, por exemplo p05")
+			if len(ups) != 1:
+				raise HTTPException(400, detail="uma folha de montadas ou de blocos vai sozinha (um ficheiro)")
+			aa = str(auto_anchor if auto_anchor is not None else "1").strip().lower() not in ("0", "false", "nao", "não", "off", "")
+			lote = None
+		else:
+			try:
+				lote = int(str(lote).strip())
+			except (TypeError, ValueError):
+				raise HTTPException(400, detail="falta o nº do saco")
+			if lote < 1:
+				raise HTTPException(400, detail="o saco tem de ser 1 ou mais")
 		try:
 			d = float(str(dpi).replace(",", ".")) if dpi not in (None, "") else None
 		except ValueError:
@@ -5075,10 +5287,11 @@ def create_app(gui: Gui):
 		paths = []
 		for up in ups:
 			name = re.sub(r"[^A-Za-z0-9._-]+", "_", os.path.basename(up.filename or "scan.jpg"))
-			dst = os.path.join(gui.uploads, f"lote{int(lote):02d}_{stamp}_{name}")
+			pre = f"{tipo}_{pagina}" if legado else f"lote{int(lote):02d}"
+			dst = os.path.join(gui.uploads, f"{pre}_{stamp}_{name}")
 			k = 2
 			while os.path.exists(dst) or dst in paths:
-				dst = os.path.join(gui.uploads, f"lote{int(lote):02d}_{stamp}_{k}_{name}")
+				dst = os.path.join(gui.uploads, f"{pre}_{stamp}_{k}_{name}")
 				k += 1
 			with open(dst, "wb") as f:
 				while True:
@@ -5089,7 +5302,14 @@ def create_app(gui: Gui):
 			paths.append(dst)
 		sheets = await asyncio.to_thread(lambda: [sh for p in paths
 												  for sh in expand_sources([p], out_dir=gui.uploads, prefix=safe_stem(p))])
-		r = guard(lambda: gui.enqueue(int(lote), paths, sheets, d))
+		if legado and len(sheets) != 1:
+			for fp in paths:
+				try:
+					os.remove(fp)
+				except OSError:
+					pass
+			raise HTTPException(400, detail=f"uma folha de montadas ou de blocos é uma só página (este ficheiro tem {len(sheets)})")
+		r = guard(lambda: gui.enqueue(lote, paths, sheets, d, tipo=tipo, pagina=pagina if legado else None, auto_anchor=aa))
 		rel = [gui._rel(p) for p in paths]
 		return JSON(dict(r, ficheiro=rel[0], ficheiros=rel,
 						 paginas=[{"origem": gui._rel(sh.origem), "pagina": sh.pagina, "caminho": gui._rel(sh.caminho),

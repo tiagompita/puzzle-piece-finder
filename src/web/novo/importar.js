@@ -4,8 +4,11 @@
  * − / +, com a resolução em «Mais opções», (3) «Importar» → POST /api/ingest (a fila de importação que já existe). A
  * fila mostra-se em linhas compactas (saco, folhas k/n, estado em palavras, Cancelar / Repetir), ao vivo pelos SSE
  * ``queue_changed`` e ``ingest_progress``. No fim: «Encontrei N peças no saco L; K podes ir já buscar» com «Ir montar»
- * e «Ver o saco». As regras de captura são três desenhos simples. Mudar a ordem da fila (▲/▼) fica na interface
- * completa (inventário I7, F5).
+ * e «Ver o saco». As regras de captura são três desenhos simples.
+ * F5 parte 2 (2026-11-30): ▲/▼ em cada trabalho em fila (POST /api/import_queue/{id}/mover {posicao}); «Mais opções» com o
+ * tipo de folha («Peças soltas», «Peças já montadas (vista explodida)», «Blocos soltos»), a página pNN e «Fixar no
+ * tabuleiro automaticamente» (POST /api/ingest com tipo, pagina e auto_anchor: o caminho do CLI --montado/--blocos);
+ * a fila inteira também está no Diagnóstico › Atividade (impFilaLinhas).
  * Usa core.js e novo.js (S, ico, h, api, showTab, plural) e pecas.js (verSaco).
  */
 "use strict";
@@ -25,6 +28,7 @@ function filaMudou(d) {
   S.imp.fila = d;
   if (!S.imp.editado && d && d.proximo_saco) S.imp.lote = d.proximo_saco;
   if (S.tab === "importar") { drawImpFila(); drawImpLote(); drawImpFim(); }
+  if (S.tab === "diagnostico" && typeof drawDgFila === "function") drawDgFila();
   if ((d.fila || []).some((j) => j.estado === "concluido" && S.imp.enviados.some((x) => x.job === j.id && !x.visto))) pecasMudou();
 }
 /** SSE ``ingest_progress``: o passo de agora de um trabalho a correr (folha k de n). */
@@ -48,6 +52,7 @@ function renderImportar() {
           h("li", { class: "imp-passo", id: "imp-p2" }, h("span", { class: "imp-num", "aria-hidden": "true" }, "2"),
             h("div", { class: "imp-corpo" }, h("strong", { id: "imp-lote-rot" }, "Número do saco onde as guardas"), impLote(),
               h("details", { class: "mais", id: "imp-mais" }, h("summary", {}, "Mais opções"),
+                impTipo(),
                 h("label", { class: "imp-dpi" }, "Resolução do scanner (dpi). Vazio: o ficheiro diz; senão 300.",
                   h("input", { type: "number", id: "imp-dpi", min: 50, max: 2400, step: 1, placeholder: "automático", inputmode: "numeric",
                     oninput: (e) => { S.imp.dpi = e.target.value.trim(); } }))))),
@@ -60,8 +65,42 @@ function renderImportar() {
         h("ul", { class: "imp-fila", id: "imp-fila", "aria-live": "polite" })),
       impRegras()));
   }
-  drawImpFicheiros(); drawImpLote(); drawImpFila(); drawImpFim();
+  drawImpFicheiros(); drawImpLote(); drawImpTipo(); drawImpFila(); drawImpFim();
   loadFila();
+}
+// ------------------------------------------------------------ F5 parte 2: o tipo de folha (montadas / blocos)
+const IMP_TIPOS = [
+  ["soltas", "Peças soltas", "O normal: peças soltas de um saco, afastadas umas das outras."],
+  ["montado", "Peças já montadas (vista explodida)",
+    "Peças que já estavam montadas no tabuleiro, afastadas um pouco mas na mesma ordem. O programa procura o sítio do grupo pela imagem e pela forma."],
+  ["blocos", "Blocos soltos", "Grupos de peças que encaixaste fora do tabuleiro, ainda sem lugar. Ficam na lista dos grupos soltos; nunca se fixam sozinhos."],
+];
+function impTipo() {
+  const box = h("fieldset", { class: "imp-tipo", id: "imp-tipo" }, h("legend", {}, "Tipo de folha"));
+  for (const [k, t] of IMP_TIPOS) {
+    box.append(h("label", { class: "imp-tipo-o" }, h("input", { type: "radio", name: "imp-tipo", value: k, id: `imp-tipo-${k}`,
+      onchange: () => { S.imp.tipo = k; drawImpTipo(); } }), h("span", {}, t)));
+  }
+  box.append(h("p", { class: "small muted", id: "imp-tipo-txt" }),
+    h("div", { class: "imp-legado", id: "imp-legado" },
+      h("label", { class: "imp-dpi" }, "Página (como está escrito na folha, por exemplo p05)",
+        h("input", { type: "text", id: "imp-pagina", placeholder: "p05", spellcheck: "false", autocomplete: "off",
+          oninput: (e) => { S.imp.pagina = e.target.value.trim(); } })),
+      h("label", { class: "menu-check imp-auto" }, h("input", { type: "checkbox", id: "imp-auto", checked: true,
+        onchange: (e) => { S.imp.auto = e.target.checked; } }), h("span", {}, "Fixar no tabuleiro automaticamente")),
+      h("p", { class: "small muted" }, "Ligado: um grupo de que o programa tem a certeza fica logo fixado no tabuleiro. Desligado: todos ficam na lista dos grupos soltos, para os fixares tu."),
+      h("p", { class: "small muted" }, "Uma folha destas vai sozinha (um ficheiro). Cada folha só se importa uma vez: a mesma folha outra vez dá erro.")));
+  return box;
+}
+function drawImpTipo() {
+  const t = S.imp.tipo || "soltas", leg = t !== "soltas";
+  for (const [k] of IMP_TIPOS) { const r = $(`#imp-tipo-${k}`); if (r) r.checked = k === t; }
+  const txt = $("#imp-tipo-txt"); if (txt) txt.textContent = (IMP_TIPOS.find((x) => x[0] === t) || [, , ""])[2];
+  const L = $("#imp-legado"); if (L) L.hidden = !leg;
+  const a = $("#imp-auto"); if (a) { a.checked = S.imp.auto !== false; a.disabled = t === "blocos"; }
+  const lr = $("#imp-lote-linha"); if (lr) lr.hidden = leg;
+  const rot = $("#imp-lote-rot"); if (rot) rot.textContent = leg ? "Estas peças não vão para um saco" : "Número do saco onde as guardas";
+  const m = $("#imp-mais"); if (m && leg) m.open = true;
 }
 function impDrop() {
   const inp = h("input", { type: "file", id: "imp-file", multiple: true, accept: IMP_ACEITA, class: "imp-file-input",
@@ -94,7 +133,7 @@ function impLote() {
   const inp = h("input", { type: "number", id: "imp-lote", min: 1, step: 1, inputmode: "numeric", "aria-labelledby": "imp-lote-rot",
     oninput: (e) => { const v = parseInt(e.target.value, 10); S.imp.lote = Number.isFinite(v) ? v : null; S.imp.editado = true; drawImpNota(); } });
   const passo = (k) => () => { S.imp.lote = Math.max(1, (S.imp.lote || 1) + k); S.imp.editado = true; drawImpLote(); };
-  return h("div", { class: "imp-lote" },
+  return h("div", { class: "imp-lote", id: "imp-lote-linha" },
     h("button", { type: "button", class: "btn imp-mm", id: "imp-menos", "aria-label": "Saco anterior", onclick: passo(-1) }, "−"),
     inp,
     h("button", { type: "button", class: "btn imp-mm", id: "imp-mais-1", "aria-label": "Saco seguinte", onclick: passo(1) }, "+"),
@@ -118,18 +157,25 @@ function drawImpNota() {
 async function doImportar() {
   const I = S.imp;
   if (!I.files.length || I.a_enviar) return;
-  if (!I.lote || I.lote < 1) { toast("Escreve o número do saco.", true); $("#imp-lote").focus(); return; }
+  const tipo = I.tipo || "soltas", leg = tipo !== "soltas";
+  if (leg) {
+    if (!/^p?\d{1,3}$/i.test(I.pagina || "")) { toast("Escreve a página da folha, por exemplo p05.", true); $("#imp-pagina").focus(); return; }
+    if (I.files.length !== 1) { toast("Uma folha de montadas ou de blocos vai sozinha: escolhe só um ficheiro.", true); return; }
+  } else if (!I.lote || I.lote < 1) { toast("Escreve o número do saco.", true); $("#imp-lote").focus(); return; }
   const fd = new FormData();
-  fd.append("lote", String(I.lote));
+  if (leg) {
+    fd.append("tipo", tipo); fd.append("pagina", I.pagina);
+    fd.append("auto_anchor", tipo === "montado" && I.auto !== false ? "1" : "0");
+  } else fd.append("lote", String(I.lote));
   if (I.dpi) fd.append("dpi", I.dpi);
   for (const f of I.files) fd.append("files", f, f.name);
   I.a_enviar = true; drawImpFicheiros();
   const b = $("#imp-go"); if (b) b.textContent = "A enviar…";
   try {
     const r = await api("/api/ingest", { method: "POST", body: fd });
-    I.enviados.push({ job: r.job, lote: I.lote, folhas: r.folhas, avisos: r.avisos || [], erros: r.erros || [] });
+    I.enviados.push({ job: r.job, lote: leg ? null : I.lote, folhas: r.folhas, avisos: r.avisos || [], erros: r.erros || [] });
     I.files = []; I.editado = false; I.fim = null;
-    toast(`Saco ${I.lote} na fila (${plural(r.folhas, "folha", "folhas")}).`);
+    toast(leg ? `Folha ${I.pagina} na fila.` : `Saco ${I.lote} na fila (${plural(r.folhas, "folha", "folhas")}).`);
     await loadFila();
   } catch (e) { toast(e.message, true); }
   finally {
@@ -158,20 +204,36 @@ function drawImpFila() {
   const fim = (F.fila || []).filter((j) => !["em_fila", "a_correr"].includes(j.estado)).slice(0, 3);
   const js = ativos.concat(fim);
   if (!js.length) { ul.replaceChildren(h("li", { class: "muted small", id: "imp-fila-vazia" }, "Nenhuma importação por agora.")); return; }
-  ul.replaceChildren(...js.map((j) => {
+  ul.replaceChildren(...impFilaLinhas(js, false));
+}
+const IMP_LEG_TXT = { montado: "Folha de montadas", blocos: "Folha de blocos" };
+/** O nome de um trabalho: «Saco 9» ou «Folha de montadas p05». */
+const impJobNome = (j) => (IMP_LEG_TXT[j.tipo] ? `${IMP_LEG_TXT[j.tipo]} ${j.pagina_legado || ""}`.trim() : `Saco ${j.lote}`);
+/** As linhas da fila (aqui e no Diagnóstico › Atividade): Cancelar / Repetir e, nos trabalhos em fila, ▲/▼ (mudar a
+ *  ordem: POST …/mover {posicao}, 0 = a seguir). ``full``: com a hora e o erro por extenso. */
+function impFilaLinhas(js, full) {
+  const pend = js.filter((j) => j.estado === "em_fila").length;
+  return js.map((j) => {
     const acoes = [];
+    if (j.estado === "em_fila" && pend > 1) {
+      const p = j.posicao ?? 0;
+      acoes.push(h("button", { type: "button", class: "btn imp-ord", "data-acao": "subir", "aria-label": `Pôr ${impJobNome(j)} mais cedo na fila`, title: "Mais cedo",
+        disabled: p <= 0 ? true : null, onclick: () => impAcao(j, "mover", { posicao: p - 1 }) }, ico("chevron-up")));
+      acoes.push(h("button", { type: "button", class: "btn imp-ord", "data-acao": "descer", "aria-label": `Pôr ${impJobNome(j)} mais tarde na fila`, title: "Mais tarde",
+        disabled: p >= pend - 1 ? true : null, onclick: () => impAcao(j, "mover", { posicao: p + 1 }) }, ico("chevron-down")));
+    }
     if (j.estado === "em_fila") acoes.push(h("button", { type: "button", class: "btn", "data-acao": "cancelar", onclick: () => impAcao(j, "cancelar") }, ico("x"), "Cancelar"));
     if (j.estado === "falhado" || j.estado === "cancelado") acoes.push(h("button", { type: "button", class: "btn", "data-acao": "repetir", onclick: () => impAcao(j, "repetir") }, ico("rotate-cw"), "Repetir"));
-    return h("li", { class: "imp-job", "data-job": j.id, "data-estado": j.estado },
-      h("span", { class: "imp-job-saco" }, `Saco ${j.lote}`),
-      h("span", { class: "small muted" }, `folhas ${j.folhas_feitas}/${j.folhas_total}`),
+    return h("li", { class: "imp-job", "data-job": j.id, "data-estado": j.estado, "data-posicao": j.posicao ?? "" },
+      h("span", { class: "imp-job-saco" }, impJobNome(j)),
+      h("span", { class: "small muted" }, `folhas ${j.folhas_feitas}/${j.folhas_total}` + (full && j.t_adicionado ? ` · ${String(j.t_adicionado).replace("T", " ").slice(0, 16)}` : "")),
       h("span", { class: "imp-job-est" }, j.estado === "a_correr" ? h("span", { class: "spin", "aria-hidden": "true" }) : null, impEstadoTxt(j)),
       h("span", { class: "imp-job-acoes" }, acoes));
-  }));
+  });
 }
-async function impAcao(j, acao) {
+async function impAcao(j, acao, body) {
   try {
-    const r = await api(`/api/import_queue/${j.id}/${acao}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
+    const r = await api(`/api/import_queue/${j.id}/${acao}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body || {}) });
     if (r && r.error) toast(r.error, true);
     else if (r && r.fila) filaMudou(r);
     if (acao === "repetir") { const x = S.imp.enviados.find((e) => e.job === j.id); if (x) x.visto = false; }
@@ -194,12 +256,19 @@ function drawImpFim() {
   const { e, j } = alvo;
   e.visto = true;
   if (j.estado === "falhado") {
-    box.replaceChildren(h("div", { class: "imp-fim erro", "data-estado": "falhado" }, h("strong", {}, `A importação do saco ${j.lote} falhou.`),
+    box.replaceChildren(h("div", { class: "imp-fim erro", "data-estado": "falhado" }, h("strong", {}, `A importação ${IMP_LEG_TXT[j.tipo] ? "da " + impJobNome(j).toLowerCase() : "do saco " + j.lote} falhou.`),
       j.erro ? h("p", { class: "small" }, j.erro) : null,
       h("div", { class: "actions" }, h("button", { class: "btn", type: "button", onclick: () => impAcao(j, "repetir") }, ico("rotate-cw"), "Repetir"))));
     return;
   }
   const L = j.lote, n = j.n_pecas || 0;
+  if (IMP_LEG_TXT[j.tipo]) {                                  // F5 parte 2: uma folha de montadas / blocos não tem saco
+    box.replaceChildren(h("div", { class: "imp-fim", "data-estado": "concluido", "data-tipo": j.tipo },
+      h("strong", { id: "imp-fim-txt" }, `Encontrei ${plural(n, "peça", "peças")} na ${impJobNome(j).toLowerCase()}.`),
+      h("div", { class: "actions" },
+        h("button", { class: "btn primary", type: "button", id: "imp-ver-grupos", onclick: () => verGruposSoltos() }, ico("layout-grid"), "Ver os grupos soltos"))));
+    return;
+  }
   const k = ((S.montar && S.montar.itens) || []).filter((it) => String(it.lote) === String(L)).length;
   const txt = `Encontrei ${plural(n, "peça", "peças")} no saco ${L}` + (n ? `; ${k === 0 ? "nenhuma para ir buscar já" : (k === 1 ? "1 podes ir já buscar" : `${k} podes ir já buscar`)}.` : ".");
   box.replaceChildren(h("div", { class: "imp-fim", "data-estado": "concluido", "data-lote": L, "data-k": k },

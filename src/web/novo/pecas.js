@@ -360,9 +360,10 @@ function soltaEl(P) {
   reportBlock(box, { cell: null, reports_abertos: d.reports_abertos || [] }, pc, { P, render: soltaRender, refresh: refreshSolta, vista: `novo/${P.onde}/peca` });
   // «Mais opções» (P9): pôr de lado (só soltas e pares: é o que o motor aceita) ou voltar a pôr nas peças
   const pode = ["solta", "emparelhada"].includes(pc.estado), volta = pc.estado === "descartada";
-  if (pode || volta) {
+  const saco = volta ? null : sacoBloco(pc, P, soltaRender, actSolta);       // F5 parte 2: «Mudar de saco» (saco.js)
+  if (pode || volta || saco) {
     const det = h("details", { class: "mais", id: "ps-mais" }, h("summary", {}, "Mais opções"));
-    if (P.confirmar) det.open = true;
+    if (P.confirmar || P.saco) det.open = true;
     if (pode && !P.confirmar) det.append(h("button", { class: "btn", type: "button", id: "ps-descartar", onclick: () => { P.confirmar = true; soltaRender(); } },
       ico("x"), "Não é uma peça / está repetida"));
     if (pode && P.confirmar) det.append(h("div", { class: "confirmar", id: "ps-confirmar", role: "alertdialog", "aria-label": "Pôr a peça de lado?" },
@@ -371,6 +372,7 @@ function soltaEl(P) {
         h("button", { class: "btn primary", type: "button", id: "ps-descartar-sim", onclick: () => doDescartar(pc) }, "Sim, pôr de lado"),
         h("button", { class: "btn", type: "button", id: "ps-descartar-nao", onclick: () => { P.confirmar = false; soltaRender(); } }, "Cancelar"))));
     if (volta) det.append(h("button", { class: "btn", type: "button", id: "ps-repor", onclick: () => doRepor(pc) }, ico("undo-2"), "Afinal é uma peça: voltar a pô-la nas peças"));
+    if (saco && !P.confirmar) det.append(saco);
     box.append(det);
   }
   return box;
