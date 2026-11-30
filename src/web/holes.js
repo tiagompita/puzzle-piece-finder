@@ -9,7 +9,6 @@
  */
 "use strict";
 
-const HOLE_SPAN = 1.8;          // células: o PNG da peça (pose=scan) tem o centro do corpo no meio e cobre 1,8 células
 // ------------------------------------------------------------ dados
 async function loadHoles() {
   const d = await api("/api/holes");
@@ -108,7 +107,6 @@ function renderAltaStatus() {
 }
 
 // ------------------------------------------------------------ desenho (mini-SVG do cartão e camada do tabuleiro)
-function holePath(pts) { return "M" + pts.map(([x, y]) => `${x.toFixed(4)} ${y.toFixed(4)}`).join("L") + "Z"; }
 /** SVG (unidades de célula, 3 × 3 células à volta do buraco) com as vizinhas (ciano) e a candidata (âmbar) no buraco. */
 function holeMiniSvg(hd, cell, cand, dr) {
   const hr = dr.hr || S.hr;
@@ -133,21 +131,8 @@ function holeMiniSvg(hd, cell, cand, dr) {
 function holeShowOnBoard(hd, idx) {
   const lay = $("#hole-layer");
   if (!lay) return;
-  lay.replaceChildren();
-  const dr = hd.desenho || {};
+  holeDraw(lay, hd, idx);
   const [l, c] = hd.cell;
-  for (const d of ["N", "E", "S", "W"]) {
-    const n = dr.vizinhas && dr.vizinhas[d];
-    if (!n || !n.contorno || !n.contorno.length) continue;
-    lay.append(s("path", { class: "hole-neigh", d: holePath(n.contorno), transform: n.svg.transform }));
-  }
-  const cand = dr.candidatas && dr.candidatas[idx];
-  if (cand) {
-    const g = s("g", { transform: cand.svg.transform, id: "hole-piece" });
-    g.append(s("image", { href: `${cand.img}&v=${S.ver}`, x: -HOLE_SPAN / 2, y: -HOLE_SPAN / 2, width: HOLE_SPAN, height: HOLE_SPAN, opacity: 0.88, "pointer-events": "none" }));
-    g.append(s("path", { class: "hole-cand", d: holePath(cand.contorno) }));
-    lay.append(g);
-  }
   S.holeShown = { cell: hd.cell, idx };
   fitRect(c - 1 - 1.5, (l - 1) * S.hr - 1.5, c + 1.5, l * S.hr + 1.5, 0.02);
 }

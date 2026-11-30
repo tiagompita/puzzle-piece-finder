@@ -68,7 +68,7 @@ def test_vai_buscar_empty_and_guardadas_collapsed(synth):
     base, _ = synth
     with sync_api.sync_playwright() as pw:
         br, pg = _page(pw)
-        pg.goto(base + "/")
+        pg.goto(base + "/antiga/")
         pg.wait_for_selector("body[data-ready='1']", timeout=60_000)
         pg.wait_for_selector("#tab-buscar .empty", timeout=30_000)
         assert pg.locator("#tab-buscar .card").count() == 0
@@ -112,7 +112,7 @@ def test_real_board_cells_without_orthogonal_neighbour_are_not_in_vai_buscar(rea
     base, gui = real
     with sync_api.sync_playwright() as pw:
         br, pg = _page(pw)
-        pg.goto(base + "/")
+        pg.goto(base + "/antiga/")
         pg.wait_for_selector("body[data-ready='1']", timeout=120_000)
         pg.wait_for_selector("#tab-guardadas .aviso-box", state="attached", timeout=60_000)
         entries = pg.evaluate("fetch('/api/fetch').then((r) => r.json())")["entries"]

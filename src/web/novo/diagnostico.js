@@ -12,7 +12,8 @@
  *    restaurar (POST /api/report/{id}/estado; reports.set_state), com «Desfazer».
  * 4. Peças suspeitas: GET /api/suspeitas, «Mostrar no tabuleiro», «Falso alarme» / «Restaurar» (com «Desfazer»), a lista
  *    dos falsos alarmes (ativo / obsoleto).
- * 5. Rejeições e acertos: GET /api/rejeicoes, «Anular» (acao undo_reject; o «Desfazer» volta a gravar a rejeição), o
+ * 5. Rejeições e acertos: GET /api/rejeicoes, «Anular» (acao undo_reject; o «Desfazer» volta a gravar a rejeição; F6: também
+ *    os pares de peças soltas rejeitados, com o mesmo «Anular»), o
  *    contador das sugestões «alta» (GET /api/holes/alta) com «Reativar».
  * 6. Buracos: GET /api/holes por confiança (holes_core.js, o mesmo agrupamento da interface completa), as 3 candidatas
  *    com os números, «Encaixa» e «Não encaixa».
@@ -87,7 +88,7 @@ async function dgContar() {
   const set = (k, v) => { D.conta[k] = v; drawDgNav(); };
   api("/api/reports").then((r) => set("reports", (r.reports || []).length)).catch(() => {});
   api("/api/suspeitas").then((r) => set("suspeitas", (r.items || []).filter((x) => !x.report_aberto).length)).catch(() => {});
-  api("/api/rejeicoes").then((r) => set("rejeicoes", r.n)).catch(() => {});
+  api("/api/rejeicoes").then((r) => set("rejeicoes", r.n + (r.n_pares || 0))).catch(() => {});
   api("/api/holes").then((r) => set("buracos", r.a_calcular ? "…" : ((r.resumo || {}).n_buracos ?? (r.buracos || []).length))).catch(() => {});
 }
 /** A faixa «Desfazer» do Diagnóstico (o mesmo S.undo de um nível das outras ações). */
@@ -489,6 +490,28 @@ async function dgRejeicoes(box) {
           (res) => ({ tipo: "anular", msg: `${x.piece}: rejeição para ${dgCell(x.cell)} anulada.`, inversa: res.inversa })) }, ico("undo-2"), "Anular"))));
   }
   box.append(ul);
+  dgPares(box, r.pares || []);
+}
+/** F6 passo 1: os pares de peças soltas rejeitados («não são gémeas uma da outra»), com «Anular» (``undo_reject`` com
+ *  ``{pair}``; o «Desfazer» volta a rejeitar o par). Um par cuja peça já não está solta não pode voltar (sem «Anular»). */
+function dgPares(box, ps) {
+  box.append(h("h4", {}, `Pares de peças soltas (${ps.length})`),
+    h("p", { class: "small muted" }, "«Estas duas peças não são um par»: o programa deixa de as propor juntas. «Anular» faz o par poder voltar."));
+  const ul = h("ul", { class: "dg-lista", id: "dg-pares" });
+  if (!ps.length) ul.append(h("li", { class: "muted", id: "dg-pares-vazio" }, "Nenhum par rejeitado."));
+  for (const x of ps) {
+    const thumb = (p) => h("img", { class: "dg-thumb peca-img", loading: "lazy", src: `/api/pieces/${p.piece}.png?pose=scan&size=96&v=${pv(p.piece)}`, alt: "", "data-pv": p.piece });
+    ul.append(h("li", { class: "dg-card dg-par", "data-pair": x.pair },
+      h("div", { class: "dg-par-pecas" }, thumb(x.a), thumb(x.b)),
+      h("strong", {}, `${x.a.piece} (${dgSaco(x.a)}) + ${x.b.piece} (${dgSaco(x.b)})`),
+      h("div", { class: "small muted" }, `par ${x.pair} · ${dgData(x.t)}` + (x.motivo ? ` · porquê: ${x.motivo}` : "")),
+      x.anulavel
+        ? h("div", { class: "actions" }, h("button", { class: "btn", type: "button", "data-acao": "anular", onclick: () =>
+          dgAcao(dgPost("/api/confirm", { acao: "undo_reject", rejeicoes: [{ pair: x.pair }] }), "A anular…",
+            (res) => ({ tipo: "anular_par", msg: `Par ${x.a.piece} + ${x.b.piece}: rejeição anulada.`, inversa: res.inversa })) }, ico("undo-2"), "Anular"))
+        : h("p", { class: "small muted dg-par-fixo" }, x.bloqueio || "Já não pode voltar.")));
+  }
+  box.append(ul);
 }
 
 // ------------------------------------------------------------ 6. Buracos
@@ -553,7 +576,8 @@ async function dgBuracoFill(body, cell) {
           h("button", { class: "btn", type: "button", "data-hole-act": "rejeitar", onclick: () =>
             dgAcao(dgPost(`/api/holes/${l}/${c}/rejeitar`, { piece: cd.piece }), "A gravar…",
               () => ({ tipo: "nao", msg: `${cd.piece}: não encaixa em ${dgCell(cell)}.`,
-                inversa: dgPost("/api/confirm", { acao: "undo_reject", rejeicoes: [{ piece: cd.piece, cell: [l, c], origin: "buraco" }] }) })) }, ico("x"), "Não encaixa")))));
+                inversa: dgPost("/api/confirm", { acao: "undo_reject", rejeicoes: [{ piece: cd.piece, cell: [l, c], origin: "buraco" }] }) })) }, ico("x"), "Não encaixa"),
+          encaixeIdx(hd, cd.piece) >= 0 ? encaixeBtn(cell, cd.piece, dgSaco(cd).replace(/^saco/, "Saco")) : null))));
   }
   body.append(ul);
 }

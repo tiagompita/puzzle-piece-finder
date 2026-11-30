@@ -389,10 +389,10 @@ def _esperar(ring, n, tmax=8.0):
 		time.sleep(0.1)
 
 
-@pytest.mark.parametrize("pagina", ["/", "/novo/"])
+@pytest.mark.parametrize("pagina", ["/", "/antiga/"])   # F6 passo 1: a nova em /, a antiga em /antiga/
 def test_browser_errors_reach_the_activity_log_once_per_minute(act, browser, pagina):
 	"""Um ``throw`` num temporizador, um ``Promise.reject`` e um ``console.error`` chegam como linhas ``erro_cliente``
-	(``/`` e ``/novo/``); o 2.º erro igual dentro de 1 minuto não é enviado; o ``console.error`` original continua a correr."""
+	(``/`` e ``/antiga/``); o 2.º erro igual dentro de 1 minuto não é enviado; o ``console.error`` original continua a correr."""
 	url, gui, ring = act
 	pg = browser.new_page(viewport={"width": 1366, "height": 768})
 	consola = []

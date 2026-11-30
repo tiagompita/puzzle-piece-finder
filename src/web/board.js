@@ -3,7 +3,7 @@
  * vista (zoom / deslocar), raster de detalhe com zoom, ponteiro (roda, pinça, arrastar) e grelha.
  *
  * INTERFACE COM A CASCA (declarada na F1b, 2026-11-11; tests/test_board_interface.py carrega este ficheiro só com ela).
- * A casca (app.js = GUI antiga em /, novo.js = GUI nova em /novo/) declara o objeto global ``S`` e define nele:
+ * A casca (app.js = GUI antiga em /antiga/, novo.js = GUI nova em /, desde a F6 passo 1) declara o objeto global ``S`` e define nele:
  *   dados    S.board        resposta de /api/board (rows, cols, hr, board_ppc, versao, rotacao_gemea_deg, legend);
  *                           lido por drawRaster e pelas classes da legenda (cls).
  *   estado 1 S.showGrid     bool: a camada #lyr-grelha aparece (com zoom suficiente).

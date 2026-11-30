@@ -120,7 +120,7 @@ def test_old_gui_reload_is_not_held_beyond_the_limit(base, browser, monkeypatch)
 	errs = []
 	pg.on("pageerror", lambda e: errs.append(str(e)))
 	try:
-		pg.goto(url + "/")
+		pg.goto(url + "/antiga/")
 		pg.wait_for_selector("body[data-ready='1']", timeout=60_000)
 		_trace(pg)
 		hr = pg.evaluate("S.hr")

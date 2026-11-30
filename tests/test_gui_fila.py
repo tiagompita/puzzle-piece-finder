@@ -70,7 +70,7 @@ def test_queue_tab_and_live_job(env, browser, w, h):
 	pg = ctx.new_page()
 	errs = []
 	pg.on("pageerror", lambda e: errs.append(str(e)))
-	pg.goto(base + "/")
+	pg.goto(base + "/antiga/")
 	pg.wait_for_selector("body[data-ready='1']", timeout=60_000)
 	# the drawer: same toggle as before, two tabs, «Atividade» first
 	vis = [b for b in pg.query_selector_all("[data-act-toggle]") if b.is_visible()]

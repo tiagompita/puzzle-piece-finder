@@ -1,4 +1,4 @@
-/* GUI nova (redesenho, ESPEC §4.1–§4.3; fase F1b): casca nova + ecrã «Montar» em /novo/ (a antiga continua em /).
+/* GUI nova (redesenho, ESPEC §4.1–§4.3; fase F1b): casca nova + ecrã «Montar»; em / desde a F6 passo 1 (2026-11-30).
  * Uma pergunta: «que peça vou buscar agora e onde a ponho?». A fila, a confiança («quase certo» / «a confirmar por ti»)
  * e os traços do «Porquê» vêm do servidor (GET /api/montar, src/montar.py); aqui só a ordem da sessão («Saltar»), o
  * desfazer da última ação e o desenho. Os textos não mostram (l, c), P####, mm, margem nem ΔE (ESPEC §2, §6); os
@@ -695,6 +695,14 @@ function bordaTxt(l, c) {
 }
 const lugarLongo = (cell) => { const b = bordaTxt(cell[0], cell[1]); return lugarTxt(cell) + (b ? `, ${b}` : ""); };
 /** Imagem de peça no lightbox, com o ajuste de cor (só as imagens de peça; a folha e a arte ficam como são). */
+// F6 passo 1: copiar / guardar a imagem de uma peça (png_core.js, o mesmo da antiga; sem Clipboard só «Guardar»)
+const PNG_OPTS_NOVO = { copiar: "Copiar imagem", guardar: "Guardar imagem", rotulo: () => "Imagem da peça", copiada: () => "Imagem copiada.",
+  soGuardar: true, na: "Copiar só funciona neste computador (localhost) ou em https: usa «Guardar imagem»." };
+/** Os botões de «Mais opções» de um painel de peça: «Copiar imagem» (só com Clipboard) e «Guardar imagem». */
+function pngBotoes(pid, pose, prefixo) {
+  return [canCopyPng() ? h("button", { class: "btn", type: "button", id: `${prefixo}-copiar`, onclick: () => copyPng(pid, pose, PNG_OPTS_NOVO) }, ico("copy"), "Copiar imagem") : null,
+    h("button", { class: "btn", type: "button", id: `${prefixo}-guardar`, onclick: () => savePng(pid, pose) }, ico("download"), "Guardar imagem")];
+}
 function lightboxPeca(src, cap) { lightbox(src, cap); $("#lb-img").classList.add("peca-img"); }
 function lightboxFolha(src, cap) { lightbox(src, cap); $("#lb-img").classList.remove("peca-img"); }
 
@@ -829,10 +837,11 @@ function painelPeca(box, d, kind) {
   // F5 parte 2: «Mudar de saco» (saco.js), na peça no lugar e na peça por confirmar; não nas peças do legado
   const P0 = S.painel;
   const saco = sacoBloco(pc, P0, renderMontar, actPainel);
-  if (kind === "peca" || saco) box.append(h("details", { class: "mais", id: "p-mais", open: (P0 && (P0.mais || P0.saco)) ? true : null,
+  // F6: copiar / guardar a imagem da peça (para o toque; no rato também pelo botão direito na miniatura)
+  box.append(h("details", { class: "mais", id: "p-mais", open: (P0 && (P0.mais || P0.saco)) ? true : null,
     ontoggle: (ev) => { if (S.painel) S.painel.mais = ev.currentTarget.open; } }, h("summary", {}, "Mais opções"),
     kind === "peca" ? h("button", { class: "btn", type: "button", id: "p-ajustar", onclick: () => abrirPosicao(pc.id) }, ico("rotate-cw"), "Ajustar posição") : null,
-    saco));
+    ...pngBotoes(pc.id, "board", "p"), saco));
 }
 const REPORT_TIPOS = [["mal_lida", "O recorte está mal"], ["mal_colocada", "Está no lugar errado"], ["nao_encaixa", "Não encaixa"],
   ["outro", "Outra coisa"]];
@@ -883,7 +892,8 @@ function painelVazio(box, d, kind) {
       h("div", { class: "bag" }, doCartao.lote !== null && doCartao.lote !== undefined ? `Saco ${doCartao.lote}` : "Peça sem saco"),
       h("div", { class: "num" }, `nº ${doCartao.n_no_lote ?? "?"}`),
       g ? h("button", { class: "btn primary", type: "button", id: "b-guardar", onclick: () => doGuardar(doCartao) }, ico("map-pin"), "Colocar aqui")
-        : h("button", { class: "btn primary", type: "button", id: "b-encaixa", onclick: () => doEncaixa(doCartao) }, ico("check"), "Encaixa"))));
+        : h("button", { class: "btn primary", type: "button", id: "b-encaixa", onclick: () => doEncaixa(doCartao) }, ico("check"), "Encaixa"),
+      h("span", { class: "encaixe-slot", "data-encaixe-slot": doCartao.piece, "data-nome": quem(doCartao) }))));
   } else box.append(arte);
   const sug = h("div", { class: "sugestao", id: "p-sugestao" });
   const inQ = queue().filter((it) => it.cell && it.cell[0] === l && it.cell[1] === c && it !== doCartao);
@@ -894,7 +904,8 @@ function painelVazio(box, d, kind) {
         h("div", { class: "conf", "data-conf": it.confianca }, bars(passes(it)), h("span", {}, g ? "a confirmar por ti" : CONF_TXT[it.confianca])),
         h("div", { class: "actions" }, g
           ? h("button", { class: "btn primary", type: "button", onclick: () => doGuardar(it) }, ico("map-pin"), "Colocar aqui")
-          : h("button", { class: "btn primary", type: "button", onclick: () => doEncaixa(it) }, ico("check"), "Encaixa")));
+          : h("button", { class: "btn primary", type: "button", onclick: () => doEncaixa(it) }, ico("check"), "Encaixa"),
+          h("span", { class: "encaixe-slot", "data-encaixe-slot": it.piece, "data-nome": quem(it) })));
     }
   } else if (doCartao) {
     sug.hidden = true;
@@ -902,6 +913,7 @@ function painelVazio(box, d, kind) {
     for (const e of d.propostas) sug.append(h("p", {}, `O programa acha que pode ser: ${nomePeca(e)} (a confirmar por ti).`));
   } else sug.append(h("p", { class: "muted" }, "Sem sugestão por agora."));
   box.append(sug);
+  if (kind !== "marcado") box.append(encaixeBloco(d.cell));           // F6: as candidatas do molde, com «Ver encaixe»
   const col = h("div", { class: "btn-col" });
   if (kind === "marcado") {
     col.append(h("button", { class: "btn primary", type: "button", id: "p-por", onclick: () => startPorMao(d) }, ico("plus"), "Pôr a peça digitalizada aqui"),
@@ -1440,6 +1452,8 @@ function onKey(e) {
   if (S.ced) { rcKey(e); return; }                                  // F5: o editor do recorte por cima de tudo
   if (S.pose && posKey(e)) return;                                   // F5: «Ajustar posição»
   if (e.key === "Escape") {
+    if ($("#ctx-menu")) { closePngMenu(); return; }                  // F6: o menu de copiar / guardar a imagem
+    if (S.encaixe) { fecharEncaixe(); return; }                      // F6: «Ver encaixe» → «Voltar»
     if (S.lupa) { closeCaixa(); return; }
     if (menuAberto()) { setMenu(false); return; }
     if (!$("#lightbox").hidden) { $("#lightbox").hidden = true; return; }
@@ -1522,6 +1536,7 @@ async function boot() {
   initPointer();
   initVista();
   initArrasto();
+  initPngMenu("img", PNG_OPTS_NOVO);                                 // F6: botão direito numa miniatura de peça
   // F2c: o rótulo do alvo segue o zoom pelo caminho que board.js já usa (setView escreve a viewBox) e o tamanho do tabuleiro
   new MutationObserver(updateAlvoTag).observe(svg(), { attributes: true, attributeFilter: ["viewBox"] });
   window.addEventListener("resize", updateAlvoTag);

@@ -19,3 +19,6 @@ ficou na pasta sem uso (o menu deixou de ser «⋯»).
 
 F5 parte 2 (2026-11-30): `package` («Mudar de saco»), `chevron-up` e `chevron-down` (▲/▼ da fila de importação), copiados
 sem alterações do mesmo ramo `main` nessa data.
+
+F6 passo 1 (2026-11-30): `eye` («Ver encaixe»), `copy` e `download` («Copiar imagem» / «Guardar imagem»), copiados sem
+alterações do mesmo ramo `main` nessa data.

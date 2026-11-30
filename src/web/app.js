@@ -1205,65 +1205,8 @@ function renderSuspeitas(T) {
 }
 
 // ------------------------------------------------------------ miniaturas: botão direito → copiar / guardar PNG (§19)
-// Source: /api/pieces/<id>.png?pose=board|scan&size=600 (just the piece, transparent background, no overlays).
-const pngUrl = (pid, pose) => `/api/pieces/${pid}.png?pose=${pose}&size=600&v=${S.ver}`;
-const canCopyPng = () => !!(window.isSecureContext && navigator.clipboard && navigator.clipboard.write && window.ClipboardItem);
-const COPY_NA = "Copiar não disponível neste browser/endereço (precisa de localhost ou https): usa Guardar PNG";
-function closePngMenu() { const m = $("#ctx-menu"); if (m) m.remove(); }
-async function savePng(pid, pose) {
-  try {
-    const r = await fetch(pngUrl(pid, pose));
-    if (!r.ok) throw new Error(`erro ${r.status}`);
-    const url = URL.createObjectURL(await r.blob());
-    const a = h("a", { href: url, download: `${pid}_${pose}.png` });
-    document.body.append(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 2000);
-  } catch (e) { toast(`Não consegui guardar a imagem: ${e.message}`, true); }
-}
-async function copyPng(pid, pose) {
-  if (!canCopyPng()) { toast(COPY_NA, true); return; }
-  const blobP = fetch(pngUrl(pid, pose)).then((r) => { if (!r.ok) throw new Error(`erro ${r.status}`); return r.blob(); });
-  blobP.catch(() => {});
-  try {
-    try { await navigator.clipboard.write([new ClipboardItem({ "image/png": blobP })]); }
-    catch (e1) { const b = await blobP; await navigator.clipboard.write([new ClipboardItem({ "image/png": b })]); }
-    toast(`Imagem de ${pid} copiada`);
-  } catch (e) {
-    toast(`Não consegui copiar (${e.message || e}): a guardar o PNG`, true);
-    savePng(pid, pose);
-  }
-}
-function showPngMenu(ev, pid, pose) {
-  closePngMenu();
-  const ok = canCopyPng();
-  const m = h("div", { id: "ctx-menu", role: "menu", "aria-label": `Imagem de ${pid}` },
-    h("button", { type: "button", role: "menuitem", "data-act": "copiar", "aria-disabled": ok ? null : "true", class: ok ? "" : "off",
-      title: ok ? null : COPY_NA, onclick: () => { closePngMenu(); copyPng(pid, pose); } }, "Copiar imagem (PNG)"),
-    h("button", { type: "button", role: "menuitem", "data-act": "guardar", onclick: () => { closePngMenu(); savePng(pid, pose); } }, "Guardar PNG"));
-  document.body.append(m);
-  const r = m.getBoundingClientRect();
-  m.style.left = `${Math.max(4, Math.min(ev.clientX, innerWidth - r.width - 4))}px`;
-  m.style.top = `${Math.max(4, Math.min(ev.clientY, innerHeight - r.height - 4))}px`;
-  m.querySelector("button").focus();
-}
-/** Thumbnails that carry a piece image: .pimg (drawer / cards), img.rthumb (report and suspicion rows),
- * .rthumbs img (expanded report). The SVG overlay of .pimg sits on top of the <img>, so the listener is on the
- * container and reads the pose from the image URL. */
-function initPngMenu() {
-  document.addEventListener("contextmenu", (ev) => {
-    const box = ev.target.closest && ev.target.closest(".pimg, img.rthumb, .rthumbs img");
-    if (!box) return;
-    const img = box.tagName === "IMG" ? box : box.querySelector("img");
-    const m = img && /\/api\/pieces\/(P\d+)\.png\?(?:[^#]*&)?pose=(board|scan)/.exec(img.getAttribute("src") || "");
-    if (!m) return;
-    ev.preventDefault();
-    showPngMenu(ev, m[1], m[2]);
-  });
-  document.addEventListener("pointerdown", (ev) => { if (!ev.target.closest || !ev.target.closest("#ctx-menu")) closePngMenu(); }, true);
-  window.addEventListener("scroll", closePngMenu, true);
-  window.addEventListener("resize", closePngMenu);
-  window.addEventListener("blur", closePngMenu);
-}
+// O menu vive em png_core.js (partilhado com a GUI nova desde a F6 passo 1): .pimg (gaveta / cartões), img.rthumb
+// (linhas de reports e suspeitas), .rthumbs img (report expandido).
 
 // ------------------------------------------------------------ events (SSE) + start-up
 let reloadTimer = null;
@@ -1368,7 +1311,7 @@ async function boot() {
   lg.open = stored === null ? window.innerHeight >= 900 : stored === "1";
   lg.addEventListener("toggle", () => { lsSet("legend-open", lg.open ? "1" : "0"); setView(S.vb); });
   initPointer();
-  initPngMenu();
+  initPngMenu(".pimg, img.rthumb, .rthumbs img");
   if (typeof initActivity === "function") initActivity();
   if (typeof initQueue === "function") initQueue();
   connectEvents();

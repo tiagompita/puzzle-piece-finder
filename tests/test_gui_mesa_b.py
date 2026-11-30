@@ -41,7 +41,7 @@ CLIENT_XY = """([l, c]) => { const r = svgRect(); return [r.left + (c - 0.5 - S.
 
 def _open(browser, base, **kw):
     pg = browser.new_page(**kw)
-    pg.goto(base + "/")
+    pg.goto(base + "/antiga/")
     pg.wait_for_selector("body[data-ready='1']", timeout=60_000)
     pg.evaluate("showTab('mesa')")
     pg.evaluate(FAKE)
@@ -221,7 +221,7 @@ def test_suggestions_state_persists_and_page_works_without_storage(base, browser
     ctx = browser.new_context(viewport={"width": 1200, "height": 800})
     pg = ctx.new_page()
     try:
-        pg.goto(base + "/")
+        pg.goto(base + "/antiga/")
         pg.wait_for_selector("body[data-ready='1']", timeout=60_000)
         assert pg.is_checked("#tg-sug") is False
         pg.check("#tg-sug")
@@ -236,7 +236,7 @@ def test_suggestions_state_persists_and_page_works_without_storage(base, browser
     try:
         errors = []
         pg.on("pageerror", lambda e: errors.append(str(e)))
-        pg.goto(base + "/")
+        pg.goto(base + "/antiga/")
         pg.wait_for_selector("body[data-ready='1']", timeout=60_000)
         assert pg.is_checked("#tg-sug") is False
         pg.check("#tg-sug")                                                  # funciona na mesma, só não persiste

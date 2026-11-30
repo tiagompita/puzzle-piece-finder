@@ -104,7 +104,7 @@ def test_status_says_what_the_start_up_is_doing(arranque):
 	assert st["estado"] == "pronto" and st["preparacao"] is None
 
 
-@pytest.mark.parametrize("pagina", ["/novo/", "/"])
+@pytest.mark.parametrize("pagina", ["/", "/antiga/"])   # F6 passo 1: a nova em /, a antiga em /antiga/
 def test_both_guis_show_progress_while_starting_and_no_red_banner(arranque, browser, pagina):
 	"""Com o servidor vivo mas a trabalhar, as duas GUIs mostram o que ele faz e o n de N (e nunca a faixa vermelha)."""
 	url, gui, passos = arranque
@@ -113,15 +113,15 @@ def test_both_guis_show_progress_while_starting_and_no_red_banner(arranque, brow
 	pg.on("pageerror", lambda e: errs.append(str(e)))
 	try:
 		pg.goto(url + pagina)
-		sel = "#prep-texto" if pagina == "/novo/" else "#prep-now"
+		sel = "#prep-texto" if pagina == "/" else "#prep-now"
 		pg.wait_for_function(f"(document.querySelector('{sel}') || {{}}).textContent === 'A refazer imagens: folha 0 de {N_FOLHAS}'", timeout=30_000)
 		for n in range(1, N_FOLHAS + 1):
 			passos[n - 1].set()
 			pg.wait_for_function(f"document.querySelector('{sel}').textContent === 'A refazer imagens: folha {n} de {N_FOLHAS}'", timeout=30_000)
-			bar = pg.locator("#prep-barra" if pagina == "/" else "#tab-montar .prep-barra")
+			bar = pg.locator("#prep-barra" if pagina == "/antiga/" else "#tab-montar .prep-barra")
 			assert bar.get_attribute("aria-valuenow") == str(n) and bar.get_attribute("aria-valuemax") == str(N_FOLHAS)
 			assert not _ligacao_visivel(pg)
-		if pagina == "/novo/":
+		if pagina == "/":
 			assert "A preparar o puzzle…" in pg.locator("#tab-montar").inner_text()
 		else:
 			assert pg.locator("#prep").is_visible()
@@ -135,7 +135,7 @@ def test_both_guis_show_progress_while_starting_and_no_red_banner(arranque, brow
 		pg.close()
 
 
-@pytest.mark.parametrize("pagina", ["/novo/", "/"])
+@pytest.mark.parametrize("pagina", ["/", "/antiga/"])   # F6 passo 1: a nova em /, a antiga em /antiga/
 def test_busy_server_keeps_the_events_stream(tmp_path, browser, pagina):
 	"""O servidor vivo mas ocupado (um pedido lento, o bloqueio de escrita tomado, sem eventos durante vários
 	segundos, com o keep-alive do SSE a 1 s) NÃO faz aparecer «Ligação perdida»; com o servidor morto, aparece."""
@@ -191,7 +191,7 @@ def test_page_files_are_revalidated(tmp_path):
 	port = _port()
 	server, th = _serve_on(gui, port)
 	try:
-		for path in ("/core.js", "/app.js", "/novo/novo.js", "/novo/novo.css", "/novo/", "/board.css"):
+		for path in ("/core.js", "/app.js", "/novo/novo.js", "/novo/novo.css", "/", "/antiga/", "/antiga/app.js", "/board.css"):
 			r = urllib.request.urlopen(f"http://127.0.0.1:{port}{path}", timeout=10)
 			assert r.headers.get("Cache-Control") == "no-cache", (path, r.headers.get("Cache-Control"))
 		r = urllib.request.urlopen(f"http://127.0.0.1:{port}/api/status", timeout=10)
@@ -202,7 +202,7 @@ def test_page_files_are_revalidated(tmp_path):
 		th.join(15)
 
 
-@pytest.mark.parametrize("pagina", ["/novo/", "/"])
+@pytest.mark.parametrize("pagina", ["/", "/antiga/"])   # F6 passo 1: a nova em /, a antiga em /antiga/
 def test_stale_core_js_does_not_throw_watchconnection_error(tmp_path, browser, pagina):
 	"""Reproduz o aviso vermelho «watchConnection is not defined»: um core.js de antes da F2b (sem a função) ao lado do
 	app.js novo. A página já não rebenta (a faixa é opcional) e abre sem erro."""

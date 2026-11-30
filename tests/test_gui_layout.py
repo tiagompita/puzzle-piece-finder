@@ -63,7 +63,7 @@ def test_layout(base, browser, w, h, dsf):
     vw, vh = round(w / dsf), round(h / dsf)
     pg = browser.new_page(viewport={"width": vw, "height": vh}, device_scale_factor=dsf)
     try:
-        pg.goto(base + "/")
+        pg.goto(base + "/antiga/")
         pg.wait_for_selector("body[data-ready='1']", timeout=60_000)
         pg.wait_for_selector("#tab-guardadas .card", state="attached", timeout=30_000)
         pg.evaluate("showTab('guardadas'); document.querySelector('#tab-guardadas details.guardadas').open = true")
@@ -130,7 +130,7 @@ def test_tabs_in_top_bar(base, browser, w, h):
     horizontal scroll, on the same row as the name on wide screens, and each one opens its section."""
     pg = browser.new_page(viewport={"width": w, "height": h})
     try:
-        pg.goto(base + "/")
+        pg.goto(base + "/antiga/")
         pg.wait_for_selector("body[data-ready='1']", timeout=60_000)
         pg.wait_for_timeout(300)
         assert pg.evaluate("!!document.querySelector('#top #tabs') && !document.querySelector('#panel #tabs')")
@@ -170,7 +170,7 @@ def test_top_bar_no_overlap_with_job_pill_and_big_badges(base, browser, w):
     Mesa 2, Reports 22): no two items overlap, everything inside the viewport, no horizontal scroll."""
     pg = browser.new_page(viewport={"width": w, "height": 800})
     try:
-        pg.goto(base + "/")
+        pg.goto(base + "/antiga/")
         pg.wait_for_selector("body[data-ready='1']", timeout=60_000)
         pg.evaluate("""() => {
           const j = document.querySelector('#job-pill'); j.hidden = false; j.textContent = 'a importar o saco 3 · 45 %';
@@ -207,7 +207,7 @@ def test_search_in_top_bar(base, browser, w, h, dsf):
     vw, vh = (round(w / dsf), round(h / dsf)) if (w, h, dsf) in MATRIX else (w, h)
     pg = browser.new_page(viewport={"width": vw, "height": vh}, device_scale_factor=dsf)
     try:
-        pg.goto(base + "/")
+        pg.goto(base + "/antiga/")
         pg.wait_for_selector("body[data-ready='1']", timeout=60_000)
         pg.wait_for_timeout(300)
         assert pg.evaluate("!!document.querySelector('#top #search #q') && !document.querySelector('#panel #search')")

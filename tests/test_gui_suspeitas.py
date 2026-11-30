@@ -54,7 +54,7 @@ def page(srv):
         pg = br.new_page(viewport={"width": 1400, "height": 900})
         pg.on("console", lambda m: errs.append(m.text) if m.type == "error" else None)
         pg.on("pageerror", lambda e: errs.append(str(e)))
-        pg.goto(base + "/")
+        pg.goto(base + "/antiga/")
         pg.wait_for_selector("body[data-ready='1']", timeout=60_000)
         yield pg
         br.close()
@@ -126,7 +126,7 @@ def fresh(tmp_path):
         pg = br.new_page(viewport={"width": 1400, "height": 900})
         pg.on("console", lambda m: errs.append(m.text) if m.type == "error" else None)
         pg.on("pageerror", lambda e: errs.append(str(e)))
-        pg.goto(f"http://127.0.0.1:{port}/")
+        pg.goto(f"http://127.0.0.1:{port}/antiga/")
         pg.wait_for_selector("body[data-ready='1']", timeout=60_000)
         yield pg, gui, ids
         br.close()

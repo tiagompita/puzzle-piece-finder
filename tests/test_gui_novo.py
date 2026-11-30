@@ -1,4 +1,4 @@
-"""GUI nova em /novo/ (redesenho F1b): casca + «Montar» em Chromium headless sobre o projeto sintético (slow).
+"""GUI nova (em / desde a F6 passo 1; /novo/ redireciona) (redesenho F1b): casca + «Montar» em Chromium headless sobre o projeto sintético (slow).
 
 A proposta de gémea do projeto de ``tests/test_query.py`` passa a «coloca agora» com uma vizinha marcada pelo
 Tiago. Verifica: o cartão (saco, nº, linha · coluna, confiança em palavras), nenhum termo proibido no ecrã
@@ -109,7 +109,7 @@ def test_montar_card_words_and_switch(base, browser):
 		# interruptor
 		pg.goto(url + "/?ui=novo")
 		pg.wait_for_selector("body[data-ready='1']", timeout=60_000)
-		assert pg.url.endswith("/novo/")
+		assert pg.url.endswith("/?ui=novo") and pg.locator("#tab-montar").count() == 1   # F6: a nova em /, sem redirecionar
 		assert not errs, errs
 	finally:
 		pg.close()

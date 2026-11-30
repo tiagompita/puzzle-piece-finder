@@ -183,7 +183,8 @@ def confirm(pr, piece_id: Optional[str] = None, *, cell=None, origin: Optional[s
 
 	``redo_reject``: list ``{piece, cell, origin}`` of rejections undone by ``undo_reject`` to put back (the «Desfazer»
 	of «Anular» in the GUI's Diagnóstico, 2026-11-30): the original ``twin_rejected`` / ``hole_rejected`` is logged again
-	with the same fields (a new time), through :meth:`src.state.Project.hole_reject` for the hole ones.
+	with the same fields (a new time), through :meth:`src.state.Project.hole_reject` for the hole ones; a ``{pair}``
+	(F6 passo 1) is rejected again with :meth:`src.state.Project.reject_pair` (only a ``proposto`` pair).
 
 	``hole_origin`` (with ``hole`` / ``hole_reject``): ``teste`` for an answer of «Testar encaixes» (events with origin
 	``teste``, the placement with origin ``teste``, never a twin event; see :meth:`src.state.Project.hole_confirm`).
@@ -334,6 +335,17 @@ def confirm(pr, piece_id: Optional[str] = None, *, cell=None, origin: Optional[s
 				return {"error": "nada a repor"}
 			evs = pr.events()
 			for r in redo_reject:
+				if r.get("pair"):
+					# F6 passo 1: o desfazer do «Anular» de um par rejeitado volta a rejeitá-lo (a mesma ação do log)
+					t = pr.pairs.get(r["pair"])
+					if t is None:
+						return {"error": f"par desconhecido {r['pair']}"}
+					if t.estado != "proposto":
+						return {"error": f"par {t.id} está '{t.estado}': só um par proposto volta a ser rejeitado"}
+					pr.reject_pair(t.id)
+					pieces.update((t.a, t.b))
+					msgs.append(f"par {t.id}: rejeição reposta")
+					continue
 				rc = None if r.get("cell") is None else (int(r["cell"][0]), int(r["cell"][1]))
 				key = (r.get("piece"), rc, r.get("origin"))
 				if key in pr.model.rejections:

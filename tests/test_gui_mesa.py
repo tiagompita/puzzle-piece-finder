@@ -29,7 +29,7 @@ FAKE = """() => {
 def test_mesa_search_filters_by_group_piece_and_cell(base, browser):  # noqa: F811
     pg = browser.new_page(viewport={"width": 1400, "height": 900})
     try:
-        pg.goto(base + "/")
+        pg.goto(base + "/antiga/")
         pg.wait_for_selector("body[data-ready='1']", timeout=60_000)
         pg.evaluate("showTab('mesa')")
         pg.evaluate(FAKE)

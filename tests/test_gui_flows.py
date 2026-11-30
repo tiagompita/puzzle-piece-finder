@@ -53,7 +53,7 @@ def test_buscar_groups_and_report(srv):
         pg = br.new_page(viewport={"width": 1400, "height": 900})
         pg.on("console", lambda m: errs.append(m.text) if m.type == "error" else None)
         pg.on("pageerror", lambda e: errs.append(str(e)))
-        pg.goto(base + "/")
+        pg.goto(base + "/antiga/")
         pg.wait_for_selector("body[data-ready='1']", timeout=60_000)
         pg.wait_for_selector("#tab-guardadas .card", state="attached", timeout=30_000)
         # the only proposal has no mounted orthogonal neighbour: not in "Vai buscar", but in "Guardadas"
@@ -91,7 +91,7 @@ def test_cell_hint_flow(srv):
         pg = br.new_page(viewport={"width": 1400, "height": 900})
         pg.on("console", lambda m: errs.append(m.text) if m.type == "error" else None)
         pg.on("pageerror", lambda e: errs.append(str(e)))
-        pg.goto(base + "/")
+        pg.goto(base + "/antiga/")
         pg.wait_for_selector("body[data-ready='1']", timeout=60_000)
         pg.evaluate("openCell(1, 1)")
         pg.wait_for_selector("#tab-celula .btn:has-text('Está montada')", timeout=30_000)

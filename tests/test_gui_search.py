@@ -53,7 +53,7 @@ def page(srv, request):
         pg = br.new_page(viewport={"width": 1400, "height": 900})
         pg.on("console", lambda m: errs.append(m.text) if m.type == "error" else None)
         pg.on("pageerror", lambda e: errs.append(str(e)))
-        pg.goto(base + "/")
+        pg.goto(base + "/antiga/")
         pg.wait_for_selector("body[data-ready='1']", timeout=60_000)
         pg.wait_for_selector("#tab-guardadas .card", state="attached", timeout=30_000)
         yield pg

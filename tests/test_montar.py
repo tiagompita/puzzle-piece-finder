@@ -164,11 +164,13 @@ def test_board_legend_rows_only_for_the_new_gui(env):
 
 def test_switch_routes(env):
 	gui, client, *_ = env
-	r = client.get("/?ui=novo", follow_redirects=False)
-	assert r.status_code == 307 and r.headers["location"] == "/novo/"
-	assert "Mesa de montagem" in client.get("/").text
-	html = client.get("/novo/").text
-	assert "novo.js" in html and "../board.js" in html and "Montar" in html
+	# F6 passo 1 (2026-11-30): a nova em / (e com ?ui=novo), a antiga em /antiga/, /novo/ leva a /
+	html = client.get("/?ui=novo").text
+	assert "/novo/novo.js" in html and "/board.js" in html and "Montar" in html
+	assert client.get("/").text == html
+	assert "Mesa de montagem" in client.get("/antiga/").text
+	r = client.get("/novo/", follow_redirects=False)
+	assert r.status_code == 307 and r.headers["location"] == "/"
 
 
 def test_montar_queue_reject_reason_and_undo(env):

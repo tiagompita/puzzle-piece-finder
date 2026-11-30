@@ -68,7 +68,7 @@ def _no_overflow(pg):
 
 
 def _open_hole(pg, base):
-	pg.goto(base + "/")
+	pg.goto(base + "/antiga/")
 	pg.wait_for_selector("body[data-ready='1']", timeout=60_000)
 	pg.evaluate("openCell(2, 3, {zoom: true})")
 	pg.wait_for_selector(".holes-block .hole-card", timeout=20_000)
@@ -132,7 +132,7 @@ def test_search_term_buracos_and_reject_confirm_flow(env, browser):
 	pg = browser.new_page(viewport={"width": 1366, "height": 768})
 	errs = []
 	pg.on("pageerror", lambda e: errs.append(str(e)))
-	pg.goto(base + "/")
+	pg.goto(base + "/antiga/")
 	pg.wait_for_selector("body[data-ready='1']", timeout=60_000)
 	pg.evaluate("locateQuery('buracos')")
 	pg.wait_for_selector("#tab-buracos.on", timeout=5_000)

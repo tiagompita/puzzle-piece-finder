@@ -34,7 +34,7 @@ def test_reports_panel(synth):
     base, gui = synth
     with sync_api.sync_playwright() as pw:
         br, pg = _page(pw)
-        pg.goto(base + "/")
+        pg.goto(base + "/antiga/")
         pg.wait_for_selector("body[data-ready='1']", timeout=60_000)
         pg.evaluate("showTab('reports')")
         pg.wait_for_selector("#tab-reports .report-row", timeout=30_000)
@@ -82,7 +82,7 @@ def test_row_click_locates_and_expands(tmp_path):
             br, pg = _page(pw)
             pg.on("console", lambda m: errs.append(m.text) if m.type == "error" else None)
             pg.on("pageerror", lambda e: errs.append(str(e)))
-            pg.goto(base + "/")
+            pg.goto(base + "/antiga/")
             pg.wait_for_selector("body[data-ready='1']", timeout=60_000)
             pg.evaluate("showTab('reports')")
             pg.wait_for_selector("#tab-reports details.report-row", timeout=30_000)
@@ -137,7 +137,7 @@ def test_detail_state_actions_append_only(tmp_path):
             br, pg = _page(pw)
             pg.on("console", lambda m: errs.append(m.text) if m.type == "error" else None)
             pg.on("pageerror", lambda e: errs.append(str(e)))
-            pg.goto(base + "/")
+            pg.goto(base + "/antiga/")
             pg.wait_for_selector("body[data-ready='1']", timeout=60_000)
             pg.evaluate("showTab('reports')")
             pg.wait_for_selector("#tab-reports details.report-row", timeout=30_000)
@@ -207,7 +207,7 @@ def test_piece_drawer_shows_report_inline(tmp_path):
             br, pg = _page(pw)
             pg.on("console", lambda m: errs.append(m.text) if m.type == "error" else None)
             pg.on("pageerror", lambda e: errs.append(str(e)))
-            pg.goto(base + "/")
+            pg.goto(base + "/antiga/")
             pg.wait_for_selector("body[data-ready='1']", timeout=60_000)
             pg.evaluate("loadReports()")
             pg.wait_for_function("S.reports && S.reports.length === 1")
@@ -252,7 +252,7 @@ def test_edit_report_button_instead_of_duplicate(tmp_path):
     try:
         with sync_api.sync_playwright() as pw:
             br, pg = _page(pw)
-            pg.goto(base + "/")
+            pg.goto(base + "/antiga/")
             pg.wait_for_selector("body[data-ready='1']", timeout=60_000)
             pg.wait_for_selector("#tab-guardadas .card", state="attached", timeout=30_000)
             pg.evaluate("showTab('guardadas'); document.querySelector('#tab-guardadas details.guardadas').open = true")

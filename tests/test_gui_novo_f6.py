@@ -1,0 +1,231 @@
+"""GUI nova, F6 passo 1 (2026-11-30): o que passou da antiga para a nova, a 1366 e a 390 px (slow, Chromium).
+
+Projeto sintético de ``test_query._project`` com as formas da segmentação (como ``test_gui_novo_f5._proj``, mas com as
+duas peças soltas): P0001 em (2, 3), P0002 e P0003 soltas (o par T P0002/P0003 registado e rejeitado); os buracos à
+volta de (2, 3) têm as duas soltas como candidatas.
+
+* «Ver encaixe» no painel do lugar vazio: a candidata desenhada no tabuleiro (camada #lyr-encaixe), a faixa com
+  «Voltar»; «Voltar» e Esc repõem a vista e o painel;
+* «Ver encaixe» em Diagnóstico › Buracos: vai ao tabuleiro e «Voltar» regressa à mesma secção;
+* Diagnóstico › Rejeições: os pares de peças soltas rejeitados, «Anular» e «Desfazer» (replay igual);
+* botão direito numa miniatura de peça → «Copiar imagem» / «Guardar imagem»; «Mais opções» do painel da peça (no lugar
+  e solta) com os dois botões; sem Clipboard (fora de localhost/https) só «Guardar imagem»;
+* sem scroll horizontal; nenhum P#### fora do Diagnóstico.
+"""
+
+import os
+
+import pytest
+
+pytestmark = pytest.mark.slow
+pytest.importorskip("fastapi")
+pytest.importorskip("httpx")
+pytest.importorskip("uvicorn")
+pytest.importorskip("playwright.sync_api")
+
+from src import server as SV  # noqa: E402
+from src.state import Project, replay  # noqa: E402
+from test_gui_novo import _serve, browser  # noqa: E402,F401
+from test_gui_novo_f5b import _diag, _sem_proibido, _sem_scroll, _texto_fora_do_diagnostico, _toca  # noqa: E402
+from test_query import _project  # noqa: E402
+
+VPS = [(1366, 768), (390, 844)]
+
+
+def _proj(tmp_path):
+	os.makedirs(tmp_path, exist_ok=True)
+	from src import render
+	from src.query import run_query
+	pr, placed, a, b = _project(tmp_path)
+	sid = pr.piece(placed).scan_id
+	r = render.rebuild_assets(pr, progress=None, scans=[sid], force_scans=[sid], motivo="teste", clean=False, register=False)
+	assert not r["errors"], r["errors"]
+	tid = pr.register_pair(a, b)
+	pr.reject_pair(tid)
+	pr.save()
+	run_query(pr, use_image=False)
+	return pr, placed, a, b, tid
+
+
+@pytest.fixture
+def f6(tmp_path):
+	pr, placed, a, b, tid = _proj(tmp_path / "p")
+	gui = SV.Gui(pr.path, prepare=False, use_image=False, uploads=str(tmp_path / "uploads"), log=None)
+	url, server, th = _serve(gui)
+	yield url, gui, (placed, a, b, tid)
+	server.should_exit = True
+	th.join(10)
+	gui.stop()
+
+
+def _abrir(browser, url, vp=(1366, 768), init=None, **ctx):
+	phone = vp[0] <= 430
+	cx = browser.new_context(viewport={"width": vp[0], "height": vp[1]}, has_touch=phone, is_mobile=phone, **ctx)
+	pg = cx.new_page()
+	if init:
+		pg.add_init_script(init)
+	errs = []
+	pg.on("pageerror", lambda e: errs.append(str(e)))
+	pg.goto(url + "/")
+	pg.wait_for_selector("body[data-ready='1']", timeout=60_000)
+	return pg, errs, phone
+
+
+# ---------------------------------------------------------------- «Ver encaixe»
+@pytest.mark.parametrize("vp", VPS)
+def test_ver_encaixe_no_painel_voltar_e_esc(f6, browser, vp):
+	url, gui, (placed, a, b, tid) = f6
+	pg, errs, phone = _abrir(browser, url, vp)
+	try:
+		pg.evaluate("openPainel(3, 3)")
+		btn = "#p-encaixe .encaixe-cand [data-ver-encaixe]"
+		pg.wait_for_selector(btn, timeout=90_000)
+		assert pg.locator("#painel").get_attribute("data-kind") == "vazio"
+		_sem_proibido(_texto_fora_do_diagnostico(pg))
+		_sem_scroll(pg)
+		for fecho in ("voltar", "esc"):
+			vb0 = pg.evaluate("JSON.stringify(S.vb)")
+			_toca(pg, btn, phone)
+			pg.wait_for_selector("#encaixe-bar", timeout=20_000)
+			assert pg.locator("#lyr-encaixe #hole-piece image").count() == 1
+			assert pg.locator("#lyr-encaixe .hole-neigh").count() >= 1
+			assert pg.evaluate("JSON.stringify(S.vb)") != vb0                 # a vista foi ao buraco
+			assert "Ver encaixe" in pg.inner_text("#encaixe-bar") and "linha 3" in pg.inner_text("#encaixe-bar")
+			_sem_proibido(_texto_fora_do_diagnostico(pg))
+			_sem_scroll(pg)
+			if fecho == "voltar":
+				_toca(pg, "#encaixe-voltar", phone)
+			else:
+				pg.keyboard.press("Escape")
+			pg.wait_for_selector("#encaixe-bar", state="detached", timeout=10_000)
+			assert pg.locator("#lyr-encaixe > *").count() == 0
+			assert pg.evaluate("JSON.stringify(S.vb)") == vb0                 # a vista de antes
+			assert pg.locator("#painel").get_attribute("data-kind") == "vazio"   # o painel do lugar continua aberto
+		assert not errs, errs
+	finally:
+		pg.context.close()
+
+
+@pytest.mark.parametrize("vp", VPS)
+def test_ver_encaixe_no_diagnostico_e_voltar(f6, browser, vp):
+	url, gui, (placed, a, b, tid) = f6
+	pg, errs, phone = _abrir(browser, url, vp)
+	try:
+		_diag(pg, phone, "buracos")
+		row = "#dg-buracos .dg-buraco[data-cell='3,3']"
+		pg.wait_for_selector(row, timeout=90_000)
+		_toca(pg, f"{row} > summary", phone)
+		btn = f"{row} .dg-cand [data-ver-encaixe]"
+		pg.wait_for_selector(btn, timeout=30_000)
+		_toca(pg, btn, phone)
+		pg.wait_for_selector("#encaixe-bar", timeout=20_000)
+		assert pg.evaluate("S.tab") == "montar" and pg.locator("#lyr-encaixe #hole-piece").count() == 1
+		assert not pg.evaluate("document.querySelector('#app').classList.contains('largo')")   # o tabuleiro à vista
+		_sem_scroll(pg)
+		_toca(pg, "#encaixe-voltar", phone)
+		pg.wait_for_selector("#tab-diagnostico.on #dg-main[data-sec='buracos']", timeout=20_000)
+		pg.wait_for_selector(f"{row}[open]", timeout=30_000)                 # a mesma linha aberta
+		assert pg.locator("#encaixe-bar").count() == 0
+		assert not errs, errs
+	finally:
+		pg.context.close()
+
+
+# ---------------------------------------------------------------- pares rejeitados
+@pytest.mark.parametrize("vp", VPS)
+def test_pares_rejeitados_anular_e_desfazer(f6, browser, vp):
+	url, gui, (placed, a, b, tid) = f6
+	pg, errs, phone = _abrir(browser, url, vp)
+	try:
+		_diag(pg, phone, "rejeicoes")
+		par = f"#dg-pares .dg-par[data-pair='{tid}']"
+		pg.wait_for_selector(par, timeout=30_000)
+		assert a in pg.inner_text(par) and b in pg.inner_text(par)
+		_sem_scroll(pg)
+		_toca(pg, f"{par} [data-acao=anular]", phone)
+		pg.wait_for_selector("#dg-pares-vazio", timeout=30_000)
+		assert Project.open(gui.pr.path).pairs[tid].estado == "proposto"
+		_toca(pg, "#dg-desfazer", phone)
+		pg.wait_for_selector(par, timeout=30_000)
+		pr = Project.open(gui.pr.path)
+		assert pr.pairs[tid].estado == "rejeitado"
+		rb, rp = replay(pr.log_path, pr.profile)
+		assert rb == pr.board and rp == pr.model.pieces_state()
+		assert pr.check_invariants(disk=True) == []
+		assert not errs, errs
+	finally:
+		pg.context.close()
+
+
+# ---------------------------------------------------------------- copiar / guardar a imagem
+def test_botao_direito_numa_miniatura_copiar_e_guardar(f6, browser):
+	url, gui, (placed, a, b, tid) = f6
+	pg, errs, phone = _abrir(browser, url, accept_downloads=True)
+	try:
+		pg.evaluate("openPainel(2, 3)")
+		pg.wait_for_selector("#p-peca img", timeout=30_000)
+		pg.click("#p-peca img", button="right")
+		pg.wait_for_selector("#ctx-menu", state="visible")
+		assert pg.inner_text("#ctx-menu").splitlines() == ["Copiar imagem", "Guardar imagem"]
+		assert pg.get_attribute("#ctx-menu [data-act=copiar]", "aria-disabled") is None     # localhost: com Clipboard
+		with pg.expect_download() as dl:
+			pg.click("#ctx-menu [data-act=guardar]")
+		assert dl.value.suggested_filename == f"{placed}_board.png"
+		assert pg.locator("#ctx-menu").count() == 0
+		pg.click("#p-peca img", button="right")
+		pg.wait_for_selector("#ctx-menu", state="visible")
+		pg.keyboard.press("Escape")                                          # Esc fecha só o menu
+		assert pg.locator("#ctx-menu").count() == 0 and pg.locator("#painel").count() == 1
+		assert not errs, errs
+	finally:
+		pg.context.close()
+
+
+@pytest.mark.parametrize("vp", VPS)
+def test_mais_opcoes_copiar_e_guardar(f6, browser, vp):
+	url, gui, (placed, a, b, tid) = f6
+	pg, errs, phone = _abrir(browser, url, vp, accept_downloads=True)
+	try:
+		pg.evaluate("openPainel(2, 3)")                                       # peça no lugar
+		pg.wait_for_selector("#p-mais", timeout=30_000)
+		_toca(pg, "#p-mais > summary", phone)
+		assert pg.locator("#p-copiar").is_visible() and pg.locator("#p-guardar").is_visible()
+		bb = pg.locator("#p-guardar").bounding_box()
+		assert bb["height"] >= 44 - 0.5
+		with pg.expect_download() as dl:
+			_toca(pg, "#p-guardar", phone)
+		assert dl.value.suggested_filename == f"{placed}_board.png"
+		_sem_scroll(pg)
+		# a peça solta (separador «Peças»): também na pesquisa por toque
+		_toca(pg, "#tabs button[data-tab='pecas']", phone)
+		pg.wait_for_selector(f"#tab-pecas[data-ready='1'] .pc-tile[data-piece='{a}']", timeout=30_000)
+		_toca(pg, f".pc-tile[data-piece='{a}']", phone)
+		pg.wait_for_selector("#painel-solta #ps-mais", timeout=20_000)
+		_toca(pg, "#ps-mais > summary", phone)
+		assert pg.locator("#ps-copiar").is_visible() and pg.locator("#ps-guardar").is_visible()
+		with pg.expect_download() as dl:
+			_toca(pg, "#ps-guardar", phone)
+		assert dl.value.suggested_filename.startswith(f"{a}_")
+		_sem_proibido(_texto_fora_do_diagnostico(pg))
+		_sem_scroll(pg)
+		assert not errs, errs
+	finally:
+		pg.context.close()
+
+
+def test_sem_clipboard_so_guardar(f6, browser):
+	"""Fora de localhost/https não há Clipboard: o menu e «Mais opções» só têm «Guardar imagem»."""
+	url, gui, (placed, a, b, tid) = f6
+	pg, errs, phone = _abrir(browser, url, init="Object.defineProperty(window, 'isSecureContext', { value: false });")
+	try:
+		assert pg.evaluate("canCopyPng()") is False
+		pg.evaluate("openPainel(2, 3)")
+		pg.wait_for_selector("#p-mais", timeout=30_000)
+		pg.click("#p-mais > summary")
+		assert pg.locator("#p-copiar").count() == 0 and pg.locator("#p-guardar").is_visible()
+		pg.click("#p-peca img", button="right")
+		pg.wait_for_selector("#ctx-menu", state="visible")
+		assert pg.inner_text("#ctx-menu").splitlines() == ["Guardar imagem"]
+		assert not errs, errs
+	finally:
+		pg.context.close()

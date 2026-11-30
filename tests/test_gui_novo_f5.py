@@ -383,7 +383,7 @@ def test_recorte_pelo_grupo_e_imagem_do_grupo(tmp_path):
 def _save_with_strokes(pw, base, old, pid, cell, tracos):
 	br = _launch(pw)
 	pg = br.new_page(viewport={"width": 1366, "height": 768})
-	pg.goto(base + ("/" if old else "/novo/"))
+	pg.goto(base + ("/antiga/" if old else "/"))   # F6 passo 1: a antiga em /antiga/
 	pg.wait_for_selector("body[data-ready='1']", timeout=60_000)
 	if old:
 		pg.evaluate(f"openContourEditor({json.dumps(pid)}, {{kind: 'cell', cell: {json.dumps(list(cell))}}})")
@@ -577,7 +577,7 @@ def test_antiga_e_nova_gravam_a_mesma_pose(tmp_path):
 		with sync_api.sync_playwright() as pw:
 			br = _launch(pw)
 			pg = br.new_page(viewport={"width": 1366, "height": 768})
-			pg.goto(base_a + "/")
+			pg.goto(base_a + "/antiga/")
 			pg.wait_for_selector("body[data-ready='1']", timeout=60_000)
 			pg.evaluate(f"openCell(2, 3, {{zoom: true}})")
 			pg.wait_for_selector("[data-pose-btn]", timeout=30_000)

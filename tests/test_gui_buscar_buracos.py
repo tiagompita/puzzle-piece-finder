@@ -85,7 +85,7 @@ def test_alta_card_in_vai_buscar_and_holes_page(env, browser, w, h):
 	base, gui, pr, ids = env
 	phone = w <= 430
 	ctx, pg, errs = _page(browser, w, h)
-	pg.goto(base + "/")
+	pg.goto(base + "/antiga/")
 	pg.wait_for_selector("body[data-ready='1']", timeout=60_000)
 	pg.wait_for_selector("#tab-buscar .card.hole-sug", timeout=30_000)
 	cards = pg.query_selector_all("#tab-buscar .card.hole-sug")
@@ -140,7 +140,7 @@ def test_alta_card_in_vai_buscar_and_holes_page(env, browser, w, h):
 def test_reject_rank2_from_page_then_pause_and_resume(env, browser):
 	base, gui, pr, ids = env
 	ctx, pg, errs = _page(browser, 1366, 768)
-	pg.goto(base + "/")
+	pg.goto(base + "/antiga/")
 	pg.wait_for_selector("body[data-ready='1']", timeout=60_000)
 	pg.evaluate("locateQuery('buracos')")
 	pg.wait_for_selector("#tab-buracos details.hole-group", timeout=20_000)

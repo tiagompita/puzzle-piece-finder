@@ -39,7 +39,7 @@ def _launch(pw):
 
 
 def _open_editor(pg, base, cell=(2, 3)):
-    pg.goto(base + "/")
+    pg.goto(base + "/antiga/")
     pg.wait_for_selector("body[data-ready='1']", timeout=60_000)
     pg.evaluate(f"openCell({cell[0]}, {cell[1]}, {{zoom: true}})")
     pg.wait_for_selector("#tab-celula [data-contorno]", timeout=30_000)

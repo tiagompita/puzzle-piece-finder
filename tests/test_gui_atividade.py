@@ -64,7 +64,7 @@ def test_activity_drawer_closed_takes_no_space_and_opens(env, browser, w, h):
 	pg = ctx.new_page()
 	errs = []
 	pg.on("pageerror", lambda e: errs.append(str(e)))
-	pg.goto(base + "/")
+	pg.goto(base + "/antiga/")
 	pg.wait_for_selector("body[data-ready='1']", timeout=60_000)
 	pg.wait_for_timeout(200)
 	assert pg.evaluate("document.querySelector('#atividade').hidden") is True

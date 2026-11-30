@@ -1,13 +1,12 @@
-"""F5 parte 2 (2026-11-30): nenhuma ligação da GUI nova abre a interface completa (``/``); ela continua acessível em
-``/`` (não é removida nem deixa de ser a de omissão: isso é a F6). Verificação estática dos ficheiros de
-``src/web/novo/``: zero ``href="/"``, ``href: "/"``, ``window.open("/"`` e ``location.href = "/"``."""
+"""F5 parte 2 (2026-11-30): nenhuma ligação da GUI nova abre a interface completa. Desde a F6 passo 1 (2026-11-30) a
+nova está em ``/`` e a antiga em ``/antiga/`` (até ao passo 2, que a remove): nenhuma menção a ``/antiga`` nos ficheiros
+de ``src/web/novo/`` (ligação, ``window.open``, ``location``, ``fetch`` ou texto), nem a ponte antiga ``/?peca=``."""
 
 import os
 import re
 
 NOVO = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "src", "web", "novo")
-PADROES = [r"""href\s*=\s*["']/["'?]""", r"""href\s*:\s*["']/["'?]""", r"""window\.open\(\s*["']/["'?]""",
-		   r"""location(\.href)?\s*=\s*["']/["'?]""", r"""["']/\?peca="""]
+PADROES = [r"""/antiga\b""", r"""["'`]/\?peca="""]
 
 
 def _fontes():
@@ -23,7 +22,7 @@ def test_nenhum_link_para_a_interface_antiga():
 
 
 def test_o_padrao_apanha_os_casos():
-	for txt in ('<a href="/">x</a>', 'h("a", { href: "/" })', 'window.open("/", "_blank")', 'location.href = "/"',
-				'window.open("/?peca=P0001")'):
+	for txt in ('<a href="/antiga/">x</a>', 'h("a", { href: "/antiga" })', 'window.open("/antiga/", "_blank")',
+				'location.href = "/antiga/"', 'fetch(`/antiga/app.js`)', 'window.open("/?peca=P0001")'):
 		assert any(re.search(p, txt) for p in PADROES), txt
-	assert not any(re.search(p, '<a href="/novo/">') for p in PADROES)
+	assert not any(re.search(p, '<a href="/">') for p in PADROES)

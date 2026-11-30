@@ -61,7 +61,7 @@ def _events(pr, nome):
 
 
 def _open_mode(pg, base, pid):
-    pg.goto(base + "/")
+    pg.goto(base + "/antiga/")
     pg.wait_for_selector("body[data-ready='1']", timeout=60_000)
     pg.evaluate("openCell(2, 3, {zoom: true})")
     pg.wait_for_selector(f"[data-pose-btn='{pid}']", timeout=15_000)

@@ -145,6 +145,7 @@ PATCH_MAX_FRAC = 0.35         # a dirty zone above this share of the region -> w
 POSE_CONTOUR_PTS = 300         # GET /pose: points of each contour (cell-width units)
 POSE_DIRS = {"N": (-1, 0), "E": (0, 1), "S": (1, 0), "W": (0, -1)}
 WEB_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "web")
+NOVO_DIR = os.path.join(WEB_DIR, "novo")        # a GUI nova, em / desde a F6 passo 1 (2026-11-30)
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ASSET_DIRS = ("pieces", "crops", "overlays", "render")
 
@@ -199,7 +200,7 @@ LEGEND = [
 	{"id": "por_montar", "tipo": "raster", "classe": None, "rotulo": "Por montar", "texto": "só a arte da caixa",
 	 "detalhe": "lugar sem peça: vê-se a arte da caixa, esbatida", "gui": "novo", "curta": True},
 ]
-NOVO_UI = "novo"               # interruptor da GUI nova (/novo/, /?ui=novo, --ui novo; ESPEC §8.7 P14)
+NOVO_UI = "novo"               # a GUI nova (em / desde a F6 passo 1; /?ui=novo, --ui novo; ESPEC §8.7 P14)
 
 
 def legend_for(profile, ui: Optional[str] = None):
@@ -3260,10 +3261,12 @@ class Gui:
 				if not isinstance(rs, list) or not rs:
 					return {"error": "falta a lista de rejeições a desfazer"}
 				r = confirm(pr, undo_reject=rs, **kw)
-				if "error" not in r and all(isinstance(x, dict) and not x.get("pair") for x in rs):
-					# 2026-11-30 («Anular» no Diagnóstico): o desfazer volta a gravar a rejeição original
+				if "error" not in r and all(isinstance(x, dict) for x in rs):
+					# 2026-11-30 («Anular» no Diagnóstico): o desfazer volta a gravar a rejeição original; um par
+					# (F6 passo 1) volta a ser rejeitado (``pair_rejected``)
 					inversa = {"url": "/api/confirm", "body": {"acao": "redo_reject", "rejeicoes": [
-						{"piece": x.get("piece"), "cell": x.get("cell"), "origin": x.get("origin")} for x in rs]}}
+						({"pair": x["pair"]} if x.get("pair") else
+						 {"piece": x.get("piece"), "cell": x.get("cell"), "origin": x.get("origin")}) for x in rs]}}
 			elif acao == "redo_reject":
 				rs = body.get("rejeicoes")
 				if not isinstance(rs, list) or not rs or not all(isinstance(x, dict) for x in rs):
@@ -3271,7 +3274,8 @@ class Gui:
 				r = confirm(pr, redo_reject=rs, **kw)
 				if "error" not in r:
 					inversa = {"url": "/api/confirm", "body": {"acao": "undo_reject", "rejeicoes": [
-						{"piece": x.get("piece"), "cell": x.get("cell"), "origin": x.get("origin")} for x in rs]}}
+						({"pair": x["pair"]} if x.get("pair") else
+						 {"piece": x.get("piece"), "cell": x.get("cell"), "origin": x.get("origin")}) for x in rs]}}
 			elif acao == "relot":
 				r, inversa = self._relot(pr, body)
 			elif acao in TESTE_ACTIONS:
@@ -3394,16 +3398,18 @@ class Gui:
 
 	def rejeicoes_json(self) -> dict:
 		"""``GET /api/rejeicoes`` (Diagnóstico › Rejeições e acertos, 2026-11-30): the active rejections
-		(:func:`src.diagnostico.rejeicoes`), cached by the log version (read only). The ``alta`` counter comes from
+		(:func:`src.diagnostico.rejeicoes`) and, since the F6 passo 1, the rejected loose-piece pairs (``pares``,
+		:func:`src.diagnostico.pares_rejeitados`), cached by the log version (read only). The ``alta`` counter comes from
 		``GET /api/holes/alta``."""
 		from src import diagnostico as DG
 		ver = self.version()
 		c = getattr(self, "_rejeicoes", None)
 		if c is None or c[0] != ver:
 			pr = self.pr
-			c = (ver, DG.rejeicoes(pr.events(), set(pr.model.rejections), pr.pieces))
+			evs = pr.events()
+			c = (ver, DG.rejeicoes(evs, set(pr.model.rejections), pr.pieces), DG.pares_rejeitados(evs, pr.pairs, pr.pieces))
 			self._rejeicoes = c
-		return {"versao": ver, "rejeicoes": c[1], "n": len(c[1])}
+		return {"versao": ver, "rejeicoes": c[1], "n": len(c[1]), "pares": c[2], "n_pares": len(c[2])}
 
 	def add_report(self, body: dict) -> dict:
 		"""``POST /api/report``: save a capture of what is on screen and append the report.
@@ -4720,13 +4726,39 @@ def create_app(gui: Gui):
 		with gui.foreground():         # the reload after a write: the background jobs yield (DETALHE.md §13)
 			return JSON(gui.read(lambda: gui.montar_json(saco)))
 
+	from fastapi.responses import FileResponse, RedirectResponse
+
+	def _page(path: str):
+		"""A página principal de uma GUI: ``Cache-Control: no-cache`` (o browser revalida sempre; o do telemóvel não
+		mostra a GUI antiga guardada em ``/`` depois da F6)."""
+		return FileResponse(path, media_type="text/html", headers={"Cache-Control": "no-cache"})
+
+	def _to(url: str, request: Request):
+		q = request.url.query
+		return RedirectResponse(url + (f"?{q}" if q else ""), status_code=307)
+
 	@app.get("/", include_in_schema=False)
 	def root(ui: Optional[str] = None):
-		"""A GUI antiga em ``/``; ``/?ui=novo`` leva à nova (``/novo/``)."""
-		from fastapi.responses import FileResponse, RedirectResponse
-		if ui == NOVO_UI:
-			return RedirectResponse("/novo/", status_code=307)
-		return FileResponse(os.path.join(WEB_DIR, "index.html"), media_type="text/html")
+		"""F6 passo 1 (2026-11-30): a GUI nova em ``/`` (``/?ui=novo`` também); a antiga em ``/antiga/``."""
+		return _page(os.path.join(NOVO_DIR, "index.html"))
+
+	@app.get("/novo", include_in_schema=False)
+	@app.get("/novo/", include_in_schema=False)
+	@app.get("/novo/index.html", include_in_schema=False)
+	@app.get("/index.html", include_in_schema=False)
+	def novo_redirect(request: Request):
+		"""Marcadores e ligações de telemóvel antigos (``/novo/``) e ``/index.html`` levam a ``/`` (com a pesquisa)."""
+		return _to("/", request)
+
+	@app.get("/antiga", include_in_schema=False)
+	def antiga_redirect(request: Request):
+		return _to("/antiga/", request)
+
+	@app.get("/antiga/", include_in_schema=False)
+	@app.get("/antiga/index.html", include_in_schema=False)
+	def antiga():
+		"""A GUI antiga até ao passo 2 da F6 (os ficheiros dela em ``/antiga/…``, caminhos relativos)."""
+		return _page(os.path.join(WEB_DIR, "index.html"))
 
 	@app.get("/api/board.jpg")
 	def board_jpg(ppc: float = BOARD_PPC, region: Optional[str] = None, v: Optional[str] = None,
@@ -5374,7 +5406,10 @@ def create_app(gui: Gui):
 		return StreamingResponse(gen(), media_type="text/event-stream",
 								 headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"})
 
-	app.mount("/", StaticFiles(directory=WEB_DIR, html=True), name="web")
+	# F6 passo 1: os ficheiros da antiga também em /antiga/ (o index.html dela usa caminhos relativos); a nova usa
+	# caminhos absolutos (/core.js, /novo/novo.js), servidos pela montagem em /
+	app.mount("/antiga", StaticFiles(directory=WEB_DIR), name="antiga")
+	app.mount("/", StaticFiles(directory=WEB_DIR), name="web")
 	return app
 
 
@@ -5443,7 +5478,8 @@ def _parser() -> argparse.ArgumentParser:
 	ap.add_argument("--no-image", action="store_true", help="reconsultas sem desempate pela imagem (mais rápidas)")
 	ap.add_argument("--no-prepare", action="store_true", help="não regenera recursos em falta no arranque")
 	ap.add_argument("--uploads", default=None, help="pasta onde os scans importados são gravados")
-	ap.add_argument("--ui", choices=("antiga", NOVO_UI), default="antiga", help="interface a anunciar: antiga (/) ou novo (/novo/)")
+	ap.add_argument("--ui", choices=("antiga", NOVO_UI), default=NOVO_UI,
+					help="interface a anunciar: novo (/, a de omissão desde a F6) ou antiga (/antiga/)")
 	ap.add_argument("--gil-intervalo", type=float, default=GIL_SWITCH_S, metavar="S",
 					help=f"sys.setswitchinterval do processo (omissão {GIL_SWITCH_S}; 0 = o do Python, 0,005)")
 	ap.add_argument("--cache-remendo-mb", type=float, default=PATCH_MB, metavar="MB",
@@ -5474,11 +5510,11 @@ def main(argv=None) -> int:
 	host = "0.0.0.0" if args.lan else "127.0.0.1"
 	log.info(f"mesa de montagem: projeto {gui.path} ({len(gui.pr.pieces)} peças, versão do log {gui.version()}; "
 			 f"intervalo do GIL {gil * 1000:g} ms)")
-	page = "/novo/" if args.ui == NOVO_UI else ""
+	page = "/" if args.ui == NOVO_UI else "/antiga/"
 	log.info(f"abre http://127.0.0.1:{args.port}{page}; registo em {gui._activity_file()}")
 	if args.lan:
 		for ip in _lan_ips():
-			log.info(f"na rede local: http://{ip}:{args.port}")
+			log.info(f"na rede local: http://{ip}:{args.port}{page}")
 		log.warning("sem login. Qualquer pessoa nesta rede Wi-Fi pode ver e alterar o projeto. "
 					"O firewall do Windows pode pedir autorização para a porta.")
 	return serve(app, gui, host, args.port)

@@ -45,7 +45,7 @@ def _ctx(pw, base, init_script=None, grant=True):
     errs = []
     pg.on("console", lambda m: errs.append(m.text) if m.type == "error" else None)
     pg.on("pageerror", lambda e: errs.append(str(e)))
-    pg.goto(base + "/")
+    pg.goto(base + "/antiga/")
     pg.wait_for_selector("body[data-ready='1']", timeout=60_000)
     return br, pg, errs
 

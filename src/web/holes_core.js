@@ -1,6 +1,6 @@
 /* Núcleo do molde do buraco partilhado pelas duas GUIs (F5 parte 2, 2026-11-30): rótulos da confiança, os grupos da
- * página «Buracos» (holes.js na interface completa, Diagnóstico › Buracos na nova) e a formatação dos números. Puro:
- * só usa ``fmt`` de core.js. A lógica é a de antes (só mudou de ficheiro).
+ * página «Buracos» (holes.js na interface completa, Diagnóstico › Buracos na nova) e a formatação dos números. Puro
+ * (menos ``holeDraw``): só usa ``fmt`` de core.js. A lógica é a de antes (só mudou de ficheiro).
  */
 "use strict";
 
@@ -29,4 +29,28 @@ function holeGroupOf(x, alta) {
   }
   if (x.confianca === "media") return x.m === 1 ? "baixa" : "media";
   return "sem";
+}
+
+// ------------------------------------------------------------ desenho da candidata no buraco (F6 passo 1: «Ver encaixe»)
+// Movido de holes.js (a interface completa desenha igual): a candidata (âmbar) na pose do ranking e as vizinhas (ciano),
+// a partir do ``desenho`` de GET /api/holes/{l}/{c}. Usa ``s`` e ``S.ver`` de core.js / da casca.
+const HOLE_SPAN = 1.8;          // células: o PNG da peça (pose=scan) tem o centro do corpo no meio e cobre 1,8 células
+function holePath(pts) { return "M" + pts.map(([x, y]) => `${x.toFixed(4)} ${y.toFixed(4)}`).join("L") + "Z"; }
+/** Desenha em ``lay`` (um <g> do tabuleiro) as vizinhas e a candidata ``idx`` de ``hd.desenho``; devolve true se havia a
+ *  candidata. ``opacidade``: a da imagem da peça. */
+function holeDraw(lay, hd, idx, opacidade = 0.88) {
+  lay.replaceChildren();
+  const dr = hd.desenho || {};
+  for (const d of ["N", "E", "S", "W"]) {
+    const n = dr.vizinhas && dr.vizinhas[d];
+    if (!n || !n.contorno || !n.contorno.length) continue;
+    lay.append(s("path", { class: "hole-neigh", d: holePath(n.contorno), transform: n.svg.transform }));
+  }
+  const cand = dr.candidatas && dr.candidatas[idx];
+  if (!cand) return false;
+  const g = s("g", { transform: cand.svg.transform, id: "hole-piece" });
+  g.append(s("image", { href: `${cand.img}&v=${S.ver}`, x: -HOLE_SPAN / 2, y: -HOLE_SPAN / 2, width: HOLE_SPAN, height: HOLE_SPAN, opacity: opacidade, "pointer-events": "none" }));
+  g.append(s("path", { class: "hole-cand", d: holePath(cand.contorno) }));
+  lay.append(g);
+  return true;
 }

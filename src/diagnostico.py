@@ -2,14 +2,16 @@
 
 * :func:`rejeicoes` — as rejeições em vigor (``model.rejections``: «a peça X não vai no lugar Y») com a data, a meta
   e o motivo do «Porquê?», a partir do log (o modelo só guarda o triplo peça, lugar, origem);
-* :func:`rejection_event` — o evento original de uma rejeição em vigor (o desfazer de «Anular» volta a gravá-lo igual).
+* :func:`rejection_event` — o evento original de uma rejeição em vigor (o desfazer de «Anular» volta a gravá-lo igual);
+* :func:`pares_rejeitados` — os pares de peças soltas rejeitados em vigor (F6 passo 1, 2026-11-30), com a data, o motivo
+  e se o par ainda pode voltar (as duas peças soltas).
 
 Puro: recebe os eventos do log e o modelo; não lê nem escreve ficheiros.
 """
 
 from typing import Optional
 
-__all__ = ["REJECT_ACTIONS", "rejeicoes", "rejection_event"]
+__all__ = ["REJECT_ACTIONS", "rejeicoes", "rejection_event", "pares_rejeitados"]
 
 REJECT_ACTIONS = ("twin_rejected", "hole_rejected")
 _META = ("rank", "custo", "margem", "confianca", "m", "fit_version", "nota", "query", "conjunto")
@@ -58,3 +60,44 @@ def rejeicoes(events: list, rejections, pieces: dict) -> list:
 					"t": ev.get("t"), "motivo": notes.get((pid, _cell(cell), ev.get("t"))),
 					"meta": {k: ev[k] for k in _META if ev.get(k) is not None}})
 	return [r for _, r in sorted(zip(order, out), key=lambda kr: (kr[0], kr[1]["piece"]), reverse=True)]
+
+
+_LOOSE = ("solta", "emparelhada")       # :data:`src.state.LOOSE_STATES` (sem importar o estado: módulo puro)
+
+
+def pares_rejeitados(events: list, pairs: dict, pieces: dict) -> list:
+	"""The loose-piece pairs rejected and still standing (``pair.estado == "rejeitado"``), most recent first (by the
+	position of their last ``pair_rejected`` in the log): ``[{pair, a: {piece, lote, n_no_lote, estado}, b: {…}, t,
+	motivo, anulavel, bloqueio}]``.
+
+	``t``: the time of the last ``pair_rejected`` of the pair; ``motivo``: the last ``rejection_noted`` with that pair and
+	``ref_t`` = that time (the «Porquê?»), else None. ``anulavel``: both pieces are still loose (the rule of
+	:meth:`src.state.Project.unreject_pair`); otherwise ``bloqueio`` says which one is not."""
+	last = {}
+	for k, ev in enumerate(events):
+		if ev.get("action") == "pair_rejected" and ev.get("pair"):
+			last[ev["pair"]] = k
+	notes = {}
+	for ev in events:
+		if ev.get("action") == "rejection_noted" and ev.get("pair"):
+			notes[(ev["pair"], ev.get("ref_t"))] = ev.get("motivo")
+
+	def _p(pid):
+		p = pieces.get(pid)
+		return {"piece": pid, "lote": getattr(p, "lote", None), "n_no_lote": getattr(p, "n_no_lote", None),
+				"estado": getattr(p, "estado", None)}
+
+	out = []
+	for tid, pr in pairs.items():
+		if getattr(pr, "estado", None) != "rejeitado":
+			continue
+		k = last.get(tid, -1)
+		t = events[k].get("t") if k >= 0 else None
+		a, b = _p(pr.a), _p(pr.b)
+		presas = [x["piece"] for x in (a, b) if x["estado"] not in _LOOSE]
+		out.append({"pair": tid, "a": a, "b": b, "t": t, "motivo": notes.get((tid, t)), "anulavel": not presas,
+					"bloqueio": (f"{', '.join(presas)} já não está solta: o par não volta" if presas else None), "_k": k})
+	out.sort(key=lambda r: (r["_k"], r["pair"]), reverse=True)
+	for r in out:
+		del r["_k"]
+	return out

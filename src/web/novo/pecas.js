@@ -361,9 +361,11 @@ function soltaEl(P) {
   // «Mais opções» (P9): pôr de lado (só soltas e pares: é o que o motor aceita) ou voltar a pôr nas peças
   const pode = ["solta", "emparelhada"].includes(pc.estado), volta = pc.estado === "descartada";
   const saco = volta ? null : sacoBloco(pc, P, soltaRender, actSolta);       // F5 parte 2: «Mudar de saco» (saco.js)
-  if (pode || volta || saco) {
+  {                                                                    // F6: «Copiar / Guardar imagem» está sempre
     const det = h("details", { class: "mais", id: "ps-mais" }, h("summary", {}, "Mais opções"));
-    if (P.confirmar || P.saco) det.open = true;
+    if (P.confirmar || P.saco || P.mais) det.open = true;
+    det.addEventListener("toggle", () => { P.mais = det.open; });
+    if (!P.confirmar) det.append(...pngBotoes(pc.id, pose, "ps").filter(Boolean));
     if (pode && !P.confirmar) det.append(h("button", { class: "btn", type: "button", id: "ps-descartar", onclick: () => { P.confirmar = true; soltaRender(); } },
       ico("x"), "Não é uma peça / está repetida"));
     if (pode && P.confirmar) det.append(h("div", { class: "confirmar", id: "ps-confirmar", role: "alertdialog", "aria-label": "Pôr a peça de lado?" },

@@ -7,7 +7,8 @@ Uso::
 * copia ``--base`` para uma pasta temporária (``guarda.copytree``; nunca o projeto real) e arranca
   ``python -m src.server --ui novo`` sobre a cópia; espera pelo «pronto» e pelo fim do ranking dos buracos;
 * guarda PNG a 1366 × 768 e 390 × 844 de: Montar, tabuleiro geral, detalhe com zoom, painel da peça, painel do lugar,
-  lupa, «Grupos soltos» (lista, painel do grupo e um grupo pré-visualizado no tabuleiro), menu, definições e Reports com as Suspeitas (GUI antiga, ``/``);
+  lupa, «Grupos soltos» (lista, painel do grupo e um grupo pré-visualizado no tabuleiro), menu, definições, o
+  Diagnóstico, «Ver encaixe», o menu de copiar/guardar a imagem e a GUI antiga em ``/antiga/`` (F6 passo 1: a nova em ``/``);
 * escreve ``indice.html`` (capturas lado a lado) e ``capturas.json`` (sha256, tempos, falhas) na pasta de saída: por
   omissão ``$PPF_SCRATCH/prova_gui/<data>`` ou ``<temp>/ppf_prova_gui/<data>`` (fora do repositório);
 * **falha** (código 1) com: erro de consola do browser (``console.error``, exceção da página, linha ``erro_cliente``
@@ -38,7 +39,8 @@ __all__ = ["VPS", "ECRAS", "em_branco", "scroll_horizontal", "falhas_de", "indic
 VPS = {"1366": (1366, 768), "390": (390, 844)}
 ECRAS = ("montar", "tabuleiro", "detalhe", "peca", "lugar", "lupa", "grupos", "grupo", "grupo_mostrado", "menu", "definicoes",
 		 "testar", "pecas", "pecas_solta", "importar", "recorte", "recorte_mais", "pose", "reports", "diag_numeros",
-		 "diag_rejeicoes", "diag_buracos", "diag_atividade", "importar_mais", "mudar_saco")
+		 "diag_rejeicoes", "diag_buracos", "diag_atividade", "importar_mais", "mudar_saco", "ver_encaixe", "menu_imagem",
+		 "antiga")
 _PRONTO_S = 900
 
 
@@ -302,14 +304,34 @@ def _passos(cel: dict) -> list:
 		pg.evaluate("document.querySelector('#ms').scrollIntoView({block: 'end'})")
 		pg.wait_for_timeout(800)
 
-	return [("montar", "/novo/", montar), ("tabuleiro", "/novo/", tabuleiro), ("detalhe", "/novo/", detalhe),
-			("peca", "/novo/", peca), ("lugar", "/novo/", lugar), ("lupa", "/novo/", lupa), ("grupos", "/novo/", grupos),
-			("grupo", "/novo/", grupo), ("grupo_mostrado", "/novo/", grupo_mostrado), ("menu", "/novo/", menu), ("definicoes", "/novo/", definicoes), ("testar", "/novo/", testar),
-			("pecas", "/novo/", pecas), ("pecas_solta", "/novo/", pecas_solta), ("importar", "/novo/", importar),
-			("recorte", "/novo/", recorte), ("recorte_mais", "/novo/", recorte_mais), ("pose", "/novo/", pose),
-			("reports", "/novo/", reports), ("diag_numeros", "/novo/", diag_numeros), ("diag_rejeicoes", "/novo/", diag_rejeicoes),
-			("diag_buracos", "/novo/", diag_buracos), ("diag_atividade", "/novo/", diag_atividade),
-			("importar_mais", "/novo/", importar_mais), ("mudar_saco", "/novo/", mudar_saco)]
+	def ver_encaixe(pg):
+		# F6 passo 1: «Ver encaixe» da 1.ª candidata do lugar vazio (a faixa com «Voltar» por cima do tabuleiro)
+		lugar(pg)
+		pg.wait_for_selector("#p-encaixe [data-ver-encaixe]", timeout=600_000)
+		pg.click("#p-encaixe [data-ver-encaixe]")
+		pg.wait_for_selector("#encaixe-bar", timeout=60_000)
+		pg.wait_for_timeout(3000)
+
+	def menu_imagem(pg):
+		# F6 passo 1: botão direito na miniatura da peça no lugar → «Copiar imagem» / «Guardar imagem»
+		peca(pg)
+		pg.click("#p-peca img", button="right")
+		pg.wait_for_selector("#ctx-menu", timeout=10_000)
+		pg.wait_for_timeout(500)
+
+	def antiga(pg):
+		pg.wait_for_timeout(2500)
+
+	N = "/"                                                    # F6 passo 1 (2026-11-30): a GUI nova em /
+	return [("montar", N, montar), ("tabuleiro", N, tabuleiro), ("detalhe", N, detalhe),
+			("peca", N, peca), ("lugar", N, lugar), ("lupa", N, lupa), ("grupos", N, grupos),
+			("grupo", N, grupo), ("grupo_mostrado", N, grupo_mostrado), ("menu", N, menu), ("definicoes", N, definicoes), ("testar", N, testar),
+			("pecas", N, pecas), ("pecas_solta", N, pecas_solta), ("importar", N, importar),
+			("recorte", N, recorte), ("recorte_mais", N, recorte_mais), ("pose", N, pose),
+			("reports", N, reports), ("diag_numeros", N, diag_numeros), ("diag_rejeicoes", N, diag_rejeicoes),
+			("diag_buracos", N, diag_buracos), ("diag_atividade", N, diag_atividade),
+			("importar_mais", N, importar_mais), ("mudar_saco", N, mudar_saco), ("ver_encaixe", N, ver_encaixe),
+			("menu_imagem", N, menu_imagem), ("antiga", "/antiga/", antiga)]
 
 
 def _capturar(br, base: str, out: pathlib.Path, cel: dict) -> list:

@@ -6,11 +6,11 @@ Set-Location $repo
 $port = 8765
 $host.UI.RawUI.WindowTitle = 'Puzzle - mesa de montagem (fecha esta janela para parar)'
 
-function Test-Porta { try { Invoke-WebRequest -UseBasicParsing "http://127.0.0.1:$port/novo/" -TimeoutSec 2 | Out-Null; $true } catch { $false } }
+function Test-Porta { try { Invoke-WebRequest -UseBasicParsing "http://127.0.0.1:$port/" -TimeoutSec 2 | Out-Null; $true } catch { $false } }
 
 $ip = try { (Get-NetIPConfiguration | Where-Object { $_.IPv4DefaultGateway -and $_.NetAdapter.Status -eq 'Up' } | Select-Object -First 1).IPv4Address.IPAddress } catch { $null }
-$pc = "http://127.0.0.1:$port/novo/"
-$tel = if ($ip) { "http://${ip}:$port/novo/" } else { '(sem rede: liga o PC ao Wi-Fi)' }
+$pc = "http://127.0.0.1:$port/"
+$tel = if ($ip) { "http://${ip}:$port/" } else { '(sem rede: liga o PC ao Wi-Fi)' }
 
 Write-Host ''
 Write-Host '  Mesa de montagem' -ForegroundColor Cyan
