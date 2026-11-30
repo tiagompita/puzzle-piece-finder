@@ -116,6 +116,10 @@ Por ficheiro: `test_prova_gui` 170 s, `test_gui_novo_f4` 107 s (64 testes), `tes
 
 Protegem contra o bloqueio das 2 h: **P1, P2, P4** (a causa real) e **P3** (o caso vizinho dos testes pendurados). As outras só aceleram. Ganho somado provável de P1+P5+P6+P7+P8 numa ronda de GUI, sem mexer em código: **≈ 15–35 min por ronda**. Com P9, mais ≈ 16–19 min por suite completa.
 
+### 4b. Escolha do Tiago (2026-11-30)
+
+Aplicadas como regras (sem código): P1, P2, P5, P6, P7, P8 (`CLAUDE.md`, agentes, `docs/decisoes.md`). Ficam de fora: P3, P4, P9–P12.
+
 ### 5. Commit
 
 Só documentação: este ficheiro e uma linha no `docs/HANDOFF.md`. O pre-commit não corre o verify (nenhum caminho vigiado).

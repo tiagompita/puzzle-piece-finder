@@ -49,3 +49,11 @@ The chain is **helper (Sonnet) → implementer (Opus) → planner (Fable)**.
   and come back with a specific question, not a vague "help me think".
 - You cannot spawn other agents. When you need a different tier, stop and report clearly
   what you need and why, so the main orchestrator can route it.
+
+## Rondas: esperas e verificações (2026-11-30, regra do projeto)
+Segue a secção «Esperas e verificações de uma ronda» do `CLAUDE.md`. Em resumo:
+- Nunca um ciclo de espera por um texto num ficheiro; comando longo com `run_in_background` e esperar pela notificação.
+- `timeout N` dentro de cada comando longo (suite 2400, verify 900, prova 600); 124 = pendurado, parar e dizer.
+- `tools.verify --rapido` no início, antes de editar; no fim `--rapido`, ou o completo se tocaste segmentation/shape/fit/twin ou `projects/`.
+- Só os testes da área durante a ronda; a suite completa uma vez, no fim.
+- `tools.gui.prova` uma vez, no fim, e só se mudaste a GUI.
