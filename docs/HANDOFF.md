@@ -1,4 +1,4 @@
-# HANDOFF — 2026-11-30 (F6 passo 1: a GUI nova em «/», «Ver encaixe», pares rejeitados, copiar/guardar imagem, guião de teste único; antes: F5 parte 2)
+# HANDOFF — 2026-11-30 (diagnóstico do céu, só medição; antes: F6 passo 1: a GUI nova em «/», «Ver encaixe», pares rejeitados, copiar/guardar imagem, guião de teste único)
 
 Lê isto primeiro numa sessão nova; no fim, atualiza-o e fecha o ficheiro do prompt em `docs/prompts/`.
 
@@ -9,8 +9,13 @@ Lê isto primeiro numa sessão nova; no fim, atualiza-o e fecha o ficheiro do pr
    - F5 parte 1 (Corrigir recorte, Ajustar posição, as duas perguntas): agora em `TESTE_GUI_NOVA.md` (§3).
    - F3 (Peças, Importar scan, a lupa com a P0980): agora em `TESTE_GUI_NOVA.md` (§2).
    - Grupos soltos (pré-visualizar, localizar, tirar, mover/rodar/fixar, recorte, G0072 e G0080 deitados): agora em `TESTE_GUI_NOVA.md` (§5).
-2. **Fase do céu (a seguir aos ecrãs, nada feito agora):** o lote 10 foi importado depois de procurar as peças lisas de céu na caixa; com 90–95 % do céu digitalizado ainda falta mais de metade no tabuleiro, e as sugestões do lote 10 seguidas bateram todas certo. Os conjuntos do «Testar» foram feitos antes do lote 10: as respostas ficam válidas e os conjuntos refazem-se nessa fase.
+2. **Céu: escolher a regra nova** (diagnóstico de 2026-11-30, `docs/diagnostico/ceu/DIAGNOSTICO.md`, mapas em `docs/diagnostico/ceu/d1130/`). As peças do céu estão quase todas digitalizadas; o céu parou porque quase todos os lugares vazios não têm peça ao lado e o programa não mostra lugares com só uma peça ao lado. Escolhas (o que ganha / o que arrisca): (a) mostrar também os lugares com uma peça ao lado quando uma peça se destaca muito: cerca de 70 lugares, quase sem erros; (b) ser um pouco menos exigente: cerca de 140 lugares, mais ou menos 1 errada em cada 30–50; (c) lista de 3 peças para experimentar em todos os lugares: muito mais lugares, mas cerca de 1 em cada 4 sem a certa. Teste na mesa depois da escolha: as primeiras 20 sugestões novas, «Encaixa» ou «Não encaixa». Os conjuntos do «Testar» (feitos antes do lote 10) refazem-se nessa fase.
 3. **Ainda de antes:** confirmar na mesa se P0980 é a mesma peça que P1113. (O modo «Testar encaixes» fica para a fase do céu, com os conjuntos refeitos depois do lote 10.)
+
+## Sessão de 2026-11-30 (4): `docs/prompts/2026-11-30-diagnostico-ceu.md` (fechado; só medição)
+- **Medido [V]** (`docs/diagnostico/ceu/DIAGNOSTICO.md`, guiões `tools/diagnostico/ceu/d1130_*.py`, mapas e números em `docs/diagnostico/ceu/d1130/`): premissa do Tiago verdadeira (547 soltas + 18 em grupos com aspeto de céu para 527 vazios; π 0,78); funil dos 527 vazios: 449 sem vizinha, 65 com 1 vizinha, 11 margem baixa, 2 perdidos pela afetação, 0 mostrados; simulação [NT]: regra de hoje +0, 1 vizinha com margem ≥ 1,5 +68, margem ≥ 1,3 +142, top-3 +335 (≈ 1 em 4 errada a 1 vizinha).
+- **Defeitos, não corrigidos:** afetação conjunta tira a 1.ª aos «alta» para buracos de 1 vizinha «sem»; P0099 colocada sem pose não conta como vizinha. Testes `tests/test_ceu_afetacao.py` (xfail estrito).
+- **Para decidir (técnico):** as correções 1, 3 e 5 do §8 do diagnóstico (afetação, tira de imagem das peças de lotes, pose no molde).
 
 ## Sessão de 2026-11-30 (3): `docs/prompts/2026-11-30-f6-passo1.md` (fechado)
 - **Feito [V]:** F6 passo 1: a GUI nova abre em `/` (a antiga em `/antiga/`, `/novo/` redireciona; as duas páginas com `Cache-Control: no-cache`); «Ver encaixe» (painel do lugar vazio e Diagnóstico › Buracos, `src/web/novo/encaixe.js`), pares de peças soltas rejeitados no Diagnóstico › Rejeições com «Anular» e desfazer (`GET /api/rejeicoes` → `pares`, `redo_reject` com `{pair}`), copiar/guardar a imagem de uma peça (`src/web/png_core.js`, partilhado com a antiga). Guião único `docs/TESTE_GUI_NOVA.md`. Pormenor em `docs/decisoes.md` 2026-11-30 (F6 passo 1) e no ficheiro da ronda.
