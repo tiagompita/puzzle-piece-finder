@@ -769,10 +769,15 @@ body[data-pose] #board { cursor: default; }
 /* F6 passo 1 (2026-11-30): «Ver encaixe» (a candidata no buraco, vizinhas a ciano; o desenho é o da antiga) */
 #lyr-encaixe .hole-neigh { fill: rgba(111, 195, 201, .12); stroke: var(--cyan); stroke-width: 1.5px; vector-effect: non-scaling-stroke; pointer-events: none; }
 #lyr-encaixe .hole-cand { fill: none; stroke: var(--amber); stroke-width: 2px; vector-effect: non-scaling-stroke; pointer-events: none; }
-.encaixe-bar { position: absolute; top: 8px; left: 8px; right: 8px; z-index: 6; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+.encaixe-bar { position: absolute; top: 8px; left: 8px; right: 66px; z-index: 6; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
   justify-content: space-between; padding: 8px 10px 8px 14px; border-radius: 12px; background: rgba(28, 31, 37, .94); border: 1px solid var(--amber);
   box-shadow: 0 6px 18px rgba(0, 0, 0, .45); }
 .encaixe-bar > span { min-width: 0; flex: 1 1 200px; }
+@media (max-width: 900px) {
+  .encaixe-bar { top: 6px; left: 6px; right: 60px; padding: 4px 6px 4px 10px; gap: 6px; font-size: 13px; line-height: 1.25; flex-wrap: nowrap; }
+  .encaixe-bar > span { flex: 1 1 auto; }
+  .encaixe-bar .encaixe-mais { display: none; }
+}
 .encaixe-bloco { margin-top: 12px; }
 .encaixe-bloco h4 { margin: 0 0 4px; }
 .encaixe-lista { list-style: none; padding: 0; margin: 8px 0 0; display: flex; flex-direction: column; gap: 8px; }

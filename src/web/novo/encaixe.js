@@ -50,7 +50,8 @@ function drawEncaixeBar() {
   if (old) old.remove();
   if (!E) return;
   const bar = h("div", { class: "encaixe-bar", id: "encaixe-bar", role: "status" },
-    h("span", {}, h("b", {}, "Ver encaixe: "), `${E.nome} na ${lugarTxt(E.cell).toLowerCase()}, com as vizinhas a azul`),
+    h("span", {}, h("b", {}, "Ver encaixe: "), `${E.nome} na ${lugarTxt(E.cell).toLowerCase()}`,
+      h("span", { class: "encaixe-mais" }, ", com as vizinhas a azul")),
     h("button", { class: "btn", type: "button", id: "encaixe-voltar", onclick: fecharEncaixe }, ico("arrow-left"), "Voltar"));
   $("#board-wrap").append(bar);
   $("#encaixe-voltar").focus({ preventScroll: true });
