@@ -1,44 +1,20 @@
-# HANDOFF — 2026-11-30 (F5 parte 2: Diagnóstico, ordem da fila, mudar de saco, folhas de montadas e blocos; antes: 2026-11-29 grupos soltos, F3, F5 parte 1)
+# HANDOFF — 2026-11-30 (F6 passo 1: a GUI nova em «/», «Ver encaixe», pares rejeitados, copiar/guardar imagem, guião de teste único; antes: F5 parte 2)
 
 Lê isto primeiro numa sessão nova; no fim, atualiza-o e fecha o ficheiro do prompt em `docs/prompts/`.
 
 ## Para o Tiago testar / decidir
 
-1. **Testar o Diagnóstico, a ordem da fila e «Mudar de saco» na interface nova** (F5 parte 2, 2026-11-30). No PC e no telemóvel:
-   - Abre o menu (três barras) › «Diagnóstico». Vês à esquerda (no telemóvel, em cima) as secções com os contadores. Toca em cada uma.
-   - Em «Peças suspeitas», escolhe uma e toca «Mostrar no tabuleiro»: abre o lugar dessa peça. Volta ao Diagnóstico e experimenta «Falso alarme» numa suspeita; depois «Desfazer» no topo devolve-a à lista.
-   - Em «Rejeições e acertos», escolhe uma rejeição (uma peça que disseste que não encaixava num lugar) e toca «Anular»: sai da lista. «Desfazer» no topo põe-na outra vez como estava.
-   - Numa peça solta (em «Peças», toca numa peça) › «Mais opções» › «Mudar de saco»: escolhe outro saco e lê a frase (quantas peças da folha mudam e o número novo desta peça). Toca «Mudar», confirma que o saco e o número mudaram, e depois «Desfazer» no topo: volta ao saco e aos números de antes.
-   - Em «Importar scan» › «Mais opções»: vê os três tipos de folha («Peças soltas», «Peças já montadas», «Blocos soltos») e a explicação de cada um, **sem importar** (as folhas de montadas e de blocos já estão todas importadas; importar outra vez daria peças repetidas; a importação delas só foi testada em cópias).
-   - Com dois sacos na fila de importação ao mesmo tempo, usa as setas para cima e para baixo para mudar qual vai primeiro.
-   - Diz se falta alguma coisa que usas na interface antiga: depois do teu OK, a interface nova passa a ser a única (F6).
-2. **Testar «Corrigir recorte» e «Ajustar posição» na interface nova** (F5 parte 1, 2026-11-29). No PC e no telemóvel:
-   - Corrigir o recorte de uma peça solta (em «Peças», toca na peça › «Corrigir recorte»), de uma peça já no tabuleiro (toca nela › «Corrigir recorte») e de uma peça de um grupo solto (painel do grupo › «Corrigir recorte»). Pinta com «Tirar» por cima da sombra e com «Acrescentar» onde a peça ficou cortada; olha para «Como fica»; «Guardar». Volta ao sítio de onde vieste e a imagem da peça (e a do grupo) já mostra o recorte novo, sem recarregar a página.
-   - Logo a seguir, «Desfazer» no topo: o recorte volta a ser o de antes.
-   - Numa peça que já corrigiste: «Mais opções» › «Voltar ao recorte automático» › confirma. Depois «Desfazer» devolve o teu recorte.
-   - Pinta qualquer coisa e toca em «Cancelar» (ou na seta): o programa pergunta se queres descartar; «Continuar a editar» deixa-te continuar.
-   - Ajustar a posição de uma peça no tabuleiro: toca na peça › «Mais opções» › «Ajustar posição». Arrasta a peça para a mover e a bola âmbar para a rodar; vê as folgas com as vizinhas em números; «Mostrar contornos» mostra os contornos. Ao rodar muito, a peça pára nos 15 graus e aparece o aviso. «Gravar», depois «Desfazer»; ou «Repor automática», depois «Desfazer».
-   - Diz se o duplo clique na imagem (para ver a peça inteira) te atrapalha a pintar.
-   - Rodar até 15 graus chega, ou às vezes precisas de mais?
-3. **Testar «Peças» e «Importar scan» na interface nova** (F3, 2026-11-29). No PC e no telemóvel:
-   - Abre «Peças»: vês um bloco por saco (o mais recente em cima) e, no fim, as peças antigas por folha. Toca nos filtros («Para ir buscar», «Em grupos soltos», «Já no tabuleiro», «À espera»): a grelha mostra só essas, e a cor da moldura é a do ponto no filtro.
-   - Toca numa peça que já está no tabuleiro: abre o painel do lugar; «Voltar às peças» volta ao mesmo sítio da lista.
-   - Toca numa peça solta: vês a peça, a folha com ela marcada, o saco e o nº; a seta volta à lista no mesmo sítio.
-   - Numa peça repetida ou que não é peça: «Mais opções» › «Não é uma peça / está repetida» › «Sim, pôr de lado»; ela fica riscada e só aparece em «Todas». «Desfazer» no topo põe-na outra vez como estava.
-   - Abre «Importar scan» com as duas folhas de um saco novo: larga-as (ou escolhe-as), confirma o número do saco proposto, toca «Importar». Vê a linha da fila avançar; no fim lê «Encontrei N peças no saco…» e toca «Ver o saco» (e depois «Ir montar»).
-   - Na lupa, procura uma peça solta (por exemplo a P0980, saco 4 nº 22): aparece o painel com a imagem da peça.
-4. **Testar os grupos soltos na interface nova** (substitui a lista de 2026-11-24/25). Abre a mesa de montagem e toca em «Grupos soltos».
-   - Escolhe um grupo «ainda fora do tabuleiro» e toca «Pré-visualizar»: o grupo aparece no tabuleiro e no topo aparece «Desfazer».
-   - Volta à lista: o botão desse grupo passa a «Localizar». Toca: o tabuleiro vai até ao grupo e o contorno pisca.
-   - Com o grupo escolhido, toca no X vermelho no canto do grupo (ou «Tirar do tabuleiro» no painel): o grupo sai e volta à lista. «Desfazer» põe-no outra vez onde estava.
-   - Sem nenhum grupo escolhido, olha para o tabuleiro: um grupo só pré-visualizado tem contorno tracejado e a etiqueta «solto» (com zoom); um grupo fixado parece peças normais. Diz se se distingue bem.
-   - Mover, rodar e fixar um grupo: depois de cada passo o topo diz o que fizeste, com «Desfazer».
-   - Num grupo fixado, toca numa peça → «Tirar o grupo inteiro do lugar»: o grupo sai do tabuleiro e volta à lista dos grupos soltos.
-   - Num grupo, toca numa peça → «Corrigir recorte», grava o recorte e volta: a imagem do grupo deve atualizar-se.
-   - Ver um grupo solto: as peças encostam sem riscas transparentes.
-   - Pré-visualizar um grupo: aparece deitado (peças mais largas do que altas, como no puzzle). Experimenta G0072 e G0080. Se a imagem estiver de pernas para o ar, basta meia volta («Rodar» duas vezes); diz se algum grupo aparece de lado.
-5. **Fase do céu (a seguir aos ecrãs, nada feito agora):** o lote 10 foi importado depois de procurar as peças lisas de céu na caixa; com 90–95 % do céu digitalizado ainda falta mais de metade no tabuleiro, e as sugestões do lote 10 seguidas bateram todas certo. Os conjuntos do «Testar» foram feitos antes do lote 10: as respostas ficam válidas e os conjuntos refazem-se nessa fase.
-6. **Ainda de antes:** confirmar na mesa se P0980 é a mesma peça que P1113. (O modo «Testar encaixes» fica para a fase do céu, com os conjuntos refeitos depois do lote 10.)
+1. **Testar a interface nova inteira, por um guião só: [`docs/TESTE_GUI_NOVA.md`](TESTE_GUI_NOVA.md)** (F6 passo 1, 2026-11-30). A interface nova abre agora no endereço normal; a antiga ainda está em `/antiga/` até ao teu OK. O guião junta, por ordem, os testes que estavam aqui (Peças e Importar scan da F3, Corrigir recorte e Ajustar posição da F5 parte 1, Diagnóstico e Mudar de saco da F5 parte 2, grupos soltos) e o que veio agora da interface antiga («Ver encaixe», os pares rejeitados com «Anular», copiar/guardar a imagem de uma peça), com as perguntas (15 graus chegam? o duplo clique no recorte atrapalha? usas alguma coisa que só exista na antiga?). No fim: «Se tudo estiver OK, diz ao Claude: pode apagar a interface antiga» (é o passo 2 da F6).
+   - F5 parte 2 (Diagnóstico, ordem da fila, Mudar de saco): agora em `TESTE_GUI_NOVA.md` (§2 e §4).
+   - F5 parte 1 (Corrigir recorte, Ajustar posição, as duas perguntas): agora em `TESTE_GUI_NOVA.md` (§3).
+   - F3 (Peças, Importar scan, a lupa com a P0980): agora em `TESTE_GUI_NOVA.md` (§2).
+   - Grupos soltos (pré-visualizar, localizar, tirar, mover/rodar/fixar, recorte, G0072 e G0080 deitados): agora em `TESTE_GUI_NOVA.md` (§5).
+2. **Fase do céu (a seguir aos ecrãs, nada feito agora):** o lote 10 foi importado depois de procurar as peças lisas de céu na caixa; com 90–95 % do céu digitalizado ainda falta mais de metade no tabuleiro, e as sugestões do lote 10 seguidas bateram todas certo. Os conjuntos do «Testar» foram feitos antes do lote 10: as respostas ficam válidas e os conjuntos refazem-se nessa fase.
+3. **Ainda de antes:** confirmar na mesa se P0980 é a mesma peça que P1113. (O modo «Testar encaixes» fica para a fase do céu, com os conjuntos refeitos depois do lote 10.)
+
+## Sessão de 2026-11-30 (3): `docs/prompts/2026-11-30-f6-passo1.md` (fechado)
+- **Feito [V]:** F6 passo 1: a GUI nova abre em `/` (a antiga em `/antiga/`, `/novo/` redireciona; as duas páginas com `Cache-Control: no-cache`); «Ver encaixe» (painel do lugar vazio e Diagnóstico › Buracos, `src/web/novo/encaixe.js`), pares de peças soltas rejeitados no Diagnóstico › Rejeições com «Anular» e desfazer (`GET /api/rejeicoes` → `pares`, `redo_reject` com `{pair}`), copiar/guardar a imagem de uma peça (`src/web/png_core.js`, partilhado com a antiga). Guião único `docs/TESTE_GUI_NOVA.md`. Pormenor em `docs/decisoes.md` 2026-11-30 (F6 passo 1) e no ficheiro da ronda.
+- **Fica para o passo 2 (depois do OK do Tiago):** apagar a GUI antiga (`src/web/app.js`, `holes.js`, `pose.js`, `editor.js`, `activity.js`, `queue.js`, `index.html`, `app.css`, a rota `/antiga/` e os testes dela).
 
 ## Sessão de 2026-11-30 (2): `docs/prompts/2026-11-30-tempos-rondas.md` (fechado; só investigação: tarefa das ~2 h e tempos das rondas, o Tiago escolheu P1, P2, P5–P8, já escritas como regras no `CLAUDE.md` e nos agentes)
 

@@ -24,10 +24,14 @@ Atualizado no fim de cada ronda (regra de 2026-11-28 no `CLAUDE.md`, «Sessões�
 - Peças (interface nova): todas as peças digitalizadas por saco (as antigas por folha), com filtros «Para ir buscar», «Em grupos soltos», «Já no tabuleiro» e «À espera»; tocar numa peça mostra-a com a folha onde está marcada; uma peça que não é peça ou está repetida pode pôr-se de lado (e desfazer).
 - Importar scan (interface nova): escolher ou largar as folhas, o número do saco já vem proposto, importar, ver a fila (cancelar e repetir) e no fim quantas peças entraram e quantas se podem ir já buscar.
 - Testar encaixes: listas fixas de lugares com 3 (até 10) peças para experimentar na mesa; «Encaixa» põe a peça no lugar, «Não encaixa» e «Nenhuma encaixa» ficam registados; desfazer e mudar a resposta; peças a buscar agrupadas por saco.
+- A interface nova abre no endereço normal (no PC e no telemóvel); a antiga ainda está em «/antiga/» até ao teu OK.
+- Ver encaixe (interface nova): num lugar vazio, ou no Diagnóstico › Buracos, ver no tabuleiro como fica uma peça candidata no lugar, rodada, com as vizinhas; «Voltar» (ou Esc) volta ao que estavas a ver.
+- Pares de peças soltas rejeitados (interface nova, Diagnóstico › Rejeições): a lista dos pares que disseste que não eram um par, com «Anular» e desfazer.
+- Copiar ou guardar a imagem de uma peça (interface nova): botão direito na imagem, ou «Mais opções» no painel da peça (no telemóvel); copiar só no próprio computador.
 
 ## Em curso
 
-- Acabar os ecrãs da interface nova: Peças, Importar, Corrigir recorte, Ajustar posição e Diagnóstico feitos (à espera do teste do Tiago); depois a interface nova passa a ser a única (F6).
+- Interface nova como a única: todos os ecrãs feitos e a nova já abre no endereço normal; falta o teu teste pelo guião `docs/TESTE_GUI_NOVA.md` e, depois do teu OK, apagar a antiga (F6, passo 2).
 
 - Mais sugestões no céu: as contas mostram que a maioria das peças em falta já está digitalizada; o Tiago mede-o com «Testar encaixes» antes de decidir como mostrar os lugares com só uma peça ao lado.
 - Lugar provável dos grupos soltos: hoje nenhum grupo tem lugar; há propostas para usar também a forma.

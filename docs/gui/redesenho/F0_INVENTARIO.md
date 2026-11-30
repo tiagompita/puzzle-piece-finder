@@ -6,7 +6,7 @@ Estado das afirmações: a tabela é o resultado da leitura do código **[V por 
 
 ## 1. Elementos e textos → destino
 
-**Coluna «GUI nova (2026-11-30)»** (F5 parte 2; preparação da F6): onde cada elemento está na GUI nova (`/novo/`) ou o que falta e porquê. D = menu › Diagnóstico. Lido no código desta ronda e verificado pelos testes `tests/test_gui_novo*.py` e pela prova (`python -m tools.gui.prova`); «não verificado» quando não foi visto. 141 linhas; 127 sem falta; 14 com uma parte em falta (T10, B13, VB14, VB26, ME1, ME2, ME5, ME9, H3, RP2, RJ1, X5, ED11, SV3). Nenhuma ligação da GUI nova abre a interface completa (`tests/test_novo_sem_links_antigos.py`).
+**Coluna «GUI nova (2026-11-30)»** (F5 parte 2; preparação da F6): onde cada elemento está na GUI nova (`/novo/`) ou o que falta e porquê. D = menu › Diagnóstico. Lido no código desta ronda e verificado pelos testes `tests/test_gui_novo*.py` e pela prova (`python -m tools.gui.prova`); «não verificado» quando não foi visto. 141 linhas; 127 sem falta; 14 com uma parte em falta (T10, B13, VB14, VB26, ME1, ME2, ME5, ME9, H3, RP2, RJ1, X5, ED11, SV3). **Atualização F6 passo 1 (2026-11-30):** B13, H3, RJ1 e X5 passaram para a GUI nova (escolha do Tiago); ME5 não passa (decisão do Tiago); ficam 10 com uma parte em falta (T10, VB14, VB26, ME1, ME2, ME5, ME9, RP2, ED11, SV3), ME5 por decisão e a nova está em `/` (a antiga em `/antiga/` até ao passo 2). Nenhuma ligação da GUI nova abre a interface completa (`tests/test_novo_sem_links_antigos.py`).
 
 Legenda:
 - **Destino:** M = Montar; P = Peças; I = Importar scan; C = painel da Célula (peça no tabuleiro); V = Lugar vazio; G = Grupos soltos; E = Corrigir recorte; D = Diagnóstico (no «⋯»); R = removido.
@@ -47,7 +47,7 @@ Legenda:
 | B10 | `lyr-mesa` (pré-visualização violeta) | G: o grupo desenhado na posição livre | 4 | §4.9 | feito em: Grupos soltos (o grupo na posição livre, F4) |
 | B11 | `lyr-grelha` | Igual (automática pelo zoom) | 1a | — | feito em: tabuleiro (automática) |
 | B12 | `lyr-sel` («Selecionada») | Igual | 2 | — | feito de outra forma: realce do lugar procurado e do alvo (não há camada «Selecionada») |
-| B13 | `#hole-layer` (pré-visualização do encaixe com as vizinhas) | V: «ver como fica»; números em D | 2/5 | §4.5 | falta: a pré-visualização do encaixe com as vizinhas desenhada no tabuleiro só existe na interface completa (moderado: camada própria; os números estão em D › Números e D › Buracos) |
+| B13 | `#hole-layer` (pré-visualização do encaixe com as vizinhas) | V: «ver como fica»; números em D | 2/5 | §4.5 | feito em (F6 passo 1, 2026-11-30): «Ver encaixe» no painel do lugar vazio e em D › Buracos (camada `#lyr-encaixe`, o desenho da antiga por `holeDraw` de holes_core.js; «Voltar» e Esc repõem a vista e o ecrã) |
 | B14 | `#pose-layer` (editor de pose) | C › «Mais opções» › «Ajustar posição» | 5 | P8 | feito em: painel da peça › Mais opções › «Ajustar posição» (F5 parte 1) |
 | B15 | Gestos: roda (Ctrl+roda = zoom do browser, Alt+roda = rodar a pose), pinça, arrastar, duplo clique = zoom, toque = abrir célula | Iguais; o toque passa pelo gancho `S.onBoardTap` (F1a); no ecrã novo, uma peça abre C e um lugar vazio abre V | 1a/2 | §4.4–4.5 | feito em: tabuleiro (gancho S.onBoardTap; toque duplo só em touch) |
 | B16 | Legenda `#legend-box` «Legenda» (14 linhas de `LEGEND` do servidor, `drawLegend`) | Legenda curta de 3 entradas («Onde vai a peça», «Grupo ainda sem ligação» a partir da F4, «Por montar»); a completa vai para D | 1b | §4.1 | feito em: legenda curta no tabuleiro; a completa em D › Manutenção |
@@ -111,7 +111,7 @@ Legenda:
 | ME2 | Filtros «Seguras (n)» / «A confirmar (n)» | G: «quase certo» / «a confirmar por ti» (regra §8.3) | 4 | falta: a lista dos grupos não separa «quase certo» / «a confirmar por ti»; o «Fixar aqui» avisa a âmbar quando uma peça diz outra rotação (F4) |
 | ME3 | `#mesa-info` «N grupos sem lugar. «Ver» mostra…» | R | 4 | feito em: removido (F4) |
 | ME4 | Linha: miniatura, «G0071 · 4 peças», «melhor zona (l,c)», selo, «Ver»/«Fechar» | G: «Grupo de 4 peças · sacos 3, 7» + «Levar para o lugar provável» | 4 | feito em: Grupos soltos, lista e painel do grupo (F4) |
-| ME5 | «Zona k) (l,c) rot θ espelho · margem m» | D | 4/5 | falta: os números dos lugares candidatos dos grupos (zona, rotação, margem) não estão no Diagnóstico novo (pequeno, fica para a F6) |
+| ME5 | «Zona k) (l,c) rot θ espelho · margem m» | D | 4/5 | não passa (decisão do Tiago, 2026-11-30, F6 passo 1): os números dos lugares candidatos dos grupos (zona, rotação, margem) ficam só na interface antiga e saem com ela |
 | ME6 | Avisos «parte fica fora da grelha», «n célula(s) já colocadas», «O programa não decidiu este grupo…» | G: o grupo não sai do tabuleiro nem se sobrepõe; aviso em palavras («ainda a confirmar por ti») | 4 | feito em: Grupos soltos (o grupo não sai do tabuleiro nem se sobrepõe, F4) |
 | ME7 | «É aqui em (l,c)» + `confirm()` | G «**Fixar aqui**» (`anchor`); num grupo «a confirmar por ti», confirmação de um clique (P6) | 4 | feito em: Grupos soltos «Fixar aqui» com confirmação (F4) |
 | ME8 | «ou (l,c) rot θ · Ver» (outras zonas) | G: «Lugar provável» seguinte | 4 | feito de outra forma: um lugar provável por grupo; os outros candidatos só na interface completa |
@@ -124,7 +124,7 @@ Legenda:
 |---|---|---|---|---|
 | H1 | «← voltar», «Buracos: candidatas por confiança», resumo, ajuda, filtro, grupos (alta · em pausa, alta · em «Vai buscar», conflito, média, baixa (1 vizinha), sem fiável) | D › Números das sugestões › Buracos | 5 | feito em: D › Buracos (grupos por confiança, o mesmo agrupamento: holes_core.js) |
 | H2 | Cartões com #rank, custo, margem, rodar θ, chips, «atribuída», «é a melhor para», linhas por lado (forma mm, ΔE, \|ΔL\|, penalização) | D | 5 | feito em: D › Buracos (rank, custo, margem, rodar, atribuída, «é a melhor para», linhas por lado) |
-| H3 | Ações «Coloquei», «Não encaixa», «Ver no tabuleiro», «Pré-visualizar encaixe», «Reportar», «Abrir célula» | V: 1.ª candidata com «Encaixa»/«Não encaixa»; o resto em D | 2/5 | feito em: D › Buracos «Encaixa» / «Não encaixa» (com desfazer) e o painel do lugar vazio; falta: «Pré-visualizar encaixe» no tabuleiro (ver B13) |
+| H3 | Ações «Coloquei», «Não encaixa», «Ver no tabuleiro», «Pré-visualizar encaixe», «Reportar», «Abrir célula» | V: 1.ª candidata com «Encaixa»/«Não encaixa»; o resto em D | 2/5 | feito em: D › Buracos «Encaixa» / «Não encaixa» (com desfazer) e o painel do lugar vazio; «Ver encaixe» no tabuleiro (F6 passo 1, ver B13) |
 | H4 | `holesBlock` «Candidatas para este buraco» na gaveta | V «O programa acha que pode ser» + «ver outras» em D | 2 | feito em: painel do lugar vazio («O programa acha que pode ser»); as outras em D › Números (lugar) |
 
 ### 1.8 Gaveta da célula (`renderCell`) e da peça solta (`openPiece`)
@@ -186,7 +186,7 @@ Legenda:
 
 | # | Elemento | Destino | F | GUI nova (2026-11-30) |
 |---|---|---|---|---|
-| RJ1 | (não existe hoje) Lista das rejeições (`twin_rejected`, `hole_rejected`, `pair_rejected`) com o motivo, quando houver | D › Rejeições e acertos, cada uma com «anular» (alteração 3 de 2026-11-11) | 5 | feito em: D › Rejeições e acertos (gémea e molde do buraco, com o motivo; «Anular» com desfazer); falta: os pares de soltas rejeitados (não estão na lista de rejeições do motor) |
+| RJ1 | (não existe hoje) Lista das rejeições (`twin_rejected`, `hole_rejected`, `pair_rejected`) com o motivo, quando houver | D › Rejeições e acertos, cada uma com «anular» (alteração 3 de 2026-11-11) | 5 | feito em: D › Rejeições e acertos (gémea e molde do buraco, com o motivo; «Anular» com desfazer); os pares de soltas rejeitados numa lista própria «Pares de peças soltas», com «Anular» e desfazer (F6 passo 1) |
 
 ### 1.13 Elementos globais
 
@@ -196,7 +196,7 @@ Legenda:
 | X2 | `#lightbox` «Fechar» | Igual | 1b | feito em: lightbox |
 | X3 | `#toast` com as `mensagens` do servidor («P0123 colocada em (4, 57) (origem gemeo, pose …)») | No ecrã novo **não** se mostram: têm «(l, c)», «origem» e P####, o que viola o §6. Toasts próprios («Saco 7 · nº 20 no lugar · Desfazer»); as mensagens vão para D › Atividade | 1b | feito em: toasts próprios; as mensagens do servidor vão para o registo (D › Atividade) |
 | X4 | Toast «INVARIANTES: …» | «Algo correu mal ao gravar (ver Diagnóstico)», com a lista em D | 1b | feito em: «Algo correu mal ao gravar (ver Diagnóstico)» |
-| X5 | Menu de contexto das miniaturas «Copiar imagem (PNG)» / «Guardar PNG» (`initPngMenu`) | Fica em todas as imagens de peça (só com o botão direito) | 2 | falta: o menu do botão direito «Copiar / Guardar PNG» só existe na interface completa (não é preciso para montar; decisão pendente) |
+| X5 | Menu de contexto das miniaturas «Copiar imagem (PNG)» / «Guardar PNG» (`initPngMenu`) | Fica em todas as imagens de peça (só com o botão direito) | 2 | feito em (F6 passo 1): botão direito em qualquer miniatura de peça → «Copiar imagem» / «Guardar imagem» (`src/web/png_core.js`, partilhado com a antiga); para o toque, «Mais opções» do painel da peça (no lugar e solta); sem Clipboard (fora de localhost/https) só «Guardar imagem» |
 | X6 | Gaveta `#atividade`: abas «Atividade» / «Fila de importação», contagem, filtros por tipo e nível, «ficheiro: …», «limpar vista», «Fechar» | D › Atividade do programa | 5 (na F1b, acessível pelo «⋯») | feito em: D › Atividade (filtros por tipo e nível, ficheiro, fila, «Limpar a vista») |
 | X7 | Teclado: Esc (fecha lightbox, menu, picker; volta da célula), atalhos do editor e da pose | Mantém-se; novos no Montar (Enter, N, S, Ctrl+Z), listados em D | 1b | feito em: teclas do Montar; listadas em D › Manutenção › Gestos e teclas |
 | X8 | `confirm()` nativos («Retirar P de (l,c)?», «Descartar P…?», «Desfazer o É aqui…?», «É aqui: G…?») | Substituídos por desfazer. Exceção: «Fixar aqui» num grupo «a confirmar por ti» mantém uma confirmação de um clique (P6) | 2/4 | feito em: desfazer em vez de confirm(); «Fixar aqui» com confirmação |
