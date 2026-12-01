@@ -379,3 +379,24 @@ def test_aviso_do_fundo_fica_acima_da_faixa(base, browser, vp):
 		assert not errs, errs
 	finally:
 		pg.close()
+
+
+# ------------------------------------------------------------ a vista inicial enche o tabuleiro (2026-12-01, decisão do Tiago)
+VISTA = """() => { const s = document.querySelector('#board'), r = s.getBoundingClientRect(), v = S.vb;
+	return { asp_ecra: r.height / r.width, asp_vista: v.h / v.w, y: v.y, h: v.h, bh: boardH() }; }"""
+
+
+@pytest.mark.parametrize("vp", TEL + [(1366, 768)])
+def test_vista_inicial_sem_faixa_vazia(base, browser, vp):
+	"""A vista tem a proporção do próprio tabuleiro no ecrã (antes ficava a do 1.º cálculo, feito antes de a faixa do cartão
+	assentar, e o SVG punha uma faixa vazia por cima) e, com o tabuleiro mais alto do que a vista, não sai dele."""
+	url, gui, tw = base
+	pg, errs = _abrir(browser, url, vp)
+	try:
+		pg.wait_for_function(f"() => {{ const v = ({VISTA})(); return Math.abs(v.asp_vista / v.asp_ecra - 1) < 0.02; }}", timeout=5_000)
+		v = pg.evaluate(VISTA)
+		if v["h"] < v["bh"]:
+			assert v["y"] >= -1e-6 and v["y"] + v["h"] <= v["bh"] + 1e-6, v
+		assert not errs, errs
+	finally:
+		pg.close()

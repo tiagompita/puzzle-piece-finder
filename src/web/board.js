@@ -266,7 +266,20 @@ function initPointer() {
   $("#z-in").onclick = () => zoomAt(1.6);
   $("#z-out").onclick = () => zoomAt(1 / 1.6);
   $("#z-fit").onclick = fitBoard;
-  window.addEventListener("resize", () => setView(S.vb));
+  // 2026-12-01: the view follows the board's own size, not only the window's. On the phone the layout settles after the
+  // first view (the card band, the menu row), so a view computed then kept the old aspect and the SVG letterboxed it
+  // (an empty band above the board). Same centre and width; the height follows the new aspect.
+  let lastSize = "";
+  const refit = () => {
+    const r = svgRect(), key = `${Math.round(r.width)}x${Math.round(r.height)}`;
+    if (!S.vb || !r.width || !r.height || key === lastSize) return;
+    lastSize = key;
+    const hh = S.vb.w * r.height / r.width, y = S.vb.y + ((S.vb.h || hh) - hh) / 2;
+    // like fitRect: while the board is taller than the view, the view stays inside it (no empty band at an edge)
+    setView({ x: S.vb.x, y: hh >= boardH() ? (boardH() - hh) / 2 : Math.min(Math.max(y, 0), boardH() - hh), w: S.vb.w });
+  };
+  if (typeof ResizeObserver === "function") new ResizeObserver(refit).observe(el);
+  window.addEventListener("resize", refit);
 }
 
 /** Board geometry from ``S.board`` (/api/board) + the cached full-board raster (#board-bg, #raster). */
