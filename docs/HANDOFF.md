@@ -1,8 +1,15 @@
-# HANDOFF — 2026-12-01 (F4b: grupos montados pelo Tiago entre peças soltas; antes: céu regra (a), diagnóstico do céu, F6 passo 1)
+# HANDOFF — 2026-12-01 (ajustes da GUI nova; F4b: grupos montados pelo Tiago entre peças soltas; antes: céu regra (a), diagnóstico do céu, F6 passo 1)
 
 Lê isto primeiro numa sessão nova; no fim, atualiza-o e fecha o ficheiro do prompt em `docs/prompts/`.
 
 ## Para o Tiago testar / decidir
+
+000. **Ajustes da interface nova** (2026-12-01, `docs/prompts/2026-12-01-gui-ajustes.md`). Fecha o servidor (Ctrl+C), arranca-o de novo e recarrega a página. Passo a passo:
+   1. **Mover um grupo sem «Mover».** Em «Grupos soltos», escolhe um grupo que esteja no tabuleiro. Arrasta-o com o rato (sem Ctrl) ou com um dedo: deve andar de célula em célula e gravar ao largar (aparece «Desfazer»). A meio do arrasto, carrega em «Rodar à direita» (no telemóvel com outro dedo) ou na tecla E (Q para a esquerda): o grupo fica onde estava nesse momento e roda. Esc a meio do arrasto põe-no onde estava. O que observar: arrastar fora do grupo, ou sem grupo escolhido, continua a mover a vista; no telemóvel, dois dedos continuam a aproximar e afastar, e dois toques rápidos no grupo continuam a aproximar. Diz se alguma vez arrastaste o grupo sem querer, ou se a vista se mexeu quando querias o grupo.
+   2. **O X do grupo.** Com um grupo escolhido, aproxima e afasta: o X vermelho fica ao lado do canto de cima à esquerda, do tamanho de uma peça pequena, e desaparece quando o tabuleiro está muito afastado. O que observar: nunca tapa a peça; dá para lhe tocar com o dedo.
+   3. **Peças.** Desce na lista: a barra dos filtros fica sempre em cima, no PC e no telemóvel.
+   4. **Reportadas.** Em «Peças», o filtro «Reportadas» mostra só as peças com um problema reportado ainda aberto (bandeira vermelha). Toca numa: no painel, por baixo de «Já reportaste…», «Fechar» (resolvido) ou «Eliminar» (engano); depois «Desfazer» repõe. O que observar: a peça sai da lista «Reportadas» quando o fechas.
+   5. **Desfazer de vários passos.** Faz três ou quatro coisas (por exemplo mover e rodar um grupo, pôr uma peça à mão). Ctrl+Z várias vezes desfaz uma de cada vez, da última para trás. O botão novo ao lado de «Procurar» (relógio com seta) mostra a lista do que fizeste nesta sessão, com a hora; «Voltar até aqui» numa linha pergunta «Desfazer N ações…?» e desfaz todas as que vieram depois. O que observar: as frases da lista percebem-se? Algum passo ficou por desfazer? (A lista é só deste separador do browser; recarregar a página não a perde, fechar o separador sim.)
 
 00a. **«Encaixa» mais rápido** (2026-12-01, `docs/prompts/2026-12-01-encaixe-rapido-lookahead.md`). Passo a passo:
    1. Fecha o servidor (Ctrl+C), arranca-o de novo, abre a interface nova e espera que o «A preparar as sugestões…» acabe.
@@ -47,6 +54,10 @@ Lê isto primeiro numa sessão nova; no fim, atualiza-o e fecha o ficheiro do pr
    4. O que observar: quantas das 20 encaixam à primeira; se alguma das que não encaixam parece da zona errada; se a rotação proposta está certa. Se 3 das últimas 20 falharem, essas sugestões param sozinhas (Diagnóstico › Rejeições e acertos mostra o contador e «Reativar»).
    5. Diz ao Claude o resultado: se as 20 baterem certo, passa-se à regra (b) (um pouco menos exigente, mais lugares).
 3. **Ainda de antes:** confirmar na mesa se P0980 é a mesma peça que P1113. (O modo «Testar encaixes» fica para a fase do céu, com os conjuntos refeitos depois do lote 10.)
+
+## Sessão de 2026-12-01 (4): `docs/prompts/2026-12-01-gui-ajustes.md` (fechado)
+- **Feito [V] em Playwright:** grupo escolhido arrasta-se sem «Mover» (gancho `S.onDragClaim` no `board.js`), rodar a meio do arrasto, X do grupo do tamanho da peça e fora dele, barra dos filtros de «Peças» fixa, filtro «Reportadas» com «Fechar»/«Eliminar» e desfazer, desfazer de vários passos com histórico. Pormenor em `docs/decisoes.md` 2026-12-01 (ajustes da GUI).
+- **Para decidir (técnico):** ver a lista no fim do ficheiro da ronda.
 
 ## Sessão de 2026-12-01 (3): `docs/prompts/2026-12-01-encaixe-rapido-lookahead.md` (fechado)
 - **Feito [V] numa cópia:** cartão seguinte calculado em fundo e mostrado no clique (`src/especular.py`, `POST /api/especular`, ranking especulativo reutilizado na escrita); 100/100 cliques ≤ 1 s contra 0/100 (10 pares). Lookahead avaliado e não ligado (não bate a margem). Pormenor em `docs/decisoes.md` 2026-12-01 («Encaixa» mais rápido).

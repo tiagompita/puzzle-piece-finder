@@ -1,0 +1,76 @@
+# 2026-12-01 — Ajustes da GUI nova pedidos pelo Tiago (arrastar grupos, X, Peças, desfazer de vários passos)
+
+## Porquê
+
+O Tiago usa a interface nova todos os dias e pediu cinco ajustes: mover um grupo solto obrigava a carregar em «Mover» e depois em «Feito» (e não se podia rodar a meio); o X vermelho do grupo tinha sempre o mesmo tamanho no ecrã e, afastado, tapava a peça; em «Peças» a barra dos filtros desaparecia ao descer; não havia maneira de ver só as peças com problemas reportados nem de os fechar a partir da peça; e o «Desfazer» só voltava um passo atrás.
+
+## Decisões
+
+1. **Arrastar o grupo escolhido sem «Mover».** O botão «Mover» e o modo «Mover … Feito / Cancelar» saíram. O grupo **escolhido** (na vista «Grupos soltos», com o painel dele aberto) arrasta-se logo, com o rato ou com um dedo; cada largada válida grava uma vez (a mesma escrita e o mesmo desfazer do Ctrl+arrastar); uma posição inválida volta atrás sem gravar, com a frase. Ctrl+arrastar continua igual (qualquer grupo mostrado, com o rato). A barra do painel fica só com «Rodar à esquerda» / «Rodar à direita»; **a meio de um arrasto** os botões de rodar (com um 2.º dedo no telemóvel) e as teclas Q / E (no computador) primeiro gravam o grupo onde está agora (se couber; senão dizem porquê e não rodam) e depois rodam: duas ações no histórico. Esc a meio do arrasto põe o grupo onde estava.
+   - **Conflito arrastar-grupo / arrastar-tabuleiro:** o `board.js` continua a receber o `pointerdown` de tudo (rato e toque). Ganhou um gancho opcional `S.onDragClaim({x, y}, ev)`, perguntado **uma vez por gesto**, quando o ponteiro único passa o limiar de movimento de 6 px (o mesmo que separa um toque de um arrasto). A casca diz «é meu» só se o ponteiro pousou numa célula do grupo escolhido; então o `board.js` não faz pan nesse gesto. Consequências: sem grupo escolhido, ou fora dele, nada muda (pan); um toque ou um toque duplo no grupo não passam o limiar, por isso continuam do `board.js` (toque simples, toque duplo que aproxima); um **2.º dedo** chega sempre ao `board.js`, que faz a pinça com os dois dedos que já conhece, e a casca larga o arrasto do grupo (o grupo volta, nada grava); depois de uma pinça o dedo que fica faz pan (não se pergunta outra vez). O Ctrl+arrastar continua a intercetar o `pointerdown` em captura, como antes.
+2. **O X do grupo.** Raio = 0,2 da célula, entre 10 px e 24 px de ecrã (célula de 50 px a 120 px); abaixo de 10 px esconde-se (como a etiqueta «solto», que se esconde a uma célula de ≈ 53 px), acima de 24 px fica nesse tamanho. O alvo de toque é um círculo transparente de pelo menos 16 px de raio (32 px, como antes). O X fica **fora** do retângulo do grupo: o centro está, nas duas direções, 0,22 da célula (a saliência das peças) mais o raio de toque para cima e para a esquerda do canto, por isso nem o X nem o alvo de toque entram no retângulo do grupo alargado por essa saliência. Escondido durante um arrasto.
+3. **Peças: a barra dos filtros fica à vista** (`position: sticky` no topo do separador, com o fundo do painel e uma sombra), no PC e no telemóvel.
+4. **«Reportadas».** Filtro transversal (uma peça reportada continua no seu filtro de sempre) com as peças com um report aberto, menos as postas de lado (que só aparecem em «Todas»); bandeira vermelha no mosaico. O servidor junta a marca em `GET /api/pecas` (`src/pecas.py`, `reportadas`). No painel da peça (a solta, em «Peças», e a posta, no painel do lugar), cada «Já reportaste: …» tem «Fechar» e «Eliminar»: o mesmo pedido do Diagnóstico › Problemas reportados (`POST /api/report/{id}/estado`, `reports.set_state`) e o mesmo inverso no «Desfazer» (`reopen` / `restore`). Sem nota a pedir (a nota gravada é «no painel da peça»). A lista de «Peças» acompanha os reports pelos SSE `report_added` / `report_changed`.
+5. **Desfazer de vários passos.** `S.undo` passou a ser o topo de uma pilha (`S.hist`): o código de cada ação ficou igual (`S.undo = {…}` empurra), e o desfazer tira do topo. A pilha é **desta sessão do browser** (`sessionStorage` do separador: sobrevive a recarregar a página, que a GUI faz sozinha quando o servidor reinicia; outro separador começa vazio; não é o registo inteiro), até 200 ações. Ctrl+Z (e as faixas «Desfazer») desfazem a do topo e, repetidos, vão para trás. O botão do histórico (ícone Lucide `history`, ao lado da procura; a 390 px ao lado do menu) abre a lista no lugar do separador, como o menu: da mais recente para a mais antiga, com a hora e a frase da ação; «Voltar até aqui» numa linha desfaz, por ordem, todas as posteriores, depois de «Desfazer N ações, da mais recente para trás?»; a última linha, «Início da sessão», desfaz todas. Os inversos são sempre os pedidos que já existiam, mandados ao servidor um a um; nada reescreve o log.
+   - **Sem inverso:** uma ação gravada sem inverso (hoje: «Corrigir recorte» quando o servidor não devolve como repor; uma resposta de «Testar» sem inverso) fica na lista, tracejada, com «Não se desfaz: …»; as linhas anteriores perdem «Voltar até aqui» e dizem qual a trava; o Ctrl+Z nela diz porquê e não manda nada.
+   - **Falha a meio:** o recuo pára no passo que falhou e diz «Parei no passo k de n («…»): <erro>»; as já desfeitas saíram da pilha, a que falhou fica no topo (se tinha vários pedidos, os já feitos ficam contados e não se repetem), as anteriores ficam como estavam. Voltar a pedir continua daí.
+   - O aviso em baixo com «Desfazer» desfaz a ação dele só enquanto for a última (senão diz para usar o histórico).
+
+## Prompt verbatim
+
+> Ronda: ajustes da GUI nova pedidos pelo Tiago. Ficheiro: docs/prompts/2026-12-01-gui-ajustes.md.
+>
+> 1. Grupos soltos: um grupo selecionado (pré-visualizado no tabuleiro) arrasta-se logo, sem o botão «Mover»; ao arrastar, botões «Rodar à esquerda» / «Rodar à direita». O Ctrl+arrastar continua a funcionar. Validação e desfazer como hoje.
+> 2. O X do grupo solto: tamanho fixo em relação à peça dentro de um intervalo de zoom; abaixo de um certo zoom esconde-se, como já faz a etiqueta «solto». Nunca tapa a peça.
+> 3. Peças: a barra de filtros fica sempre visível ao fazer scroll (sticky), no PC e no telemóvel.
+> 4. Peças: filtro «Reportadas» (peças com report aberto), e no painel da peça fechar/eliminar o report com desfazer (o mesmo caminho do Diagnóstico › Problemas reportados).
+> 5. Desfazer de vários passos: Ctrl+Z repete para trás (pilha das ações desta sessão, com as inversas que já existem) e um botão de histórico (ícone Lucide «history») ao lado da procura, que abre a lista das ações com hora, em palavras simples; «Voltar até aqui» desfaz por ordem todas as posteriores (com confirmação a dizer quantas). Ações sem inversa aparecem na lista mas bloqueiam o recuo para trás delas, com a razão.
+>
+> Playwright para cada ponto; capturas a 1366×768 e 390×844; prova da GUI no fim. Regras do CLAUDE.md, graphify, commits sem co-author. Resposta final nos blocos Consegui / Não consegui / Onde verificar / Precisa de ti.
+
+Cuidados do gestor (verbatim): «no ponto 1, o arrasto direto não pode roubar o pan do tabuleiro quando não há grupo selecionado, nem o toque duplo/pinça em touch; diz como resolveste o conflito arrastar-grupo vs arrastar-tabuleiro em touch. No ponto 5, a pilha é desta sessão do browser (não do log inteiro); um recuo que falhe a meio pára e diz em que passo, sem deixar a pilha incoerente; inversas sempre pelo servidor (as que já existem), nunca reescrevendo o log. Se o ícone «history» não existir em src/web/novo/icons/, acrescenta-o do Lucide (licença ISC já registada). Capturas a 1366×768 e 390×844 de cada ponto: guarda-as fora do repositório (scratchpad/temp) e diz onde; vê-as tu mesmo antes de afirmar.»
+
+## Resultado para o Tiago
+
+**Consegui**
+- Um grupo solto escolhido arrasta-se logo, com o rato ou com um dedo, sem carregar em «Mover»; grava ao largar e tem «Desfazer». A meio do arrasto, os botões «Rodar à esquerda» / «Rodar à direita» (no telemóvel com outro dedo) ou as teclas Q e E rodam-no. Arrastar fora do grupo, ou sem grupo escolhido, continua a mover a vista; dois dedos continuam a aproximar, e dois toques rápidos também. Ctrl+arrastar continua a funcionar. Esc a meio põe o grupo onde estava.
+- O X vermelho do grupo fica ao lado do grupo, do tamanho de uma peça pequena, e desaparece quando o tabuleiro está muito afastado; nunca tapa a peça.
+- Em «Peças», a barra dos filtros fica sempre em cima ao descer, no computador e no telemóvel.
+- Em «Peças», o filtro «Reportadas» mostra as peças com um problema reportado ainda aberto (com uma bandeira); no painel da peça, «Fechar» ou «Eliminar» o problema, com «Desfazer».
+- Desfazer de vários passos: Ctrl+Z repetido vai para trás; o botão novo ao lado de «Procurar» mostra o que fizeste nesta sessão, com a hora, e «Voltar até aqui» desfaz tudo o que veio depois (pergunta antes quantas). O que não se pode desfazer aparece na lista e diz porquê; se algo falhar a meio, o programa para e diz em que passo.
+
+**Não consegui / ficou por fazer**
+- Nada do pedido ficou por fazer. Falta experimentar num telemóvel de verdade (só testado no simulador do browser).
+
+**Onde verificar**
+- `docs/prompts/2026-12-01-gui-ajustes.md` (este ficheiro, «Resultado técnico»)
+- `docs/decisoes.md` (2026-12-01, ajustes da GUI)
+- `docs/HANDOFF.md` (item 000 de «Para o Tiago testar / decidir»)
+- `src/web/novo/grupos.js`, `src/web/board.js`, `src/web/novo/novo.js`, `src/web/novo/pecas.js`, `src/pecas.py`
+- `tests/test_gui_novo_ajustes.py`, `tests/test_gui_novo_f4.py`
+
+**Precisa de ti**
+- No telemóvel, a barra dos filtros de «Peças» ocupa cerca de um quarto do ecrã quando fica fixa em cima (os seis filtros ocupam quatro linhas). Diz se te incomoda; se sim, encolho-a para uma linha que desliza para o lado.
+
+## Resultado técnico
+
+**Commits:** `0873e51` (código e testes); este ficheiro e os docs no commit seguinte.
+
+**Ficheiros:** `src/web/board.js` (gancho `S.onDragClaim`), `src/web/novo/grupos.js` (arrasto direto, rodar a meio, X), `src/web/novo/novo.js` (pilha `S.hist`, histórico, Esc, `reportBlock` com «Fechar»/«Eliminar», SSE `report_*` → Peças, só o aviso da última ação com «Desfazer»), `src/web/novo/pecas.js` (filtro «Reportadas», bandeira), `src/web/novo/novo.css`, `src/web/novo/index.html` (`#hist-btn`, `#historico`), `src/web/novo/icons/history.svg` (+ `LEIAME.md`; caminhos do `lucide-static` v1.85.0, o caminho no `main` do repositório Lucide deu 404), `src/web/novo/recorte.js` e `testes.js` (`razao` em vez de esconder a entrada sem inverso), `diagnostico.js` (faixa só com inverso), `src/pecas.py` (`reportadas`), `src/server.py` (`pecas_json` passa as peças com report aberto); testes: `tests/test_gui_novo_ajustes.py` (novo, 11), `tests/test_gui_novo_f4.py` (Mover → arrasto direto: 8 testes novos/reescritos), adaptações em `test_gui_novo_f4_correcoes.py`, `test_gui_novo_b_grupos_png.py`, `test_gui_novo_f5.py` e `test_gui_novo_f2c.py` (pilha), `test_gui_novo_f3.py` (+ «Reportadas»), `test_board_interface.py` (+ `onDragClaim`), `test_pecas.py` (+1), `test_lint.py` (esperas fixas 172 → 167); `tools/gui/ajustes_capturas.py`.
+
+**Por ponto (Playwright, Chromium headless):**
+1. [V] `test_gui_novo_f4.py::test_arrastar_o_grupo_escolhido_sem_ctrl_grava` (rato, sem pan, uma escrita, X escondido durante o arrasto), `::test_sem_grupo_escolhido_arrastar_por_cima_do_grupo_e_pan`, `::test_arrastar_direto_invalido_volta_sem_post_e_escape_cancela`, `::test_arrastar_com_um_dedo_o_grupo_escolhido_cdp` (toque real por CDP; fora do grupo = pan), `::test_toque_duplo_no_grupo_escolhido_continua_a_aproximar`, `::test_m2_segundo_dedo_durante_o_arrasto_direto_faz_pinca`, `::test_rodar_a_meio_do_arrasto_grava_o_sitio_e_roda`, `::test_m1_recarga_a_meio_do_arrasto_direto_nao_da_erro`; Ctrl+arrastar: os testes de antes sem mudança. [NT] iPhone/Android reais, Firefox/Safari.
+2. [V] `test_gui_novo_ajustes.py::test_x_segue_a_peca_esconde_se_longe_e_nunca_tapa_o_grupo[1366, 390]` (raio 12/18/24 px a 60/90/120 px por célula, máximo 24, escondido a 40 px, alvo ≥ 32 px, fora do retângulo do grupo + 0,22 célula), `test_gui_novo_f4_correcoes.py::test_a_x_vermelho_tira_do_tabuleiro_e_desfaz`.
+3. [V] `test_gui_novo_ajustes.py::test_barra_dos_filtros_fica_a_vista_ao_fazer_scroll[1366, 390]` (topo da barra = topo do separador ±2 px com 1500 px de scroll; nada a tapa; clicável). Na cópia real: topo da barra = topo do separador (56/56 e 149/149 px) com 2500 px de scroll.
+4. [V] `test_gui_novo_ajustes.py::test_filtro_reportadas_e_fechar_eliminar_com_desfazer[1366, 390]` (contagem, só as reportadas à vista, bandeira; «Fechar» na peça solta = `POST /api/report/{id}/estado` `close`, desfazer = `reopen`; «Eliminar» na peça posta, Ctrl+Z = `restore`; o filtro segue um fecho feito por fora), `test_pecas.py::test_reportadas_transversal_e_sem_as_postas_de_lado`.
+5. [V] `test_gui_novo_ajustes.py::test_ctrl_z_repete_para_tras_e_historico_volta_ate_aqui[1366, 390]`, `::test_acao_sem_inverso_trava_o_recuo_com_a_razao` (entrada sem inverso posta à mão: hoje não há caminho de UI reproduzível que a crie), `::test_recuo_que_falha_a_meio_para_e_diz_o_passo` (409 forjado no 2.º passo: «Parei no passo 2 de 3», pilha = [mostrar, mover], de novo acaba), `::test_a_pilha_e_da_sessao_do_separador_e_sobrevive_a_recarregar`.
+
+**Capturas** (vistas, fora do repositório): `C:\Users\tiago\AppData\Local\Temp\claude\323fcc74bb96633d\94f1e7a1-46e0-4bab-8c21-410ee69ce7a9\scratchpad\capturas\` (`1_arrastar_*`, `2_x_{40,80,160}px_*`, `3_pecas_scroll_*`, `4_reportadas_*`, `4_painel_report_*`, `4_fechado_desfazer_*`, `5_historico*_*`, em `_1366` e `_390`; `capturas.json`), numa cópia de `projects/alpes` (grupo de 8 peças pré-visualizado e 2 reports criados só na cópia). Observado: X escondido a 40 px por célula, 16 px de raio a 80, 24 a 160, sempre fora do grupo; barra colada ao topo; histórico com 3 ações, confirmação «Desfazer 3 ações», depois «Desfeitas 3 ações.». A imagem do grupo de 8 peças não aparece na captura do arrasto a 1366 (só o contorno): descarga do PNG ainda a meio, não investigado.
+
+**Verificações:** verify `--rapido` no início código 0 (54,8 s) e no fim código 0 (73,8 s; 86,0 s no pre-commit). Suite completa uma vez: 1316 passed, 1 skipped, 1 failed (`test_prova_gui.py::test_prova_inteira_numa_copia`: `net::ERR_NO_BUFFER_SPACE` ao fim de 36 min de suite → `core.js` não carregou → `lsGet is not defined` no ecrã `diag_atividade`; esgotamento de sockets do Windows, não do código); a prova sozinha a seguir: `python -m tools.gui.prova` código 0 em 227 s, 56 capturas em `C:\Users\tiago\AppData\Local\Temp\ppf_prova_gui\prova_gui\20261201-134924`. sha1 de `projects/alpes/log.jsonl` igual no início e no fim (`5fe83176…`). `graphify update .` feito.
+
+**Decisões pendentes (técnicas):**
+- Botões de rodar também no tabuleiro, junto ao grupo (hoje no painel e Q/E): «ao arrastar, botões» foi lido como «com o grupo pronto a arrastar, e a meio do arrasto».
+- A 390 px a barra fixa ocupa ≈ 200 px (4 linhas de filtros): uma linha com deslocamento lateral seria mais compacta (pergunta no «Precisa de ti»).
+- A pilha guarda só as ações desta interface; as da GUI antiga e da linha de comandos não entram, e um inverso pode falhar se o estado mudou por fora (pára e diz o passo).
+- Sem «Refazer»: uma ação desfeita sai da lista.

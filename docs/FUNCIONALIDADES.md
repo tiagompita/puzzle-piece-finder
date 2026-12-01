@@ -13,9 +13,10 @@ Atualizado no fim de cada ronda (regra de 2026-11-28 no `CLAUDE.md`, «Sessões�
 - Sugestões «a testar» (interface nova, «Montar», só no céu): lugares onde uma peça encaixa mas outra fica perto; vêm no fim da fila, com a explicação em palavras simples, sempre para confirmares na mesa, e cada tipo tem o seu contador e pausa no Diagnóstico.
 - Quando nenhuma peça digitalizada encaixa num lugar do céu, o painel do lugar diz «A peça deste lugar provavelmente ainda não foi digitalizada».
 - Borda completa no programa.
-- Pôr uma peça à mão num lugar, rodá-la, tirá-la e desfazer o último passo.
+- Pôr uma peça à mão num lugar, rodá-la e tirá-la.
+- Desfazer de vários passos (interface nova): Ctrl+Z (ou «Desfazer») repetido vai para trás, uma ação de cada vez; o botão do histórico, ao lado da procura, mostra o que fizeste nesta sessão com a hora e deixa «Voltar até aqui» (pergunta antes quantas ações vai desfazer). Uma ação que não se pode desfazer aparece na lista e diz porquê; se algo correr mal a meio, o programa para e diz em que passo.
 - Procurar uma peça pelo saco e número, ou um lugar pela linha e coluna.
-- Grupos soltos (peças já encaixadas entre si fora do tabuleiro): pré-visualizar no tabuleiro, localizar, mover, rodar, fixar, tirar do tabuleiro e tirar do lugar (volta à lista); cada passo com «Desfazer»; um grupo só pré-visualizado vê-se tracejado com a etiqueta «solto»; a imagem do grupo mostra as peças encostadas, desenhadas como no tabuleiro; um grupo sem lugar provável aparece já deitado (peças mais largas do que altas, como no puzzle), e no máximo é preciso dar-lhe meia volta.
+- Grupos soltos (peças já encaixadas entre si fora do tabuleiro): pré-visualizar no tabuleiro, localizar, mover (o grupo escolhido arrasta-se logo, com o rato ou um dedo; a meio do arrasto os botões de rodar, ou Q e E, rodam-no), rodar, fixar, tirar do tabuleiro e tirar do lugar (volta à lista); cada passo com «Desfazer»; um grupo só pré-visualizado vê-se tracejado com a etiqueta «solto»; o X para o tirar fica ao lado do grupo, do tamanho da peça, e esconde-se quando o tabuleiro está muito afastado; a imagem do grupo mostra as peças encostadas, desenhadas como no tabuleiro; um grupo sem lugar provável aparece já deitado (peças mais largas do que altas, como no puzzle), e no máximo é preciso dar-lhe meia volta.
 - Corrigir o recorte de uma peça com o editor por traços, também na interface nova (a partir da peça no tabuleiro, da peça solta e do grupo): «Tirar» e «Acrescentar», tamanho do pincel, «Como fica», usar o recorte da peça gémea, voltar ao recorte automático; depois de guardar, «Desfazer» volta ao recorte de antes; a imagem da peça e do grupo atualiza-se sozinha.
 - Ajustar à mão a posição de uma peça no tabuleiro, também na interface nova («Mais opções» › «Ajustar posição»): arrastar e rodar até 15 graus, folgas com as vizinhas em números, gravar, repor a automática e desfazer.
 - Avisos de peças que parecem mal postas ou mal recortadas, com «falso alarme».
@@ -24,7 +25,7 @@ Atualizado no fim de cada ronda (regra de 2026-11-28 no `CLAUDE.md`, «Sessões�
 - Mudar uma peça de saco na interface nova (no painel da peça › «Mais opções»): mudam todas as peças da mesma folha; o programa diz antes quantas e o número novo, e «Desfazer» repõe os números de antes.
 - Importar folhas de peças já montadas e de blocos soltos na interface nova («Importar › Mais opções», com a página e «Fixar no tabuleiro automaticamente»), como na linha de comandos.
 - Marcar uma peça como segundo scan de outra (e desfazer).
-- Peças (interface nova): todas as peças digitalizadas por saco (as antigas por folha), com filtros «Para ir buscar», «Em grupos soltos», «Já no tabuleiro» e «À espera»; tocar numa peça mostra-a com a folha onde está marcada; uma peça que não é peça ou está repetida pode pôr-se de lado (e desfazer).
+- Peças (interface nova): todas as peças digitalizadas por saco (as antigas por folha), com filtros «Para ir buscar», «Em grupos soltos», «Já no tabuleiro», «À espera» e «Reportadas» (a barra dos filtros fica sempre à vista ao descer); no painel de uma peça reportada, «Fechar» ou «Eliminar» o problema, com «Desfazer»; tocar numa peça mostra-a com a folha onde está marcada; uma peça que não é peça ou está repetida pode pôr-se de lado (e desfazer).
 - Importar scan (interface nova): escolher ou largar as folhas, o número do saco já vem proposto, importar, ver a fila (cancelar e repetir) e no fim quantas peças entraram e quantas se podem ir já buscar.
 - Testar encaixes: listas fixas de lugares com 3 (até 10) peças para experimentar na mesa; «Encaixa» põe a peça no lugar, «Não encaixa» e «Nenhuma encaixa» ficam registados; desfazer e mudar a resposta; peças a buscar agrupadas por saco.
 - A interface nova abre no endereço normal (no PC e no telemóvel); a antiga ainda está em «/antiga/» até ao teu OK.
@@ -44,7 +45,6 @@ Atualizado no fim de cada ronda (regra de 2026-11-28 no `CLAUDE.md`, «Sessões�
 
 ## Planeado
 
-- Grupos soltos (depois dos ecrãs): arrastar um grupo escolhido sem carregar em «Mover», com «Rodar à esquerda» / «Rodar à direita» enquanto se move.
 
 - Fase do céu (a seguir aos ecrãs): a regra nova para os lugares com uma peça ao lado, e perceber porque é que a imagem das peças dos sacos encaixa pior do que a das folhas antigas; grupos novos propostos pelo programa (além dos que já montaste) e verificar as junções de um grupo ficam para essa fase.
 
