@@ -13,7 +13,7 @@ Atualizado no fim de cada ronda (regra de 2026-11-28 no `CLAUDE.md`, «Sessões�
 - Sugestões «a testar» (interface nova, «Montar», só no céu): lugares onde uma peça encaixa mas outra fica perto; vêm no fim da fila, com a explicação em palavras simples, sempre para confirmares na mesa, e cada tipo tem o seu contador e pausa no Diagnóstico.
 - Quando nenhuma peça digitalizada encaixa num lugar do céu, o painel do lugar diz «A peça deste lugar provavelmente ainda não foi digitalizada».
 - «Está no lugar certo, mas rodada» (interface nova, painel da peça no lugar): escolher a rotação certa pelas imagens (90° para a direita, meia volta, 90° para a esquerda), com desfazer; as sugestões à volta refazem-se e o contador do tipo de sugestão conta «lugar certo, rotação errada» à parte (e entra na pausa).
-- Cartões com só uma peça ao lado em que a peça encaixa quase igual de duas maneiras: mostram as duas orientações e «Encaixa da 1.ª maneira» / «Encaixa da 2.ª maneira».
+- Cartões com só uma peça ao lado em que a peça encaixa quase igual de duas maneiras: mostram as duas orientações e «Encaixa da 1.ª maneira» / «Encaixa da 2.ª maneira». Desde 2026-12-01 (noite) aparecem um pouco mais vezes (a regra mais larga que escolheste), e quando a imagem da peça bate claramente melhor com a arte numa das maneiras, essa vem em 1.º.
 - Com só uma peça ao lado, o programa não sugere em cadeia sobre uma peça que também foi posta com uma só vizinha e ainda não tem outra.
 - Lugares do céu com 3 ou 4 peças à volta e uma peça que encaixa têm sempre cartão «a testar» (com o aviso de que a peça certa pode ainda não ter sido digitalizada).
 - No «Montar», depois de «Encaixa», o cartão seguinte é do mesmo saco enquanto houver sugestões desse saco, de qualquer nível.
@@ -53,5 +53,6 @@ Atualizado no fim de cada ronda (regra de 2026-11-28 no `CLAUDE.md`, «Sessões�
 
 - Fase do céu (a seguir aos ecrãs): a regra nova para os lugares com uma peça ao lado, e perceber porque é que a imagem das peças dos sacos encaixa pior do que a das folhas antigas; grupos novos propostos pelo programa (além dos que já montaste) e verificar as junções de um grupo ficam para essa fase.
 
+- Recorte mais justo para o encaixe: o contorno das peças apanha a sombra do scanner em dois lados de cada peça; a primeira tentativa de o corrigir no cálculo do encaixe piorou as sugestões; fica para uma ronda própria.
 - Montanha e vale: sugestões depois de calibrar com as respostas do Tiago.
 - Fotografia do tabuleiro e dos sacos com o telemóvel, e o programa diz onde vai cada peça (objetivo final).
