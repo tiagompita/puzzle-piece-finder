@@ -60,6 +60,7 @@ __all__ = [
 	"calibration", "piece_strips", "strip_key", "side_key", "SidesStore", "hole_queries", "pool_items", "pool_ids", "board_sigma", "rank_all", "report", "main",
 	"ALTA_JANELA", "ALTA_MAX_FALHAS", "alta_counter", "alta_suggestions",
 	"REGRA_ALTA", "REGRA_UMA_VIZINHA", "SUGGESTION_RULES", "suggestion_rule", "uma_zone_ok", "suggestions", "rule_counter", "placed_theta",
+	"TESTAR_RULES", "TESTAR_LABELS", "RULE_LABELS", "testar_band", "absent_hint", "AUSENTE_MIN_M",
 ]
 
 FIT_VERSION = "m11-1"
@@ -75,12 +76,29 @@ CONFIDENCES = ("alta", "media", "sem")
 # after the last ``holes_alta_resumed``; >= ALTA_MAX_FALHAS rejections among them pause the suggestions.
 ALTA_JANELA = 20
 ALTA_MAX_FALHAS = 3
+AUSENTE_MIN_M = 1              # absent_hint: from this many neighbours on (leave-one-out 2026-12-01: 0/2179 with the piece present, m 1-4)
 # Rules that put a hole suggestion on screen (rank_hole ``sugestao``; ceu-regra-a, decided by Tiago 2026-11-30):
 # ``alta`` (m >= 2, M11_CRITERIOS §3) and ``uma_vizinha`` (m = 1, margin >= ``FitCalibration.margin_one``, d1 <= t_abs:
 # variant V1 of docs/diagnostico/ceu/DIAGNOSTICO.md §4), each with its own counter and pause (same window / limit).
 REGRA_ALTA = "alta"
 REGRA_UMA_VIZINHA = "uma_vizinha"
-SUGGESTION_RULES = (REGRA_ALTA, REGRA_UMA_VIZINHA)
+# Level «a testar» (ronda 2026-12-01, bands fixed BEFORE measuring in docs/prompts/2026-12-01-nivel-a-testar.md): below the
+# two rules above, only in zones with a calibrated ``dE_p90`` (as ``uma_vizinha``), d1 <= t_abs, always «a confirmar»; each
+# band has its own counter and pause (same window / limit). Margin cuts: ``FitCalibration.testar_cuts`` (hi, lo).
+#   testar_2a: m >= 2, cut_hi <= margin < margin_min      testar_1a: m = 1, cut_hi <= margin < margin_one
+#   testar_2b: m >= 2, cut_lo <= margin < cut_hi          testar_1b: m = 1, cut_lo <= margin < cut_hi
+#   testar_2c: m >= 2, margin < cut_lo                    (m = 1 below cut_lo: no band)
+TESTAR_RULES = ("testar_2a", "testar_2b", "testar_2c", "testar_1a", "testar_1b")
+SUGGESTION_RULES = (REGRA_ALTA, REGRA_UMA_VIZINHA) + TESTAR_RULES
+# words of each rule for the GUI and the reports (the band of the level «a testar» in plain words)
+TESTAR_LABELS = {
+	"testar_2a": "encaixa nas peças ao lado, mas há outra quase tão boa",
+	"testar_2b": "encaixa nas peças ao lado, mas há outras parecidas",
+	"testar_2c": "encaixa nas peças ao lado, mas há várias muito parecidas: pode não ser esta",
+	"testar_1a": "só uma peça ao lado, e há outra quase tão boa",
+	"testar_1b": "só uma peça ao lado, e há outras parecidas: pode não ser esta",
+}
+RULE_LABELS = {REGRA_ALTA: "alta", REGRA_UMA_VIZINHA: "1 vizinha", **{r: "a testar · " + t for r, t in TESTAR_LABELS.items()}}
 PROGRESS_EVERY_N = 20          # rank_all(progress=): a line every this many strips computed ...
 PROGRESS_EVERY_S = 5.0         # ... or every this many seconds
 
@@ -157,7 +175,10 @@ class FitCalibration:
 	(None = off). calibrated: read from the profile (False = defaults, not calibrated). margin_one: margin
 	of the ``uma_vizinha`` suggestion rule (:func:`suggestion_rule`); None = the rule is off. From the profile:
 	``calibration.buraco.margem_uma_vizinha``, else ``margin_min`` (the same margin as ``alta``, the V1 of the sky
-	diagnosis); ``calibration.buraco.uma_vizinha: false`` turns it off.
+	diagnosis); ``calibration.buraco.uma_vizinha: false`` turns it off. testar_cuts: the two margin cuts (hi, lo) of the
+	level «a testar» (:func:`testar_band`); testar_off: its bands turned off. From the profile: ``calibration.buraco.testar
+	= {cortes: [hi, lo], desligadas: [...]}`` (``testar: false`` turns the whole level off), else the defaults (bands of
+	docs/prompts/2026-12-01-nivel-a-testar.md).
 	"""
 
 	erosion_mm: float = 0.0
@@ -170,12 +191,15 @@ class FitCalibration:
 	f_rule: bool = True
 	calibrated: bool = False
 	margin_one: Optional[float] = None
+	testar_cuts: tuple = (1.30, 1.15)
+	testar_off: tuple = ("testar_2b", "testar_2c", "testar_1b")   # leave-one-out 2026-12-01: precision < 0.70 at pi 0.78
 
 	def to_dict(self) -> dict:
 		return {"erosion_mm": self.erosion_mm, "chord_cut": self.chord_cut, "t_abs": self.t_abs,
 				"margin_min": self.margin_min, "chord_normal_mm": self.chord_normal_mm,
 				"chord_f_adj_mm": self.chord_f_adj_mm, "soft_slope": self.soft_slope, "f_rule": self.f_rule,
-				"calibrated": self.calibrated, "margin_one": self.margin_one, "fit_version": FIT_VERSION}
+				"calibrated": self.calibrated, "margin_one": self.margin_one, "testar_cuts": list(self.testar_cuts),
+				"testar_off": list(self.testar_off), "fit_version": FIT_VERSION}
 
 	@classmethod
 	def from_profile(cls, profile) -> "FitCalibration":
@@ -187,12 +211,21 @@ class FitCalibration:
 		one = None
 		if b.get("uma_vizinha", True) is not False:
 			one = float(b["margem_uma_vizinha"]) if b.get("margem_uma_vizinha") is not None else mmin
+		tb = b.get("testar", {})
+		cuts, off = cls.testar_cuts, cls.testar_off
+		if tb is False:
+			off = TESTAR_RULES
+		elif isinstance(tb, dict):
+			if tb.get("cortes") is not None:
+				cuts = (float(tb["cortes"][0]), float(tb["cortes"][1]))
+			if tb.get("desligadas") is not None:
+				off = tuple(str(x) for x in tb["desligadas"])
 		return cls(erosion_mm=float(b.get("erosion_mm", 0.0)),
 				   chord_cut=(None if b.get("chord_cut", 1.0) is None else float(b.get("chord_cut", 1.0))),
 				   t_abs=(None if b.get("t_abs") is None else float(b["t_abs"])),
 				   margin_min=mmin, margin_one=one,
 				   chord_normal_mm=float(ch.get("normal_mm", 1.0)), chord_f_adj_mm=float(ch.get("f_adj_mm", 2.0)),
-				   f_rule=bool(b.get("f_rule", True)), calibrated=bool(b))
+				   f_rule=bool(b.get("f_rule", True)), calibrated=bool(b), testar_cuts=cuts, testar_off=off)
 
 
 def _fmt(x, nd: int = 2) -> str:
@@ -496,18 +529,49 @@ def uma_zone_ok(profile, cell) -> bool:
 	return z is not None and (profile.zones().get(z) or {}).get("dE_p90") is not None
 
 
+def testar_band(m: int, d1, d2, calib: FitCalibration) -> Optional[str]:
+	"""The band of the level «a testar» (:data:`TESTAR_RULES`) of a hole whose rank-1 is NOT shown by ``alta`` /
+	``uma_vizinha``: d1 <= a calibrated ``t_abs`` and a finite 2nd candidate, then by m and the margin d2/d1 against
+	``calib.testar_cuts`` (bands of docs/prompts/2026-12-01-nivel-a-testar.md); None outside every band (no ``t_abs``, d1
+	above it, no 2nd candidate, m = 1 below the low cut or without ``margin_one``, or a margin that ``alta`` /
+	``uma_vizinha`` already shows). Bands turned off (``calib.testar_off``) are returned too: :func:`suggestion_rule`
+	drops them."""
+	if calib.t_abs is None or d1 is None or not np.isfinite(d1) or d1 > calib.t_abs or d2 is None or not np.isfinite(d2):
+		return None
+	mg = d2 / max(d1, MIN_D1)
+	hi, lo = calib.testar_cuts
+	if m >= 2:
+		if mg >= calib.margin_min:
+			return None
+		return "testar_2a" if mg >= hi else ("testar_2b" if mg >= lo else "testar_2c")
+	if m == 1 and calib.margin_one is not None and mg < calib.margin_one:
+		return "testar_1a" if mg >= hi else ("testar_1b" if mg >= lo else None)
+	return None
+
+
 def suggestion_rule(m: int, d1, d2, calib: FitCalibration) -> Optional[str]:
 	"""The rule that would put this hole's rank-1 candidate on screen: ``'alta'`` (:func:`confidence` ``alta``),
 	``'uma_vizinha'`` (m = 1, d1 <= t_abs, a finite 2nd candidate and d2/d1 >= ``calib.margin_one``; never with
-	``margin_one`` None nor without a calibrated ``t_abs``: one side alone is never shown uncalibrated) or None (shown
-	nowhere but the hole list). The zone condition (:func:`uma_zone_ok`) is applied by :func:`rank_all`."""
+	``margin_one`` None nor without a calibrated ``t_abs``: one side alone is never shown uncalibrated), a band of the level
+	«a testar» that is on (:func:`testar_band`, ronda 2026-12-01) or None (shown nowhere but the hole list). The zone
+	condition (:func:`uma_zone_ok`, for every rule but ``alta``) is applied by :func:`rank_all`."""
 	if confidence(m, d1, d2, calib) == "alta":
 		return REGRA_ALTA
-	if m != 1 or calib.margin_one is None or d1 is None or not np.isfinite(d1) or d2 is None or not np.isfinite(d2):
-		return None
-	if calib.t_abs is None or d1 > calib.t_abs:
-		return None
-	return REGRA_UMA_VIZINHA if d2 / max(d1, MIN_D1) >= calib.margin_one else None
+	if m == 1 and calib.margin_one is not None and d1 is not None and np.isfinite(d1) and d2 is not None and np.isfinite(d2) 			and calib.t_abs is not None and d1 <= calib.t_abs and d2 / max(d1, MIN_D1) >= calib.margin_one:
+		return REGRA_UMA_VIZINHA
+	band = testar_band(m, d1, d2, calib)
+	return band if band is not None and band not in calib.testar_off else None
+
+
+def absent_hint(m: int, d1, calib: FitCalibration, zone_ok: bool = True) -> bool:
+	"""The place panel says «A peça deste lugar provavelmente ainda não foi digitalizada» (ronda 2026-12-01, A(3)): a hole
+	in a zone where the image decides (``zone_ok``, :func:`uma_zone_ok`) with m >= :data:`AUSENTE_MIN_M` mounted neighbours
+	whose best candidate is above a calibrated ``t_abs`` (or there is none). Criterion measured in the leave-one-out of the
+	placed sky pieces (docs/prompts/2026-12-01-nivel-a-testar.md): with the piece in the pool, d1 > t_abs only rarely
+	from that m on."""
+	if not zone_ok or calib.t_abs is None or m < AUSENTE_MIN_M:
+		return False
+	return d1 is None or not np.isfinite(d1) or d1 > calib.t_abs
 
 
 def rank_hole(hole: HoleQuery, pool, *, calib: FitCalibration, sigma: int = 1, top: int = 3, exclude=()) -> dict:
@@ -567,20 +631,28 @@ def rank_hole(hole: HoleQuery, pool, *, calib: FitCalibration, sigma: int = 1, t
 					  if margin is not None else ""))
 	if not calib.calibrated:
 		reasons.append("parâmetros por calibrar (valores por omissão)")
+	sug = suggestion_rule(hole.m, d1, d2, calib)
+	if sug in TESTAR_LABELS:
+		reasons.append(f"nível «a testar» ({sug}): {TESTAR_LABELS[sug]}")
 	return {"cell": tuple(hole.cell), "m": hole.m, "zone": hole.zone, "n_pool": len(pa.ids), "n_finite": len(order),
 			"sides": [{"direction": hs.direction, "piece": hs.piece_id, "kind": hs.side.kind, "scan_id": hs.scan_id} for hs in hole.sides],
 			"f_required": list(hole.f_required),
-			"d1": d1, "d2": d2, "margin": margin, "confidence": conf, "sugestao": suggestion_rule(hole.m, d1, d2, calib),
+			"d1": d1, "d2": d2, "margin": margin, "confidence": conf, "sugestao": sug,
 			"candidates": cands,
 			"ranking": [{"id": pa.ids[i], "J": float(J[i]), "rot": int(rot[i])} for i in order],
 			"reasons": reasons, "version": FIT_VERSION, "calib": calib.to_dict()}
 
 
+_TIER = {REGRA_UMA_VIZINHA: 1, **{r: 2 + i for i, r in enumerate(TESTAR_RULES)}}
+
+
 def _assign_tier(r: dict) -> int:
-	"""Tier of a hole in :func:`assign`: 0 ``alta``, 1 ``uma_vizinha`` (``sugestao``), 2 the holes shown nowhere."""
+	"""Tier of a hole in :func:`assign`: 0 ``alta``, 1 ``uma_vizinha`` (``sugestao``), then the bands of the level «a
+	testar» in :data:`TESTAR_RULES` order (2026-12-01: they only get the pieces the rules above left), last the holes shown
+	nowhere."""
 	if r.get("confidence") == "alta":
 		return 0
-	return 1 if r.get("sugestao") == REGRA_UMA_VIZINHA else 2
+	return _TIER.get(r.get("sugestao"), 2 + len(TESTAR_RULES))
 
 
 def assign(results: list) -> dict:
@@ -1126,9 +1198,12 @@ def rank_all(project, *, calib: Optional[FitCalibration] = None, lote: Optional[
 		if pause is not None:
 			pause()
 		r = rank_hole(h, pa, calib=calib, sigma=sg["sigma"], top=top, exclude=rej.get(tuple(h.cell), ()))
-		if r.get("sugestao") == REGRA_UMA_VIZINHA and not uma_zone_ok(project.profile, h.cell):
+		zok = uma_zone_ok(project.profile, h.cell)
+		if r.get("sugestao") not in (None, REGRA_ALTA) and not zok:
+			r["reasons"].append(("1 vizinha" if r["sugestao"] == REGRA_UMA_VIZINHA else "a testar")
+								+ ": nesta zona a imagem ainda não decide (sem dE_p90 calibrado): não é sugerida")
 			r["sugestao"] = None
-			r["reasons"].append("1 vizinha: nesta zona a imagem ainda não decide (sem dE_p90 calibrado): não é sugerida")
+		r["ausente_provavel"] = absent_hint(r.get("m", 0), r.get("d1"), calib, zok) if "error" not in r else False
 		res.append(r)
 	assigned = assign(res) if joint else {}
 	res.sort(key=lambda r: (_CONF_ORDER.get(r.get("confidence"), 3), 0 if r.get("m", 0) >= 2 else 1,
@@ -1141,7 +1216,7 @@ def rank_all(project, *, calib: Optional[FitCalibration] = None, lote: Optional[
 
 def suggestions(holes: list, regra: str = REGRA_ALTA) -> list:
 	"""The suggestions of one rule (:data:`SUGGESTION_RULES`) out of ``rank_all()['holes']``: one dict per hole of that
-	rule (``alta``: ``confidence == 'alta'``; ``uma_vizinha``: ``sugestao == 'uma_vizinha'``) whose rank-1 candidate
+	rule (``alta``: ``confidence == 'alta'``; the others: ``sugestao == regra``) whose rank-1 candidate
 	agrees with the joint assignment (``assigned`` is that piece, or there is no assignment); ``{'hole': rank_hole dict,
 	'candidate': its rank-1 candidate}``. Holes whose assignment goes to another piece are left out (``conflito``)."""
 	if regra not in SUGGESTION_RULES:
@@ -1230,7 +1305,7 @@ def format_counter(c: dict) -> str:
 	ic = f" (Wilson {_pct(*c['ic95'])})" if c.get("ic95") else ""
 	prec = f"{100 * c['precisao']:.0f} %" if c.get("precisao") is not None else "—"
 	w = c["janela"]
-	nome = "1 vizinha" if c.get("regra") == REGRA_UMA_VIZINHA else "alta"
+	nome = RULE_LABELS.get(c.get("regra") or REGRA_ALTA, c.get("regra"))
 	return (f"sugestões {nome} em «Vai buscar» (rank 1): acertos {c['acertos']} / falhas {c['falhas']} / total {c['total']}; precisão {prec}{ic}; "
 			f"janela {w['falhas']} falhas em {w['n']} (pausa a partir de {w['max_falhas']} em {w['tamanho']}): "
 			+ ("EM PAUSA" if c["em_pausa"] else "ativas") + (f"; reativadas em {c['reativado_em']}" if c.get("reativado_em") else ""))
@@ -1275,7 +1350,8 @@ def report(project) -> dict:
 			"limiar_15_6": {"n_ge_60": len(conf) >= 60, "n_m2_ge_40": n_m2 >= 40, "fora_do_ceu": n_fora_ceu > 0,
 							"atingido": len(conf) >= 60 and n_m2 >= 40 and n_fora_ceu > 0},
 			"versoes": sorted({str(e.get("fit_version")) for e in evs}),
-			"alta": alta_counter(project), "uma_vizinha": rule_counter(project, REGRA_UMA_VIZINHA)}
+			"alta": alta_counter(project), "uma_vizinha": rule_counter(project, REGRA_UMA_VIZINHA),
+			"testar": {r: rule_counter(project, r) for r in TESTAR_RULES}}
 
 
 def _motives(project, rej: list) -> dict:
@@ -1309,6 +1385,9 @@ def format_report(r: dict) -> str:
 		lines.append(format_counter(r["alta"]))
 	if r.get("uma_vizinha"):
 		lines.append(format_counter(r["uma_vizinha"]))
+	for c in (r.get("testar") or {}).values():
+		if c.get("total"):
+			lines.append(format_counter(c))
 	return "\n".join(lines)
 
 

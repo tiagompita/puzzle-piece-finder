@@ -331,7 +331,7 @@ _GROUP_KEEP = ("gid", "anchor", "footprint", "pecas", "n_pecas", "proposta", "vi
 
 
 def fila(entries: list, alta: Optional[dict], record: dict, profile=None, *, saco_atual=None,
-		 ultimo_saco=None, uma: Optional[dict] = None, grupos: Optional[list] = None) -> dict:
+		 ultimo_saco=None, uma: Optional[dict] = None, grupos: Optional[list] = None, testar: Optional[dict] = None) -> dict:
 	"""A fila do Montar. ``entries``: entradas de ``/api/fetch`` (com ``grupo`` e ``estado_atual``); ``alta``: o
 	``buracos_alta`` de ``/api/fetch`` (``em_pausa``, ``entries``); ``uma``: o ``buracos_uma_vizinha`` (regra (a) do céu,
 	2026-11-30: buracos de 1 vizinha com margem; cartões ``buraco`` com ``decision == 'uma_vizinha'``, sempre «a
@@ -342,7 +342,10 @@ def fila(entries: list, alta: Optional[dict], record: dict, profile=None, *, sac
 	campos da entrada de que o ecrã precisa. Os cartões ``guardar`` vêm sempre depois de todos os outros (F1c).
 	``grupos`` (F4b): os cartões de grupo já validados pelo servidor (``Gui.grupo_cards``: ``gid``, ``anchor``,
 	``decision`` alta | uma_vizinha | colocadas | lugar_provavel, ...), um por grupo, à frente de todos; os de uma regra
-	em pausa ficam de fora."""
+	em pausa ficam de fora. ``testar`` (nível «a testar», 2026-12-01): o ``buracos_testar`` de ``/api/fetch`` (``{ordem,
+	faixas: {regra: bloco como o de uma}}``); cartões ``buraco`` com ``decision`` = a faixa, sempre «a confirmar por ti»,
+	depois de TODOS os cartões dos níveis atuais (por saco, na mesma ordem de sacos) e antes dos «Guardar à parte», uma vez
+	por peça, fora da fila a faixa em pausa; ``em_pausa_testar`` = as faixas em pausa."""
 	alta = alta or {}
 	uma = uma or {}
 	paused = bool(alta.get("em_pausa"))
@@ -390,6 +393,25 @@ def fila(entries: list, alta: Optional[dict], record: dict, profile=None, *, sac
 			seen.add(key)
 			pieces.add(a["piece"])
 			items.append(_item(a, "buraco"))
+	titems, paused_t = [], []
+	for regra in (testar or {}).get("ordem") or []:
+		b = ((testar or {}).get("faixas") or {}).get(regra) or {}
+		if b.get("em_pausa"):
+			paused_t.append(regra)
+			continue
+		pieces = {it["piece"] for it in items + titems}
+		for a in b.get("entries") or []:
+			if a.get("estado_atual") and a["estado_atual"] not in PENDING_STATES:
+				continue
+			key = (a["piece"], tuple(a["cell"]))
+			if key in seen or a["piece"] in pieces:
+				continue                  # outro cartão da mesma peça já está na fila: esse manda
+			seen.add(key)
+			pieces.add(a["piece"])
+			it = _item(a, "buraco")
+			it["faixa_txt"] = a.get("faixa_txt")
+			it["a_testar"] = True
+			titems.append(it)
 	gitems, gseen = [], set()
 	for g in grupos or []:
 		if g.get("gid") in gseen or (paused and g.get("decision") == "alta") or (paused_uma and g.get("decision") == "uma_vizinha"):
@@ -398,7 +420,7 @@ def fila(entries: list, alta: Optional[dict], record: dict, profile=None, *, sac
 		it = {k: g.get(k) for k in _GROUP_KEEP}
 		it["tipo"] = "grupo"
 		gitems.append(it)
-	in_queue = {it["piece"] for it in items}
+	in_queue = {it["piece"] for it in items + titems}
 	keep = []
 	for e in entries:
 		if not e.get("piece") or not e.get("cell") or e.get("grupo") != "guarda_posicao":
@@ -411,7 +433,7 @@ def fila(entries: list, alta: Optional[dict], record: dict, profile=None, *, sac
 		it = _item(e, "guardar")
 		it["tipo_base"] = _kind(e)
 		keep.append(it)
-	for it in gitems + items + keep:
+	for it in gitems + items + titems + keep:
 		it["tracos"] = tracos(it, profile)
 		it["confianca"] = confidence(it, record, profile)
 		it["encaixa"], it["nao_encaixa"] = _actions(it)
@@ -434,16 +456,20 @@ def fila(entries: list, alta: Optional[dict], record: dict, profile=None, *, sac
 	gitems.sort(key=lambda it: (it["confianca"] != "quase_certo", {"alta": 0, "colocadas": 1, "uma_vizinha": 2}.get(
 		it.get("decision"), 3), -(it.get("margin") or 0.0), it["gid"]))
 	out = gitems + [it for k in order for it in by.get(k, [])]
-	n_coloca = len(out)
 	rank = {k: i for i, k in enumerate(order)}
+	tord = {r: i for i, r in enumerate((testar or {}).get("ordem") or [])}
+	titems.sort(key=lambda it: (rank.get(it.get("lote"), len(order)), it.get("lote") is None, it.get("lote") or 0,
+								tord.get(it.get("decision"), 99), it.get("ordem") if it.get("ordem") is not None else 10 ** 6, it["piece"]))
+	out += titems
+	n_coloca = len(out)
 	keep.sort(key=lambda it: (rank.get(it.get("lote"), len(order)), it.get("lote") is None, it.get("lote") or 0,
 							  it.get("ordem") if it.get("ordem") is not None else 10 ** 6, it["piece"]))
 	out += keep
 	for i, it in enumerate(out):
 		it["posicao"] = i
 	return {"itens": out, "saco": (order[0] if order else None), "ordem_sacos": order, "total": len(out),
-			"n_coloca": n_coloca, "n_guardar": len(keep), "n_grupos": len(gitems), "em_pausa": paused or paused_uma,
-			"em_pausa_alta": paused, "em_pausa_uma_vizinha": paused_uma,
+			"n_coloca": n_coloca, "n_guardar": len(keep), "n_grupos": len(gitems), "em_pausa": paused or paused_uma or bool(paused_t),
+			"em_pausa_alta": paused, "em_pausa_uma_vizinha": paused_uma, "em_pausa_testar": paused_t, "n_testar": len(titems),
 			"n_por_saco": {str(k): len(by[k]) for k in order}}
 
 

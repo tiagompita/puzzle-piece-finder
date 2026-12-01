@@ -227,6 +227,7 @@ def cell_text(cell: dict) -> str:
 ORIGIN_TXT = {"gemeo": "gémea colocada", "borda": "borda", "par": "par de soltas",
 			  "posicao_conhecida": "posição conhecida", "seccao": "grupo sem lugar", "buraco": "molde do buraco"}
 ORIGIN_TXT_UMA = "pelo encaixe · 1 vizinha"    # the ``uma_vizinha`` hole suggestions (Gui.uma_json, 2026-11-30)
+ORIGIN_TXT_TESTAR = "pelo encaixe · a testar"   # the bands of the level «a testar» (Gui.testar_json, 2026-12-01)
 _LOG_TIPO = {"servidor": "servidor", "preparar": "arranque", "importar": "importar"}
 _LOG_TAG = re.compile(r"^\[(\w+)\]\s*")
 
@@ -1324,6 +1325,16 @@ class Gui:
 		:meth:`alta_json` (``decision='uma_vizinha'``, own counter and pause); never «quase certo» in the Montar."""
 		return self.alta_json(regra="uma_vizinha")
 
+	def testar_json(self) -> dict:
+		"""The level «a testar» (ronda 2026-12-01): ``{faixas: {regra: alta_json(regra)}, ordem, desligadas}`` for the bands
+		of :data:`src.fit.TESTAR_RULES` that are on (``FitCalibration.testar_off``), each with its own counter and pause;
+		always «a confirmar» in the Montar, after the current levels."""
+		from src import fit as F
+		off = set(F.calibration(self.pr).testar_off)
+		on = [r for r in F.TESTAR_RULES if r not in off]
+		return {"ordem": on, "desligadas": [r for r in F.TESTAR_RULES if r in off],
+				"rotulos": dict(F.TESTAR_LABELS), "faixas": {r: dict(self.alta_json(regra=r), rotulo=F.TESTAR_LABELS[r]) for r in on}}
+
 	def alta_json(self, regra: str = "alta") -> dict:
 		"""The ``alta`` hole suggestions for «Vai buscar» (M11_CRITERIOS §8): ``{a_calcular, em_pausa, contador,
 		progresso, entries, conflitos, n_alta}``. Each entry has the shape of a fetch entry (``origin='buraco'``,
@@ -1338,6 +1349,7 @@ class Gui:
 		until the new one is ready (F2b, item 3; before, the entries were [] during the whole recomputation)."""
 		from src import fit as F
 		uma = regra == F.REGRA_UMA_VIZINHA
+		testar = regra in F.TESTAR_RULES
 		hj = self.holes_json(wait=False)
 		cnt = self._alta_counter(regra)
 		out = {"regra": regra, "a_calcular": bool(hj.get("a_calcular")), "em_pausa": bool(cnt["em_pausa"]), "contador": cnt,
@@ -1359,7 +1371,7 @@ class Gui:
 				twins.setdefault(e["piece"], []).append((tuple(e["cell"]), e))
 		rows = []
 		for h in hj.get("buracos", []):
-			if (h.get("sugestao") != regra if uma else h["confianca"] != "alta") or not h["candidatas"]:
+			if (h.get("sugestao") != regra if (uma or testar) else h["confianca"] != "alta") or not h["candidatas"]:
 				continue
 			out["n_alta"] += 1
 			c0 = h["candidatas"][0]
@@ -1381,12 +1393,14 @@ class Gui:
 				 "cell": list(h["cell"]), "decision": regra, "margin": h.get("margem"), "dE": None, "d1_mm": None, "query": None, "pair": None,
 				 "rank": c0["rank"], "score": c0["J"], "phi_deg": None, "theta_deg": c0.get("theta_deg"),
 				 "pose_known": c0.get("theta_deg") is not None, "grupo": "coloca_agora",
-				 "origem_txt": (ORIGIN_TXT_UMA if uma else ORIGIN_TXT["buraco"]),
+				 "origem_txt": (ORIGIN_TXT_TESTAR if testar else ORIGIN_TXT_UMA if uma else ORIGIN_TXT["buraco"]),
+				 "faixa_txt": (F.TESTAR_LABELS.get(regra) if testar else None),
 				 "estado_atual": (p.estado if p is not None else None), "crop_path": (p.crop_path if p is not None else None),
 				 "vizinhas_montadas": h["m"], "reasons": list(h.get("razoes") or []),
 				 "razoes_txt": [(f"só 1 vizinha montada ({viz_txt}): a forma e a imagem desse lado encaixam (custo {_fmt(c0['J'])}); confirma na mesa"
-								 if uma else f"{h['m']} vizinhas montadas ({viz_txt}): a forma e a imagem dos lados encaixam (custo {_fmt(c0['J'])})"),
-								f"a 2.ª candidata fica a {('> 999' if (h.get('margem') or 0) > 999 else _fmt(h['margem']))}× (margem ≥ 1,5 exigida)"
+								 if (uma or (testar and h["m"] == 1)) else f"{h['m']} vizinhas montadas ({viz_txt}): a forma e a imagem dos lados encaixam (custo {_fmt(c0['J'])})"),
+								f"a 2.ª candidata fica a {('> 999' if (h.get('margem') or 0) > 999 else _fmt(h['margem']))}×"
+								+ (" (abaixo de 1,5: a testar na mesa)" if testar else " (margem ≥ 1,5 exigida)")
 								+ (f"; {h['n_finitas']} de {h['n_pool']} soltas com custo finito" if h.get("n_pool") else "")],
 				 "hole": {"rank": c0["rank"], "J": c0["J"], "custo": c0["J"], "margem": h.get("margem"), "m": h["m"], "d1": h.get("d1"),
 						  "d2": h.get("d2"), "zona": h.get("zona"), "vizinhas": h["vizinhas"], "confianca": h["confianca"],
@@ -1548,7 +1562,8 @@ class Gui:
 
 	@staticmethod
 	def _hole_row(h: dict) -> dict:
-		return {"cell": list(h["cell"]), "m": h["m"], "zona": h.get("zone"), "confianca": h["confidence"], "sugestao": h.get("sugestao"), "d1": h["d1"],
+		return {"cell": list(h["cell"]), "m": h["m"], "zona": h.get("zone"), "confianca": h["confidence"], "sugestao": h.get("sugestao"),
+				"ausente_provavel": bool(h.get("ausente_provavel")), "d1": h["d1"],
 				"d2": h["d2"], "margem": h["margin"], "n_finitas": h["n_finite"], "n_pool": h["n_pool"], "atribuida": h.get("assigned"),
 				"razoes": h["reasons"], "f_exigidos": h.get("f_required", []),
 				"vizinhas": [{"dir": x["direction"], "piece": x["piece"], "kind": x.get("kind"), "scan_id": x.get("scan_id")} for x in h.get("sides", [])],
@@ -1568,6 +1583,8 @@ class Gui:
 				  "por_confianca": {k: cnt.get(k, 0) for k in F.CONFIDENCES},
 				  "alta_m2": sum(1 for h in holes if h["confianca"] == "alta" and h["m"] >= 2),
 				  "uma_vizinha": sum(1 for h in holes if h.get("sugestao") == F.REGRA_UMA_VIZINHA),
+				  "testar": {r: sum(1 for h in holes if h.get("sugestao") == r) for r in F.TESTAR_RULES},
+				  "ausente_provavel": sum(1 for h in holes if h.get("ausente_provavel")),
 				  "calibrado": bool(r["calib"].get("calibrated")), "versao_fit": F.FIT_VERSION, "segundos": round(secs, 1)}
 		return {"versao": key[0], "a_calcular": False, "buracos": holes, "resumo": resumo, "calib": r["calib"]}
 
@@ -2226,9 +2243,14 @@ class Gui:
 		except Exception as e:  # noqa: BLE001 - idem
 			self.log(f"[servidor] sugestões de 1 vizinha indisponíveis: {e}")
 			uma = {"regra": "uma_vizinha", "a_calcular": False, "em_pausa": False, "contador": None, "entries": [], "conflitos": [], "erro": str(e)}
+		try:
+			testar = self.testar_json()
+		except Exception as e:  # noqa: BLE001 - idem
+			self.log(f"[servidor] sugestões «a testar» indisponíveis: {e}")
+			testar = {"ordem": [], "desligadas": [], "faixas": {}, "erro": str(e)}
 		return {"t": f.get("t"), "entries": entries, "suprimidas": f.get("suprimidas", []),
 				"notes": f.get("notes", []), "rest": len(f.get("rest", []) or []), "buracos_alta": alta,
-				"buracos_uma_vizinha": uma}
+				"buracos_uma_vizinha": uma, "buracos_testar": testar}
 
 	def testes_json(self) -> dict:
 		"""``GET /api/testes`` («Testar encaixes», 2026-11-28): os conjuntos ativos com o estado de cada lugar
@@ -2351,7 +2373,7 @@ class Gui:
 		rec = MT.track_record(evs, pr.profile)
 		gc = self.grupo_cards(f)
 		q = MT.fila(f["entries"], f.get("buracos_alta"), rec, pr.profile, saco_atual=saco_atual, ultimo_saco=ultimo_saco,
-					uma=f.get("buracos_uma_vizinha"), grupos=gc["cartoes"])
+					uma=f.get("buracos_uma_vizinha"), grupos=gc["cartoes"], testar=f.get("buracos_testar"))
 		alta = f.get("buracos_alta") or {}
 		in_q = {it["piece"] for it in q["itens"]}
 		guardadas = sum(1 for p in pr.pieces.values() if p.estado == "posicao_conhecida" and p.id not in in_q)
@@ -2542,9 +2564,20 @@ class Gui:
 					  "peca": self.piece_summary(tpid) if tpid else None},
 			"fantasma": self.ghost_for((l, c)) if cell["estado"] == "vazia" else None,
 			"propostas": props, "conhecidas": known, "vizinhas": neigh,
+			"ausente_provavel": (self._absent_hint(l, c) if cell["estado"] == "vazia" else False),
 			"zoom": {"region": list(reg), "render": f"/api/cell/{l}/{c}/zoom.jpg?side=render",
 					 "arte": f"/api/cell/{l}/{c}/zoom.jpg?side=art"},
 		}
+
+	def _absent_hint(self, l: int, c: int) -> bool:
+		"""Ronda 2026-12-01, A(3): the hole's best candidate is above ``t_abs`` (or there is none) in a zone where the image
+		decides (:func:`src.fit.absent_hint`): «A peça deste lugar provavelmente ainda não foi digitalizada». Read from the
+		hole ranking already computed for the current log version (never computes nor waits for it: otherwise False)."""
+		cached = getattr(self, "_holes", None)
+		if cached is None or cached[0] != (self.version(), id(self.pr)):
+			return False
+		h = next((x for x in cached[1].get("buracos", []) if x["cell"] == [l, c]), None)
+		return bool(h and h.get("ausente_provavel"))
 
 	def placed_neighbours_with_shape(self, l: int, c: int) -> int:
 		"""Orthogonal neighbours of ``(l, c)`` that hold a placed piece with a shape in the index: with one, a piece put
@@ -5474,6 +5507,11 @@ def create_app(gui: Gui):
 	def get_holes_uma_vizinha():
 		ready()
 		return JSON(gui.read(gui.uma_json))
+
+	@app.get("/api/holes/testar")
+	def get_holes_testar():
+		ready()
+		return JSON(gui.read(gui.testar_json))
 
 	@app.post("/api/holes/alta/reativar")
 	async def post_holes_alta_reativar(request: Request):

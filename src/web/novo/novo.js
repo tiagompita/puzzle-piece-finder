@@ -492,6 +492,9 @@ function renderMontar1() {
   // regra (a) do céu (2026-11-30): sugestão pelo encaixe com uma só peça ao lado, rótulo próprio, sempre a confirmar
   if (cur.tipo === "buraco" && cur.decision === "uma_vizinha") card.append(h("p", { class: "small muted", id: "m-uma" },
     "Pelo encaixe, com só uma peça ao lado: experimenta na mesa antes de a deixar."));
+  // nível «a testar» (2026-12-01): abaixo das sugestões atuais, a faixa em palavras simples, sempre a confirmar
+  if (cur.tipo === "buraco" && String(cur.decision || "").startsWith("testar_")) card.append(h("p", { class: "small muted", id: "m-testar" },
+    `A testar: ${cur.faixa_txt || "a peça destaca-se pouco das outras"}. Experimenta na mesa antes de a deixar.`));
   if (g) card.append(h("p", { class: "small muted guardar-txt", id: "m-guardar-txt" },
     "Ainda não há nenhuma peça montada ao lado deste lugar, por isso o encaixe não se pode verificar. ",
     "Põe-na no lugar: fica no tabuleiro «por confirmar» até uma vizinha encaixar."));
@@ -928,6 +931,8 @@ function painelVazio(box, d, kind) {
   } else if ((d.propostas || []).length) {
     for (const e of d.propostas) sug.append(h("p", {}, `O programa acha que pode ser: ${nomePeca(e)} (a confirmar por ti).`));
   } else sug.append(h("p", { class: "muted" }, "Sem sugestão por agora."));
+  // ronda 2026-12-01 (A3): nenhuma peça digitalizada encaixa bem aqui; com a peça certa no índice isto quase nunca acontece
+  if (d.ausente_provavel) sug.append(h("p", { id: "p-ausente" }, "A peça deste lugar provavelmente ainda não foi digitalizada."));
   box.append(sug);
   if (kind !== "marcado") box.append(encaixeBloco(d.cell));           // F6: as candidatas do molde, com «Ver encaixe»
   const col = h("div", { class: "btn-col" });

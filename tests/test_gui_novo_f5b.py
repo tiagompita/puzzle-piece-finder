@@ -270,6 +270,7 @@ def test_buraco_nao_encaixa_anular_e_desfazer(f5b, browser):
 		rb, rp = replay(pr.log_path, pr.profile)
 		assert rb == pr.board and rp == pr.model.pieces_state()
 		assert pg.locator("#dg-alta").count() == 1
+		assert pg.locator("#dg-testar_2a").count() == 1 and pg.locator("#dg-testar_2b").count() == 0   # nível «a testar»: só as faixas ligadas
 		assert not errs, errs
 	finally:
 		pg.close()

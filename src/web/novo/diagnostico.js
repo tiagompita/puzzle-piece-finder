@@ -454,8 +454,8 @@ async function dgSuspeitas(box) {
 
 // ------------------------------------------------------------ 5. Rejeições e acertos
 async function dgRejeicoes(box) {
-  const [r, alta, uma] = await Promise.all([api("/api/rejeicoes"), api("/api/holes/alta").catch(() => null),
-    api("/api/holes/uma_vizinha").catch(() => null)]);
+  const [r, alta, uma, testar] = await Promise.all([api("/api/rejeicoes"), api("/api/holes/alta").catch(() => null),
+    api("/api/holes/uma_vizinha").catch(() => null), api("/api/holes/testar").catch(() => null)]);
   if (!box.isConnected) return;
   box.replaceChildren();
   // um cartão por regra (2026-11-30): «alta» e «1 vizinha» têm contador e pausa independentes
@@ -476,6 +476,11 @@ async function dgRejeicoes(box) {
     return ct;
   };
   box.append(regraCard(alta, "dg-alta", "«alta»", "alta", ""), regraCard(uma, "dg-uma", "«1 vizinha»", "uma_vizinha", "-uma"));
+  // nível «a testar» (2026-12-01): um cartão por faixa ligada, cada uma com o seu contador, pausa e «Reativar»
+  for (const regra of (testar && testar.ordem) || []) {
+    const d = testar.faixas[regra];
+    box.append(regraCard(d, "dg-" + regra, `«a testar» (${d.rotulo || regra})`, regra, "-" + regra));
+  }
   const rs = r.rejeicoes || [];
   box.append(h("h4", {}, `Rejeições em vigor (${rs.length})`),
     h("p", { class: "small muted" }, "«A peça X não vai no lugar Y»: o programa deixa de a propor para esse lugar. «Anular» faz a proposta poder voltar."));

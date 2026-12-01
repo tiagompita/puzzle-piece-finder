@@ -151,6 +151,33 @@ def test_fila_uma_vizinha_cards():
 	assert [it["piece"] for it in q["itens"]] == ["Z"] and q["em_pausa"] and q["em_pausa_uma_vizinha"] and not q["em_pausa_alta"]
 
 
+def test_fila_testar_cards_after_current_levels():
+	"""Nível «a testar» (2026-12-01): cartões ``buraco`` com ``decision`` = a faixa, sempre «a confirmar por ti», depois de
+	todos os cartões dos níveis atuais (por saco), uma vez por peça, e cada faixa com a sua pausa."""
+	rec = {("buraco", None): {"n": 30, "acertos": 30, "falhas": 0, "wilson_lo": 0.9}}
+
+	def hole(piece, cell, decision, ordem, lote=3):
+		return {"piece": piece, "lote": lote, "n_no_lote": 1, "cell": cell, "origin": "buraco", "decision": decision, "estado_atual": "solta",
+				"fundida_com_gemea": False, "ordem": ordem, "faixa_txt": "txt " + decision, "hole": {"J": 1.0, "margem": 1.4, "regra": decision}}
+	alta = {"em_pausa": False, "entries": [hole("Z", [9, 9], "alta", 1, lote=4)]}
+	uma = {"em_pausa": False, "entries": [hole("U", [5, 5], "uma_vizinha", 1)]}
+	testar = {"ordem": ["testar_2a", "testar_1a"], "faixas": {
+		"testar_2a": {"em_pausa": False, "entries": [hole("T", [2, 2], "testar_2a", 1), hole("Z", [2, 3], "testar_2a", 2)]},
+		"testar_1a": {"em_pausa": False, "entries": [hole("W", [3, 3], "testar_1a", 1, lote=4), hole("T", [3, 4], "testar_1a", 2)]}}}
+	q = MT.fila([], alta, rec, uma=uma, testar=testar, saco_atual=4)
+	assert [it["piece"] for it in q["itens"]] == ["Z", "U", "W", "T"]          # níveis atuais primeiro; T e Z só uma vez
+	by = {it["piece"]: it for it in q["itens"]}
+	assert by["T"]["decision"] == "testar_2a" and by["T"]["confianca"] == "a_confirmar" and by["T"]["a_testar"]
+	assert by["T"]["faixa_txt"] == "txt testar_2a" and by["T"]["encaixa"]["url"] == "/api/holes/2/2/confirmar"
+	assert q["n_testar"] == 2 and q["em_pausa_testar"] == []
+	testar["faixas"]["testar_2a"]["em_pausa"] = True
+	q = MT.fila([], alta, rec, uma=uma, testar=testar, saco_atual=4)
+	assert [it["piece"] for it in q["itens"]] == ["Z", "U", "W", "T"] and by["T"]["decision"] == "testar_2a"
+	assert next(it for it in q["itens"] if it["piece"] == "T")["decision"] == "testar_1a"
+	assert q["em_pausa_testar"] == ["testar_2a"] and q["em_pausa"] and not q["em_pausa_alta"]
+	assert MT.fila([], alta, rec, uma=uma)["n_testar"] == 0                    # sem o nível: igual a antes
+
+
 # ---------------------------------------------------------------- servidor + estado
 @pytest.fixture
 def env(tmp_path):

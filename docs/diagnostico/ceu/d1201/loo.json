@@ -1,0 +1,547 @@
+{
+ "segundos_loo": 142.5,
+ "n_pool": 486,
+ "n_ceu_colocadas": 451,
+ "n_amostras": 5261,
+ "calib": {
+  "t_abs": 2.6656,
+  "margin_min": 1.5,
+  "margin_one": 1.5
+ },
+ "A3": {
+  "X=log m=1": {
+   "n": 677,
+   "P_d1>t_abs_presente": 0.0,
+   "ic_presente": [
+    0.0,
+    0.006
+   ],
+   "P_d1>t_abs_ausente": 0.142,
+   "P_presente_se_d1>t_abs_pi0.78": 0.0
+  },
+  "X=log m=2": {
+   "n": 878,
+   "P_d1>t_abs_presente": 0.0,
+   "ic_presente": [
+    0.0,
+    0.004
+   ],
+   "P_d1>t_abs_ausente": 0.169,
+   "P_presente_se_d1>t_abs_pi0.78": 0.0
+  },
+  "X=log m=3": {
+   "n": 511,
+   "P_d1>t_abs_presente": 0.0,
+   "ic_presente": [
+    0.0,
+    0.007
+   ],
+   "P_d1>t_abs_ausente": 0.221,
+   "P_presente_se_d1>t_abs_pi0.78": 0.0
+  },
+  "X=log m=4": {
+   "n": 113,
+   "P_d1>t_abs_presente": 0.0,
+   "ic_presente": [
+    0.0,
+    0.033
+   ],
+   "P_d1>t_abs_ausente": 0.274,
+   "P_presente_se_d1>t_abs_pi0.78": 0.0
+  },
+  "X=todas m=1": {
+   "n": 1598,
+   "P_d1>t_abs_presente": 0.003,
+   "ic_presente": [
+    0.001,
+    0.006
+   ],
+   "P_d1>t_abs_ausente": 0.474,
+   "P_presente_se_d1>t_abs_pi0.78": 0.018
+  },
+  "X=todas m=2": {
+   "n": 2125,
+   "P_d1>t_abs_presente": 0.003,
+   "ic_presente": [
+    0.001,
+    0.006
+   ],
+   "P_d1>t_abs_ausente": 0.542,
+   "P_presente_se_d1>t_abs_pi0.78": 0.018
+  },
+  "X=todas m=3": {
+   "n": 1258,
+   "P_d1>t_abs_presente": 0.001,
+   "ic_presente": [
+    0.0,
+    0.004
+   ],
+   "P_d1>t_abs_ausente": 0.596,
+   "P_presente_se_d1>t_abs_pi0.78": 0.005
+  },
+  "X=todas m=4": {
+   "n": 280,
+   "P_d1>t_abs_presente": 0.0,
+   "ic_presente": [
+    0.0,
+    0.014
+   ],
+   "P_d1>t_abs_ausente": 0.636,
+   "P_presente_se_d1>t_abs_pi0.78": 0.0
+  }
+ },
+ "A4": {
+  "m>=3 margem<min X=log": {
+   "n": 2179,
+   "n_pecas": 197,
+   "n_mostra_presente": 30,
+   "certas": 30,
+   "P_mostra_presente": 0.014,
+   "P_certo_se_mostra": 1.0,
+   "ic_certo": [
+    0.886,
+    1.0
+   ],
+   "P_mostra_ausente": 0.22,
+   "precisao_pi0.5": 0.059,
+   "precisao_pi0.78": 0.182,
+   "precisao_pi0.9": 0.36
+  },
+  "alta m>=3 X=log": {
+   "n": 624,
+   "n_pecas": 172,
+   "n_mostra_presente": 573,
+   "certas": 573,
+   "P_mostra_presente": 0.918,
+   "P_certo_se_mostra": 1.0,
+   "ic_certo": [
+    0.993,
+    1.0
+   ],
+   "P_mostra_ausente": 0.002,
+   "precisao_pi0.5": 0.998,
+   "precisao_pi0.78": 1.0,
+   "precisao_pi0.9": 1.0
+  },
+  "m>=3 margem<min X=todas": {
+   "n": 5261,
+   "n_pecas": 451,
+   "n_mostra_presente": 39,
+   "certas": 39,
+   "P_mostra_presente": 0.007,
+   "P_certo_se_mostra": 1.0,
+   "ic_certo": [
+    0.91,
+    1.0
+   ],
+   "P_mostra_ausente": 0.115,
+   "precisao_pi0.5": 0.06,
+   "precisao_pi0.78": 0.186,
+   "precisao_pi0.9": 0.367
+  },
+  "alta m>=3 X=todas": {
+   "n": 1538,
+   "n_pecas": 418,
+   "n_mostra_presente": 1414,
+   "certas": 1414,
+   "P_mostra_presente": 0.919,
+   "P_certo_se_mostra": 1.0,
+   "ic_certo": [
+    0.997,
+    1.0
+   ],
+   "P_mostra_ausente": 0.003,
+   "precisao_pi0.5": 0.997,
+   "precisao_pi0.78": 0.999,
+   "precisao_pi0.9": 1.0
+  }
+ },
+ "B": {
+  "testar_2a X=log": {
+   "n": 2179,
+   "n_pecas": 197,
+   "n_mostra_presente": 127,
+   "certas": 127,
+   "P_mostra_presente": 0.058,
+   "P_certo_se_mostra": 1.0,
+   "ic_certo": [
+    0.971,
+    1.0
+   ],
+   "P_mostra_ausente": 0.015,
+   "precisao_pi0.5": 0.794,
+   "precisao_pi0.78": 0.932,
+   "precisao_pi0.9": 0.972
+  },
+  "testar_2a X=log top3": {
+   "n": 2179,
+   "n_pecas": 197,
+   "n_mostra_presente": 127,
+   "certas": 127,
+   "P_mostra_presente": 0.058,
+   "P_certo_se_mostra": 1.0,
+   "ic_certo": [
+    0.971,
+    1.0
+   ],
+   "P_mostra_ausente": 0.015,
+   "precisao_pi0.5": 0.794,
+   "precisao_pi0.78": 0.932,
+   "precisao_pi0.9": 0.972
+  },
+  "testar_2b X=log": {
+   "n": 2179,
+   "n_pecas": 197,
+   "n_mostra_presente": 49,
+   "certas": 49,
+   "P_mostra_presente": 0.022,
+   "P_certo_se_mostra": 1.0,
+   "ic_certo": [
+    0.927,
+    1.0
+   ],
+   "P_mostra_ausente": 0.096,
+   "precisao_pi0.5": 0.189,
+   "precisao_pi0.78": 0.453,
+   "precisao_pi0.9": 0.677
+  },
+  "testar_2b X=log top3": {
+   "n": 2179,
+   "n_pecas": 197,
+   "n_mostra_presente": 49,
+   "certas": 49,
+   "P_mostra_presente": 0.022,
+   "P_certo_se_mostra": 1.0,
+   "ic_certo": [
+    0.927,
+    1.0
+   ],
+   "P_mostra_ausente": 0.096,
+   "precisao_pi0.5": 0.189,
+   "precisao_pi0.78": 0.453,
+   "precisao_pi0.9": 0.677
+  },
+  "testar_2c X=log": {
+   "n": 2179,
+   "n_pecas": 197,
+   "n_mostra_presente": 23,
+   "certas": 20,
+   "P_mostra_presente": 0.011,
+   "P_certo_se_mostra": 0.87,
+   "ic_certo": [
+    0.679,
+    0.955
+   ],
+   "P_mostra_ausente": 0.441,
+   "precisao_pi0.5": 0.02,
+   "precisao_pi0.78": 0.068,
+   "precisao_pi0.9": 0.154
+  },
+  "testar_2c X=log top3": {
+   "n": 2179,
+   "n_pecas": 197,
+   "n_mostra_presente": 23,
+   "certas": 22,
+   "P_mostra_presente": 0.011,
+   "P_certo_se_mostra": 0.957,
+   "ic_certo": [
+    0.79,
+    0.992
+   ],
+   "P_mostra_ausente": 0.441,
+   "precisao_pi0.5": 0.022,
+   "precisao_pi0.78": 0.075,
+   "precisao_pi0.9": 0.169
+  },
+  "testar_1a X=log": {
+   "n": 2179,
+   "n_pecas": 197,
+   "n_mostra_presente": 96,
+   "certas": 94,
+   "P_mostra_presente": 0.044,
+   "P_certo_se_mostra": 0.979,
+   "ic_certo": [
+    0.927,
+    0.994
+   ],
+   "P_mostra_ausente": 0.01,
+   "precisao_pi0.5": 0.803,
+   "precisao_pi0.78": 0.922,
+   "precisao_pi0.9": 0.956
+  },
+  "testar_1a X=log top3": {
+   "n": 2179,
+   "n_pecas": 197,
+   "n_mostra_presente": 96,
+   "certas": 96,
+   "P_mostra_presente": 0.044,
+   "P_certo_se_mostra": 1.0,
+   "ic_certo": [
+    0.962,
+    1.0
+   ],
+   "P_mostra_ausente": 0.01,
+   "precisao_pi0.5": 0.821,
+   "precisao_pi0.78": 0.942,
+   "precisao_pi0.9": 0.976
+  },
+  "testar_1b X=log": {
+   "n": 2179,
+   "n_pecas": 197,
+   "n_mostra_presente": 84,
+   "certas": 75,
+   "P_mostra_presente": 0.039,
+   "P_certo_se_mostra": 0.893,
+   "ic_certo": [
+    0.809,
+    0.943
+   ],
+   "P_mostra_ausente": 0.047,
+   "precisao_pi0.5": 0.401,
+   "precisao_pi0.78": 0.663,
+   "precisao_pi0.9": 0.786
+  },
+  "testar_1b X=log top3": {
+   "n": 2179,
+   "n_pecas": 197,
+   "n_mostra_presente": 84,
+   "certas": 79,
+   "P_mostra_presente": 0.039,
+   "P_certo_se_mostra": 0.94,
+   "ic_certo": [
+    0.868,
+    0.974
+   ],
+   "P_mostra_ausente": 0.047,
+   "precisao_pi0.5": 0.422,
+   "precisao_pi0.78": 0.699,
+   "precisao_pi0.9": 0.828
+  },
+  "testar_2a X=todas": {
+   "n": 5261,
+   "n_pecas": 451,
+   "n_mostra_presente": 166,
+   "certas": 166,
+   "P_mostra_presente": 0.032,
+   "P_certo_se_mostra": 1.0,
+   "ic_certo": [
+    0.977,
+    1.0
+   ],
+   "P_mostra_ausente": 0.008,
+   "precisao_pi0.5": 0.79,
+   "precisao_pi0.78": 0.93,
+   "precisao_pi0.9": 0.971
+  },
+  "testar_2a X=todas top3": {
+   "n": 5261,
+   "n_pecas": 451,
+   "n_mostra_presente": 166,
+   "certas": 166,
+   "P_mostra_presente": 0.032,
+   "P_certo_se_mostra": 1.0,
+   "ic_certo": [
+    0.977,
+    1.0
+   ],
+   "P_mostra_ausente": 0.008,
+   "precisao_pi0.5": 0.79,
+   "precisao_pi0.78": 0.93,
+   "precisao_pi0.9": 0.971
+  },
+  "testar_2b X=todas": {
+   "n": 5261,
+   "n_pecas": 451,
+   "n_mostra_presente": 61,
+   "certas": 61,
+   "P_mostra_presente": 0.012,
+   "P_certo_se_mostra": 1.0,
+   "ic_certo": [
+    0.941,
+    1.0
+   ],
+   "P_mostra_ausente": 0.053,
+   "precisao_pi0.5": 0.18,
+   "precisao_pi0.78": 0.438,
+   "precisao_pi0.9": 0.664
+  },
+  "testar_2b X=todas top3": {
+   "n": 5261,
+   "n_pecas": 451,
+   "n_mostra_presente": 61,
+   "certas": 61,
+   "P_mostra_presente": 0.012,
+   "P_certo_se_mostra": 1.0,
+   "ic_certo": [
+    0.941,
+    1.0
+   ],
+   "P_mostra_ausente": 0.053,
+   "precisao_pi0.5": 0.18,
+   "precisao_pi0.78": 0.438,
+   "precisao_pi0.9": 0.664
+  },
+  "testar_2c X=todas": {
+   "n": 5261,
+   "n_pecas": 451,
+   "n_mostra_presente": 26,
+   "certas": 22,
+   "P_mostra_presente": 0.005,
+   "P_certo_se_mostra": 0.846,
+   "ic_certo": [
+    0.665,
+    0.939
+   ],
+   "P_mostra_ausente": 0.238,
+   "precisao_pi0.5": 0.017,
+   "precisao_pi0.78": 0.058,
+   "precisao_pi0.9": 0.133
+  },
+  "testar_2c X=todas top3": {
+   "n": 5261,
+   "n_pecas": 451,
+   "n_mostra_presente": 26,
+   "certas": 25,
+   "P_mostra_presente": 0.005,
+   "P_certo_se_mostra": 0.962,
+   "ic_certo": [
+    0.811,
+    0.993
+   ],
+   "P_mostra_ausente": 0.238,
+   "precisao_pi0.5": 0.02,
+   "precisao_pi0.78": 0.066,
+   "precisao_pi0.9": 0.151
+  },
+  "testar_1a X=todas": {
+   "n": 5261,
+   "n_pecas": 451,
+   "n_mostra_presente": 128,
+   "certas": 126,
+   "P_mostra_presente": 0.024,
+   "P_certo_se_mostra": 0.984,
+   "ic_certo": [
+    0.945,
+    0.996
+   ],
+   "P_mostra_ausente": 0.006,
+   "precisao_pi0.5": 0.783,
+   "precisao_pi0.78": 0.918,
+   "precisao_pi0.9": 0.957
+  },
+  "testar_1a X=todas top3": {
+   "n": 5261,
+   "n_pecas": 451,
+   "n_mostra_presente": 128,
+   "certas": 128,
+   "P_mostra_presente": 0.024,
+   "P_certo_se_mostra": 1.0,
+   "ic_certo": [
+    0.971,
+    1.0
+   ],
+   "P_mostra_ausente": 0.006,
+   "precisao_pi0.5": 0.795,
+   "precisao_pi0.78": 0.932,
+   "precisao_pi0.9": 0.972
+  },
+  "testar_1b X=todas": {
+   "n": 5261,
+   "n_pecas": 451,
+   "n_mostra_presente": 114,
+   "certas": 102,
+   "P_mostra_presente": 0.022,
+   "P_certo_se_mostra": 0.895,
+   "ic_certo": [
+    0.825,
+    0.939
+   ],
+   "P_mostra_ausente": 0.029,
+   "precisao_pi0.5": 0.383,
+   "precisao_pi0.78": 0.65,
+   "precisao_pi0.9": 0.779
+  },
+  "testar_1b X=todas top3": {
+   "n": 5261,
+   "n_pecas": 451,
+   "n_mostra_presente": 114,
+   "certas": 109,
+   "P_mostra_presente": 0.022,
+   "P_certo_se_mostra": 0.956,
+   "ic_certo": [
+    0.901,
+    0.981
+   ],
+   "P_mostra_ausente": 0.029,
+   "precisao_pi0.5": 0.41,
+   "precisao_pi0.78": 0.695,
+   "precisao_pi0.9": 0.833
+  }
+ },
+ "ref": {
+  "alta X=log": {
+   "n": 2179,
+   "n_pecas": 197,
+   "n_mostra_presente": 1219,
+   "certas": 1219,
+   "P_mostra_presente": 0.559,
+   "P_certo_se_mostra": 1.0,
+   "ic_certo": [
+    0.997,
+    1.0
+   ],
+   "P_mostra_ausente": 0.002,
+   "precisao_pi0.5": 0.996,
+   "precisao_pi0.78": 0.999,
+   "precisao_pi0.9": 1.0
+  },
+  "uma_vizinha X=log": {
+   "n": 2179,
+   "n_pecas": 197,
+   "n_mostra_presente": 274,
+   "certas": 273,
+   "P_mostra_presente": 0.126,
+   "P_certo_se_mostra": 0.996,
+   "ic_certo": [
+    0.98,
+    0.999
+   ],
+   "P_mostra_ausente": 0.004,
+   "precisao_pi0.5": 0.968,
+   "precisao_pi0.78": 0.988,
+   "precisao_pi0.9": 0.993
+  },
+  "alta X=todas": {
+   "n": 5261,
+   "n_pecas": 451,
+   "n_mostra_presente": 3063,
+   "certas": 3063,
+   "P_mostra_presente": 0.582,
+   "P_certo_se_mostra": 1.0,
+   "ic_certo": [
+    0.999,
+    1.0
+   ],
+   "P_mostra_ausente": 0.002,
+   "precisao_pi0.5": 0.997,
+   "precisao_pi0.78": 0.999,
+   "precisao_pi0.9": 1.0
+  },
+  "uma_vizinha X=todas": {
+   "n": 5261,
+   "n_pecas": 451,
+   "n_mostra_presente": 885,
+   "certas": 884,
+   "P_mostra_presente": 0.168,
+   "P_certo_se_mostra": 0.999,
+   "ic_certo": [
+    0.994,
+    1.0
+   ],
+   "P_mostra_ausente": 0.002,
+   "precisao_pi0.5": 0.986,
+   "precisao_pi0.78": 0.995,
+   "precisao_pi0.9": 0.997
+  }
+ }
+}

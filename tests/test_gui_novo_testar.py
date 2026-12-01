@@ -1,0 +1,51 @@
+"""Nível «a testar» na GUI nova (ronda 2026-12-01): o cartão do Montar diz a faixa em palavras simples e o painel de um
+lugar sem peça digitalizada que encaixe diz «A peça deste lugar provavelmente ainda não foi digitalizada»."""
+import copy
+
+import pytest
+
+pytest.importorskip("fastapi")
+pytest.importorskip("uvicorn")
+pytest.importorskip("playwright.sync_api")
+
+from src import fit as F  # noqa: E402
+from src import server as S  # noqa: E402
+from test_gui_novo import _open, _serve, browser  # noqa: E402,F401
+from test_server_alta import _alta_project  # noqa: E402
+
+pytestmark = pytest.mark.slow
+
+
+@pytest.fixture
+def testar(tmp_path):
+	pr, ids = _alta_project(tmp_path)
+	gui = S.Gui(pr.path, prepare=False, use_image=False, uploads=str(tmp_path / "uploads"), log=None)
+	d = copy.deepcopy(gui.holes_json(wait=True))
+	h = next(x for x in d["buracos"] if x["cell"] == [2, 3])
+	h.update(confianca="media", sugestao="testar_2a", margem=1.4, atribuida=h["candidatas"][0]["piece"])
+	for x in d["buracos"]:
+		if x is not h:
+			x["sugestao"] = None
+			x["ausente_provavel"] = True
+	gui._holes = (gui._holes[0], d)
+	gui.holes_json = lambda wait=False: d
+	url, server, th = _serve(gui)
+	yield url, gui, ids, d
+	server.should_exit = True
+	th.join(10)
+
+
+def test_cartao_a_testar_e_frase_de_peca_por_digitalizar(testar, browser):
+	url, gui, ids, d = testar
+	pg, errs = _open(browser, url)
+	try:
+		card = pg.locator("#tab-montar .card")
+		assert card.get_attribute("data-piece") == ids["A"]
+		txt = pg.inner_text("#m-testar")
+		assert txt.startswith("A testar:") and F.TESTAR_LABELS["testar_2a"] in txt and "Experimenta na mesa" in txt
+		other = next(x for x in d["buracos"] if x["cell"] != [2, 3] and gui.pr.board[tuple(x["cell"])]["estado"] == "vazia")
+		j = gui.cell_json(*other["cell"])
+		assert j["ausente_provavel"] is True
+		assert not errs, errs
+	finally:
+		pg.close()

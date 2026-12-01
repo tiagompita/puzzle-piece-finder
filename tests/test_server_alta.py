@@ -329,3 +329,69 @@ def test_uma_vizinha_pause_and_resume_are_its_own(env, monkeypatch):
 	assert client.post("/api/holes/alta/reativar", json={"regra": "outra"}).status_code == 400
 	assert [x for x in client.get("/api/montar").json()["itens"] if x.get("decision") == "uma_vizinha"]
 	_ok_on_disk(pr.path)
+
+
+# ---------------------------------------------------------------- nível «a testar» (2026-12-01)
+def _as_testar(gui, monkeypatch, regra="testar_2a"):
+	"""O buraco (2,3) servido como se estivesse na faixa ``regra`` do nível «a testar» (margem baixa)."""
+	import copy
+	d = copy.deepcopy(gui.holes_json(wait=True))
+	h = next(x for x in d["buracos"] if x["cell"] == [2, 3])
+	h.update(confianca="media", sugestao=regra, margem=1.4, atribuida=h["candidatas"][0]["piece"])
+	for x in d["buracos"]:
+		if x is not h and x.get("sugestao") is not None:
+			x["sugestao"] = None
+	monkeypatch.setattr(gui, "holes_json", lambda wait=False: d)
+	return h
+
+
+def test_testar_in_fetch_montar_counter_and_pause(env, monkeypatch):
+	gui, client, pr, ids = env
+	_as_testar(gui, monkeypatch)
+	t = client.get("/api/holes/testar").json()
+	assert t["ordem"] == ["testar_2a", "testar_1a"] and set(t["desligadas"]) == {"testar_2b", "testar_2c", "testar_1b"}
+	b = t["faixas"]["testar_2a"]
+	assert b["regra"] == "testar_2a" and b["rotulo"] == F.TESTAR_LABELS["testar_2a"] and b["contador"]["total"] == 0
+	e = next(x for x in b["entries"] if x["cell"] == [2, 3])
+	assert e["decision"] == "testar_2a" and e["origem_txt"] == S.ORIGIN_TXT_TESTAR and e["faixa_txt"] == F.TESTAR_LABELS["testar_2a"]
+	assert "a testar" in e["razoes_txt"][1]
+	assert not [x for x in client.get("/api/holes/alta").json()["entries"] if x["cell"] == [2, 3]]
+	assert not client.get("/api/holes/uma_vizinha").json()["entries"]
+	assert client.get("/api/fetch").json()["buracos_testar"]["faixas"]["testar_2a"]["entries"][0]["piece"] == ids["A"]
+	m = client.get("/api/montar").json()
+	it = next(x for x in m["itens"] if x["piece"] == ids["A"])
+	assert it["tipo"] == "buraco" and it["decision"] == "testar_2a" and it["confianca"] == "a_confirmar" and it["a_testar"]
+	assert it["faixa_txt"] == F.TESTAR_LABELS["testar_2a"] and m["n_testar"] == 1
+	r = client.post("/api/holes/2/3/rejeitar", json={"piece": ids["A"]})
+	assert r.status_code == 200, r.text
+	ev = _events(pr, "hole_rejected")[-1]
+	assert ev["regra"] == "testar_2a" and ev["rank"] == 1
+	p2 = Project.open(pr.path)
+	assert F.rule_counter(p2, "testar_2a")["falhas"] == 1 and F.alta_counter(p2)["total"] == 0
+	assert F.rule_counter(p2, F.REGRA_UMA_VIZINHA)["total"] == 0
+	# pausa própria: 3 rejeições nas últimas 20 desta faixa
+	for cell in [(1, 1), (1, 2)]:
+		pr.log_event("hole_rejected", piece=ids["D"], cell=cell, origin="buraco", rank=1, custo=1.0, margem=1.4, confianca="media", m=2,
+					 fit_version="t", regra="testar_2a")
+	pr.save()
+	gui.sync()
+	assert client.get("/api/holes/testar").json()["faixas"]["testar_2a"]["em_pausa"] is True
+	assert client.get("/api/holes/alta").json()["em_pausa"] is False
+	m = client.get("/api/montar").json()
+	assert m["em_pausa_testar"] == ["testar_2a"] and not m["em_pausa_alta"] and not m["em_pausa_uma_vizinha"]
+	r = client.post("/api/holes/alta/reativar", json={"regra": "testar_2a"})
+	assert r.status_code == 200 and r.json()["contador"]["em_pausa"] is False
+	_ok_on_disk(pr.path)
+
+
+def test_cell_says_piece_probably_not_scanned(env, monkeypatch):
+	gui, client, pr, ids = env
+	import copy
+	d = copy.deepcopy(gui.holes_json(wait=True))
+	h = next(x for x in d["buracos"] if x["cell"] == [2, 3])
+	assert client.get("/api/cell/2/3").json()["ausente_provavel"] is False
+	h["ausente_provavel"] = True
+	gui._holes = (gui._holes[0], d)
+	assert gui._holes[0] == (gui.version(), id(gui.pr)), (gui._holes[0], gui.version())
+	j = client.get("/api/cell/2/3").json()
+	assert j["estado"] == "vazia" and j["ausente_provavel"] is True, j["estado"]

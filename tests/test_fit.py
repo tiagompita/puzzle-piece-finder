@@ -187,8 +187,9 @@ def test_wilson_and_zone():
 
 
 def test_uma_vizinha_rule_and_calibration_from_profile():
-	"""Regra (a) do céu (2026-11-30): 1 vizinha, margem >= ``margin_one`` e custo <= ``t_abs``; ``alta`` não muda."""
-	cal = F.FitCalibration(t_abs=2.5, margin_one=1.5)
+	"""Regra (a) do céu (2026-11-30): 1 vizinha, margem >= ``margin_one`` e custo <= ``t_abs``; ``alta`` não muda.
+	(Com o nível «a testar» desligado: as margens abaixo caem numa faixa, ver ``test_testar_bands``.)"""
+	cal = F.FitCalibration(t_abs=2.5, margin_one=1.5, testar_off=F.TESTAR_RULES)
 	assert F.suggestion_rule(2, 1.0, 3.0, cal) == F.REGRA_ALTA
 	assert F.suggestion_rule(1, 1.0, 1.5, cal) == F.REGRA_UMA_VIZINHA
 	assert F.suggestion_rule(1, 1.0, 1.49, cal) is None                      # margem abaixo
@@ -197,7 +198,7 @@ def test_uma_vizinha_rule_and_calibration_from_profile():
 	assert F.suggestion_rule(2, 1.0, 1.2, cal) is None                       # 2+ vizinhas com margem baixa: nunca
 	assert F.suggestion_rule(1, 1.0, 3.0, F.FitCalibration(t_abs=2.5)) is None   # margin_one None = regra desligada
 	assert F.suggestion_rule(1, 1.0, 3.0, F.FitCalibration(t_abs=None, margin_one=1.5)) is None   # sem t_abs calibrado: nunca
-	assert F.suggestion_rule(1, 1.0, 1.8, F.FitCalibration(t_abs=2.5, margin_one=2.0)) is None
+	assert F.suggestion_rule(1, 1.0, 1.8, F.FitCalibration(t_abs=2.5, margin_one=2.0, testar_off=F.TESTAR_RULES)) is None
 
 	class P:
 		def __init__(self, cal):
@@ -208,6 +209,50 @@ def test_uma_vizinha_rule_and_calibration_from_profile():
 	assert F.FitCalibration.from_profile(P({"buraco": {"t_abs": 2.0, "uma_vizinha": False}})).margin_one is None
 	assert F.FitCalibration.from_profile(P({})).margin_one == 1.5
 	assert "margin_one" in c.to_dict()
+
+
+def test_testar_bands():
+	"""Nível «a testar» (2026-12-01): faixas fixadas antes de medir; só abaixo de ``alta`` / ``uma_vizinha``, d1 <= t_abs."""
+	cal = F.FitCalibration(t_abs=2.5, margin_one=1.5, testar_off=())
+	assert cal.testar_cuts == (1.30, 1.15)
+	# por omissão só as faixas com precisão >= 0,70 no leave-one-out de 2026-12-01 ficam ligadas
+	assert set(F.FitCalibration().testar_off) == {"testar_2b", "testar_2c", "testar_1b"}
+	dflt = F.FitCalibration(t_abs=2.5, margin_one=1.5)
+	assert F.suggestion_rule(2, 1.0, 1.4, dflt) == "testar_2a" and F.suggestion_rule(1, 1.0, 1.4, dflt) == "testar_1a"
+	assert F.suggestion_rule(2, 1.0, 1.2, dflt) is None and F.suggestion_rule(1, 1.0, 1.2, dflt) is None
+	band = F.testar_band
+	assert band(2, 1.0, 1.49, cal) == "testar_2a" and band(3, 1.0, 1.30, cal) == "testar_2a"
+	assert band(2, 1.0, 1.29, cal) == "testar_2b" and band(4, 1.0, 1.15, cal) == "testar_2b"
+	assert band(2, 1.0, 1.14, cal) == "testar_2c" and band(2, 1.0, 1.0, cal) == "testar_2c"
+	assert band(1, 1.0, 1.49, cal) == "testar_1a" and band(1, 1.0, 1.29, cal) == "testar_1b"
+	assert band(1, 1.0, 1.14, cal) is None                                   # 1 vizinha abaixo do corte baixo: nenhuma
+	assert band(2, 1.0, 1.5, cal) is None and band(1, 1.0, 1.5, cal) is None    # já mostradas por alta / uma_vizinha
+	assert band(2, 2.6, 2.7, cal) is None and band(2, 1.0, None, cal) is None and band(2, None, None, cal) is None
+	assert band(2, 1.0, 1.2, F.FitCalibration(margin_one=1.5)) is None       # sem t_abs calibrado: nunca
+	assert band(1, 1.0, 1.4, F.FitCalibration(t_abs=2.5)) is None            # margin_one None: m = 1 nunca
+	# suggestion_rule: alta / uma_vizinha primeiro, faixas desligadas = None
+	assert F.suggestion_rule(2, 1.0, 1.4, cal) == "testar_2a" and F.suggestion_rule(1, 1.0, 1.2, cal) == "testar_1b"
+	off = F.FitCalibration(t_abs=2.5, margin_one=1.5, testar_off=("testar_2c",))
+	assert F.suggestion_rule(2, 1.0, 1.1, off) is None and F.suggestion_rule(2, 1.0, 1.2, off) == "testar_2b"
+
+	class P:
+		def __init__(self, cal):
+			self.calibration = cal
+	c = F.FitCalibration.from_profile(P({"buraco": {"t_abs": 2.0, "testar": {"cortes": [1.4, 1.2], "desligadas": ["testar_1b"]}}}))
+	assert c.testar_cuts == (1.4, 1.2) and c.testar_off == ("testar_1b",)
+	assert F.FitCalibration.from_profile(P({"buraco": {"t_abs": 2.0, "testar": False}})).testar_off == F.TESTAR_RULES
+	assert F.FitCalibration.from_profile(P({"buraco": {"t_abs": 2.0}})).testar_off == F.FitCalibration().testar_off
+
+
+def test_absent_hint():
+	"""A(3): «provavelmente ainda não foi digitalizada» só com t_abs calibrado, m >= AUSENTE_MIN_M e zona que decide."""
+	cal = F.FitCalibration(t_abs=2.5)
+	m = F.AUSENTE_MIN_M
+	assert F.absent_hint(m, 2.6, cal) and F.absent_hint(m, None, cal) and F.absent_hint(m + 1, float("inf"), cal)
+	assert not F.absent_hint(m, 2.4, cal)
+	assert not F.absent_hint(m - 1, 2.6, cal)
+	assert not F.absent_hint(m, 2.6, cal, zone_ok=False)
+	assert not F.absent_hint(m, 2.6, F.FitCalibration())
 
 
 def test_rank_hole_carries_the_suggestion_rule():

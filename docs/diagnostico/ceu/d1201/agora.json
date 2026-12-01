@@ -1,0 +1,131 @@
+{
+ "desde": "2026-11-30T20",
+ "i0": 3289,
+ "n_eventos": 3540,
+ "calib": {
+  "erosion_mm": 0.6,
+  "chord_cut": 2.0,
+  "t_abs": 2.6656,
+  "margin_min": 1.5,
+  "chord_normal_mm": 1.0,
+  "chord_f_adj_mm": 2.0,
+  "soft_slope": 1.0,
+  "f_rule": true,
+  "calibrated": true,
+  "margin_one": 1.5,
+  "fit_version": "m11-1"
+ },
+ "momentos": [
+  {
+   "pausa": {
+    "alta": false,
+    "uma_vizinha": false
+   },
+   "n_buracos": 219,
+   "n_pool": 486,
+   "linhas": [
+    {
+     "cell": [
+      8,
+      11
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.4103661561112142,
+     "d2": 1.905951564442556,
+     "margem": 1.3513877628046702,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1477",
+     "c0_grupo": null,
+     "atribuida": "P1477",
+     "cartao": null,
+     "verdade": null,
+     "verdade_quando": null,
+     "verdade_no_pool": null,
+     "verdade_rank": null,
+     "verdade_rejeitada_aqui": null,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "margem"
+    },
+    {
+     "cell": [
+      9,
+      62
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.1275978043869757,
+     "d2": 1.4601925701083782,
+     "margem": 1.294958685115762,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1163",
+     "c0_grupo": null,
+     "atribuida": "P1163",
+     "cartao": null,
+     "verdade": null,
+     "verdade_quando": null,
+     "verdade_no_pool": null,
+     "verdade_rank": null,
+     "verdade_rejeitada_aqui": null,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "margem"
+    },
+    {
+     "cell": [
+      5,
+      33
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.2017110167018403,
+     "d2": 1.4398370259948532,
+     "margem": 1.1981558011730327,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1115",
+     "c0_grupo": null,
+     "atribuida": "P1115",
+     "cartao": null,
+     "verdade": null,
+     "verdade_quando": null,
+     "verdade_no_pool": null,
+     "verdade_rank": null,
+     "verdade_rejeitada_aqui": null,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "margem"
+    }
+   ],
+   "n": 3540,
+   "t": "2026-12-01T03:54:24",
+   "ultimo": {
+    "action": "fetch_listed",
+    "piece": null,
+    "cell": null,
+    "regra": null
+   }
+  }
+ ],
+ "resumo": {
+  "5,33": {
+   "margem": 1
+  },
+  "8,11": {
+   "margem": 1
+  },
+  "9,62": {
+   "margem": 1
+  }
+ },
+ "motivos_total": {
+  "margem": 3
+ },
+ "segundos": 5.0
+}
