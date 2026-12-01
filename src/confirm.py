@@ -156,7 +156,7 @@ def confirm(pr, piece_id: Optional[str] = None, *, cell=None, origin: Optional[s
 			desfaz: bool = False, undo_reject=None, clear_position: bool = False, theta_force: bool = False,
 			reposicao: bool = False, anchor_meta: Optional[dict] = None, same_as: Optional[str] = None,
 			same_as_undo: bool = False, hole_origin: str = "buraco", undiscard: bool = False, redo_reject=None,
-			grupo: Optional[dict] = None) -> dict:
+			grupo: Optional[dict] = None, rotate: Optional[int] = None, unrotate: bool = False) -> dict:
 	"""Apply one confirmation; returns ``{messages, affected_cells, affected_pieces, entries, invariants}``
 	or ``{'error': str}`` (nothing applied in that case, except steps already logged before the error).
 
@@ -199,6 +199,10 @@ def confirm(pr, piece_id: Optional[str] = None, *, cell=None, origin: Optional[s
 
 	``pose`` = ``(theta_deg, dx_mm, dy_mm)``: manual board pose of a placed piece (``nota`` stored with it);
 	``pose_repor``: drop it (see the module docstring).
+
+	``rotate`` = 90 | 180 | 270: «Está no lugar certo, mas rodada» (R0038, ronda 2026-12-01 tarde): the placed piece
+	keeps its cell and gets ``theta + rotate`` (:meth:`src.state.Project.rotate_placed`; a section piece starts from the
+	pose the board uses, :func:`src.fit.placed_theta`); ``unrotate``: undo the last one. Both re-query the cells around.
 
 	``gemea`` (with ``hole`` / ``hole_reject``): the same piece and cell were also the accepted twin proposal (one
 	fused card in «Vai buscar»): the hole event is written as usual (the ground truth of the ranking) **and** the
@@ -364,6 +368,23 @@ def confirm(pr, piece_id: Optional[str] = None, *, cell=None, origin: Optional[s
 				if rc is not None:
 					cells.add(rc)
 				msgs.append(f"{key[0]}: rejeição para {rc if rc else '-'} ({key[2]}) reposta")
+		elif rotate is not None or unrotate:
+			p = pr.piece(piece_id)
+			if p.estado != "colocada" or p.celula is None:
+				return {"error": f"{piece_id} está '{p.estado}': não está colocada"}
+			if unrotate:
+				ev = pr.unrotate_placed(piece_id)
+				msgs.append(f"{piece_id} em {tuple(p.celula)}: rotação desfeita (θ {ev['theta_deg'] if ev['theta_deg'] is None else round(ev['theta_deg'], 2)}°)")
+			else:
+				base = None
+				if p.theta_deg is None:
+					from src.fit import placed_theta
+					base = placed_theta(pr, piece_id)
+				ev = pr.rotate_placed(piece_id, int(rotate), theta_base=base, nota=nota)
+				old = ev["antes"] if ev["antes"] is not None else ev.get("theta_base")
+				msgs.append(f"{piece_id} em {tuple(p.celula)}: rodada {ev['graus']}° (θ {old:.2f}° → {ev['theta_deg']:.2f}°)")
+			cells |= _around(pr, p.celula)
+			pieces.add(piece_id)
 		elif pose is not None or pose_repor:
 			from src import render
 			p = pr.piece(piece_id)
@@ -647,6 +668,9 @@ def main(argv=None) -> int:
 	g.add_argument("--mesma", metavar="P", help="a peça é um segundo scan da peça P (same_as)")
 	g.add_argument("--mesma-desfazer", action="store_true", help="desfaz o «segundo scan de» da peça")
 	g.add_argument("--pose-repor", action="store_true", help="retira a pose manual (volta ao registo automático)")
+	g.add_argument("--rodar", type=int, choices=(90, 180, 270), metavar="GRAUS",
+				   help="a peça colocada está no lugar certo mas rodada: roda-a GRAUS (90, 180 ou 270)")
+	g.add_argument("--rodar-desfazer", action="store_true", help="desfaz a última --rodar da peça")
 	g.add_argument("--buraco", nargs=2, type=int, metavar=("L", "C"),
 				   help="M11: coloca a peça no buraco (L, C) a partir da lista «candidatas para este buraco» (rank/custo/margem/confiança do src.fit)")
 	g.add_argument("--buraco-rejeitar", nargs=2, type=int, metavar=("L", "C"), help="M11: a peça não encaixa no buraco (L, C)")
@@ -688,7 +712,7 @@ def main(argv=None) -> int:
 		print("fetch.md/fetch.json ainda têm os números antigos: corre `python -m src.query` para os atualizar")
 		return 0
 	needs_piece = (args.cell or args.unplace or args.reject or args.position_known or args.discard or args.desfazer_descarte or args.pose
-				   or args.pose_repor or args.mesma or args.mesma_desfazer)
+				   or args.pose_repor or args.mesma or args.mesma_desfazer or args.rodar or args.rodar_desfazer)
 	if needs_piece and not args.piece_id:
 		print("erro: falta o id da peça")
 		return 1
@@ -719,7 +743,8 @@ def main(argv=None) -> int:
 					unanchor=args.unanchor, discard=args.discard, reason=args.reason, cell_full=full, cell_empty=empty,
 					requery=not args.no_requery, use_image=not args.no_image, unplace=args.unplace, theta_deg=args.theta,
 					pose=args.pose, pose_repor=args.pose_repor, nota=args.nota, same_as=args.mesma,
-					same_as_undo=args.mesma_desfazer, undiscard=args.desfazer_descarte)
+					same_as_undo=args.mesma_desfazer, undiscard=args.desfazer_descarte, rotate=args.rodar,
+					unrotate=args.rodar_desfazer)
 	except ImportError as e:
 		print(f"aplicado, mas a nova consulta falhou: {e}")
 		return 1
@@ -728,7 +753,8 @@ def main(argv=None) -> int:
 		return 1
 	for m in r["messages"]:
 		print(m)
-	if args.cell or args.unplace or args.position_known or args.anchor or args.unanchor or args.pose or args.pose_repor or args.buraco:
+	if (args.cell or args.unplace or args.position_known or args.anchor or args.unanchor or args.pose or args.pose_repor or args.buraco
+			or args.rodar or args.rodar_desfazer):
 		from src.consistency import suspects_lines   # orientation check of the changed area (read-only, never blocks)
 		print("\n".join(suspects_lines(pr, r["affected_cells"])))
 	if r["invariants"]:

@@ -498,6 +498,15 @@ function renderMontar1() {
   // nível «a testar» (2026-12-01): abaixo das sugestões atuais, a faixa em palavras simples, sempre a confirmar
   if (cur.tipo === "buraco" && String(cur.decision || "").startsWith("testar_")) card.append(h("p", { class: "small muted", id: "m-testar" },
     `A testar: ${cur.faixa_txt || "a peça destaca-se pouco das outras"}. Experimenta na mesa antes de a deixar.`));
+  // 2026-12-01 tarde (D, R0038): 1 vizinha e a 2.ª rotação da mesma peça quase tão boa: as duas orientações lado a lado
+  const ambig = !g && cur.tipo === "buraco" && cur.rot_ambigua && cur.theta_alt !== null && cur.theta_alt !== undefined && cur.encaixa_alt;
+  if (ambig) {
+    const im = (t, txt) => h("figure", { class: "orient" }, h("img", { src: `/api/pieces/${cur.piece}.png?theta=${Number(t).toFixed(2)}&size=160&v=${pv(cur.piece)}`,
+      alt: `${quem(cur)}: ${txt}`, "data-pv": cur.piece }), h("figcaption", {}, txt));
+    card.append(h("div", { class: "orient-box", id: "m-orient" },
+      h("p", { class: "small" }, h("strong", {}, "Confirma a orientação: "), "a imagem tem de continuar a das vizinhas. As duas maneiras encaixam quase igual."),
+      h("div", { class: "orient-row" }, im(cur.theta_deg, "1.ª maneira"), im(cur.theta_alt, "2.ª maneira"))));
+  }
   if (g) card.append(h("p", { class: "small muted guardar-txt", id: "m-guardar-txt" },
     "Ainda não há nenhuma peça montada ao lado deste lugar, por isso o encaixe não se pode verificar. ",
     "Põe-na no lugar: fica no tabuleiro «por confirmar» até uma vizinha encaixar."));
@@ -506,7 +515,8 @@ function renderMontar1() {
     acts.append(h("button", { class: "btn primary big", type: "button", id: "b-guardar", onclick: () => doGuardar(cur) }, ico("map-pin"), "Colocar aqui"));
     acts.append(h("button", { class: "btn big", type: "button", id: "b-nao", onclick: () => doNao(cur) }, ico("x"), "Não pertence aqui"));
   } else {
-    acts.append(h("button", { class: "btn primary big", type: "button", id: "b-encaixa", onclick: () => doEncaixa(cur) }, ico("check"), "Encaixa"));
+    acts.append(h("button", { class: "btn primary big", type: "button", id: "b-encaixa", onclick: () => doEncaixa(cur) }, ico("check"), ambig ? "Encaixa da 1.ª maneira" : "Encaixa"));
+    if (ambig) acts.append(h("button", { class: "btn primary big", type: "button", id: "b-encaixa-alt", onclick: () => doEncaixaAlt(cur) }, ico("check"), "Encaixa da 2.ª maneira"));
     if (cur.nao_encaixa) acts.append(h("button", { class: "btn big", type: "button", id: "b-nao", onclick: () => doNao(cur) }, ico("x"), "Não encaixa"));
   }
   card.append(acts);
@@ -680,6 +690,11 @@ async function doEncaixa(it) {
   if (!(await act(it, it.encaixa, `A pôr ${quem(it).toLowerCase()} no lugar…`, () => ({ tipo: "encaixa", msg: `${quem(it)} no lugar.` }))) && usou) {
     S.montar = antes; renderMontar(); loadMontar();      // a gravação falhou: a fila especulativa sai
   }
+}
+/** Cartão de rotação ambígua (D, 2026-12-01 tarde): encaixa na 2.ª orientação (sem especulação: o caminho normal). */
+async function doEncaixaAlt(it) {
+  if (S.busy || !it || !it.encaixa_alt) return;
+  await act(it, it.encaixa_alt, `A pôr ${quem(it).toLowerCase()} no lugar…`, () => ({ tipo: "encaixa", msg: `${quem(it)} no lugar.` }));
 }
 async function doGuardar(it) {
   // «Colocar aqui» (F1d; antes «Guardei à parte»): por dentro continua a ser position_known (posição conhecida)
@@ -1087,6 +1102,13 @@ function painelPeca(box, d, kind) {
       confirmReq({ acao: "unplace", piece: pc.id, tirar: true }), `A tirar ${nome.toLowerCase()}…`,
       () => ({ tipo: "tirar", msg: `${nome} tirada do lugar.`, inversa: confirmReq({ acao: "place", piece: pc.id, cell,
         origin: "manual", theta_deg: pc.theta_deg, reposicao: true }) })) }, ico("arrow-up-from-line"), "Tirar do lugar"));
+    // 2026-12-01 tarde (R0038, ponto B): no lugar certo mas rodada → 90° / 180° / 270° com pré-visualização, desfazível
+    if (pc.theta_deg !== null && pc.theta_deg !== undefined) {
+      col.append(h("button", { class: "btn", type: "button", id: "p-rodada", "aria-expanded": S.painel && S.painel.rodar ? "true" : "false",
+        onclick: () => { if (!S.painel) return; S.painel.rodar = S.painel.rodar ? null : { g: null }; renderMontar(); } },
+      ico("rotate-cw"), "Está no lugar certo, mas rodada"));
+      if (S.painel && S.painel.rodar) col.append(rodarEl(pc, nome));
+    }
   }
   col.append(h("button", { class: "btn", type: "button", id: "p-recorte", onclick: () => abrirRecorte(pc.id, { tipo: "painel", foco: "#p-recorte" }) },
     ico("scissors"), "Corrigir recorte"));
@@ -1102,6 +1124,32 @@ function painelPeca(box, d, kind) {
     ontoggle: (ev) => { if (S.painel) S.painel.mais = ev.currentTarget.open; } }, h("summary", {}, "Mais opções"),
     kind === "peca" ? h("button", { class: "btn", type: "button", id: "p-ajustar", onclick: () => abrirPosicao(pc.id) }, ico("rotate-cw"), "Ajustar posição") : null,
     ...pngBotoes(pc.id, "board", "p"), saco));
+}
+/** «Está no lugar certo, mas rodada» (R0038): as 3 rotações com a peça já rodada (pré-visualização) e «Rodar assim». */
+const RODAR_OPCOES = [[90, "90° para a direita"], [180, "Meia volta (180°)"], [270, "90° para a esquerda"]];
+function rodarEl(pc, nome) {
+  const R = S.painel.rodar;
+  const th = Number(pc.theta_deg);
+  const img = (t, alt) => h("img", { src: `/api/pieces/${pc.id}.png?theta=${t.toFixed(2)}&size=160&v=${pv(pc.id)}`, alt, "data-pv": pc.id });
+  const ops = h("div", { class: "rodar-ops", role: "radiogroup", "aria-label": "Como está a peça na mesa" });
+  for (const [g, txt] of RODAR_OPCOES) {
+    ops.append(h("button", { type: "button", class: "rodar-op" + (R.g === g ? " sel" : ""), id: `p-rodar-${g}`, role: "radio",
+      "aria-checked": R.g === g ? "true" : "false", onclick: () => { R.g = g; renderMontar(); } }, img(th + g, `${nome} rodada ${txt}`),
+    h("span", {}, txt)));
+  }
+  return h("div", { class: "rodar", id: "p-rodar" },
+    h("p", { class: "small" }, "Como está a peça na mesa? Escolhe a imagem igual à peça que tens no lugar."),
+    h("div", { class: "rodar-agora" }, img(th, `${nome} como o programa a tem agora`), h("span", { class: "small muted" }, "Agora no programa")),
+    ops,
+    h("div", { class: "actions" },
+      h("button", { class: "btn primary", type: "button", id: "p-rodar-ok", disabled: R.g === null ? true : null, onclick: () => {
+        const g = R.g;
+        if (g === null) return;
+        S.painel.rodar = null;
+        actPainel(confirmReq({ acao: "rodar", piece: pc.id, graus: g }), `A rodar ${nome.toLowerCase()}…`,
+          (r) => ({ tipo: "rodar", msg: `${nome} rodada no lugar: as sugestões à volta foram refeitas.`, inversa: r.inversa }));
+      } }, ico("rotate-cw"), "Rodar assim"),
+      h("button", { class: "btn", type: "button", id: "p-rodar-cancelar", onclick: () => { S.painel.rodar = null; renderMontar(); } }, "Cancelar")));
 }
 const REPORT_TIPOS = [["mal_lida", "O recorte está mal"], ["mal_colocada", "Está no lugar errado"], ["nao_encaixa", "Não encaixa"],
   ["outro", "Outra coisa"]];

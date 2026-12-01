@@ -60,7 +60,7 @@ __all__ = [
 	"SCHEMA_VERSION", "PIECE_STATES", "PAIR_STATES", "SECTION_KINDS", "CELL_STATES", "CELL_SOURCES", "ACTIONS",
 	"PHOTO_SOURCE", "USER_SOURCE", "RESEGMENT_FIELDS", "SUSPECT_GRAUS", "POSE_MAX_FRAC",
 	"StateError", "Piece", "Pair", "Section", "Photo", "Board", "Model", "apply", "replay", "read_log",
-	"Project", "file_sha256", "section_cell", "undone_decisions", "REJECTION_MOTIVES",
+	"Project", "file_sha256", "section_cell", "undone_decisions", "REJECTION_MOTIVES", "ROTATION_STEPS", "rotation_failures",
 	"replace_file", "write_atomic", "remove_file", "read_retry",
 ]
 
@@ -155,10 +155,12 @@ ACTIONS = (
 	"piece_resegmented", "suspect_dismissed", "suspect_restored", "pose_set", "pose_cleared", "holes_alta_resumed",
 	"rejection_undone", "pair_unrejected", "rejection_noted", "position_cleared", "pair_unconfirmed",
 	"same_as_cleared", "piece_undiscarded", "section_dissolved", "group_proposal_declined", "group_proposal_restored",
+	"piece_rotated",
 )
 REJECTION_MOTIVES = ("forma", "imagem", "nao_sei")   # rejection_noted: «Porquê?» after «Não encaixa» (ESPEC §4.2)
 RESEGMENT_FIELDS = ("bbox", "cls", "n_flat", "chords_mm", "area_mm2", "shape_ok", "flags", "mean_lab")  # piece_resegmented
 SUSPECT_GRAUS = ("impossivel", "melhor_rotacao", "recorte")   # grades of src.consistency (suspect_dismissed)
+ROTATION_STEPS = (90, 180, 270)   # piece_rotated: «Está no lugar certo, mas rodada» (ronda 2026-12-01 tarde, R0038)
 POSE_MAX_FRAC = 0.5           # pose_set: |dx| <= POSE_MAX_FRAC * cell width, |dy| <= POSE_MAX_FRAC * cell height
 ID_PREFIXES = ("S", "P", "T", "G", "F")
 LOOSE_STATES = ("solta", "emparelhada")
@@ -180,10 +182,11 @@ def _cell(v) -> Optional[tuple]:
 HOLE_META = ("rank", "custo", "margem", "confianca", "m", "fit_version", "nota",   # hole_confirmed / hole_rejected (M11)
 			 "conjunto", "zona", "fonte_viz", "nenhuma",      # + the «Testar encaixes» answers (origin teste, 2026-11-28)
 			 "regra",      # the suggestion rule of the hole at decision time (src.fit.SUGGESTION_RULES, 2026-11-30)
-			 "grupo", "ancora")   # origin grupo (F4b): the group and its anchor «l0,c0,rot» of the refused card
+			 "grupo", "ancora",   # origin grupo (F4b): the group and its anchor «l0,c0,rot» of the refused card
+			 "orientacao")   # 2026-12-01 tarde (D): «alternativa» = the user said the 2nd orientation of an ambiguous card
 HOLE_ORIGINS = ("buraco", "teste", "grupo")   # teste: «Testar encaixes» (GUI nova); no counter of the suggestions takes it;
                                               # grupo: «Não encaixa» of a group card of the Montar (F4b; piece = a member)
-_HOLE_STR = ("confianca", "fit_version", "nota", "conjunto", "zona", "fonte_viz", "regra", "grupo", "ancora")
+_HOLE_STR = ("confianca", "fit_version", "nota", "conjunto", "zona", "fonte_viz", "regra", "grupo", "ancora", "orientacao")
 
 
 def _activity_line(ev: dict) -> None:
@@ -663,6 +666,12 @@ def apply(m: Model, ev: dict) -> None:
 						 "autor": ev.get("autor") or "manual", "t": ev.get("t"), "nota": ev.get("nota") or ""}
 	elif a == "pose_cleared":
 		_piece(m, ev["piece"]).pose_manual = None
+	elif a == "piece_rotated":
+		# «Está no lugar certo, mas rodada» (R0038): the same placement with another board pose; the undo is another
+		# piece_rotated with ``desfaz`` that puts back ``theta_deg`` (None = the section pose) and the manual pose
+		p = _piece(m, ev["piece"])
+		p.theta_deg = None if ev.get("theta_deg") is None else float(ev["theta_deg"])
+		p.pose_manual = copy.deepcopy(ev.get("pose_manual"))
 	elif a == "lote_changed":
 		lote = ev.get("lote")
 		sids = set(ev["scan_ids"])
@@ -686,6 +695,33 @@ def apply(m: Model, ev: dict) -> None:
 
 _CONFIRM_DECISIONS = ("twin_confirmed", "hole_confirmed")
 _REJECT_DECISIONS = ("twin_rejected", "hole_rejected")
+
+
+def rotation_failures(events: list) -> dict:
+	"""«Lugar certo, rotação errada» (ronda 2026-12-01 tarde, C): ``{index of a confirmation: n}`` for the
+	``hole_confirmed`` / ``twin_confirmed`` whose placement (same piece and cell, until the next ``unplaced``) got a
+	``piece_rotated`` that is still standing (not taken back by a later ``piece_rotated`` with ``desfaz``); ``n`` = the
+	standing rotations (>= 1). The confirmation still counts as a hit of the PLACE; this says the rotation was wrong."""
+	conf: dict = {}     # (piece, cell) -> [index] of the confirmations of the current placement
+	rots: dict = {}     # (piece, cell) -> standing rotations
+	out: dict = {}
+	for i, ev in enumerate(events):
+		a = ev.get("action")
+		key = (ev.get("piece"), _cell(ev.get("cell")) if ev.get("cell") is not None else None)
+		if a in _CONFIRM_DECISIONS:
+			conf.setdefault(key, []).append(i)
+		elif a == "unplaced":
+			for k in conf.pop(key, []):
+				if rots.get(key):
+					out[k] = rots[key]
+			rots.pop(key, None)
+		elif a == "piece_rotated":
+			rots[key] = max(0, rots.get(key, 0) + (-1 if ev.get("desfaz") else 1))
+	for key, ks in conf.items():
+		if rots.get(key):
+			for k in ks:
+				out[k] = rots[key]
+	return out
 
 
 def undone_decisions(events: list) -> set:
@@ -1637,6 +1673,71 @@ class Project:
 		piv = [float(pivot_mm[0]), float(pivot_mm[1])]
 		return self._emit("pose_set", piece=piece_id, cell=p.celula, theta_deg=th, dx_mm=dx, dy_mm=dy, pivot_mm=piv,
 						  antes=antes, nota=str(nota or ""), autor="manual")
+
+	def rotate_placed(self, piece_id: str, graus: int, *, theta_base: Optional[float] = None, motivo: str = "rotacao_errada",
+					  nota: str = "") -> dict:
+		"""Log ``piece_rotated``: a placed piece is in the right cell with the wrong rotation (R0038, decision of Tiago
+		2026-12-01: he does not take it out, the program corrects itself). The same placement gets the board pose
+		``theta + graus`` (``graus`` in :data:`ROTATION_STEPS`; ``theta`` = the log pose, else ``theta_base``: the pose
+		the board uses for a section piece, given by the caller); the manual pose (relative to the old pose) is dropped
+		and kept in the event for the undo (:meth:`unrotate_placed`). The event carries ``antes`` (the old log pose, None
+		for a section piece), ``ref_t`` (the ``placed`` it corrects) and ``regra`` / ``origem`` of that placement: the
+		counters see «lugar certo, rotação errada» (:func:`rotation_failures`).
+
+		Compatibility: a checkout older than this action cannot replay a log that holds it (``ação desconhecida``), the
+		price already paid by ``piece_resegmented`` and ``pose_set``."""
+		p = self.piece(piece_id)
+		if p.estado != "colocada" or p.celula is None:
+			raise StateError(f"{piece_id} não está colocada (está '{p.estado}')")
+		try:
+			g = int(graus) % 360
+		except (TypeError, ValueError):
+			raise StateError(f"rotação inválida {graus!r}") from None
+		if g not in ROTATION_STEPS:
+			raise StateError(f"rotação {graus!r}: só 90, 180 ou 270 graus")
+		base = p.theta_deg if p.theta_deg is not None else theta_base
+		if base is None:
+			raise StateError(f"{piece_id} sem pose no tabuleiro: não há nada a rodar")
+		th = (float(base) + g) % 360.0
+		if th > 180.0:
+			th -= 360.0
+		evs = self.events()
+		k = next((i for i in range(len(evs) - 1, -1, -1) if evs[i]["action"] == "placed" and evs[i]["piece"] == piece_id), None)
+		ref = evs[k] if k is not None else None
+		regra = None
+		for j in range((k or 0) - 1, max((k or 0) - 4, -1), -1):      # the decision is written right before its ``placed``
+			ev = evs[j]
+			if k is not None and ev["action"] in _CONFIRM_DECISIONS and ev.get("piece") == piece_id:
+				regra = ev.get("regra") or ("alta" if ev.get("confianca") == "alta" else ev.get("origin"))
+				break
+		return self._emit("piece_rotated", piece=piece_id, cell=p.celula, theta_deg=th, antes=p.theta_deg, graus=g,
+						  theta_base=(None if p.theta_deg is not None else float(base)), pose_manual=None,
+						  pose_manual_antes=copy.deepcopy(p.pose_manual), ref_t=(ref.get("t") if ref else None),
+						  origem=(ref.get("origin") if ref else None), regra=regra, motivo=str(motivo or ""), nota=str(nota or ""))
+
+	def unrotate_placed(self, piece_id: str) -> dict:
+		"""Undo the last standing :meth:`rotate_placed` of this placement: ``piece_rotated`` with ``desfaz: true``, the old
+		log pose and manual pose back. Error if there is none."""
+		p = self.piece(piece_id)
+		if p.estado != "colocada" or p.celula is None:
+			raise StateError(f"{piece_id} não está colocada (está '{p.estado}')")
+		stack = []
+		for ev in self.events():
+			if ev["action"] == "placed" and ev["piece"] == piece_id:
+				stack = []
+			elif ev["action"] == "piece_rotated" and ev["piece"] == piece_id:
+				if ev.get("desfaz"):
+					if stack:
+						stack.pop()
+				else:
+					stack.append(ev)
+		if not stack:
+			raise StateError(f"{piece_id}: nenhuma rotação para desfazer")
+		r = stack[-1]
+		return self._emit("piece_rotated", piece=piece_id, cell=p.celula, theta_deg=r.get("antes"), antes=p.theta_deg,
+						  graus=(-int(r.get("graus") or 0)) % 360, pose_manual=copy.deepcopy(r.get("pose_manual_antes")),
+						  pose_manual_antes=copy.deepcopy(p.pose_manual), ref_t=r.get("t"), origem=r.get("origem"),
+						  regra=r.get("regra"), motivo="desfazer", desfaz=True)
 
 	def clear_pose(self, piece_id: str, *, antes: Optional[dict] = None) -> dict:
 		"""Log ``pose_cleared``: back to the automatic pose (:func:`src.render.register_piece`). Error if the piece

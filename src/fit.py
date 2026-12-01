@@ -61,6 +61,7 @@ __all__ = [
 	"ALTA_JANELA", "ALTA_MAX_FALHAS", "alta_counter", "alta_suggestions",
 	"REGRA_ALTA", "REGRA_UMA_VIZINHA", "SUGGESTION_RULES", "suggestion_rule", "uma_zone_ok", "suggestions", "rule_counter", "placed_theta",
 	"TESTAR_RULES", "TESTAR_LABELS", "RULE_LABELS", "testar_band", "absent_hint", "AUSENTE_MIN_M",
+	"MROT_AMBIGUA", "REGRAS_UMA", "rotation_alt", "chain_open",
 ]
 
 FIT_VERSION = "m11-1"
@@ -76,6 +77,15 @@ CONFIDENCES = ("alta", "media", "sem")
 # after the last ``holes_alta_resumed``; >= ALTA_MAX_FALHAS rejections among them pause the suggestions.
 ALTA_JANELA = 20
 ALTA_MAX_FALHAS = 3
+# Rotation ambiguity with one neighbour (ronda 2026-12-01 tarde, D; rule fixed before measuring in
+# docs/prompts/2026-12-01-defeitos-tarde.md, leave-one-out docs/diagnostico/ceu/d1201t/rot.json): with m = 1, when the 2nd
+# best rotation of the SAME candidate costs < MROT_AMBIGUA x the best one, the card shows both orientations («confirma a
+# orientação»). Measured (m = 1, top-1 right, 828 samples): rotation wrong 4/611 above 1.15 (Wilson sup. 1.7 %), 4/217 below,
+# right one among the 2 best in 217/217 below -> the smallest of {1.15, 1.30, 1.50} that passes is 1.15.
+MROT_AMBIGUA = 1.15
+# Chain without closure (D, R2): no 1-neighbour card on a hole whose only neighbour was placed by a 1-neighbour rule and
+# still has only the neighbour it was placed against (the log had 4 such decisions, < 10: the rule stays on).
+REGRAS_UMA = ("uma_vizinha", "testar_1a", "testar_1b")
 AUSENTE_MIN_M = 1              # absent_hint: from this many neighbours on (leave-one-out 2026-12-01: 0/2179 with the piece present, m 1-4)
 # Rules that put a hole suggestion on screen (rank_hole ``sugestao``; ceu-regra-a, decided by Tiago 2026-11-30):
 # ``alta`` (m >= 2, M11_CRITERIOS §3) and ``uma_vizinha`` (m = 1, margin >= ``FitCalibration.margin_one``, d1 <= t_abs:
@@ -88,7 +98,9 @@ REGRA_UMA_VIZINHA = "uma_vizinha"
 #   testar_2a: m >= 2, cut_hi <= margin < margin_min      testar_1a: m = 1, cut_hi <= margin < margin_one
 #   testar_2b: m >= 2, cut_lo <= margin < cut_hi          testar_1b: m = 1, cut_lo <= margin < cut_hi
 #   testar_2c: m >= 2, margin < cut_lo                    (m = 1 below cut_lo: no band)
-TESTAR_RULES = ("testar_2a", "testar_2b", "testar_2c", "testar_1a", "testar_1b")
+#   testar_3 (ronda 2026-12-01 tarde, E, rule of Tiago «nenhum buraco com >= 3 vizinhas sem cartão quando a 1.ª tem
+#   d1 <= t_abs»): m >= 3, margin < cut_hi (it takes the m >= 3 part of testar_2b / testar_2c); last tier, own counter.
+TESTAR_RULES = ("testar_2a", "testar_2b", "testar_2c", "testar_1a", "testar_1b", "testar_3")
 SUGGESTION_RULES = (REGRA_ALTA, REGRA_UMA_VIZINHA) + TESTAR_RULES
 # words of each rule for the GUI and the reports (the band of the level «a testar» in plain words)
 TESTAR_LABELS = {
@@ -97,6 +109,7 @@ TESTAR_LABELS = {
 	"testar_2c": "encaixa nas peças ao lado, mas há várias muito parecidas: pode não ser esta",
 	"testar_1a": "só uma peça ao lado, e há outra quase tão boa",
 	"testar_1b": "só uma peça ao lado, e há outras parecidas: pode não ser esta",
+	"testar_3": "encaixa nas peças à volta, mas há outras perto: se não encaixar, a peça certa pode ainda não ter sido digitalizada",
 }
 RULE_LABELS = {REGRA_ALTA: "alta", REGRA_UMA_VIZINHA: "1 vizinha", **{r: "a testar · " + t for r, t in TESTAR_LABELS.items()}}
 PROGRESS_EVERY_N = 20          # rank_all(progress=): a line every this many strips computed ...
@@ -543,7 +556,11 @@ def testar_band(m: int, d1, d2, calib: FitCalibration) -> Optional[str]:
 	if m >= 2:
 		if mg >= calib.margin_min:
 			return None
-		return "testar_2a" if mg >= hi else ("testar_2b" if mg >= lo else "testar_2c")
+		if mg >= hi:
+			return "testar_2a"
+		if m >= 3:
+			return "testar_3"
+		return "testar_2b" if mg >= lo else "testar_2c"
 	if m == 1 and calib.margin_one is not None and mg < calib.margin_one:
 		return "testar_1a" if mg >= hi else ("testar_1b" if mg >= lo else None)
 	return None
@@ -572,6 +589,17 @@ def absent_hint(m: int, d1, calib: FitCalibration, zone_ok: bool = True) -> bool
 	if not zone_ok or calib.t_abs is None or m < AUSENTE_MIN_M:
 		return False
 	return d1 is None or not np.isfinite(d1) or d1 > calib.t_abs
+
+
+def rotation_alt(hole: HoleQuery, pa: PoolArrays, per: list, xs, i: int, calib: FitCalibration, sigma: int = 1):
+	"""The 4 rotation costs of candidate ``i`` (the ``J_r`` of :func:`joint_costs`, F rule included) -> ``(r_best, J_best,
+	r_alt, J_alt)``: the best rotation and the 2nd best one of the SAME piece (``J_alt`` inf when no other rotation is
+	finite). D of ronda 2026-12-01 tarde: with one neighbour two T/B sides of a piece can both fit (P0955, R0038)."""
+	fm = _f_mask(hole, pa, sigma)[:, i] if calib.f_rule else np.ones(4, bool)
+	Jr = np.array([np.mean([per[k]["cost"][i, (xs[k] + r) % 4] for k in range(len(per))]) for r in range(4)], float)
+	Jr = np.where(fm, Jr, np.inf)
+	o = np.argsort(Jr, kind="stable")
+	return int(o[0]), float(Jr[o[0]]), int(o[1]), float(Jr[o[1]])
 
 
 def rank_hole(hole: HoleQuery, pool, *, calib: FitCalibration, sigma: int = 1, top: int = 3, exclude=()) -> dict:
@@ -610,9 +638,14 @@ def rank_hole(hole: HoleQuery, pool, *, calib: FitCalibration, sigma: int = 1, t
 					   "rms": float(c["rms"][i, j]), "dl": float(c["dl"][i, j]),
 					   "dE": (None if not np.isfinite(c["dE"][i, j]) else float(c["dE"][i, j])),
 					   "pen": float(c["pen"][i, j]), "cost": float(c["cost"][i, j])})
+		_rb, jb, ra, ja = rotation_alt(hole, pa, per, xs, i, calib, sigma)
+		mrot = (ja / max(jb, MIN_D1)) if np.isfinite(ja) and np.isfinite(jb) else None
 		cands.append({"id": pa.ids[i], "lote": getattr(it, "lote", None), "n_no_lote": getattr(it, "n_no_lote", None),
 					  "scan_id": getattr(it, "scan_id", None), "J": float(J[i]), "rot": r,
-					  "theta_deg": (theta_for(hole, it, r, sigma) if it is not None else None), "per_side": ps, "rank": rk})
+					  "theta_deg": (theta_for(hole, it, r, sigma) if it is not None else None), "per_side": ps, "rank": rk,
+					  "rot_alt": (ra if mrot is not None else None), "J_alt": (ja if mrot is not None else None), "margem_rot": mrot,
+					  "theta_alt": (theta_for(hole, it, ra, sigma) if (it is not None and mrot is not None) else None),
+					  "rot_ambigua": bool(hole.m == 1 and mrot is not None and mrot < MROT_AMBIGUA)})
 	reasons = [f"{hole.m} vizinha(s): " + ", ".join(f"{hs.direction} {hs.piece_id}" for hs in hole.sides)
 			   + f"; {len(pa.ids)} candidatas, {len(order)} com custo finito"
 			   + (f", {len(ex)} excluídas (rejeitadas)" if ex else "")]
@@ -634,6 +667,9 @@ def rank_hole(hole: HoleQuery, pool, *, calib: FitCalibration, sigma: int = 1, t
 	sug = suggestion_rule(hole.m, d1, d2, calib)
 	if sug in TESTAR_LABELS:
 		reasons.append(f"nível «a testar» ({sug}): {TESTAR_LABELS[sug]}")
+	if cands and cands[0]["rot_ambigua"]:
+		reasons.append(f"rotação ambígua: a 2.ª rotação da mesma peça fica a {_fmt(cands[0]['margem_rot'])}× (< {_fmt(MROT_AMBIGUA)}): "
+					   "o cartão mostra as duas orientações")
 	return {"cell": tuple(hole.cell), "m": hole.m, "zone": hole.zone, "n_pool": len(pa.ids), "n_finite": len(order),
 			"sides": [{"direction": hs.direction, "piece": hs.piece_id, "kind": hs.side.kind, "scan_id": hs.scan_id} for hs in hole.sides],
 			"f_required": list(hole.f_required),
@@ -1116,6 +1152,48 @@ def pool_items(project, *, lote: Optional[int] = None, pieces=None, cache: Optio
 	return out
 
 
+def _placed_by(project) -> dict:
+	"""``{piece: rule}`` of the placed pieces: the ``regra`` of the hole decision written right before their current
+	``placed`` (``alta`` for the old events without it), else the ``placed`` origin; a piece whose rotation the user
+	corrected (a standing ``piece_rotated``, R0038) maps to ``'rodada_por_ti'``: its pose was checked on the table."""
+	out, last, rot = {}, {}, {}
+	for e in project.events():
+		a = e.get("action")
+		pid = e.get("piece")
+		if a == "hole_confirmed":
+			last[pid] = e.get("regra") or ("alta" if e.get("confianca") == "alta" else e.get("origin"))
+		elif a == "placed":
+			out[pid] = last.pop(pid, None) if e.get("origin") == "buraco" else e.get("origin")
+			rot[pid] = 0
+		elif a == "unplaced":
+			out.pop(pid, None)
+			rot.pop(pid, None)
+		elif a == "piece_rotated":
+			rot[pid] = max(0, rot.get(pid, 0) + (-1 if e.get("desfaz") else 1))
+	return {pid: ("rodada_por_ti" if rot.get(pid) else r) for pid, r in out.items()}
+
+
+def chain_open(project, hole: dict, placed_by: dict) -> Optional[str]:
+	"""D (R2) of ronda 2026-12-01 tarde: the hole (a :func:`rank_hole` dict) has ONE neighbour X placed by a 1-neighbour
+	rule (:data:`REGRAS_UMA`) and X still has only the neighbour it was placed against (no other placed 4-neighbour but
+	the hole): a 1-neighbour card there would stand on an unchecked rotation (P0955 -> P1318). Returns X, else None."""
+	if hole.get("m") != 1 or not hole.get("sides"):
+		return None
+	x = hole["sides"][0]["piece"]
+	if placed_by.get(x) not in REGRAS_UMA:
+		return None
+	p = project.piece(x)
+	if p.celula is None:
+		return None
+	cell = tuple(hole["cell"])
+	n = 0
+	for d in DIRS:
+		q = (p.celula[0] + STEP[d][0], p.celula[1] + STEP[d][1])
+		if q != cell and project.profile.in_grid(*q) and project.board[q]["estado"] == "colocada":
+			n += 1
+	return x if n <= 1 else None
+
+
 def _rejected_for(project) -> dict:
 	out = collections.defaultdict(set)
 	for pid, cell, _origin in project.model.rejections:
@@ -1193,6 +1271,7 @@ def rank_all(project, *, calib: Optional[FitCalibration] = None, lote: Optional[
 				"tiras": tiras}
 	pa = pool_arrays(items)
 	rej = _rejected_for(project)
+	pby = _placed_by(project)
 	res = []
 	for h in holes:
 		if pause is not None:
@@ -1203,6 +1282,13 @@ def rank_all(project, *, calib: Optional[FitCalibration] = None, lote: Optional[
 			r["reasons"].append(("1 vizinha" if r["sugestao"] == REGRA_UMA_VIZINHA else "a testar")
 								+ ": nesta zona a imagem ainda não decide (sem dE_p90 calibrado): não é sugerida")
 			r["sugestao"] = None
+		if "error" not in r and r.get("sugestao") in REGRAS_UMA:
+			x = chain_open(project, r, pby)
+			if x is not None:
+				r["cadeia_sem_fecho"] = x
+				r["reasons"].append(f"cadeia sem fecho: a única vizinha {x} foi posta com 1 vizinha e ainda só tem essa: "
+									"não é sugerida até ganhar outra vizinha")
+				r["sugestao"] = None
 		r["ausente_provavel"] = absent_hint(r.get("m", 0), r.get("d1"), calib, zok) if "error" not in r else False
 		res.append(r)
 	assigned = assign(res) if joint else {}
@@ -1262,12 +1348,18 @@ def _resume_rule(e: dict) -> str:
 def rule_counter(project, regra: str = REGRA_ALTA, events: Optional[list] = None) -> dict:
 	"""Counter and pause state of the suggestions of rule ``regra`` (:func:`alta_counter` for ``alta``): the same window
 	(:data:`ALTA_JANELA`) and limit (:data:`ALTA_MAX_FALHAS`), independent per rule (a ``holes_alta_resumed`` with
-	``regra`` restarts only that rule's window). Same return as :func:`alta_counter` plus ``regra``."""
+	``regra`` restarts only that rule's window). Same return as :func:`alta_counter` plus ``regra``.
+
+	«Lugar certo, rotação errada» (ronda 2026-12-01 tarde, C): a confirmation whose placement was later corrected by a
+	standing ``piece_rotated`` (:func:`src.state.rotation_failures`) is a hit of the PLACE (``acertos`` / ``lugar``) and a
+	miss of the ROTATION (``rotacao.erradas``); the window counts both misses (``janela.falhas`` = ``falhas_lugar`` +
+	``falhas_rotacao``) and the pause uses that sum."""
 	if regra not in SUGGESTION_RULES:
 		raise ValueError(f"regra desconhecida {regra!r}")
-	from src.state import undone_decisions
+	from src.state import rotation_failures, undone_decisions
 	evs = project.events() if events is None else events
 	gone = undone_decisions(evs)
+	rot_bad = rotation_failures(evs)
 	dec, start, resumed = [], 0, None
 	for i, e in enumerate(evs):
 		if i in gone:
@@ -1276,18 +1368,23 @@ def rule_counter(project, regra: str = REGRA_ALTA, events: Optional[list] = None
 			if _resume_rule(e) == regra:
 				start, resumed = len(dec), e.get("t")
 		elif _rule_decision(e, regra):
-			dec.append(e)
-	ok = sum(1 for e in dec if e["action"] == "hole_confirmed")
+			dec.append((e, e["action"] == "hole_confirmed" and i in rot_bad))
+	ok = sum(1 for e, _r in dec if e["action"] == "hole_confirmed")
 	bad = len(dec) - ok
+	rbad = sum(1 for _e, r in dec if r)
 	lo, hi = wilson(ok, len(dec))
 	win = dec[start:][-ALTA_JANELA:]
-	wbad = sum(1 for e in win if e["action"] == "hole_rejected")
+	wbad_l = sum(1 for e, _r in win if e["action"] == "hole_rejected")
+	wbad_r = sum(1 for _e, r in win if r)
+	wbad = wbad_l + wbad_r
 	paused = wbad >= ALTA_MAX_FALHAS
 	return {"regra": regra, "acertos": ok, "falhas": bad, "total": len(dec), "precisao": (ok / len(dec) if dec else None),
 			"ic95": ([lo, hi] if dec else None),
-			"janela": {"n": len(win), "falhas": wbad, "acertos": len(win) - wbad, "tamanho": ALTA_JANELA,
-					   "max_falhas": ALTA_MAX_FALHAS, "em_pausa": paused},
-			"em_pausa": paused, "reativado_em": resumed, "ultima_decisao": (dec[-1].get("t") if dec else None)}
+			"lugar": {"acertos": ok, "falhas": bad},
+			"rotacao": {"certas": ok - rbad, "erradas": rbad, "total": ok},
+			"janela": {"n": len(win), "falhas": wbad, "falhas_lugar": wbad_l, "falhas_rotacao": wbad_r,
+					   "acertos": len(win) - wbad, "tamanho": ALTA_JANELA, "max_falhas": ALTA_MAX_FALHAS, "em_pausa": paused},
+			"em_pausa": paused, "reativado_em": resumed, "ultima_decisao": (dec[-1][0].get("t") if dec else None)}
 
 
 def alta_counter(project, events: Optional[list] = None) -> dict:
@@ -1306,7 +1403,9 @@ def format_counter(c: dict) -> str:
 	prec = f"{100 * c['precisao']:.0f} %" if c.get("precisao") is not None else "—"
 	w = c["janela"]
 	nome = RULE_LABELS.get(c.get("regra") or REGRA_ALTA, c.get("regra"))
-	return (f"sugestões {nome} em «Vai buscar» (rank 1): acertos {c['acertos']} / falhas {c['falhas']} / total {c['total']}; precisão {prec}{ic}; "
+	rot = c.get("rotacao") or {}
+	rtxt = f"; rotação errada em {rot['erradas']} das {rot['total']} certas" if rot.get("erradas") else ""
+	return (f"sugestões {nome} em «Vai buscar» (rank 1): acertos {c['acertos']} / falhas {c['falhas']} / total {c['total']}{rtxt}; precisão {prec}{ic}; "
 			f"janela {w['falhas']} falhas em {w['n']} (pausa a partir de {w['max_falhas']} em {w['tamanho']}): "
 			+ ("EM PAUSA" if c["em_pausa"] else "ativas") + (f"; reativadas em {c['reativado_em']}" if c.get("reativado_em") else ""))
 

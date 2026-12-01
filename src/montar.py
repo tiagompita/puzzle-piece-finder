@@ -314,7 +314,7 @@ def _actions(item: dict) -> tuple:
 def _item(e: dict, tipo: str) -> dict:
 	keep = ("piece", "lote", "n_no_lote", "cell", "origin", "decision", "margin", "dE", "d1_mm", "theta_deg", "pose_known",
 			"scan_id", "ordem", "encaixe", "pair", "twin_id", "twin_cell", "reasons", "razoes_txt", "hole", "gemea_decision",
-			"origem_txt")
+			"origem_txt", "rot_ambigua", "theta_alt")
 	it = {k: e.get(k) for k in keep}
 	it["tipo"] = tipo
 	return it
@@ -344,7 +344,7 @@ def fila(entries: list, alta: Optional[dict], record: dict, profile=None, *, sac
 	``decision`` alta | uma_vizinha | colocadas | lugar_provavel, ...), um por grupo, à frente de todos; os de uma regra
 	em pausa ficam de fora. ``testar`` (nível «a testar», 2026-12-01): o ``buracos_testar`` de ``/api/fetch`` (``{ordem,
 	faixas: {regra: bloco como o de uma}}``); cartões ``buraco`` com ``decision`` = a faixa, sempre «a confirmar por ti»,
-	depois de TODOS os cartões dos níveis atuais (por saco, na mesma ordem de sacos) e antes dos «Guardar à parte», uma vez
+	no fim do seu saco (depois dos níveis de cima desse saco; 2026-12-01 tarde: o saco atual continua enquanto tiver cartões de qualquer nível) e antes dos «Guardar à parte», uma vez
 	por peça, fora da fila a faixa em pausa; ``em_pausa_testar`` = as faixas em pausa."""
 	alta = alta or {}
 	uma = uma or {}
@@ -437,6 +437,10 @@ def fila(entries: list, alta: Optional[dict], record: dict, profile=None, *, sac
 		it["tracos"] = tracos(it, profile)
 		it["confianca"] = confidence(it, record, profile)
 		it["encaixa"], it["nao_encaixa"] = _actions(it)
+		# 2026-12-01 tarde (D): rotação ambígua (1 vizinha, 2.ª rotação da mesma peça perto da 1.ª): «Encaixa assim» também
+		# para a 2.ª orientação; o servidor grava a pose dela (``orientacao: alternativa``)
+		it["encaixa_alt"] = ({"url": it["encaixa"]["url"], "body": dict(it["encaixa"]["body"], orientacao="alternativa")}
+							 if it["tipo"] == "buraco" and it.get("rot_ambigua") and it.get("theta_alt") is not None and it.get("encaixa") else None)
 		it["guardar"] = _guardar_action(it) if it["tipo"] == "guardar" else None
 	by: dict = {}
 	for it in items:
@@ -444,23 +448,29 @@ def fila(entries: list, alta: Optional[dict], record: dict, profile=None, *, sac
 	for k, xs in by.items():
 		xs.sort(key=lambda it: (it["confianca"] != "quase_certo", _kind_rank(it),
 								it.get("ordem") if it.get("ordem") is not None else 10 ** 6, it["piece"]))
+	tord = {r: i for i, r in enumerate((testar or {}).get("ordem") or [])}
+	tby: dict = {}
+	for it in titems:
+		tby.setdefault(it.get("lote"), []).append(it)
+	for xs in tby.values():
+		xs.sort(key=lambda it: (tord.get(it.get("decision"), 99), it.get("ordem") if it.get("ordem") is not None else 10 ** 6, it["piece"]))
 
 	def nq(k):
-		return sum(1 for it in by[k] if it["confianca"] == "quase_certo")
+		return sum(1 for it in by.get(k, []) if it["confianca"] == "quase_certo")
 
-	rest = sorted(by, key=lambda k: (k is None, -nq(k), -len(by[k]), k if k is not None else 0))
+	# 2026-12-01 tarde (F): a regra «mesmo saco até acabar as sugestões desse saco» vale em todos os níveis: um saco que só
+	# tem cartões «a testar» continua a ser o saco atual (antes a ordem dos sacos só via os níveis de cima e saltava de saco)
+	bags = set(by) | set(tby)
+	rest = sorted(bags, key=lambda k: (k is None, -nq(k), -len(by.get(k, [])), -len(tby.get(k, [])), k if k is not None else 0))
 	order = []
 	if rest:
-		start = next((k for k in (saco_atual, ultimo_saco) if k is not None and k in by), rest[0])
+		start = next((k for k in (saco_atual, ultimo_saco) if k is not None and k in bags), rest[0])
 		order = [start] + [k for k in rest if k != start]
 	gitems.sort(key=lambda it: (it["confianca"] != "quase_certo", {"alta": 0, "colocadas": 1, "uma_vizinha": 2}.get(
 		it.get("decision"), 3), -(it.get("margin") or 0.0), it["gid"]))
-	out = gitems + [it for k in order for it in by.get(k, [])]
+	# dentro de cada saco: os níveis de cima, depois os «a testar» desse saco
+	out = gitems + [it for k in order for it in by.get(k, []) + tby.get(k, [])]
 	rank = {k: i for i, k in enumerate(order)}
-	tord = {r: i for i, r in enumerate((testar or {}).get("ordem") or [])}
-	titems.sort(key=lambda it: (rank.get(it.get("lote"), len(order)), it.get("lote") is None, it.get("lote") or 0,
-								tord.get(it.get("decision"), 99), it.get("ordem") if it.get("ordem") is not None else 10 ** 6, it["piece"]))
-	out += titems
 	n_coloca = len(out)
 	keep.sort(key=lambda it: (rank.get(it.get("lote"), len(order)), it.get("lote") is None, it.get("lote") or 0,
 							  it.get("ordem") if it.get("ordem") is not None else 10 ** 6, it["piece"]))
@@ -470,7 +480,7 @@ def fila(entries: list, alta: Optional[dict], record: dict, profile=None, *, sac
 	return {"itens": out, "saco": (order[0] if order else None), "ordem_sacos": order, "total": len(out),
 			"n_coloca": n_coloca, "n_guardar": len(keep), "n_grupos": len(gitems), "em_pausa": paused or paused_uma or bool(paused_t),
 			"em_pausa_alta": paused, "em_pausa_uma_vizinha": paused_uma, "em_pausa_testar": paused_t, "n_testar": len(titems),
-			"n_por_saco": {str(k): len(by[k]) for k in order}}
+			"n_por_saco": {str(k): len(by.get(k, [])) + len(tby.get(k, [])) for k in order}}
 
 
 def resumo(entries: list, itens: list, guardadas: int = 0, grupos_soltos: Optional[dict] = None) -> dict:

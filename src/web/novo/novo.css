@@ -269,6 +269,20 @@ h3 { margin: 0 0 4px; font-size: 18px; }
 .btn-col { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
 .btn-col .btn { justify-content: flex-start; }
 .btn.danger-ish { border-color: #5b3a36; }
+/* 2026-12-01 tarde (D): cartão de rotação ambígua, as duas orientações lado a lado */
+.orient-box { background: var(--bg2); border-radius: 10px; padding: 8px 10px; margin: 8px 0; }
+.orient-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.orient { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 12px; color: var(--muted); }
+.orient img { width: 100%; max-width: 120px; aspect-ratio: 1; object-fit: contain; }
+/* 2026-12-01 tarde (R0038): «Está no lugar certo, mas rodada» */
+.rodar { background: var(--bg2); border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
+.rodar-agora { display: flex; align-items: center; gap: 10px; }
+.rodar-agora img { width: 64px; height: 64px; opacity: .75; }
+.rodar-ops { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.rodar-op { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px; border: 2px solid var(--line);
+  border-radius: 10px; background: var(--bg); color: var(--text); cursor: pointer; font: inherit; font-size: 12px; min-height: var(--tap); }
+.rodar-op img { width: 100%; max-width: 110px; aspect-ratio: 1; object-fit: contain; }
+.rodar-op.sel { border-color: var(--amber); }
 .report-box { background: var(--bg2); border-radius: 10px; padding: 10px 12px; margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
 .report-box textarea { min-height: 70px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--text); padding: 8px; font: inherit; }
 .tipos { display: flex; flex-direction: column; gap: 6px; }

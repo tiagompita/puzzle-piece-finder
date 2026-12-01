@@ -1402,6 +1402,7 @@ class Gui:
 			e = {"origin": "buraco", "piece": pid, "lote": c0.get("lote"), "n_no_lote": c0.get("n_no_lote"), "scan_id": c0.get("scan_id"),
 				 "cell": list(h["cell"]), "decision": regra, "margin": h.get("margem"), "dE": None, "d1_mm": None, "query": None, "pair": None,
 				 "rank": c0["rank"], "score": c0["J"], "phi_deg": None, "theta_deg": c0.get("theta_deg"),
+				 "rot_ambigua": bool(c0.get("rot_ambigua")), "theta_alt": (c0.get("theta_alt") if c0.get("rot_ambigua") else None),
 				 "pose_known": c0.get("theta_deg") is not None, "grupo": "coloca_agora",
 				 "origem_txt": (ORIGIN_TXT_TESTAR if testar else ORIGIN_TXT_UMA if uma else ORIGIN_TXT["buraco"]),
 				 "faixa_txt": (F.TESTAR_LABELS.get(regra) if testar else None),
@@ -1579,8 +1580,11 @@ class Gui:
 				"vizinhas": [{"dir": x["direction"], "piece": x["piece"], "kind": x.get("kind"), "scan_id": x.get("scan_id")} for x in h.get("sides", [])],
 				"candidatas": [{"piece": c["id"], "lote": c["lote"], "n_no_lote": c["n_no_lote"], "scan_id": c.get("scan_id"), "rank": c["rank"],
 								"J": c["J"], "rot": c["rot"], "theta_deg": c["theta_deg"],
-								"melhor_para": (list(c["melhor_para"]) if c.get("melhor_para") else None), "por_lado": c["per_side"]}
-							   for c in h["candidates"]]}
+								"melhor_para": (list(c["melhor_para"]) if c.get("melhor_para") else None), "por_lado": c["per_side"],
+								# 2026-12-01 tarde (D): a 2.ª rotação da mesma peça; com 1 vizinha e perto da 1.ª o cartão mostra as duas
+								"theta_alt": c.get("theta_alt"), "margem_rot": c.get("margem_rot"), "rot_ambigua": bool(c.get("rot_ambigua"))}
+							   for c in h["candidates"]],
+				"cadeia_sem_fecho": h.get("cadeia_sem_fecho")}
 
 	def _holes_payload(self, r: dict, key, secs: float) -> dict:
 		from src import fit as F
@@ -1721,6 +1725,12 @@ class Gui:
 		nota = str(body.get("nota") or "").strip()
 		if nota:
 			meta["nota"] = nota[:200]
+		if body.get("orientacao") == "alternativa" and cd is not None and cd.get("theta_alt") is not None:
+			# 2026-12-01 tarde (D): cartão de rotação ambígua, o Tiago escolheu a 2.ª orientação
+			meta["theta_deg"] = cd["theta_alt"]
+			meta["orientacao"] = "alternativa"
+		elif cd is not None and cd.get("rot_ambigua"):
+			meta["orientacao"] = "primeira"
 		if cd is None:
 			meta["nota"] = (meta.get("nota", "") + " fora do top-3 mostrado").strip()
 		r = confirm(pr, pid, hole=((l, c), meta) if confirm_it else None, hole_reject=None if confirm_it else ((l, c), meta),
@@ -3764,6 +3774,21 @@ class Gui:
 				r = confirm(pr, grupo=g, **kw)
 				if "error" not in r:
 					inversa = {"url": "/api/confirm", "body": r["grupo"]["inversa"]}
+			elif acao == "rodar":
+				# «Está no lugar certo, mas rodada» (R0038, ronda 2026-12-01 tarde): θ + graus na mesma célula, desfazível
+				try:
+					g = int(body.get("graus"))
+				except (TypeError, ValueError):
+					return {"error": "falta a rotação (90, 180 ou 270)"}
+				r = confirm(pr, pid, rotate=g, nota=str(body.get("nota") or ""), **kw)
+				if "error" not in r:
+					inversa = {"url": "/api/confirm", "body": {"acao": "rodar_desfazer", "piece": pid}}
+			elif acao == "rodar_desfazer":
+				ultimo = next((e for e in reversed(pr.events()) if e["action"] == "piece_rotated" and e.get("piece") == pid
+							   and not e.get("desfaz")), None)
+				r = confirm(pr, pid, unrotate=True, **kw)
+				if "error" not in r and ultimo is not None:
+					inversa = {"url": "/api/confirm", "body": {"acao": "rodar", "piece": pid, "graus": int(ultimo.get("graus") or 180)}}
 			elif acao == "discard":
 				r = confirm(pr, pid, discard=True, reason=str(body.get("reason") or "gui"), **kw)
 			elif acao == "undiscard":

@@ -21,7 +21,8 @@ def test_ten_out_of_ten_matches_wilson_and_no_pause():
 	assert c["acertos"] == 10 and c["falhas"] == 0 and c["total"] == 10 and c["precisao"] == 1.0
 	lo, hi = c["ic95"]
 	assert abs(lo - F.wilson(10, 10)[0]) < 1e-12 and 0.71 < lo < 0.73 and hi == 1.0
-	assert c["janela"] == {"n": 10, "falhas": 0, "acertos": 10, "tamanho": F.ALTA_JANELA, "max_falhas": F.ALTA_MAX_FALHAS, "em_pausa": False}
+	assert c["janela"] == {"n": 10, "falhas": 0, "falhas_lugar": 0, "falhas_rotacao": 0, "acertos": 10, "tamanho": F.ALTA_JANELA,
+						   "max_falhas": F.ALTA_MAX_FALHAS, "em_pausa": False}
 	assert c["em_pausa"] is False and c["reativado_em"] is None and c["ultima_decisao"] == "2026-11-08T00:00:09"
 
 

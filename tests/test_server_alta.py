@@ -349,7 +349,7 @@ def test_testar_in_fetch_montar_counter_and_pause(env, monkeypatch):
 	gui, client, pr, ids = env
 	_as_testar(gui, monkeypatch)
 	t = client.get("/api/holes/testar").json()
-	assert t["ordem"] == ["testar_2a", "testar_1a"] and set(t["desligadas"]) == {"testar_2b", "testar_2c", "testar_1b"}
+	assert t["ordem"] == ["testar_2a", "testar_1a", "testar_3"] and set(t["desligadas"]) == {"testar_2b", "testar_2c", "testar_1b"}
 	b = t["faixas"]["testar_2a"]
 	assert b["regra"] == "testar_2a" and b["rotulo"] == F.TESTAR_LABELS["testar_2a"] and b["contador"]["total"] == 0
 	e = next(x for x in b["entries"] if x["cell"] == [2, 3])

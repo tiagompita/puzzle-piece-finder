@@ -464,7 +464,9 @@ async function dgRejeicoes(box) {
     const ct = h("div", { class: "dg-card", id }, h("strong", {}, `Sugestões ${nome} pelo encaixe`));
     if (!c) { ct.append(h("p", { class: "small muted" }, d && d.a_calcular ? "A calcular o molde dos buracos…" : "Sem contador.")); return ct; }
     ct.append(dgTabela([
-      ["Acertos", String(c.acertos)], ["Falhas", String(c.falhas)], ["Total", String(c.total)],
+      ["Lugar certo", String(c.acertos)], ["Lugar errado", String(c.falhas)], ["Total", String(c.total)],
+      // 2026-12-01 tarde (C): «lugar certo, rotação errada» conta à parte e entra na pausa
+      ["Rotação errada (no lugar certo)", String((c.rotacao && c.rotacao.erradas) || 0)],
       ["Precisão", altaPct(c) + altaIc(c)],
       ["Falhas nas últimas decisões", c.janela ? `${c.janela.falhas} em ${c.janela.n}` : "—", "< 3 em 20", c.janela ? c.janela.falhas < 3 : null],
     ]));

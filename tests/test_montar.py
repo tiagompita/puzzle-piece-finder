@@ -165,14 +165,14 @@ def test_fila_testar_cards_after_current_levels():
 		"testar_2a": {"em_pausa": False, "entries": [hole("T", [2, 2], "testar_2a", 1), hole("Z", [2, 3], "testar_2a", 2)]},
 		"testar_1a": {"em_pausa": False, "entries": [hole("W", [3, 3], "testar_1a", 1, lote=4), hole("T", [3, 4], "testar_1a", 2)]}}}
 	q = MT.fila([], alta, rec, uma=uma, testar=testar, saco_atual=4)
-	assert [it["piece"] for it in q["itens"]] == ["Z", "U", "W", "T"]          # níveis atuais primeiro; T e Z só uma vez
+	assert [it["piece"] for it in q["itens"]] == ["Z", "W", "U", "T"]          # por saco; no saco, níveis atuais primeiro; T e Z só uma vez
 	by = {it["piece"]: it for it in q["itens"]}
 	assert by["T"]["decision"] == "testar_2a" and by["T"]["confianca"] == "a_confirmar" and by["T"]["a_testar"]
 	assert by["T"]["faixa_txt"] == "txt testar_2a" and by["T"]["encaixa"]["url"] == "/api/holes/2/2/confirmar"
 	assert q["n_testar"] == 2 and q["em_pausa_testar"] == []
 	testar["faixas"]["testar_2a"]["em_pausa"] = True
 	q = MT.fila([], alta, rec, uma=uma, testar=testar, saco_atual=4)
-	assert [it["piece"] for it in q["itens"]] == ["Z", "U", "W", "T"] and by["T"]["decision"] == "testar_2a"
+	assert [it["piece"] for it in q["itens"]] == ["Z", "W", "U", "T"] and by["T"]["decision"] == "testar_2a"
 	assert next(it for it in q["itens"] if it["piece"] == "T")["decision"] == "testar_1a"
 	assert q["em_pausa_testar"] == ["testar_2a"] and q["em_pausa"] and not q["em_pausa_alta"]
 	assert MT.fila([], alta, rec, uma=uma)["n_testar"] == 0                    # sem o nível: igual a antes
@@ -527,3 +527,18 @@ def test_novo_icons_local_and_licensed():
 		assert not re.search(r"(https?:)?//[a-z0-9.-]+\.[a-z]{2,}", t, re.I), (name, re.findall(r"(?:https?:)?//[^\s\"')]+", t)[:5])
 	for n in svgs:
 		assert not re.search(r"https?://", open(os.path.join(icons, f"{n}.svg"), encoding="utf-8").read().replace(ns, "")), n
+
+
+def test_fila_saco_atual_continua_com_so_cartoes_a_testar():
+	"""2026-12-01 tarde (F): o saco que o browser está a esgotar continua o 1.º enquanto tiver cartões de QUALQUER nível;
+	antes, um saco só com cartões «a testar» saía da ordem dos sacos e o cartão seguinte era de outro saco."""
+	rec = {}
+
+	def hole(piece, cell, decision, lote):
+		return {"piece": piece, "lote": lote, "n_no_lote": 1, "cell": cell, "origin": "buraco", "decision": decision, "estado_atual": "solta",
+				"fundida_com_gemea": False, "ordem": 1, "faixa_txt": "t", "hole": {"J": 1.0, "margem": 1.4, "regra": decision}}
+	alta = {"em_pausa": False, "entries": [hole("B", [9, 9], "alta", 2)]}
+	testar = {"ordem": ["testar_2a"], "faixas": {"testar_2a": {"em_pausa": False, "entries": [hole("A2", [2, 2], "testar_2a", 1)]}}}
+	q = MT.fila([], alta, rec, testar=testar, saco_atual=1, ultimo_saco=2)
+	assert q["saco"] == 1 and q["ordem_sacos"] == [1, 2]
+	assert [it["piece"] for it in q["itens"]] == ["A2", "B"]

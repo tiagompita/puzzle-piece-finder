@@ -222,7 +222,10 @@ def test_testar_bands():
 	assert F.suggestion_rule(2, 1.0, 1.2, dflt) is None and F.suggestion_rule(1, 1.0, 1.2, dflt) is None
 	band = F.testar_band
 	assert band(2, 1.0, 1.49, cal) == "testar_2a" and band(3, 1.0, 1.30, cal) == "testar_2a"
-	assert band(2, 1.0, 1.29, cal) == "testar_2b" and band(4, 1.0, 1.15, cal) == "testar_2b"
+	assert band(2, 1.0, 1.29, cal) == "testar_2b" and band(2, 1.0, 1.15, cal) == "testar_2b"
+	# 2026-12-01 tarde (E): com >= 3 vizinhas e margem abaixo de 1,30 a faixa é testar_3 (ligada: regra do Tiago)
+	assert band(3, 1.0, 1.29, cal) == "testar_3" and band(4, 1.0, 1.15, cal) == "testar_3" and band(3, 1.0, 1.0, cal) == "testar_3"
+	assert F.suggestion_rule(3, 1.0, 1.2, dflt) == "testar_3" and F.suggestion_rule(3, 2.6, 2.7, dflt) is None
 	assert band(2, 1.0, 1.14, cal) == "testar_2c" and band(2, 1.0, 1.0, cal) == "testar_2c"
 	assert band(1, 1.0, 1.49, cal) == "testar_1a" and band(1, 1.0, 1.29, cal) == "testar_1b"
 	assert band(1, 1.0, 1.14, cal) is None                                   # 1 vizinha abaixo do corte baixo: nenhuma
