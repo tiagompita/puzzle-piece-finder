@@ -269,12 +269,13 @@ function initPointer() {
   // 2026-12-01: the view follows the board's own size, not only the window's. On the phone the layout settles after the
   // first view (the card band, the menu row), so a view computed then kept the old aspect and the SVG letterboxed it
   // (an empty band above the board). Same centre and width; the height follows the new aspect.
-  let lastSize = "";
+  // Only after the first real view (the viewBox exists): before it, S.vb is a placeholder and a setView here would make
+  // the app skip its first view (novo.js: «first = !viewBox»).
   const refit = () => {
-    const r = svgRect(), key = `${Math.round(r.width)}x${Math.round(r.height)}`;
-    if (!S.vb || !r.width || !r.height || key === lastSize) return;
-    lastSize = key;
+    const r = svgRect();
+    if (!S.vb || !r.width || !r.height || !svg().getAttribute("viewBox")) return;
     const hh = S.vb.w * r.height / r.width, y = S.vb.y + ((S.vb.h || hh) - hh) / 2;
+    if (S.vb.h && Math.abs(hh / S.vb.h - 1) < 0.005) return;      // same aspect: nothing to redo (no extra detail request)
     // like fitRect: while the board is taller than the view, the view stays inside it (no empty band at an edge)
     setView({ x: S.vb.x, y: hh >= boardH() ? (boardH() - hh) / 2 : Math.min(Math.max(y, 0), boardH() - hh), w: S.vb.w });
   };
