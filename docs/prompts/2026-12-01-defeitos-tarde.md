@@ -23,7 +23,10 @@ Log 17:51–18:29 [V]: «alta» todas certas; «uma_vizinha» 9/10 (P1291 (8,24)
 
 ### Decididas na ronda (A, B, C, F)
 
-- (preenchido no fim)
+- **A/B:** ação nova `piece_rotated` (não a pose manual: o molde lê o θ do log e ignora a pose manual; não o `por_mao`: tirar e pôr mexe no par e no contador). Desfazível (`piece_rotated` com `desfaz`). Checkouts antigos deixam de ler um log que a tenha (registado em `docs/decisoes.md`). Só em peças colocadas sozinhas (não de grupo) na GUI; o CLI aceita também peças de secção.
+- **C:** a confirmação continua a contar como acerto do LUGAR; a rotação errada conta à parte (`rotacao.erradas`) e entra na janela da pausa da regra (soma com as falhas de lugar).
+- **D, correção antes de medir de novo:** a definição de «cadeia sem fecho» escrita acima pedia «nenhuma outra vizinha além do buraco», condição vazia (uma peça posta com 1 vizinha tem sempre essa); medida e ligada com «só a vizinha com que foi posta» (≤ 1 além do buraco). Uma peça rodada pelo Tiago com «Está no lugar certo, mas rodada» conta como conferida e não trava a cadeia.
+- **F:** a hipótese (a especulação não leva o saco) não se confirmou; a causa era a ordem dos sacos no servidor (ver Resultado técnico).
 
 ## Prompt verbatim
 
@@ -42,8 +45,60 @@ Regras do CLAUDE.md (cópia para medir, esperas/timeouts, verify completo, suite
 
 ## Resultado para o Tiago
 
-(no fim)
+**Consegui**
+- A peça do saco 3 · nº 47 (linha 9 · coluna 58) já está rodada meia volta no programa, sem a tirares da mesa. O desenho e as sugestões à volta usam a posição nova: a peça do saco 8 · nº 60 passa a ser sugerida à esquerda dela (linha 9 · coluna 57), como viste na mesa. O problema que reportaste ficou fechado.
+- No painel de uma peça no lugar há o botão «Está no lugar certo, mas rodada»: escolhes a imagem igual à peça da mesa (90° para a direita, meia volta, 90° para a esquerda), «Rodar assim», e «Desfazer» repõe.
+- O contador de cada tipo de sugestão separa «lugar certo» de «rotação errada»; uma rotação errada também conta para a pausa desse tipo.
+- Com uma só peça ao lado, quando a peça encaixa quase igual de duas maneiras, o cartão mostra as duas e tem um botão para cada.
+- O programa deixou de sugerir em cadeia sobre uma peça que também foi posta com uma só vizinha e ainda não tem outra (foi assim que a sugestão do saco 8 · nº 60 saiu do lado errado). Uma peça que rodaste com o botão novo conta como conferida.
+- No lugar linha 5 · coluna 33 a peça certa estava digitalizada e era sempre a 1.ª da lista; não aparecia porque ficava num tipo de sugestão desligado. Errei ontem ao dizer que esses lugares eram quase sempre de peças por digitalizar. Agora todos os lugares com 3 ou 4 peças à volta e uma peça que encaixa têm cartão «a testar» (numa cópia de hoje são 3, todos no céu).
+- Depois de «Encaixa», o cartão seguinte fica no mesmo saco enquanto houver sugestões desse saco, também as «a testar».
+
+**Não consegui / ficou por fazer**
+- A regra que decide quando mostrar as duas orientações, aplicada como ficou escrita antes de medir, não teria apanhado a peça do saco 3 · nº 47: só a apanharia uma regra um pouco mais larga (ver «Precisa de ti»).
+- Ainda não se sabe se os cartões «a testar» com 3 ou 4 peças à volta acertam na mesa: só houve um caso para comparar.
+- O botão «Está no lugar certo, mas rodada» não aparece nas peças que vieram de um grupo.
+
+**Onde verificar**
+- `docs/prompts/2026-12-01-defeitos-tarde.md`
+- `docs/decisoes.md` (entrada de 2026-12-01 tarde)
+- `docs/HANDOFF.md` e `docs/FUNCIONALIDADES.md`
+- `docs/diagnostico/ceu/d1201t/` (contas da rotação, do lugar linha 5 · coluna 33 e das sugestões de hoje)
+
+**Precisa de ti**
+- Reiniciar o programa e testar na mesa os passos do item novo no topo do HANDOFF (peça do saco 8 · nº 60 à esquerda, o botão de rodar, os lugares com 3 peças à volta, o saco depois de «Encaixa»).
+- Decidir se os cartões com as duas orientações devem aparecer um pouco mais vezes: com a regra de agora aparecem em cerca de 1 em cada 4 cartões de uma peça ao lado e escapam 4 rotações erradas em cada 600; com a regra mais larga aparecem em cerca de 2 em cada 7 e escapa 1 em 600 (e a do saco 3 · nº 47 teria sido apanhada).
 
 ## Resultado técnico
 
 **sha1 do `projects/alpes/log.jsonl` real no início:** `6391d3e49d2f4b7dd91022cb2c385fced48a868c` (3795 linhas), depois do commit `0c83acf` (trabalho na mesa até 18h30, conteúdo intacto; verify `--rapido` do pre-commit: código 0, 53,4 s).
+
+**Commits:** `0c83acf` (projeto: trabalho na mesa até 18h30, intacto), `69df800` (regras de D e critérios de E fixados antes de medir), `b0a6840` (código; pre-commit verify completo código 0, 265 s; a 1.ª tentativa parou com o código 6 «árvore mudou» porque editei docs durante a corrida, nada de código), `48784c9` (projeto: P0955 rodada e R0038 fechado; verify `--rapido` código 0, 52,8 s); os commits de docs vêm a seguir no `git log`.
+
+**A (P0955) [V].** Ação nova `piece_rotated` (ver Decisões). Primeiro numa cópia (`guarda.copytree`), depois no real, pelo CLI (`python -m src.confirm P0955 --rodar 180 --nota …`). Nenhum servidor do projeto a correr (o porto 8765 não estava à escuta); o CLI não tem bloqueio próprio, por isso só é seguro com o servidor parado.
+- Linhas acrescentadas ao log real: `piece_rotated` P0955 (9,58) θ 86,3176° → −93,6824° (`antes` 86,3176, `graus` 180, `ref_t` 18:24:40, `regra` testar_1a, `motivo` rotacao_errada), `fetch_listed` (reconsulta incremental, 1,7 s), `report_closed` R0038 (com a nota). sha1 do log: `6391d3e4…` (3795 linhas) → `906c6482…` (3797, depois da rotação) → `0717ab69…` (3798, depois do fecho do R0038). Invariantes 0, `replay == board` [V].
+- Sugestão de P1318 (cópia e real iguais): antes, (9,59) (P0955 a oeste), 1.ª, d1 0,582, margem 2,018 (com o código antigo `uma_vizinha`; com o novo já sem cartão pela regra R2, cadeia sem fecho); (9,57) d1 1,013, margem 1,02, 1.ª P0939. Depois: **(9,57) (P0955 a este), `uma_vizinha`, P1318 1.ª, d1 0,582, margem 2,018, atribuída P1318**; (9,59) passa a d1 1,013 com P0939; (10,58) `testar_1a` com P1396 (P1318 em 2.º).
+- R0038 fechado com nota e evidência; fica 1 report aberto (R0037, de antes).
+- `tests/test_rotacao.py` (9 testes: ida e volta, replay, invariantes, o molde lê a pose nova, recusas, servidor `rodar`/`rodar_desfazer` com a `inversa`).
+
+**B (GUI) [V em Chromium headless].** `tests/test_gui_novo_rodar.py::test_rodar_peca_no_lugar_e_desfazer` a 1366×768 e 390×844 (pré-visualização carregada, «Rodar assim» grava `piece_rotated` 180, «Desfazer» repõe θ, sem scroll horizontal). Capturas: `%TEMP%\ppf_tarde\capturas\rodar_painel_1366.png`, `rodar_painel_390.png`, `rodar_feito_*.png`, `rotacao_ambigua_cartao_*.png` (fora do repo; vi as do painel a 1366 e 390 e a do cartão a 1366). Telemóvel real [NT].
+
+**C (contadores) [V].** `fit.rule_counter`: `lugar`, `rotacao`, janela com `falhas_lugar` + `falhas_rotacao`, pausa pela soma. Testes que falham antes (com o código do HEAD: erro de importação de `rotation_failures`) e passam depois: `test_rotation_failure_counts_place_hit_and_rotation_miss`, `test_rotation_undone_is_not_a_failure`, `test_pause_sums_place_and_rotation_failures`. No real, `testar_1a`: lugar 4/0, rotação 3 certas / 1 errada (P0955), janela 1 falha em 4.
+
+**D [V como estimativa; `tools/diagnostico/ceu/d1201t_rot.py`, `docs/diagnostico/ceu/d1201t/rot.json`].** LOO das peças de lotes colocadas no céu, m = 1, P0955 com θ + 180 como verdade: 828 amostras com a 1.ª certa; rotação errada 8 (0,97 %, Wilson [0,5; 1,9] %): P0106, P0129 ×2, P0955 (margem de rotação 1,236), P1138, P1282, P1451, P1462. Margem de rotação < 1,15: 217 (errada 4; a certa entre as 2 melhores 217/217); ≥ 1,15: 611 (errada 4, Wilson sup. 1,7 %); < 1,30: 235 (7); ≥ 1,30: 593 (1); < 1,50: 259 (8); ≥ 1,50: 569 (0). Com m = 2 a rotação nunca falhou (0/1252). Regra R1 aplicada como fixada → `MROT_AMBIGUA` = 1,15 (o critério ≤ 2 % é fraco: 0,97 % sem limiar nenhum já passa; decisão pendente 1). R2: no log, 4 decisões em cadeia sem fecho (P1195, P1451, P1473 `uma_vizinha`; P0955 `testar_1a`): lugar 4/4, rotação 3/4; n < 10 → R2 ligada. Hoje: 0 cartões de rotação ambígua, 0 buracos tirados por R2 (P0955 foi rodada pelo Tiago e conta como conferida). Testes: `test_chain_open_rule`, `test_rotation_alt_and_ambiguity_flag`, `tests/test_gui_novo_rodar.py::test_cartao_rotacao_ambigua_mostra_as_duas` (as duas orientações; «Encaixa da 2.ª maneira» grava o θ da 2.ª e `orientacao: alternativa`).
+
+**E [V].** Replay de 286 momentos (`d1201t_replay.py`; a saída de 13,8 MB fica fora do repo; resumo em `docs/diagnostico/ceu/d1201t/e.json`): (5,33) com 3 vizinhas das 00:59:23 às 17:47:07 (108 momentos): P1115 rank 1, d1 1,202, margem 1,198, faixa `testar_2b` (desligada), atribuída P1115, sem cartão; com 4 vizinhas das 17:47:07 às 18:25:21 (129 momentos): rank 1, d1 1,194, margem 1,281, `testar_2b`, sem cartão. Motivo: faixa desligada (regra, não defeito, pelo critério fixado). Frase do painel: 333 (buraco × momento), 2 buracos, 0 com a peça certa no pool, nenhum preenchido (não testável). m ≥ 3 com d1 ≤ `t_abs` e margem < 1,30: 4 buracos, 1 preenchido, 1.ª certa 1/1, afetação 0/519. Faixa `testar_3` ligada (testes `tests/test_fit.py::test_testar_bands`, `tests/test_server_alta.py`); hoje 3 cartões e 0 buracos com m ≥ 3 e d1 ≤ `t_abs` sem cartão (de 5) [V, cópia]. [NT]: precisão na mesa.
+
+**F [V].** Causa: `montar.fila` calculava a ordem dos sacos só com os cartões dos níveis de cima; um saco só com «a testar» saía da ordem, o servidor devolvia outro `saco` e o browser adotava-o, com e sem especulação (a especulação já levava o `saco`: a hipótese estava errada). Correção: ordem sobre todos os níveis, «a testar» no fim do seu saco. Testes que falham antes e passam depois: `tests/test_montar.py::test_fila_saco_atual_continua_com_so_cartoes_a_testar`, `tests/test_gui_novo_saco.py` (Playwright, com e sem especulação; antes: cartão seguinte E do saco 2 em vez de D do saco 1). `test_fila_testar_cards_after_current_levels` mudou a ordem esperada (por saco: Z, W, U, T, a ordem que o browser já mostrava).
+
+**Testes da área durante a ronda:** `tests/test_fit.py tests/test_nivel_testar.py tests/test_rotacao.py tests/test_montar.py tests/test_fit_alta.py tests/test_server_alta.py tests/test_especular.py tests/test_confirm*.py tests/test_state*.py`: 146 passed; GUI/servidor (`test_gui_novo_testar`, `_especular`, `_f5b`, `test_gui_novo`, `_f2`, `test_server_alta`, `test_server`): 96 passed; `test_gui_novo_rodar.py` 4 passed; `test_gui_novo_saco.py` 2 passed.
+
+**Verificações do fim:** (preenchido depois de correrem)
+
+**Decisões pendentes (técnicas):**
+1. `MROT_AMBIGUA` 1,15 → 1,30 (apanha P0955 e mais 2 em 828; +18 cartões com duas orientações em 828). A regra fixada antes era fraca (passava sem limiar); está em «Precisa de ti».
+2. R2 isenta peças rodadas pelo Tiago; uma peça conferida na mesa sem rotação não tem como dizer «conferida». Botão «A rotação está certa»?
+3. `testar_3` só no céu (zonas com `dE_p90`), como as outras faixas; fora do céu os buracos com ≥ 3 vizinhas e margem baixa continuam sem cartão (hoje 0).
+4. «Está no lugar certo, mas rodada» não aparece em peças de grupo (o CLI aceita; a pose de um membro passaria a sobrepor-se à do grupo).
+5. `montar.track_record` («quase certo») não conta as falhas de rotação; só o contador por regra e a pausa as contam.
+6. Uma rotação de 90 seguida de outra de 270 (sem desfazer) conta 2 correções de pé (falha de rotação) mesmo voltando à pose inicial.

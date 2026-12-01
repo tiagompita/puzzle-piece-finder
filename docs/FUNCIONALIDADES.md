@@ -12,6 +12,11 @@ Atualizado no fim de cada ronda (regra de 2026-11-28 no `CLAUDE.md`, «Sessões�
 - Sugestões pelo encaixe com só uma peça ao lado (interface nova, «Montar», por agora só no céu), quando uma peça se destaca muito das outras: vêm com a nota «com só uma peça ao lado», são sempre para confirmares na mesa e têm contador e pausa próprios (no Diagnóstico › Rejeições e acertos). Uma sugestão «com a certeza» já não desaparece por causa de um lugar que nada mostra, e uma peça posta sem rotação conhecida volta a contar como vizinha.
 - Sugestões «a testar» (interface nova, «Montar», só no céu): lugares onde uma peça encaixa mas outra fica perto; vêm no fim da fila, com a explicação em palavras simples, sempre para confirmares na mesa, e cada tipo tem o seu contador e pausa no Diagnóstico.
 - Quando nenhuma peça digitalizada encaixa num lugar do céu, o painel do lugar diz «A peça deste lugar provavelmente ainda não foi digitalizada».
+- «Está no lugar certo, mas rodada» (interface nova, painel da peça no lugar): escolher a rotação certa pelas imagens (90° para a direita, meia volta, 90° para a esquerda), com desfazer; as sugestões à volta refazem-se e o contador do tipo de sugestão conta «lugar certo, rotação errada» à parte (e entra na pausa).
+- Cartões com só uma peça ao lado em que a peça encaixa quase igual de duas maneiras: mostram as duas orientações e «Encaixa da 1.ª maneira» / «Encaixa da 2.ª maneira».
+- Com só uma peça ao lado, o programa não sugere em cadeia sobre uma peça que também foi posta com uma só vizinha e ainda não tem outra.
+- Lugares do céu com 3 ou 4 peças à volta e uma peça que encaixa têm sempre cartão «a testar» (com o aviso de que a peça certa pode ainda não ter sido digitalizada).
+- No «Montar», depois de «Encaixa», o cartão seguinte é do mesmo saco enquanto houver sugestões desse saco, de qualquer nível.
 - Borda completa no programa.
 - Pôr uma peça à mão num lugar, rodá-la e tirá-la.
 - Desfazer de vários passos (interface nova): Ctrl+Z (ou «Desfazer») repetido vai para trás, uma ação de cada vez; o botão do histórico, ao lado da procura, mostra o que fizeste nesta sessão com a hora e deixa «Voltar até aqui» (pergunta antes quantas ações vai desfazer). Uma ação que não se pode desfazer aparece na lista e diz porquê; se algo correr mal a meio, o programa para e diz em que passo.

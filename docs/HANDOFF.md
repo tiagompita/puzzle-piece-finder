@@ -1,8 +1,16 @@
-# HANDOFF — 2026-12-01 (ajustes da GUI nova; F4b: grupos montados pelo Tiago entre peças soltas; antes: céu regra (a), diagnóstico do céu, F6 passo 1)
+# HANDOFF — 2026-12-01 (defeitos da tarde: rotação no lugar certo, (5,33), saco; ajustes da GUI nova; F4b: grupos montados pelo Tiago entre peças soltas; antes: céu regra (a), diagnóstico do céu, F6 passo 1)
 
 Lê isto primeiro numa sessão nova; no fim, atualiza-o e fecha o ficheiro do prompt em `docs/prompts/`.
 
 ## Para o Tiago testar / decidir
+
+0000. **Peça rodada no lugar certo, saco no «Encaixa», lugares com 3 peças à volta** (2026-12-01 tarde, `docs/prompts/2026-12-01-defeitos-tarde.md`). Fecha o servidor (Ctrl+C), arranca-o de novo e recarrega a página. Passo a passo:
+   1. **A peça do saco 3 · nº 47 (linha 9 · coluna 58)** já está rodada meia volta no programa (não precisas de a tirar). Toca nela no tabuleiro: o desenho deve bater com a mesa. O cartão da peça do saco 8 · nº 60 passa a ser para a **linha 9 · coluna 57** (à esquerda dela), como viste na mesa: confirma com «Encaixa».
+   2. **«Está no lugar certo, mas rodada».** Se uma peça que puseste estiver no lugar certo mas rodada: toca nela, carrega nesse botão, escolhe a imagem igual à peça que tens na mesa (90° para a direita, meia volta ou 90° para a esquerda) e «Rodar assim». As sugestões à volta refazem-se. «Desfazer» repõe. O que observar: as três imagens batem com o que vês na mesa? Isto conta como «lugar certo, rotação errada» no contador do tipo de sugestão (Diagnóstico › Rejeições e acertos).
+   3. **Cartões com «Confirma a orientação».** Com uma só peça ao lado, quando a peça encaixa quase igual de duas maneiras, o cartão mostra as duas e tem dois botões, «Encaixa da 1.ª maneira» e «Encaixa da 2.ª maneira»: escolhe a maneira em que a imagem continua a das vizinhas. Hoje não há nenhum (são cerca de 1 em cada 4 cartões de uma peça ao lado, quando aparecerem).
+   4. **Cadeias.** Com uma só peça ao lado, se essa peça também foi posta com uma só vizinha e ainda não tem outra, o programa já não sugere nada ali até ela ganhar outra vizinha (foi assim que a sugestão do saco 8 · nº 60 saiu do lado errado). Uma peça que rodaste com o botão do passo 2 conta como conferida.
+   5. **Lugares com 3 ou 4 peças à volta** passam a ter sempre cartão «a testar» quando há uma peça que encaixa, com a frase «se não encaixar, a peça certa pode ainda não ter sido digitalizada». Numa cópia de hoje são 3, no céu. Faz-os e diz quantos encaixaram.
+   6. **Saco.** Depois de «Encaixa», o cartão seguinte é do mesmo saco enquanto houver sugestões desse saco, também as «a testar». Diz se alguma vez saltou de saco com sugestões ainda por fazer no mesmo saco.
 
 000. **Ajustes da interface nova** (2026-12-01, `docs/prompts/2026-12-01-gui-ajustes.md`). Fecha o servidor (Ctrl+C), arranca-o de novo e recarrega a página. Passo a passo:
    1. **Mover um grupo sem «Mover».** Em «Grupos soltos», escolhe um grupo que esteja no tabuleiro. Arrasta-o com o rato (sem Ctrl) ou com um dedo: deve andar de célula em célula e gravar ao largar (aparece «Desfazer»). A meio do arrasto, carrega em «Rodar à direita» (no telemóvel com outro dedo) ou na tecla E (Q para a esquerda): o grupo fica onde estava nesse momento e roda. Esc a meio do arrasto põe-no onde estava. O que observar: arrastar fora do grupo, ou sem grupo escolhido, continua a mover a vista; no telemóvel, dois dedos continuam a aproximar e afastar, e dois toques rápidos no grupo continuam a aproximar. Diz se alguma vez arrastaste o grupo sem querer, ou se a vista se mexeu quando querias o grupo.
@@ -22,7 +30,7 @@ Lê isto primeiro numa sessão nova; no fim, atualiza-o e fecha o ficheiro do pr
    2. No «Montar», depois das sugestões de sempre, aparecem cartões com a linha «A testar: …» (numa cópia de hoje: cerca de 19, todos no céu). A linha diz porquê em palavras simples, por exemplo «encaixa nas peças ao lado, mas há outra quase tão boa» ou «só uma peça ao lado, e há outra quase tão boa».
    3. Para cada um: vai buscar a peça ao saco, experimenta no lugar; «Encaixa» se encaixa e a imagem continua, «Não encaixa» se não. Faz pelo menos 20.
    4. O que observar: quantas encaixam à primeira, separando as duas frases (com várias peças ao lado / com só uma); se as que não encaixam têm a cor certa para o lugar (sinal de que a peça certa ainda não foi digitalizada); se a rotação está certa. Se 3 das últimas 20 de um tipo falharem, esse tipo para sozinho (Diagnóstico › Rejeições e acertos mostra um contador por tipo e «Reativar»).
-   5. Os lugares (5,33) e (9,62), que viste com 3 peças à volta e sem sugestão, continuam sem sugestão: as contas dizem que, quando nenhuma peça se destaca com 3 vizinhas, a peça certa quase sempre ainda não foi digitalizada. Se a encontrares num saco, diz ao Claude. O (8,11) passa a ter uma sugestão «a testar».
+   5. ~~Os lugares (5,33) e (9,62) continuam sem sugestão (peça quase sempre por digitalizar)~~ **corrigido na ronda da tarde:** em (5,33) a peça certa estava digitalizada e era a 1.ª da lista; estes lugares passam a ter cartão «a testar» (ver o item 0000, passo 5).
    6. Num lugar do céu sem nenhuma peça que encaixe, toca no lugar: o painel diz «A peça deste lugar provavelmente ainda não foi digitalizada».
 
 0. **Confirmar os grupos que montaste com peças soltas** (F4b, 2026-12-01, `docs/prompts/2026-12-01-grupos-entre-soltas.md`). Passo a passo:
@@ -54,6 +62,10 @@ Lê isto primeiro numa sessão nova; no fim, atualiza-o e fecha o ficheiro do pr
    4. O que observar: quantas das 20 encaixam à primeira; se alguma das que não encaixam parece da zona errada; se a rotação proposta está certa. Se 3 das últimas 20 falharem, essas sugestões param sozinhas (Diagnóstico › Rejeições e acertos mostra o contador e «Reativar»).
    5. Diz ao Claude o resultado: se as 20 baterem certo, passa-se à regra (b) (um pouco menos exigente, mais lugares).
 3. **Ainda de antes:** confirmar na mesa se P0980 é a mesma peça que P1113. (O modo «Testar encaixes» fica para a fase do céu, com os conjuntos refeitos depois do lote 10.)
+
+## Sessão de 2026-12-01 (5, tarde): `docs/prompts/2026-12-01-defeitos-tarde.md` (fechado)
+- **Feito [V]:** ação nova `piece_rotated` (P0955 rodada 180° no real, R0038 fechado; P1318 passa para (9,57)), «Está no lugar certo, mas rodada» na GUI nova, contadores de lugar e de rotação com a pausa a somar as duas, rotação ambígua com 1 vizinha (duas orientações no cartão) e cadeia sem fecho, faixa `testar_3` (≥ 3 vizinhas), saco atual em todos os níveis. Pormenor em `docs/decisoes.md` 2026-12-01 (tarde).
+- **Para decidir (técnico):** ver a lista no fim do ficheiro da ronda (`MROT_AMBIGUA` 1,15 → 1,30 está também em «Precisa de ti»).
 
 ## Sessão de 2026-12-01 (4): `docs/prompts/2026-12-01-gui-ajustes.md` (fechado)
 - **Feito [V] em Playwright:** grupo escolhido arrasta-se sem «Mover» (gancho `S.onDragClaim` no `board.js`), rodar a meio do arrasto, X do grupo do tamanho da peça e fora dele, barra dos filtros de «Peças» fixa, filtro «Reportadas» com «Fechar»/«Eliminar» e desfazer, desfazer de vários passos com histórico. Pormenor em `docs/decisoes.md` 2026-12-01 (ajustes da GUI).

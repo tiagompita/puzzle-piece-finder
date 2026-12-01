@@ -1,0 +1,113 @@
+{
+ "n_momentos": 286,
+ "t_abs": 2.6656,
+ "(5,33)": [
+  {
+   "k": {
+    "m": 3,
+    "viz": 3,
+    "c0": "P1115",
+    "P1115_rank": 1,
+    "P1115_no_pool": true,
+    "d1": 1.202,
+    "margem": 1.198,
+    "faixa": "testar_2b",
+    "sugestao": null,
+    "atribuida": "P1115",
+    "cartao": null,
+    "ausente_provavel": false
+   },
+   "desde": "2026-12-01T00:59:23",
+   "ate": "2026-12-01T17:47:07",
+   "n": 108
+  },
+  {
+   "k": {
+    "m": 4,
+    "viz": 4,
+    "c0": "P1115",
+    "P1115_rank": 1,
+    "P1115_no_pool": true,
+    "d1": 1.194,
+    "margem": 1.281,
+    "faixa": "testar_2b",
+    "sugestao": null,
+    "atribuida": "P1115",
+    "cartao": null,
+    "ausente_provavel": false
+   },
+   "desde": "2026-12-01T17:47:07",
+   "ate": "2026-12-01T18:25:21",
+   "n": 129
+  }
+ ],
+ "frase": {
+  "n_buraco_momento": 333,
+  "com_peca_certa_no_pool": 0,
+  "buracos_distintos": 2,
+  "buracos_distintos_com_peca_no_pool": [],
+  "preenchidos_no_fim": 0
+ },
+ "m3_margem_baixa": {
+  "buracos": 4,
+  "preenchidos": 1,
+  "peca_certa_no_pool": 1,
+  "top1_certa": 1,
+  "momentos_afetacao_tira": 0,
+  "momentos": 519,
+  "linhas": [
+   {
+    "cell": [
+     5,
+     33
+    ],
+    "momentos": 237,
+    "verdade": "P1115",
+    "verdade_no_pool": true,
+    "c0_ultimo": "P1115",
+    "verdade_rank": 1,
+    "top1_era_verdade": true,
+    "afetacao_tira": 0
+   },
+   {
+    "cell": [
+     9,
+     62
+    ],
+    "momentos": 190,
+    "verdade": null,
+    "verdade_no_pool": null,
+    "c0_ultimo": "P1163",
+    "verdade_rank": null,
+    "top1_era_verdade": null,
+    "afetacao_tira": 0
+   },
+   {
+    "cell": [
+     11,
+     5
+    ],
+    "momentos": 73,
+    "verdade": null,
+    "verdade_no_pool": null,
+    "c0_ultimo": "P1179",
+    "verdade_rank": null,
+    "top1_era_verdade": null,
+    "afetacao_tira": 0
+   },
+   {
+    "cell": [
+     14,
+     56
+    ],
+    "momentos": 19,
+    "verdade": null,
+    "verdade_no_pool": null,
+    "c0_ultimo": "P1199",
+    "verdade_rank": null,
+    "top1_era_verdade": null,
+    "afetacao_tira": 0
+   }
+  ]
+ }
+}

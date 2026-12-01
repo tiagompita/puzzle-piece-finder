@@ -1,0 +1,142 @@
+{
+ "cartoes_por_regra": {
+  "uma_vizinha": 1,
+  "testar_2a": 7,
+  "testar_1a": 2,
+  "testar_3": 3
+ },
+ "cartoes": [
+  [
+   [
+    6,
+    31
+   ],
+   "testar_2a",
+   "P1438",
+   false
+  ],
+  [
+   [
+    6,
+    38
+   ],
+   "testar_2a",
+   "P1472",
+   false
+  ],
+  [
+   [
+    7,
+    57
+   ],
+   "testar_2a",
+   "P1450",
+   false
+  ],
+  [
+   [
+    8,
+    59
+   ],
+   "testar_2a",
+   "P1281",
+   false
+  ],
+  [
+   [
+    9,
+    57
+   ],
+   "uma_vizinha",
+   "P1318",
+   false
+  ],
+  [
+   [
+    9,
+    62
+   ],
+   "testar_3",
+   "P1163",
+   false
+  ],
+  [
+   [
+    10,
+    9
+   ],
+   "testar_2a",
+   "P1436",
+   false
+  ],
+  [
+   [
+    10,
+    11
+   ],
+   "testar_2a",
+   "P1380",
+   false
+  ],
+  [
+   [
+    10,
+    58
+   ],
+   "testar_1a",
+   "P1396",
+   false
+  ],
+  [
+   [
+    11,
+    5
+   ],
+   "testar_3",
+   "P1179",
+   false
+  ],
+  [
+   [
+    11,
+    12
+   ],
+   "testar_1a",
+   "P1372",
+   false
+  ],
+  [
+   [
+    13,
+    59
+   ],
+   "testar_2a",
+   "P1437",
+   false
+  ],
+  [
+   [
+    14,
+    56
+   ],
+   "testar_3",
+   "P1199",
+   false
+  ]
+ ],
+ "pausa": {
+  "alta": false,
+  "uma_vizinha": false,
+  "testar_2a": false,
+  "testar_2b": false,
+  "testar_2c": false,
+  "testar_1a": false,
+  "testar_1b": false,
+  "testar_3": false
+ },
+ "rot_ambigua": [],
+ "cadeia_sem_fecho": [],
+ "m3_d1_ok": 5,
+ "m3_sem_cartao": [],
+ "m3_sem_cartao_motivo": {}
+}
