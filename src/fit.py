@@ -61,7 +61,7 @@ __all__ = [
 	"ALTA_JANELA", "ALTA_MAX_FALHAS", "alta_counter", "alta_suggestions",
 	"REGRA_ALTA", "REGRA_UMA_VIZINHA", "SUGGESTION_RULES", "suggestion_rule", "uma_zone_ok", "suggestions", "rule_counter", "placed_theta",
 	"TESTAR_RULES", "TESTAR_LABELS", "RULE_LABELS", "testar_band", "absent_hint", "AUSENTE_MIN_M",
-	"MROT_AMBIGUA", "REGRAS_UMA", "rotation_alt", "chain_open",
+	"MROT_AMBIGUA", "ROT_IMG_DELTA", "REGRAS_UMA", "rotation_alt", "rot_ambiguous", "orient_by_image", "chain_open",
 ]
 
 FIT_VERSION = "m11-1"
@@ -81,8 +81,16 @@ ALTA_MAX_FALHAS = 3
 # docs/prompts/2026-12-01-defeitos-tarde.md, leave-one-out docs/diagnostico/ceu/d1201t/rot.json): with m = 1, when the 2nd
 # best rotation of the SAME candidate costs < MROT_AMBIGUA x the best one, the card shows both orientations («confirma a
 # orientação»). Measured (m = 1, top-1 right, 828 samples): rotation wrong 4/611 above 1.15 (Wilson sup. 1.7 %), 4/217 below,
-# right one among the 2 best in 217/217 below -> the smallest of {1.15, 1.30, 1.50} that passes is 1.15.
-MROT_AMBIGUA = 1.15
+# right one among the 2 best in 217/217 below -> the smallest of {1.15, 1.30, 1.50} that passes is 1.15. Raised to 1.30 by
+# Tiago (ronda 2026-12-01 «rotação e recorte»): wrong 1/593 above, 7/235 below (P0955, margin 1.236, among them).
+MROT_AMBIGUA = 1.30
+# Image order of the two orientations of an ambiguous card (ronda 2026-12-01 «rotação e recorte», 2b, criterion fixed
+# before measuring): dE of the crop against the cell art at each orientation (``locate.de_cell``, the twin test); when the
+# alternative is at least ROT_IMG_DELTA lower, it becomes the first orientation (the other stays beside it). Measured on
+# the 32 ambiguous leave-one-out samples (m = 1, top-1 right, margin < 1.30): the image decides 20, right 20/20 (Wilson
+# 84-100 %), the shape right in 17 of those 20; not enough to drop the ambiguity (needs Wilson inf >= 95 %).
+ROT_IMG_DELTA = 1.0
+ORIENT_TOP = 1                 # only the rank-1 candidate (the one a card shows) gets the image order (0.5 s -> 0.2 s per rank_all)
 # Chain without closure (D, R2): no 1-neighbour card on a hole whose only neighbour was placed by a 1-neighbour rule and
 # still has only the neighbour it was placed against (the log had 4 such decisions, < 10: the rule stays on).
 REGRAS_UMA = ("uma_vizinha", "testar_1a", "testar_1b")
@@ -602,6 +610,73 @@ def rotation_alt(hole: HoleQuery, pa: PoolArrays, per: list, xs, i: int, calib: 
 	return int(o[0]), float(Jr[o[0]]), int(o[1]), float(Jr[o[1]])
 
 
+def rot_ambiguous(m: int, margem_rot) -> bool:
+	"""Rotation ambiguity (D, R1): one neighbour and the 2nd best rotation of the same piece costs < ``MROT_AMBIGUA`` x the
+	best (``margem_rot`` None = no other finite rotation)."""
+	return bool(m == 1 and margem_rot is not None and margem_rot < MROT_AMBIGUA)
+
+
+_ART_CACHE = {}
+
+
+def _cell_art(project):
+	"""The project's :class:`src.locate.CellArt` (cached per art definition), or None when it cannot be loaded."""
+	from src.locate import CellArt
+	prof = project.profile
+	key = json.dumps(getattr(prof, "art", None) or {}, sort_keys=True, default=str)
+	if key not in _ART_CACHE:
+		try:
+			_ART_CACHE[key] = CellArt.load(prof, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+		except Exception:  # noqa: BLE001 - no art: the order stays the shape's
+			_ART_CACHE[key] = None
+	return _ART_CACHE[key]
+
+
+def orient_by_image(project, holes: list, art=None, mm_per_px: Optional[float] = None) -> int:
+	"""Order the two orientations of every ambiguous candidate (``rot_ambigua``) by the image (see
+	:data:`ROT_IMG_DELTA`): ``orient_dE`` = [dE first, dE alternative] after the order, ``orient_imagem`` =
+	``'trocada'`` (the image put the alternative first: ``theta_deg``/``theta_alt``, ``rot``/``rot_alt`` and
+	``J``-of-the-orientation swapped; ``J`` itself, the ranking cost, is kept), ``'mantida'`` or ``'indecisa'`` (no art,
+	no crop, or a difference below the threshold). ``per_side`` keeps the shape's best rotation. Returns how many
+	were swapped. Changes ``holes`` in place; only ambiguous candidates of rank <= :data:`ORIENT_TOP` are touched."""
+	from src.locate import de_cell, render_item
+	amb = [(h, c) for h in holes for c in (h.get("candidates") or []) if c.get("rot_ambigua") and (c.get("rank") or 99) <= ORIENT_TOP
+		   and c.get("theta_deg") is not None and c.get("theta_alt") is not None]
+	if not amb:
+		return 0
+	art = art if art is not None else _cell_art(project)
+	mmpp = mm_per_px or 25.4 / float(getattr(project.profile, "dpi", 300) or 300)
+	n = 0
+	for h, c in amb:
+		c["orient_imagem"] = "indecisa"
+		if art is None:
+			continue
+		try:
+			rgba, sh = project.crop_rgba(c["id"]), project.shape(c["id"])
+		except Exception:  # noqa: BLE001
+			rgba, sh = None, None
+		l, cc = h["cell"]
+		if rgba is None or sh is None or not art.has_art(l, cc):
+			continue
+		d0 = float(de_cell(render_item(rgba, sh, c["theta_deg"], art, mmpp), l, cc, art)["dE"])
+		d1 = float(de_cell(render_item(rgba, sh, c["theta_alt"], art, mmpp), l, cc, art)["dE"])
+		if not (np.isfinite(d0) and np.isfinite(d1)):
+			continue
+		if d1 + ROT_IMG_DELTA <= d0:
+			c["theta_deg"], c["theta_alt"] = c["theta_alt"], c["theta_deg"]
+			c["rot"], c["rot_alt"] = c["rot_alt"], c["rot"]
+			c["J_orient"], c["J_alt"] = c["J_alt"], c.get("J_orient", c["J"])
+			c["orient_dE"], c["orient_imagem"] = [d1, d0], "trocada"
+			n += 1
+			if c.get("rank") == 1:
+				h.setdefault("reasons", []).append(f"orientação pela imagem: a 2.ª rotação da forma fica mais parecida com a arte "
+													f"(ΔE {_fmt(d1)} contra {_fmt(d0)}): passa a ser a 1.ª")
+		else:
+			c["orient_dE"] = [d0, d1]
+			c["orient_imagem"] = "mantida" if d0 + ROT_IMG_DELTA <= d1 else "indecisa"
+	return n
+
+
 def rank_hole(hole: HoleQuery, pool, *, calib: FitCalibration, sigma: int = 1, top: int = 3, exclude=()) -> dict:
 	"""Rank the pool for one hole.
 
@@ -645,7 +720,7 @@ def rank_hole(hole: HoleQuery, pool, *, calib: FitCalibration, sigma: int = 1, t
 					  "theta_deg": (theta_for(hole, it, r, sigma) if it is not None else None), "per_side": ps, "rank": rk,
 					  "rot_alt": (ra if mrot is not None else None), "J_alt": (ja if mrot is not None else None), "margem_rot": mrot,
 					  "theta_alt": (theta_for(hole, it, ra, sigma) if (it is not None and mrot is not None) else None),
-					  "rot_ambigua": bool(hole.m == 1 and mrot is not None and mrot < MROT_AMBIGUA)})
+					  "rot_ambigua": rot_ambiguous(hole.m, mrot)})
 	reasons = [f"{hole.m} vizinha(s): " + ", ".join(f"{hs.direction} {hs.piece_id}" for hs in hole.sides)
 			   + f"; {len(pa.ids)} candidatas, {len(order)} com custo finito"
 			   + (f", {len(ex)} excluídas (rejeitadas)" if ex else "")]
@@ -1291,6 +1366,10 @@ def rank_all(project, *, calib: Optional[FitCalibration] = None, lote: Optional[
 				r["sugestao"] = None
 		r["ausente_provavel"] = absent_hint(r.get("m", 0), r.get("d1"), calib, zok) if "error" not in r else False
 		res.append(r)
+	try:
+		orient_by_image(project, [r for r in res if "error" not in r])
+	except Exception:  # noqa: BLE001 - the order stays the shape's
+		pass
 	assigned = assign(res) if joint else {}
 	res.sort(key=lambda r: (_CONF_ORDER.get(r.get("confidence"), 3), 0 if r.get("m", 0) >= 2 else 1,
 							-(r.get("margin") or 0.0), r.get("d1") if r.get("d1") is not None else np.inf))

@@ -172,3 +172,48 @@ def test_server_rodar_e_inversa(tmp_path):
 	assert gui.pr.piece(C).theta_deg == pytest.approx(th0)
 	assert r2["inversa"]["body"] == {"acao": "rodar", "piece": C, "graus": 90}
 	gui.stop()
+
+
+def test_rot_ambiguous_threshold_is_1_30():
+	"""Decisão do Tiago (ronda 2026-12-01 «rotação e recorte»): MROT_AMBIGUA = 1,30; a margem de rotação de P0955 no
+	leave-one-out (1,236) passa a dar o cartão das duas orientações; só com 1 vizinha."""
+	assert F.MROT_AMBIGUA == pytest.approx(1.30)
+	assert F.rot_ambiguous(1, 1.236) is True
+	assert F.rot_ambiguous(1, 1.31) is False
+	assert F.rot_ambiguous(2, 1.0) is False
+	assert F.rot_ambiguous(1, None) is False
+
+
+def test_orient_by_image_orders_the_two_orientations(monkeypatch):
+	"""2b: num candidato de rotação ambígua, a imagem põe à frente a orientação com ΔE pelo menos ROT_IMG_DELTA mais
+	baixo (θ, rot e o custo da orientação trocados; J do ranking igual); diferença menor = «indecisa», ordem da forma;
+	candidatos não ambíguos ficam como estão."""
+	import src.locate as L
+	from types import SimpleNamespace as NS
+	dE = {}
+	monkeypatch.setattr(L, "render_item", lambda rgba, sh, th, art, mmpp: th)
+	monkeypatch.setattr(L, "de_cell", lambda th, l, c, art: {"dE": dE[th]})
+	art = NS(has_art=lambda l, c: True)
+	pr = NS(crop_rgba=lambda pid: object(), shape=lambda pid: object(), profile=NS(dpi=300.0))
+
+	def hole(alt_de):
+		dE.clear()
+		dE.update({10.0: 9.0, 190.0: alt_de})
+		c = {"id": "P1", "rank": 1, "rot_ambigua": True, "theta_deg": 10.0, "theta_alt": 190.0, "rot": 0, "rot_alt": 2,
+			 "J": 0.7, "J_alt": 0.9}
+		other = {"id": "P2", "rank": 2, "rot_ambigua": False, "theta_deg": 5.0, "theta_alt": None}
+		return {"cell": (2, 2), "candidates": [c, other], "reasons": []}
+
+	h = hole(7.9)
+	assert F.orient_by_image(pr, [h], art=art) == 1
+	c = h["candidates"][0]
+	assert (c["theta_deg"], c["theta_alt"], c["rot"], c["rot_alt"]) == (190.0, 10.0, 2, 0)
+	assert c["J"] == 0.7 and c["J_orient"] == 0.9 and c["J_alt"] == 0.7 and c["orient_imagem"] == "trocada"
+	assert "theta_alt" not in h["candidates"][1] or h["candidates"][1]["theta_alt"] is None
+	assert "orient_imagem" not in h["candidates"][1]
+	h = hole(8.5)                                                 # diferença 0,5 < ROT_IMG_DELTA: a forma manda
+	assert F.orient_by_image(pr, [h], art=art) == 0
+	assert h["candidates"][0]["theta_deg"] == 10.0 and h["candidates"][0]["orient_imagem"] == "indecisa"
+	h = hole(10.5)
+	assert F.orient_by_image(pr, [h], art=art) == 0
+	assert h["candidates"][0]["theta_deg"] == 10.0 and h["candidates"][0]["orient_imagem"] == "mantida"

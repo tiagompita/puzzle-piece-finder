@@ -1,0 +1,124 @@
+{
+ "modelo": {
+  "MED": {
+   "N": 0.1,
+   "E": 0.15,
+   "S": 1.25,
+   "W": 1.02
+  },
+  "A0": 0.63,
+  "AY": 0.575,
+  "AX": -0.435
+ },
+ "isotropica_0_60": {
+  "m=1": {
+   "amostras": 936,
+   "top1_certa": 829,
+   "rot_errada": 8,
+   "rot_errada_fora_ambiguas": 1,
+   "ambiguas": 32,
+   "erros": [
+    "P0106",
+    "P0129",
+    "P0955",
+    "P1138",
+    "P1282",
+    "P1451",
+    "P1462"
+   ]
+  },
+  "m=2": {
+   "amostras": 1256,
+   "top1_certa": 1252,
+   "rot_errada": 0,
+   "rot_errada_fora_ambiguas": 0,
+   "ambiguas": 11,
+   "erros": []
+  }
+ },
+ "anisotropica": {
+  "m=1": {
+   "amostras": 936,
+   "top1_certa": 817,
+   "rot_errada": 10,
+   "rot_errada_fora_ambiguas": 2,
+   "ambiguas": 33,
+   "erros": [
+    "P0106",
+    "P0129",
+    "P1109",
+    "P1282",
+    "P1367",
+    "P1402",
+    "P1451",
+    "P1462"
+   ]
+  },
+  "m=2": {
+   "amostras": 1256,
+   "top1_certa": 1244,
+   "rot_errada": 4,
+   "rot_errada_fora_ambiguas": 3,
+   "ambiguas": 15,
+   "erros": [
+    "P0129",
+    "P1402",
+    "P1414"
+   ]
+  }
+ },
+ "P0955": {
+  "iso": [
+   {
+    "X": "P0955",
+    "cell": [
+     9,
+     58
+    ],
+    "m": 1,
+    "viz": [
+     "P1135"
+    ],
+    "top1_certa": true,
+    "d1": 0.7362366568707996,
+    "margem": 1.4716143362483212,
+    "J_X": 0.7362366568707996,
+    "J_alt": 0.9101936333240456,
+    "margem_rot": 1.2362786134455857,
+    "rot_certa": false,
+    "pos_rot_certa": 2,
+    "dif_alt_graus": 179.99999999999966,
+    "erro_graus": 180.0,
+    "tipos_lado": "TBTB"
+   }
+  ],
+  "aniso": [
+   {
+    "X": "P0955",
+    "cell": [
+     9,
+     58
+    ],
+    "m": 1,
+    "viz": [
+     "P1135"
+    ],
+    "top1_certa": true,
+    "d1": 0.7480009828949522,
+    "margem": 1.4063639155770107,
+    "J_X": 0.7480009828949522,
+    "J_alt": 0.8247316018622852,
+    "margem_rot": 1.1025809066057188,
+    "rot_certa": true,
+    "pos_rot_certa": 1,
+    "dif_alt_graus": 179.99999999999966,
+    "erro_graus": 3.410605131648481e-13,
+    "tipos_lado": "TBTB"
+   }
+  ]
+ },
+ "segundos": [
+  44.2,
+  67.0
+ ]
+}
