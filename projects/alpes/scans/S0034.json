@@ -1379,8 +1379,11 @@
    "index_in_scan": 32,
    "lote": 7,
    "n_no_lote": 33,
-   "estado": "em_seccao",
-   "celula": null,
+   "estado": "colocada",
+   "celula": [
+    10,
+    7
+   ],
    "theta_deg": null,
    "seccao_id": "G0104",
    "same_as": null,
@@ -1761,9 +1764,12 @@
    "index_in_scan": 41,
    "lote": 7,
    "n_no_lote": 42,
-   "estado": "solta",
-   "celula": null,
-   "theta_deg": null,
+   "estado": "colocada",
+   "celula": [
+    9,
+    15
+   ],
+   "theta_deg": -4.508880704768103,
    "seccao_id": null,
    "same_as": null,
    "flags": {
