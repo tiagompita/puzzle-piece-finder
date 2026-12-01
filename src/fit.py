@@ -82,7 +82,8 @@ ALTA_MAX_FALHAS = 3
 # best rotation of the SAME candidate costs < MROT_AMBIGUA x the best one, the card shows both orientations («confirma a
 # orientação»). Measured (m = 1, top-1 right, 828 samples): rotation wrong 4/611 above 1.15 (Wilson sup. 1.7 %), 4/217 below,
 # right one among the 2 best in 217/217 below -> the smallest of {1.15, 1.30, 1.50} that passes is 1.15. Raised to 1.30 by
-# Tiago (ronda 2026-12-01 «rotação e recorte»): wrong 1/593 above, 7/235 below (P0955, margin 1.236, among them).
+# Tiago (ronda 2026-12-01 «rotação e recorte»): 32/828 samples below it (14 below 1.15; the 203 without a 2nd finite
+# rotation are never ambiguous), 7 of the 8 wrong rotations among them (P0955, margin 1.236, too), 1 above (P0129, 1.316).
 MROT_AMBIGUA = 1.30
 # Image order of the two orientations of an ambiguous card (ronda 2026-12-01 «rotação e recorte», 2b, criterion fixed
 # before measuring): dE of the crop against the cell art at each orientation (``locate.de_cell``, the twin test); when the
