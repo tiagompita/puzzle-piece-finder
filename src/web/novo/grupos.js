@@ -80,6 +80,14 @@ function drawVistaSw() {
   }
   bp.setAttribute("aria-pressed", S.vista === "pecas" ? "true" : "false");
   bg.setAttribute("aria-pressed", S.vista === "grupos" ? "true" : "false");
+  // telemóvel (2026-12-01): o mesmo comutador num ícone no topo; premido = a ver os grupos soltos
+  const bt = $("#vista-tel"), nt = $("#vista-tel-n");
+  if (bt) {
+    const lab = S.vista === "grupos" ? `Peça a peça · ${nP} (a ver os grupos soltos)` : `Grupos soltos · ${nG}` + (nP2 ? ` (${plural(nP2, "grupo", "grupos")} a confirmar)` : "");
+    bt.setAttribute("aria-pressed", S.vista === "grupos" ? "true" : "false");
+    bt.setAttribute("aria-label", lab); bt.title = lab;
+    nt.hidden = !nP2; nt.textContent = nP2 ? String(nP2) : "";
+  }
 }
 function setVista(v) {
   if (S.vista === v) return;
@@ -90,6 +98,7 @@ function setVista(v) {
 function initVista() {
   $("#vista-pecas").onclick = () => setVista("pecas");
   $("#vista-grupos").onclick = () => setVista("grupos");
+  $("#vista-tel").onclick = () => setVista(S.vista === "grupos" ? "pecas" : "grupos");
   drawVistaSw();
 }
 
@@ -943,7 +952,7 @@ function grupoCartao(cur, q) {
     "data-decision": cur.decision });
   const nG = q.filter((x) => x.tipo === "grupo").length, k = q.filter((x) => x.tipo === "grupo").indexOf(cur) + 1;
   card.append(h("div", { class: "card-head" }, h("span", { class: "kicker" }, "Grupo que montaste"),
-    h("span", { class: "count", id: "m-count" }, `${k} de ${nG} ${nG === 1 ? "grupo" : "grupos"} · ${q.length} no total`)));
+    h("span", { class: "count", id: "m-count" }, `${k} de ${nG} ${nG === 1 ? "grupo" : "grupos"} · ${q.length} no total`), botaoMais(cur)));
   const loc = h("button", { type: "button", class: "icon-btn loc", id: "b-localizar", title: "Mostrar o lugar no tabuleiro",
     "aria-label": "Mostrar o lugar no tabuleiro", onclick: () => showCell(cur.cell[0], cur.cell[1], true) }, ico("locate-fixed"));
   const u = `${cur.png}&v=${S.ver}`;

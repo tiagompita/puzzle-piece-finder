@@ -31,7 +31,7 @@ sync_api = pytest.importorskip("playwright.sync_api")
 
 from src import mesa  # noqa: E402
 from src import server as SV  # noqa: E402
-from test_gui_novo import browser, _serve  # noqa: E402,F401
+from test_gui_novo import browser, _serve, _vista  # noqa: E402,F401
 from test_server_grupos import _board_project, _cand, PSI_W  # noqa: E402
 from test_gui_novo_f2f import _fechar  # noqa: E402
 
@@ -66,10 +66,10 @@ def _abrir(browser, url, vp=(1366, 768), vista=True):
 	pg.on("pageerror", lambda e: errs.append(str(e)))
 	pg.goto(url + "/novo/")
 	pg.wait_for_selector("body[data-ready='1']", timeout=60_000)
-	pg.wait_for_selector("#vista-sw button", timeout=10_000)
+	pg.wait_for_selector("#vista-sw button", state="attached", timeout=10_000)
 	pg.wait_for_function("!!S.grupos", timeout=30_000)                  # os grupos chegam em fundo, depois do «pronto»
 	if vista:
-		pg.click("#vista-grupos")
+		_vista(pg, "grupos")
 		pg.wait_for_selector("#tab-montar [data-vista='grupos']", timeout=10_000)
 	return pg, errs
 
@@ -85,7 +85,7 @@ def test_comutador_e_lista(gr, browser):
 		assert re.search(r"Peça a peça · \d+", pg.inner_text("#vista-pecas"))
 		assert pg.inner_text("#vista-grupos").replace("\xa0", " ") == "Grupos soltos · 2"
 		assert pg.get_attribute("#vista-pecas", "aria-pressed") == "true"
-		pg.click("#vista-grupos")
+		_vista(pg, "grupos")
 		assert pg.get_attribute("#vista-grupos", "aria-pressed") == "true"
 		rows = pg.locator("#tab-montar .grp-row")
 		assert rows.count() == 2
@@ -97,7 +97,7 @@ def test_comutador_e_lista(gr, browser):
 			assert b.inner_text().strip() == ("Localizar" if i == 0 else "Pré-visualizar")   # G1 ja no tabuleiro (F4b a)
 			assert b.bounding_box()["height"] >= 44
 			assert rows.nth(i).locator(".grp-open").bounding_box()["height"] >= 44
-		pg.click("#vista-pecas")                                    # volta ao Montar
+		_vista(pg, "pecas")                                    # volta ao Montar
 		assert pg.locator("#tab-montar .grp-row").count() == 0
 		assert not errs, errs
 	finally:
@@ -236,10 +236,10 @@ def test_vazio(gr, browser):
 	try:
 		pg.goto(url + "/novo/")
 		pg.wait_for_selector("body[data-ready='1']", timeout=60_000)
-		pg.wait_for_selector("#vista-sw button", timeout=10_000)
+		pg.wait_for_selector("#vista-sw button", state="attached", timeout=10_000)
 		pg.wait_for_function("!!S.grupos", timeout=30_000)
 		assert pg.inner_text("#vista-grupos").replace("\xa0", " ") == "Grupos soltos · 0"
-		pg.click("#vista-grupos")
+		_vista(pg, "grupos")
 		assert "Não há grupos soltos." in pg.inner_text("#tab-montar")
 		assert "em grupos soltos" not in pg.inner_text("#progress-txt")
 	finally:
@@ -493,7 +493,7 @@ def test_sem_grupo_escolhido_arrastar_por_cima_do_grupo_e_pan(gr, browser):
 		pg.wait_for_selector(SEL % ids["G1"], timeout=10_000)
 		for vista in ("lista", "pecas"):
 			if vista == "pecas":
-				pg.click("#vista-pecas")
+				_vista(pg, "pecas")
 			x0 = pg.evaluate("S.vb.x")
 			_arrastar(pg, (2, 4), (2, 5))
 			assert pg.evaluate("S.vb.x") != x0, vista                      # pan
@@ -535,7 +535,7 @@ def _touch_ctx(browser, url):
 	pg.on("pageerror", lambda e: errs.append(str(e)))
 	pg.goto(url + "/novo/")
 	pg.wait_for_selector("body[data-ready='1']", timeout=60_000)
-	pg.wait_for_selector("#vista-sw button", timeout=10_000)
+	pg.wait_for_selector("#vista-sw button", state="attached", timeout=10_000)
 	pg.wait_for_function("!!S.grupos", timeout=30_000)
 	return ctx, pg, errs
 
@@ -751,9 +751,9 @@ def test_criterio_14_arrastar_com_32_grupos_sem_frames_lentos(gr, browser):
 	try:
 		pg.goto(url + "/novo/")
 		pg.wait_for_selector("body[data-ready='1']", timeout=60_000)
-		pg.wait_for_selector("#vista-sw button", timeout=10_000)
+		pg.wait_for_selector("#vista-sw button", state="attached", timeout=10_000)
 		pg.wait_for_function("!!S.grupos", timeout=30_000)
-		pg.click("#vista-grupos")
+		_vista(pg, "grupos")
 		pg.wait_for_selector("#lyr-grupos .grupo", timeout=10_000)
 		assert pg.locator("#lyr-grupos > .grupo").count() == 32
 		pg.evaluate("""() => { window.__ft = []; window.__stop = false; let last = 0;
@@ -808,7 +808,7 @@ def test_m2_segundo_dedo_durante_o_arrasto_direto_faz_pinca(gr, browser):
 	try:
 		pg.goto(url + "/novo/")
 		pg.wait_for_selector("body[data-ready='1']", timeout=60_000)
-		pg.wait_for_selector("#vista-sw button", timeout=10_000)
+		pg.wait_for_selector("#vista-sw button", state="attached", timeout=10_000)
 		pg.wait_for_function("!!S.grupos", timeout=30_000)
 		pg.evaluate("escolherGrupo(%r)" % ids["G1"])
 		pg.wait_for_selector("#g-barra", timeout=5_000)
@@ -842,7 +842,7 @@ def test_m3_pointerup_perdido_nao_mata_o_tabuleiro(gr, browser):
 	try:
 		pg.goto(url + "/novo/")
 		pg.wait_for_selector("body[data-ready='1']", timeout=60_000)
-		pg.wait_for_selector("#vista-sw button", timeout=10_000)
+		pg.wait_for_selector("#vista-sw button", state="attached", timeout=10_000)
 		pg.wait_for_function("!!S.grupos", timeout=30_000)
 		pg.evaluate("escolherGrupo(%r)" % ids["G1"])
 		pg.wait_for_selector(SEL % ids["G1"], timeout=10_000)
@@ -1350,9 +1350,9 @@ def test_m1_o_aviso_ambar_so_na_vista_dos_grupos_e_some_se_o_grupo_for_solto(gr9
 	try:
 		_fixar_g(pg, ids["G1"])
 		assert pg.locator("#lyr-grupos .grupo-aviso").count() == 1
-		pg.click("#vista-pecas")
+		_vista(pg, "pecas")
 		assert pg.locator("#lyr-grupos .grupo-aviso").count() == 0         # na vista «Peca a peca» nao fica contorno nenhum
-		pg.click("#vista-grupos")
+		_vista(pg, "grupos")
 		assert pg.locator("#lyr-grupos .grupo-aviso").count() == 1
 		assert _post(url, "/api/confirm", {"acao": "unanchor", "section": ids["G1"]})[0] == 200      # solto por outro caminho
 		pg.wait_for_function("(gid) => !!grupo(gid) && S.fixado === null", arg=ids["G1"], timeout=10_000)
@@ -1476,6 +1476,8 @@ def test_aviso_do_fundo_nao_tapa_a_legenda(gr90, browser, vp):
 	assert _post(url, f"/api/grupos/{ids['G1']}/mover", {"l0": 2, "c0": 4, "rot": 90, "rodado": False})[0] == 200
 	pg, errs = _abrir(browser, url, vp)
 	try:
+		if vp[0] < 900:                       # 2026-12-01: no telemóvel a legenda começa escondida (botão do olho)
+			pg.click("#lg-btn")
 		_escolher(pg)
 		pg.click("#g-fixar")
 		pg.click("#g-fixar-sim")
@@ -1660,7 +1662,7 @@ def test_lista_de_grupos_com_miniaturas_carregadas_em_fundo(gr, browser):
 	reqs = []
 	pg.on("request", lambda r: reqs.append(r.url) if "/api/grupos/" in r.url and ".png" in r.url else None)
 	try:
-		pg.click("#vista-grupos")
+		_vista(pg, "grupos")
 		pg.wait_for_selector("#tab-montar .grp-row", timeout=10_000)
 		assert pg.locator("#tab-montar img.grp-thumb").count() == 2                           # uma por grupo
 		# em fundo, depois do «pronto»: ambas ganham o endereço do PNG, também a do grupo que não está no tabuleiro
@@ -1697,10 +1699,10 @@ def test_miniaturas_so_quando_a_linha_entra_na_area_visivel(gr, browser):
 		assert pg.evaluate("S.vista") == "pecas" and pg.locator("img.grp-thumb").count() == 0   # lista fechada: nem há miniaturas
 		assert [u for u in reqs if f"/{g2}.png" in u] == [], reqs                              # o grupo fora do tabuleiro: 0 pedidos
 		assert [u for u in reqs if f"/{g1}.png" in u], reqs                                    # o do tabuleiro vem na mesma
-		pg.click("#vista-grupos")                                                              # a lista abre: as linhas entram na vista
+		_vista(pg, "grupos")                                                              # a lista abre: as linhas entram na vista
 		pg.wait_for_function("document.querySelectorAll('#tab-montar img.grp-thumb[src]').length === 2", timeout=30_000)
 		assert [u for u in reqs if f"/{g2}.png" in u], reqs
-		pg.click("#vista-pecas")                                                               # fechar de novo: nenhum pedido novo
+		_vista(pg, "pecas")                                                               # fechar de novo: nenhum pedido novo
 		n = len(reqs)
 		pg.wait_for_timeout(500)
 		assert len(reqs) == n and not errs, (reqs, errs)

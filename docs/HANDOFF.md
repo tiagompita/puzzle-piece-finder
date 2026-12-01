@@ -1,8 +1,18 @@
-# HANDOFF — 2026-12-01 (rotação ambígua a 1,30 e o recorte de P0955; defeitos da tarde: rotação no lugar certo, (5,33), saco; ajustes da GUI nova; F4b: grupos montados pelo Tiago entre peças soltas; antes: céu regra (a), diagnóstico do céu, F6 passo 1)
+# HANDOFF — 2026-12-01 (Montar no telemóvel; rotação ambígua a 1,30 e o recorte de P0955; defeitos da tarde: rotação no lugar certo, (5,33), saco; ajustes da GUI nova; F4b: grupos montados pelo Tiago entre peças soltas; antes: céu regra (a), diagnóstico do céu, F6 passo 1)
 
 Lê isto primeiro numa sessão nova; no fim, atualiza-o e fecha o ficheiro do prompt em `docs/prompts/`.
 
 ## Para o Tiago testar / decidir
+
+0000000. **Montar no telemóvel** (2026-12-01, `docs/prompts/2026-12-01-telemovel-montar.md`). Fecha o servidor (Ctrl+C), arranca-o de novo e abre a interface no telemóvel (recarrega a página). Passo a passo:
+   1. **O ecrã.** Sem mexer em nada deves ver, ao mesmo tempo: em cima o menu (três barras), no meio o tabuleiro (muito maior do que antes) e em baixo uma faixa com a imagem da peça, o saco e o nº, e «Encaixa» / «Não encaixa». O que observar: nada fica por baixo da barra do browser, nem quando ela aparece ou desaparece ao mexer no tabuleiro.
+   2. **O resto do cartão.** Toca na seta ▲ da faixa: aparece o cartão inteiro como antes (onde vai, «Porquê esta peça?», «Saltar por agora», «Ver lugar», as seguintes). A seta ▼ volta à faixa. A peça seguinte começa sempre na faixa.
+   3. **Procurar.** Toca na lupa no topo: aparecem «Peça | Lugar» e o campo; escreve (por exemplo `9 89`) e procura. O que observar: o teclado não tapa o campo; depois de procurar, o campo fecha-se sozinho; tocar fora também fecha.
+   4. **Grupos soltos.** O ícone de quatro quadrados no topo troca entre «peça a peça» e «grupos soltos» (fica roxo quando estás nos grupos; o número em cima são os grupos a confirmar).
+   5. **Legenda.** Começa escondida; o olho por baixo dos botões de aproximar e afastar mostra-a e esconde-a, e o telemóvel lembra-se da escolha.
+   6. **Separadores.** «Montar», «Testar», «Peças» e «Importar scan» estão agora no menu (três barras); o nome do separador onde estás aparece no topo, à esquerda.
+   7. **Tipos de cartão.** Experimenta um cartão «Ainda sem peças ao lado» («Colocar aqui» / «Não pertence aqui», botões a toda a largura), um de grupo (depois de «Encaixa» a pergunta «Confirma na mesa…» aparece na faixa) e, se aparecer, um de duas maneiras (as duas imagens pequenas e «Encaixa 1.ª» / «Encaixa 2.ª» / «Não encaixa»).
+   8. **No PC** nada deve ter mudado. Diz se alguma coisa ficou diferente.
 
 00000. **Decidir: tirar a sombra do recorte das peças?** (2026-12-01 noite, `docs/prompts/2026-12-01-rotacao-recorte.md`). Tinhas razão: nas peças claras o contorno guardado apanha a sombra do scanner nos dois lados que ficam em baixo e à esquerda na folha. Foi isso que fez a peça do saco 3 · nº 47 parecer encaixar ao contrário. Uma primeira correção simples piorou as sugestões no total; uma correção a sério é uma ronda própria. Diz se a queres agora ou depois. Entretanto, quando aparecer um cartão «Confirma a orientação», a maneira que vem em 1.º é a que a imagem prefere (quando prefere): diz se acertou.
 

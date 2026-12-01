@@ -17,7 +17,7 @@ pytest.importorskip("playwright.sync_api")
 from src import server as SV, testes as TS  # noqa: E402
 from src.state import Project  # noqa: E402
 from test_consistency import _row_project  # noqa: E402
-from test_gui_novo import FORBIDDEN, browser  # noqa: E402,F401  (fixture do Chromium)
+from test_gui_novo import FORBIDDEN, browser, _tab  # noqa: E402,F401  (fixture do Chromium)
 from test_gui_novo_f2 import _serve  # noqa: E402
 
 
@@ -63,7 +63,7 @@ def test_testar_responder_desfazer_e_mudar(tt, browser, w, hh):
 	url, path, a = tt
 	ctx, pg, errs = _open(browser, url, w, hh)
 	try:
-		pg.click("#tabs button[data-tab='testar']")
+		_tab(pg, "testar")
 		pg.wait_for_selector("#t-lugar[data-cell='2,3']", timeout=20_000)
 		_count(pg, "0 de 2 testados")
 		if not pg.evaluate("document.querySelector('#t-buscar').open"):

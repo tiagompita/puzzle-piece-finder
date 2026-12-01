@@ -105,6 +105,9 @@ def test_cartao_rotacao_ambigua_mostra_as_duas(ambigua, browser, vp):
 	pg, errs = _open(browser, url, *vp)
 	try:
 		assert pg.locator("#tab-montar .card").get_attribute("data-piece") == ids["A"]
+		if vp[0] < 900:                        # 2026-12-01: no telemóvel a frase está atrás do ▲ (as duas imagens à vista)
+			assert pg.locator("#m-orient img").nth(1).is_visible()
+			pg.click("#b-mais-cartao")
 		assert "Confirma a orientação" in pg.inner_text("#m-orient")
 		assert pg.locator("#m-orient img").count() == 2
 		pg.wait_for_function("() => [...document.querySelectorAll('#m-orient img')].every((i) => i.complete && i.naturalWidth > 0)", timeout=30_000)

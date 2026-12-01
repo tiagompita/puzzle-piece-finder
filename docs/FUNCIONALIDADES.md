@@ -7,6 +7,7 @@ Atualizado no fim de cada ronda (regra de 2026-11-28 no `CLAUDE.md`, «Sessões�
 - Digitalizar um saco de peças (folhas ou PDF) e o programa separa cada peça, dá-lhe um número dentro do saco e guarda-a.
 - Fila de importação: várias folhas de uma vez, com progresso, cancelar, repetir e mudar a ordem (setas para cima e para baixo, também na interface nova).
 - Mesa de montagem (interface nova, também no telemóvel): o tabuleiro com as peças já postas e a lista «Vai buscar» com a peça seguinte, o saco e o número.
+- Montar no telemóvel: o menu, o tabuleiro grande, a imagem da peça e «Encaixa» / «Não encaixa» à vista ao mesmo tempo, sem deslizar; o resto do cartão atrás da seta ▲; procurar só ao tocar na lupa; «Grupos soltos» num ícone; a legenda atrás do olho (o telemóvel lembra-se); os separadores no menu. No computador nada mudou.
 - Sugestões pela gémea: para uma peça já posta, o programa encontra a peça com o mesmo recorte do outro lado do puzzle.
 - Sugestões pelo encaixe (quando há duas ou mais peças à volta e o programa tem a certeza).
 - Sugestões pelo encaixe com só uma peça ao lado (interface nova, «Montar», por agora só no céu), quando uma peça se destaca muito das outras: vêm com a nota «com só uma peça ao lado», são sempre para confirmares na mesa e têm contador e pausa próprios (no Diagnóstico › Rejeições e acertos). Uma sugestão «com a certeza» já não desaparece por causa de um lugar que nada mostra, e uma peça posta sem rotação conhecida volta a contar como vizinha.

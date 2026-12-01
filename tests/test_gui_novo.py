@@ -167,11 +167,18 @@ def test_phone_layout(base, browser):
 	pg, errs = _open(browser, url, 390, 844)
 	try:
 		assert not pg.evaluate("document.documentElement.scrollWidth > window.innerWidth")
-		for sel in ("#b-encaixa", "#b-nao", "#b-saltar", "#b-porque", "#tabs button", "#menu-btn", "#z-in"):
-			for bb in [pg.locator(sel).nth(i).bounding_box() for i in range(pg.locator(sel).count())]:
-				assert bb and bb["height"] >= 44 - 0.5, (sel, bb)
+		# 2026-12-01 (Montar no telemóvel): o cartão é uma faixa; «Saltar» e «Porquê?» ficam atrás do ▲, os separadores no menu
+		def medir(sels):
+			for sel in sels:
+				for bb in [pg.locator(sel).nth(i).bounding_box() for i in range(pg.locator(sel).count())]:
+					assert bb and bb["height"] >= 44 - 0.5, (sel, bb)
+		medir(("#b-encaixa", "#b-nao", "#b-mais-cartao", "#lupa-tel", "#vista-tel", "#hist-btn", "#menu-btn", "#z-in", "#lg-btn"))
 		bb = pg.locator("#b-encaixa").bounding_box()
 		assert bb["x"] >= 0 and bb["x"] + bb["width"] <= 390
+		pg.click("#b-mais-cartao")
+		medir(("#b-encaixa", "#b-nao", "#b-saltar", "#b-porque"))
+		pg.click("#menu-btn")
+		medir(("#m-tabs button",))
 		assert not errs, errs
 	finally:
 		pg.close()
@@ -373,10 +380,37 @@ def test_empty_screen_counts_groups_only(guarda, browser):
 		pg.close()
 
 
+def _e_tel(pg):
+	"""A disposição do telemóvel (``@media (max-width: 900px)``) está ativa."""
+	return pg.evaluate("matchMedia('(max-width: 900px)').matches")
+
+
 def _abrir_lupa(pg, modo):
-	"""Abre a caixa do botão «Peça» (``peca``) ou «Lugar» (``pos``) se ainda não estiver aberta."""
+	"""Abre a caixa do botão «Peça» (``peca``) ou «Lugar» (``pos``) se ainda não estiver aberta. No telemóvel (2026-12-01)
+	«Peça | Lugar» só aparecem depois de tocar no ícone da lupa (``#lupa-tel``)."""
 	if not pg.locator(f"#lupa-c-{modo}").is_visible():
-		pg.click(f"#lupa-b-{modo}")
+		if not pg.locator(f"#lupa-b-{modo}").is_visible():
+			pg.click("#lupa-tel")
+		if not pg.locator(f"#lupa-c-{modo}").is_visible():
+			pg.click(f"#lupa-b-{modo}")
+
+
+def _tab(pg, t):
+	"""Muda de separador: no PC pelos separadores do topo; no telemóvel (2026-12-01) pelo menu."""
+	if _e_tel(pg):
+		pg.click("#menu-btn")
+		pg.click(f"#m-tabs [data-tab='{t}']")
+	else:
+		pg.click(f"#tabs button[data-tab='{t}']")
+
+
+def _vista(pg, v):
+	"""«Peça a peça» (``pecas``) / «Grupos soltos» (``grupos``): no telemóvel (2026-12-01) o ícone ``#vista-tel``."""
+	if _e_tel(pg):
+		if (pg.get_attribute("#vista-tel", "aria-pressed") == "true") != (v == "grupos"):
+			pg.click("#vista-tel")
+	else:
+		pg.click("#vista-grupos" if v == "grupos" else "#vista-pecas")
 
 
 def _buscar_peca(pg, saco, n=""):
@@ -429,9 +463,12 @@ def test_guardar_phone_layout(guarda, browser):
 	try:
 		pg.wait_for_selector("#b-guardar", timeout=30_000)
 		assert not pg.evaluate("document.documentElement.scrollWidth > window.innerWidth")
-		for sel in ("#b-guardar", "#b-nao", "#b-saltar", "#b-porque"):
-			bb = pg.locator(sel).bounding_box()
-			assert bb and bb["height"] >= 44 - 0.5 and bb["x"] >= 0 and bb["x"] + bb["width"] <= 390, (sel, bb)
+		# 2026-12-01: na faixa só os dois botões; «Saltar» e «Porquê?» depois do ▲
+		for sels in (("#b-guardar", "#b-nao", "#b-mais-cartao"), ("#b-guardar", "#b-nao", "#b-saltar", "#b-porque")):
+			for sel in sels:
+				bb = pg.locator(sel).bounding_box()
+				assert bb and bb["height"] >= 44 - 0.5 and bb["x"] >= 0 and bb["x"] + bb["width"] <= 390, (sel, bb)
+			pg.click("#b-mais-cartao")
 		_buscar_peca(pg, tw)
 		pg.wait_for_selector("#lupa-res:not([hidden])", timeout=30_000)
 		bb = pg.locator("#lupa-fechar").bounding_box()
@@ -570,7 +607,10 @@ def test_icons_local_aria_and_layout(guarda, browser, vp):
 				for i in range(pg.locator(sel).count()):
 					bb = pg.locator(sel).nth(i).bounding_box()
 					assert bb and bb["height"] >= 44 - 0.5 and bb["x"] >= 0 and bb["x"] + bb["width"] <= vp[0] + 0.5, (sel, bb)
-		_medir(("#tabs button", "#b-guardar", "#b-nao", "#b-saltar", "#b-porque", "#b-localizar"))
+		tel = vp[0] < 900          # 2026-12-01: no telemóvel o cartão abre-se pelo ▲ e os separadores estão no menu
+		if tel:
+			pg.click("#b-mais-cartao")
+		_medir((() if tel else ("#tabs button",)) + ("#b-guardar", "#b-nao", "#b-saltar", "#b-porque", "#b-localizar"))
 		pg.click("#menu-btn")
 		pg.wait_for_timeout(300)
 		# blob: da mesma origem = o raster de detalhe já descarregado (objectURL de loadDetail, DETALHE.md), não um pedido de fora
@@ -594,7 +634,7 @@ def test_icons_local_aria_and_layout(guarda, browser, vp):
 			.filter((b) => !b.innerText.trim() && !b.getAttribute('aria-label')).map((b) => b.id || b.className)""")
 		assert not noname, noname
 		assert not pg.evaluate("document.documentElement.scrollWidth > window.innerWidth")
-		_medir(("#menu-btn", "#m-diag", "#m-atividade"))
+		_medir(("#menu-btn", "#m-diag", "#m-atividade") + (("#m-tabs button",) if tel else ()))
 		assert not errs, errs
 	finally:
 		pg.close()

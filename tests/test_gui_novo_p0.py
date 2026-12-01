@@ -12,7 +12,7 @@ import pytest
 pytestmark = pytest.mark.slow
 sync_api = pytest.importorskip("playwright.sync_api")
 
-from test_gui_novo import DETAIL_TIMES, base, browser  # noqa: E402,F401 - fixtures
+from test_gui_novo import DETAIL_TIMES, base, browser, _abrir_lupa  # noqa: E402,F401 - fixtures
 from test_gui_novo_f2f import _fechar  # noqa: E402
 
 SHOWN = "S.detailKey && document.body.dataset.detail === S.detailKey"
@@ -231,7 +231,7 @@ def test_card_changes_by_itself_reduced_motion_static_mark(base, browser):
 
 # ---------------------------------------------------------------- P1a: salto da lupa a 390 px com o teclado aberto
 def _lupa_pos(pg, txt, kb_h=None):
-	pg.click("#lupa-b-pos")
+	_abrir_lupa(pg, "pos")                 # 2026-12-01: a 390 px pelo ícone da lupa
 	pg.fill("#lupa-q-pos", txt)
 	if kb_h:
 		pg.set_viewport_size({"width": 390, "height": kb_h})   # o teclado no ecrã tira ≈ 60 % da altura

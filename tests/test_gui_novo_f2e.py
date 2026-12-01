@@ -331,6 +331,8 @@ def test_ver_lugar_shows_the_card_suggestion_beside_the_art(base, browser, vp):
 	try:
 		pg.wait_for_selector("#tab-montar .card[data-piece]", timeout=60_000)
 		it = pg.evaluate("(() => { const c = current(); return { piece: c.piece, lote: c.lote, n: c.n_no_lote, cell: c.cell }; })()")
+		if vp == VP_TEL:                       # 2026-12-01: no telemóvel «Ver lugar» está atrás do ▲ do cartão
+			pg.click("#b-mais-cartao")
 		pg.click("#b-ver-lugar")
 		pg.wait_for_selector("#painel[data-kind='vazio'] #p-arte", timeout=20_000)
 		cartao = pg.locator("#painel #p-cartao")

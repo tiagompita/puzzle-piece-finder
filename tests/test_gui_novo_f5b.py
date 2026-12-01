@@ -85,6 +85,15 @@ def _toca(pg, sel, phone):
 		pg.locator(sel).first.click()
 
 
+def _separador(pg, t, phone):
+	"""Separador ``t``: no telemóvel (2026-12-01) os separadores estão no menu."""
+	if phone:
+		_toca(pg, "#menu-btn", phone)
+		_toca(pg, f"#m-tabs [data-tab='{t}']", phone)
+	else:
+		_toca(pg, f"#tabs button[data-tab='{t}']", phone)
+
+
 def _diag(pg, phone, sec=None):
 	_toca(pg, "#menu-btn", phone)
 	_toca(pg, "#m-diag", phone)
@@ -321,7 +330,7 @@ def test_mudar_de_saco_e_desfazer(f5b, browser, vp):
 	antes = {p.id: (p.lote, p.n_no_lote) for p in Project.open(gui.pr.path).pieces.values()}
 	pg, errs, phone = _abrir(browser, url, vp)
 	try:
-		_toca(pg, "#tabs button[data-tab='pecas']", phone)
+		_separador(pg, "pecas", phone)
 		pg.wait_for_selector("#tab-pecas[data-ready='1'] .pc-tile", timeout=30_000)
 		_toca(pg, f".pc-tile[data-piece='{tw}']", phone)
 		pg.wait_for_selector("#painel-solta[data-kind='solta']", timeout=20_000)
@@ -378,7 +387,7 @@ def test_importar_mais_opcoes_tipos_de_folha(f5b, browser, vp):
 	url, gui, _, _, _ = f5b
 	pg, errs, phone = _abrir(browser, url, vp)
 	try:
-		_toca(pg, "#tabs button[data-tab='importar']", phone)
+		_separador(pg, "importar", phone)
 		pg.wait_for_selector("#imp-fila li", timeout=30_000)
 		_toca(pg, "#imp-mais summary", phone)
 		assert pg.locator("#imp-tipo input[type=radio]").count() == 3

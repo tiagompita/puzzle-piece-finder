@@ -27,7 +27,7 @@ pytest.importorskip("uvicorn")
 pytest.importorskip("playwright.sync_api")
 
 from src import server as SV  # noqa: E402
-from test_gui_novo import browser, _serve  # noqa: E402,F401
+from test_gui_novo import browser, _serve, _vista  # noqa: E402,F401
 from test_gui_novo_f4 import PROIBIDO, gr, _abrir, _espiar, _grupo_api, _mostrar, _post, _visivel, _xy  # noqa: E402,F401
 from test_server_grupos import _board_project, _cand  # noqa: E402
 
@@ -161,7 +161,7 @@ def test_b_tirar_do_lugar_volta_a_lista(gr, browser, vp):
 		_faixa(pg, "Grupo de 1 peça tirado do lugar: voltou à lista dos grupos soltos.")
 		pg.wait_for_function("(gid) => !!grupo(gid) && !grupo(gid).mostrado", arg=g1, timeout=15_000)
 		assert pg.locator(f"#lyr-grupos [data-grupo='{g1}']").count() == 0
-		pg.click("#vista-grupos")
+		_vista(pg, "grupos")
 		assert "ainda fora do tabuleiro" in _row(pg, g1).inner_text()
 		assert not errs, errs
 	finally:
@@ -234,7 +234,7 @@ def test_d_localizar_sem_animacoes_fica_marcado(gr, browser):
 		pg.goto(url + "/novo/")
 		pg.wait_for_selector("body[data-ready='1']", timeout=60_000)
 		pg.wait_for_function("!!S.grupos", timeout=30_000)
-		pg.click("#vista-grupos")
+		_vista(pg, "grupos")
 		_row(pg, ids["G1"]).locator(".grp-mostrar").click()
 		pg.wait_for_function("(gid) => { const e = document.querySelector(`#lyr-grupos .grupo[data-grupo=\"${gid}\"]`); return !!e && e.dataset.localizado === 'marca'; }",
 							 arg=ids["G1"], timeout=5_000)
@@ -304,7 +304,7 @@ def test_f_corrigir_recorte_a_partir_do_grupo_mostrado_e_do_fixado(gr, browser, 
 			pg.wait_for_selector("#ced[hidden]", state="attached", timeout=10_000)
 		assert sorted(abertos) == sorted((ids["Y"], ids["Z"]))
 		# grupo fixado: o toque abre o painel da peca, com «Corrigir recorte»
-		pg.click("#vista-pecas")
+		_vista(pg, "pecas")
 		_tocar(pg, 2, 4)
 		pg.wait_for_selector("#painel[data-kind='peca']", timeout=10_000)
 		rec = pg.locator("#painel #p-recorte")
@@ -370,7 +370,7 @@ def test_g_faixa_desfazer_depois_de_cada_acao(gr, browser, vp):
 		_faixa(pg, "Grupo de 2 peças fixado.")
 		assert pg.locator("#g-fixado-desfazer").count() == 0
 		# tirar do lugar (painel da peca)
-		pg.click("#vista-pecas")
+		_vista(pg, "pecas")
 		from src.state import Project, section_cell
 		sec = Project.open(gui.path).sections[g2]
 		cells = [section_cell(sec.anchor, rc) for rc in sec.cells_local.values()]

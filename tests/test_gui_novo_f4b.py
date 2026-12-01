@@ -21,7 +21,7 @@ pytest.importorskip("playwright.sync_api")
 
 from src import server as SV  # noqa: E402
 from src.state import _replay_model, read_log  # noqa: E402
-from test_gui_novo import browser, _serve  # noqa: E402,F401
+from test_gui_novo import browser, _serve, _vista  # noqa: E402,F401
 from test_server_f4b import _extra_pieces, _props  # noqa: E402
 from test_server_grupos import _board_project, _cand  # noqa: E402
 
@@ -53,7 +53,7 @@ def _abrir(browser, url, vp=(1366, 768), grupos=True):
 	pg.wait_for_selector("body[data-ready='1']", timeout=60_000)
 	pg.wait_for_function("!!S.grupos && !!S.propostas", timeout=30_000)
 	if grupos:
-		pg.click("#vista-grupos")
+		_vista(pg, "grupos")
 		pg.wait_for_selector("#tab-montar [data-vista='grupos']", timeout=10_000)
 	return pg, errs
 
@@ -65,7 +65,7 @@ def test_bloco_tenho_assim_e_desfazer(gb, browser):
 	try:
 		assert pg.get_attribute("#vista-grupos .vista-badge", "aria-label") == "1 grupo a confirmar"
 		assert pg.inner_text("#vista-grupos .vista-badge") == "1"
-		pg.click("#vista-grupos")
+		_vista(pg, "grupos")
 		pg.wait_for_selector("#grp-propostas .prop-card[data-proposta='Q01']")
 		card = pg.locator(".prop-card[data-proposta='Q01']")
 		assert "Grupos que montaste: confirma" in pg.inner_text("#grp-propostas")
@@ -146,7 +146,7 @@ def test_ordenar_pelo_numero_de_pecas(gb, browser):
 		pg.reload()
 		pg.wait_for_selector("body[data-ready='1']", timeout=60_000)
 		pg.wait_for_function("!!S.grupos", timeout=30_000)
-		pg.click("#vista-grupos")
+		_vista(pg, "grupos")
 		pg.wait_for_function("document.querySelectorAll('.grp-row').length === 3", timeout=20_000)
 		assert pg.get_attribute("#grp-ordenar", "data-ordem") == "desc" and _ns(pg) == [3, 2, 1]
 		pg.click("#grp-ordenar")

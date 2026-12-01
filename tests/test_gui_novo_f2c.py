@@ -135,7 +135,9 @@ def test_search_group_procurar_peca_lugar(base, browser, vp):
 		assert "lugar" in textos.lower()
 		if vp == VP_TEL:                                                                 # só o ícone, o nome fica no aria-label
 			assert not any(w == "Procurar" for w in pg.locator("#search").inner_text().split())
-		# os ids e a lupa ficam iguais: cada botão abre a sua caixa
+		# os ids e a lupa ficam iguais: cada botão abre a sua caixa (no telemóvel, desde 2026-12-01, depois do ícone da lupa)
+		if vp == VP_TEL:
+			pg.click("#lupa-tel")
 		pg.click("#lupa-b-pos")
 		assert pg.locator("#lupa-c-pos").is_visible() and not pg.locator("#lupa-c-peca").is_visible()
 		pg.click("#lupa-b-peca")

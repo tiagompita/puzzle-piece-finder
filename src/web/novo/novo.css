@@ -75,6 +75,9 @@ a:hover { color: #ffd27a; }
 .icon-btn { width: var(--tap); height: var(--tap); border-radius: 10px; border: 1px solid var(--line); background: var(--bg3);
   cursor: pointer; font-size: 20px; line-height: 1; display: inline-flex; align-items: center; justify-content: center; padding: 0; color: var(--text); }
 .icon-btn .ico { width: 20px; height: 20px; }
+/* 2026-12-01 (Montar no telemóvel): os controlos só do telemóvel (lupa, grupos, legenda, ▲ do cartão, separadores no menu)
+   não existem à vista no PC; aparecem no @media (max-width: 900px) mais abaixo. */
+.icon-btn.so-tel, .menu-tabs.so-tel, .tab-atual { display: none; }
 .menu { flex: 1; min-height: 0; overflow-y: auto; background: var(--bg2); padding: 8px 10px 20px; display: flex; flex-direction: column; }
 .menu-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 4px 2px 8px; }
 .menu-head h3 { margin: 0; }
@@ -345,34 +348,109 @@ body.cor-tabuleiro #raster, body.cor-tabuleiro #detail { filter: brightness(var(
   border-radius: 10px; box-shadow: 0 6px 20px rgba(0, 0, 0, .4); display: flex; gap: 10px; align-items: center; }
 #toast > div.err { border-left-color: var(--red); }
 
-/* ------------------------------------------------------------ telemóvel: tabuleiro em cima, painel em baixo */
+/* ------------------------------------------------------------ telemóvel: tabuleiro em cima, painel em baixo
+   2026-12-01 (Montar no telemóvel, docs/prompts/2026-12-01-telemovel-montar.md, maquete B): o topo é UMA linha (o separador
+   atual + progresso, lupa, grupos soltos, histórico, menu); os separadores estão no menu; a lupa abre os campos por baixo
+   do topo só ao tocar; a legenda fica atrás de um botão; com um cartão no Montar o painel é só a faixa do cartão
+   (#app[data-compacto], mais abaixo). A altura é 100dvh (#app): a barra do browser não come o fundo. */
 @media (max-width: 900px) {
   :root { --panel-w: 100%; }
   html, body { font-size: 15px; }
   #app { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 38fr) minmax(0, 62fr);
     grid-template-areas: "top" "board" "panel"; }
-  #top { flex-wrap: wrap; gap: 4px 10px; padding: 4px 10px; }
+  #top { flex-wrap: nowrap; gap: 6px; padding: 4px 8px; min-height: 52px; }
   .brand { flex: 1 1 0; }
-  .progress { flex: 0 0 40px; }      /* o «⋯» fica na 1.ª linha; a lupa tem a sua, por baixo dos separadores */
-  #tabs { order: 5; flex: 1 1 100%; margin-left: 0; }
-  #tabs button { flex: 1; padding: 0 4px; }
-  #tabs button .ico { display: none; }      /* 4 separadores a 390 px: só o texto (2026-11-28, «Testar») */
-  #search { order: 6; flex: 1 1 100%; }
+  .brand-name { display: none; }
+  .tab-atual { display: block; font-weight: 650; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .brand-sub { font-size: 12px; overflow: hidden; text-overflow: ellipsis; }
+  .progress { display: none; }
+  #tabs { display: none; }
+  .icon-btn.so-tel { display: inline-flex; }
+  .menu-tabs.so-tel { display: flex; flex-direction: column; padding-bottom: 6px; margin-bottom: 6px; border-bottom: 1px solid var(--line); }
+  .menu-tabs button { display: flex; align-items: center; gap: 10px; min-height: var(--tap); padding: 0 12px; border-radius: 8px; background: none;
+    border: 0; color: var(--text); cursor: pointer; text-align: left; font-weight: 600; }
+  .menu-tabs button[aria-current="page"] { background: var(--bg3); box-shadow: inset 3px 0 0 var(--amber); }
+  #m-testar { display: none; }             /* «Testar» já está nos separadores do menu */
+  /* lupa: só o ícone; ao tocar, «Peça | Lugar» e o campo por baixo do topo (longe do teclado virtual, que sobe de baixo) */
+  #search { order: 0; flex: 0 0 auto; position: static; }
+  #search .lupa-botoes { display: none; }
+  #search[data-aberta] .lupa-botoes { display: flex; position: absolute; z-index: 26; top: calc(100% + 6px); left: 8px; right: 8px;
+    background: var(--bg2); border: 1px solid var(--line); border-radius: 12px; padding: 6px; box-shadow: 0 10px 30px rgba(0, 0, 0, .5); }
   .lupa-botoes .lupa-b { flex: 1; }
-  .lupa-caixa { left: 0; right: 0; width: auto; }
+  .lupa-caixa { left: 8px; right: 8px; width: auto; top: calc(100% + 68px); }
+  #lupa-tel[aria-expanded="true"] { background: var(--bg4); box-shadow: inset 0 -3px 0 var(--amber); }
+  .lupa-grupo-txt { display: none; }       /* a 390 px só o ícone (o nome fica no aria-label do grupo) */
+  .lupa-botoes .lupa-grupo-ico { margin-right: 2px; }
+  /* «Peça a peça | Grupos soltos»: um ícone no topo (premido = a ver os grupos soltos), com os grupos a confirmar */
+  #vista-sw { display: none !important; }
+  #vista-tel { position: relative; flex: 0 0 auto; }
+  #vista-tel[aria-pressed="true"] { background: var(--violet); color: #1b1238; border-color: var(--violet); }
+  .vista-tel-n { position: absolute; top: -4px; right: -4px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; background: var(--amber);
+    color: var(--amber-ink); font-size: 11px; font-weight: 700; line-height: 18px; text-align: center; }
+  /* legenda: escondida por omissão, botão (olho) por baixo dos de zoom (fora do canto da legenda, onde o tabuleiro recebe
+     toques e arrastos); a escolha fica no aparelho (novo.js, «novo-legenda») */
+  #legend { display: none; }
+  #board-wrap[data-legenda] #legend { display: flex; }
+  #lg-btn[aria-pressed="true"] { color: var(--amber); box-shadow: inset 0 -3px 0 var(--amber); }
   #panel { border-left: 0; border-top: 1px solid var(--line); }
   .card-top { grid-template-columns: 110px minmax(0, 1fr); }
   .pimg { width: 110px; height: 110px; }
   .who .bag { font-size: 26px; }
   .who .num { font-size: 20px; }
+  .card-head .b-mais-cartao { margin-left: auto; }
   .legend-short { font-size: 12px; gap: 4px 10px; }
   .zoom-ui button { width: 44px; height: 44px; }
   /* F2c: o menu abre no ecrã inteiro (a 390 px o painel é a metade de baixo), com «Fechar» */
   #panel.com-menu, #panel.com-hist { position: fixed; inset: 0; z-index: 40; border-top: 0; }
-  .lupa-grupo-txt { display: none; }       /* a 390 px só o ícone (o nome fica no aria-label do grupo) */
-  .lupa-botoes .lupa-grupo-ico { margin-right: 2px; }
   /* F1d: a faixa da última ação no topo do painel já tem «Desfazer»; o aviso em baixo tapava «Colocar aqui» */
   #toast > .undo-toast { display: none; }
+
+  /* --- o cartão do Montar em faixa (#app[data-compacto]: um cartão na fila e o ▲ fechado). O painel tem a altura da faixa;
+     o resto do cartão (confiança, lugar, frases, «Ver lugar», «Saltar», «Porquê?», «A seguir») fica atrás do ▲. */
+  #app[data-compacto] { grid-template-rows: auto minmax(0, 1fr) auto; }
+  #app[data-compacto] #tab-montar { flex: 0 0 auto; overflow: visible; padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); }
+  #app[data-compacto] #tab-montar > :not(.card):not(.ultimo) { display: none; }
+  #app[data-compacto] #tab-montar > .ultimo { margin: 0 0 6px; padding: 2px 2px 2px 10px; flex-wrap: nowrap; }
+  #app[data-compacto] #tab-montar > .ultimo .ultimo-txt { flex: 1 1 auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 14px; }
+  #app[data-compacto] #tab-montar > .card { display: grid; grid-template-columns: 92px minmax(0, 1fr) var(--tap);
+    grid-template-areas: "img who mais" "img acts acts"; gap: 6px 10px; padding: 8px; align-items: center; }
+  #app[data-compacto] #tab-montar > .card > :is(.card-head, .card-top) { display: contents; }
+  #app[data-compacto] #tab-montar > .card > :not(.card-head):not(.card-top):not(.actions):not(.grp-confirma):not(.orient-box),
+  #app[data-compacto] #tab-montar > .card > .card-head > :not(.b-mais-cartao),
+  #app[data-compacto] #tab-montar > .card .who > :not(.bag):not(.num),
+  #app[data-compacto] #tab-montar > .card-grupo .who > .num { display: none; }
+  #app[data-compacto] #tab-montar > .card .pimg { grid-area: img; width: 92px; height: 92px; }
+  #app[data-compacto] #tab-montar > .card .who { grid-area: who; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; min-width: 0; }
+  #app[data-compacto] #tab-montar > .card .who .bag { font-size: 20px; }
+  #app[data-compacto] #tab-montar > .card .who .num { font-size: 16px; }
+  #app[data-compacto] #tab-montar > .card .b-mais-cartao { grid-area: mais; margin: 0; }
+  #app[data-compacto] #tab-montar > .card > .actions { grid-area: acts; margin: 0; gap: 8px; flex-wrap: nowrap; }
+  #app[data-compacto] #tab-montar > .card .actions .btn.big { min-height: 48px; font-size: 16px; padding: 0 8px; flex: 1 1 auto; min-width: 0; gap: 6px;
+    white-space: normal; line-height: 1.15; text-align: center; }
+  /* grupo: a confirmação de «Encaixa» entra na faixa, no lugar dos botões */
+  #app[data-compacto] #tab-montar > .card > .grp-confirma { grid-area: acts; padding: 0; background: none; }
+  #app[data-compacto] #tab-montar > .card > .grp-confirma p { margin: 0 0 6px; font-size: 13px; }
+  #app[data-compacto] #tab-montar > .card > .grp-confirma .actions { margin: 0; flex-wrap: nowrap; }
+  /* «ainda sem peças ao lado»: «Colocar aqui» / «Não pertence aqui» são longos; os botões por baixo, a toda a largura */
+  #app[data-compacto] #tab-montar > .card.guardar { grid-template-columns: 64px minmax(0, 1fr) var(--tap);
+    grid-template-areas: "img who mais" "acts acts acts"; }
+  #app[data-compacto] #tab-montar > .card.guardar .pimg { width: 64px; height: 64px; }
+  /* rotação ambígua: as duas orientações no lugar da imagem; três botões por baixo, a toda a largura */
+  #app[data-compacto] #tab-montar > .card:has(#m-orient) { grid-template-columns: auto minmax(0, 1fr) var(--tap);
+    grid-template-areas: "img who mais" "acts acts acts"; }
+  #app[data-compacto] #tab-montar > .card:has(#m-orient) .pimg { display: none; }
+  #app[data-compacto] #m-orient { grid-area: img; margin: 0; padding: 0; border: 0; background: none; }
+  #app[data-compacto] #m-orient > p { display: none; }
+  #app[data-compacto] #m-orient .orient-row { grid-template-columns: 64px 64px; gap: 6px; }
+  #app[data-compacto] #m-orient figure { margin: 0; }
+  #app[data-compacto] #m-orient img { width: 64px; height: 64px; }
+  #app[data-compacto] #m-orient figcaption { font-size: 12px; }
+}
+@media (max-width: 380px) {
+  #app[data-compacto] #tab-montar > .card { grid-template-columns: 80px minmax(0, 1fr) var(--tap); }
+  #app[data-compacto] #tab-montar > .card .pimg { width: 80px; height: 80px; }
+  #app[data-compacto] #tab-montar > .card .actions .btn.big { font-size: 15px; padding: 0 6px; }
+  #app[data-compacto] #tab-montar > .card .actions .btn.big .ico { display: none; }
 }
 
 /* F2e: transições de ≈ 180 ms (ease-out) na entrada do menu e dos painéis; a saída é um clone visual (``.sai-fantasma``,

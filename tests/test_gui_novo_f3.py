@@ -29,7 +29,7 @@ pytest.importorskip("uvicorn")
 sync_api = pytest.importorskip("playwright.sync_api")
 
 from src import server as SV  # noqa: E402
-from test_gui_novo import browser, _serve  # noqa: E402,F401
+from test_gui_novo import browser, _serve, _tab  # noqa: E402,F401
 from test_ingest_multi import _scan  # noqa: E402
 from test_server_grupos import _board_project, _cand  # noqa: E402
 
@@ -72,7 +72,7 @@ def _abrir(browser, url, vp=(1366, 768), tab="pecas"):
 	pg.goto(url + "/novo/")
 	pg.wait_for_selector("body[data-ready='1']", timeout=60_000)
 	if tab:
-		pg.click(f"#tabs button[data-tab='{tab}']")
+		_tab(pg, tab)
 		if tab == "pecas":
 			pg.wait_for_selector("#tab-pecas[data-ready='1'] .pc-tile", timeout=30_000)
 		else:

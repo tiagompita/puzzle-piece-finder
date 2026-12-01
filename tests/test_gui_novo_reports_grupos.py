@@ -18,7 +18,7 @@ pytest.importorskip("uvicorn")
 sync_api = pytest.importorskip("playwright.sync_api")
 
 from src import reports as RP  # noqa: E402
-from test_gui_novo import browser  # noqa: E402,F401
+from test_gui_novo import browser, _vista  # noqa: E402,F401
 from test_gui_novo_f4 import gr, _abrir, _post  # noqa: E402,F401
 
 VERMELHO = "rgb(255, 107, 95)"
@@ -124,7 +124,7 @@ def test_seta_no_topo_sem_scroll_com_8_pecas_a_390_e_volta(gr, browser):
 		pg.goto(url + "/novo/")
 		pg.wait_for_selector("body[data-ready='1']", timeout=60_000)
 		pg.wait_for_function("!!S.grupos", timeout=30_000)
-		pg.click("#vista-grupos")
+		_vista(pg, "grupos")
 		pg.wait_for_selector("#tab-montar .grp-row", timeout=10_000)
 		pg.locator("#tab-montar .grp-row").nth(1).locator(".grp-open").click()
 		pg.wait_for_selector("#tab-montar .grp-painel", timeout=10_000)

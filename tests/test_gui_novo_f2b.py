@@ -220,7 +220,10 @@ def test_lupa_phone_layout(base, browser):
 	pg, errs = _open(browser, url, 390, 844)
 	try:
 		assert not pg.evaluate("document.documentElement.scrollWidth > window.innerWidth")
-		for sel in ("#lupa-b-peca", "#lupa-b-pos", "#menu-btn"):
+		# 2026-12-01 (Montar no telemóvel): «Peça | Lugar» só aparecem depois de tocar no ícone da lupa
+		assert not pg.locator("#lupa-b-peca").is_visible()
+		pg.click("#lupa-tel")
+		for sel in ("#lupa-tel", "#lupa-b-peca", "#lupa-b-pos", "#menu-btn"):
 			bb = pg.locator(sel).bounding_box()
 			assert bb and bb["height"] >= 44 - 0.5 and bb["x"] >= 0 and bb["x"] + bb["width"] <= 390, (sel, bb)
 		for k in ("peca", "pos"):

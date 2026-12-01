@@ -13,6 +13,7 @@
   <header id="top">
     <div class="brand">
       <span class="brand-name" id="puzzle-name">Puzzle</span>
+      <span class="tab-atual" id="tab-atual">Montar</span>
       <span class="brand-sub" id="progress-txt">a carregar…</span>
     </div>
     <div class="progress" aria-hidden="true"><div class="progress-bar"><span id="pb-n"></span></div></div>
@@ -23,6 +24,7 @@
       <button type="button" role="tab" data-tab="importar" aria-selected="false"><span class="ico i-scan-line" aria-hidden="true"></span>Importar scan</button>
     </nav>
     <div id="search" class="lupa" role="search" aria-label="Procurar peça ou lugar">
+      <button type="button" id="lupa-tel" class="icon-btn so-tel" aria-expanded="false" aria-label="Procurar peça ou lugar" title="Procurar"><span class="ico i-search" aria-hidden="true"></span></button>
       <div class="lupa-botoes" role="group" aria-label="Procurar">
         <span class="lupa-grupo-ico ico i-search" aria-hidden="true"></span><span class="lupa-grupo-txt" aria-hidden="true">Procurar</span>
         <button type="button" id="lupa-b-peca" class="lupa-b" data-modo="peca" aria-expanded="false" aria-controls="lupa-c-peca">Peça</button>
@@ -39,6 +41,7 @@
         <p class="lupa-msg" id="lupa-m-pos" role="alert" hidden></p>
       </form>
     </div>
+    <button type="button" id="vista-tel" class="icon-btn so-tel" aria-pressed="false" aria-label="Grupos soltos" title="Grupos soltos"><span class="ico i-layout-dashboard" aria-hidden="true"></span><span class="vista-tel-n" id="vista-tel-n" hidden></span></button>
     <button type="button" id="hist-btn" class="icon-btn" aria-controls="historico" aria-expanded="false" aria-label="Histórico" title="Histórico"><span class="ico i-history" aria-hidden="true"></span></button>
     <div class="menu-wrap">
       <button type="button" id="menu-btn" class="icon-btn" aria-controls="menu" aria-expanded="false" aria-label="Menu" title="Menu"><span class="ico i-menu" aria-hidden="true"></span></button>
@@ -73,6 +76,7 @@
       <button type="button" id="z-in" aria-label="Aproximar">+</button>
       <button type="button" id="z-out" aria-label="Afastar">−</button>
       <button type="button" id="z-fit" aria-label="Ver o tabuleiro inteiro" title="Ver o tabuleiro inteiro">⤢</button>
+      <button type="button" id="lg-btn" class="icon-btn so-tel" aria-controls="legend" aria-pressed="false" aria-label="Mostrar a legenda" title="Legenda"><span class="ico i-eye" aria-hidden="true"></span></button>
     </div>
     <div id="legend" class="legend-short" aria-label="Legenda"></div>
   </main>
@@ -95,6 +99,12 @@
     </div>
     <div id="menu" class="menu" hidden role="region" aria-label="Menu">
       <div class="menu-head"><h3>Menu</h3><button type="button" id="menu-fechar" class="icon-btn" aria-label="Fechar" title="Fechar"><span class="ico i-x" aria-hidden="true"></span></button></div>
+      <div class="menu-tabs so-tel" id="m-tabs" role="group" aria-label="Separadores">
+        <button type="button" data-tab="montar" aria-current="page"><span class="ico i-puzzle" aria-hidden="true"></span>Montar</button>
+        <button type="button" data-tab="testar"><span class="ico i-check" aria-hidden="true"></span>Testar</button>
+        <button type="button" data-tab="pecas"><span class="ico i-layout-grid" aria-hidden="true"></span>Peças</button>
+        <button type="button" data-tab="importar"><span class="ico i-scan-line" aria-hidden="true"></span>Importar scan</button>
+      </div>
       <button type="button" id="m-diag"><span class="ico i-stethoscope" aria-hidden="true"></span>Diagnóstico</button>
       <button type="button" id="m-testar"><span class="ico i-check" aria-hidden="true"></span>Testar encaixes</button>
       <button type="button" id="m-atividade"><span class="ico i-activity" aria-hidden="true"></span>Atividade do programa</button>

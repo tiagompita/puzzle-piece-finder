@@ -26,7 +26,7 @@ pytest.importorskip("playwright.sync_api")
 from src import server as SV  # noqa: E402
 from src.state import Project, replay  # noqa: E402
 from test_gui_novo import _serve, browser  # noqa: E402,F401
-from test_gui_novo_f5b import _diag, _sem_proibido, _sem_scroll, _texto_fora_do_diagnostico, _toca  # noqa: E402
+from test_gui_novo_f5b import _diag, _sem_proibido, _sem_scroll, _separador, _texto_fora_do_diagnostico, _toca  # noqa: E402
 from test_query import _project  # noqa: E402
 
 VPS = [(1366, 768), (390, 844)]
@@ -202,7 +202,7 @@ def test_mais_opcoes_copiar_e_guardar(f6, browser, vp):
 		assert dl.value.suggested_filename == f"{placed}_board.png"
 		_sem_scroll(pg)
 		# a peça solta (separador «Peças»): também na pesquisa por toque
-		_toca(pg, "#tabs button[data-tab='pecas']", phone)
+		_separador(pg, "pecas", phone)
 		pg.wait_for_selector(f"#tab-pecas[data-ready='1'] .pc-tile[data-piece='{a}']", timeout=30_000)
 		_toca(pg, f".pc-tile[data-piece='{a}']", phone)
 		pg.wait_for_selector("#painel-solta #ps-mais", timeout=20_000)

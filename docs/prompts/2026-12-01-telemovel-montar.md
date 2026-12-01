@@ -56,8 +56,40 @@ Cuidados do gestor (verbatim): «No PC nada muda»: prova-o (capturas 1366×768 
 
 ## Resultado para o Tiago
 
-(por preencher no fim da ronda)
+**Consegui**
+- No telemóvel, o ecrã «Montar» mostra ao mesmo tempo, sem deslizar: o menu em cima, o tabuleiro (cerca de duas vezes e meia maior do que antes) e, em baixo, uma faixa com a imagem da peça, o saco e o número, e «Encaixa» / «Não encaixa». Num telemóvel mais pequeno também cabe tudo (antes os botões ficavam fora do ecrã).
+- O resto do cartão (onde vai, «Porquê esta peça?», «Saltar por agora», «Ver lugar», as seguintes) aparece ao tocar na seta da faixa e volta a esconder-se na outra seta; a peça seguinte começa sempre só com o essencial.
+- Cada tipo de cartão tem a sua faixa: «Colocar aqui» / «Não pertence aqui» nas peças ainda sem vizinhas; as duas imagens e «Encaixa 1.ª» / «Encaixa 2.ª» / «Não encaixa» quando a peça encaixa de duas maneiras; nos grupos, a pergunta «Confirma na mesa…» aparece na própria faixa.
+- Procurar peça ou lugar só aparece ao tocar na lupa, por baixo da barra de cima (longe do teclado), e fecha-se depois de procurar.
+- «Peça a peça | Grupos soltos» passou a um ícone pequeno no topo (fica roxo quando estás nos grupos).
+- A legenda do tabuleiro começa escondida e o botão do olho mostra-a; o telemóvel lembra-se da escolha.
+- «Montar», «Testar», «Peças» e «Importar scan» estão no menu; o nome de onde estás aparece no topo.
+- Os avisos em baixo ficam por cima da faixa, sem tapar os botões.
+- No computador nada mudou (comparado peça a peça do ecrã, e as capturas de antes e de depois são iguais).
+
+**Não consegui / ficou por fazer**
+- Não experimentei num telemóvel a sério (só no simulador do browser): falta ver a barra do browser a aparecer e a desaparecer, o teclado com a lupa aberta, e o telemóvel deitado.
+- Para ganhar tabuleiro, «Peças», «Importar scan» e «Testar» passaram a estar a dois toques no telemóvel (menu e depois o separador).
+
+**Onde verificar**
+- `docs/prompts/2026-12-01-telemovel-montar.md` (este ficheiro: as duas maquetes, a medida e a escolha)
+- `docs/gui/telemovel/` (capturas de antes, das maquetes A e B, e de depois, também no PC)
+- `docs/decisoes.md` (entrada «2026-12-01 (noite) — Montar no telemóvel»)
+- `docs/HANDOFF.md` («Para o Tiago testar», item «Montar no telemóvel»)
+- `tests/test_gui_novo_telemovel.py`
+
+**Precisa de ti**
+- Experimenta no telemóvel pelo guião do `docs/HANDOFF.md` e diz se os separadores no menu te atrasam. Se sim, há a outra maquete (separadores numa linha própria, com um pouco menos de tabuleiro).
 
 ## Resultado técnico
 
-(por preencher no fim da ronda)
+- **Commits:** `5d975ef` (maquetes A/B, medidas, escolha e referência da disposição do PC, antes do código); o commit do código e dos testes desta ronda (ver `git log`).
+- **Ficheiros:** `src/web/novo/index.html` (`#tab-atual`, `#lupa-tel`, `#vista-tel` + `#vista-tel-n`, `#lg-btn` dentro de `.zoom-ui`, `#m-tabs`), `src/web/novo/novo.css` (bloco `@media (max-width: 900px)` reescrito + `@media (max-width: 380px)`; `.icon-btn.so-tel, .menu-tabs.so-tel, .tab-atual { display: none }` fora do media), `src/web/novo/novo.js` (`TEL_MQ`, `chaveCartao`, `aplicarCompacto`, `botaoMais`, `S.compacto`/`S.cartaoAberto`, textos curtos das duas maneiras, `TAB_NOME`, separadores do menu, lupa por `#search[data-aberta]`, `setLegenda`/`initLegenda`, `posToast` acima da faixa), `src/web/novo/grupos.js` (`#vista-tel` no `drawVistaSw`, ▲ no `grupoCartao`), `tests/test_gui_novo_telemovel.py` (novo, 24 casos), `tests/data/telemovel_pc_1366.json`, testes ajustados (lista em `docs/decisoes.md`).
+- **Área do tabuleiro (px², elementos do topo = SVG, amostra de 4 px) numa cópia do projeto real:** 390 × 844: antes 96 096, A 221 456, B 246 288, final 249 184; 360 × 740: antes 74 304 (botões fora do ecrã), A 167 440, B 190 480, final 193 152; 1366 × 768: 694 272 antes e depois [V].
+- **4 elementos visíveis [V]:** `tests/test_gui_novo_telemovel.py::test_quatro_elementos_{gemea,guardar,buraco[uma_vizinha|a_testar],rotacao_ambigua,grupo}` a 390 × 844 e 360 × 740: `#menu-btn`, a imagem (`.pimg`; nas duas maneiras as duas imagens de `#m-orient`), os botões do tipo (incl. `#b-grupo-sim`/`#b-grupo-cancelar` depois de «Encaixa» no grupo), cada um dentro da janela e com o centro não tapado (`elementFromPoint`); sem scroll da página nem do painel; tabuleiro ≥ ¼ do ecrã. Mais: ▲/▼, lupa (foco no campo, caixa no 45 % de cima, fecha depois de procurar), ícone dos grupos, legenda guardada no aparelho (recarregar), separadores no menu, aviso do fundo acima da faixa.
+- **PC igual [V]:** `test_pc_igual_{gemea,guardar,buraco_a_testar,rotacao_ambigua,grupo}` (caixa de cada elemento visível de `#app` a 1366 × 768 igual à referência do código de antes, gerada duas vezes igual byte a byte); capturas 1366 × 768 da cópia antes/depois iguais píxel a píxel (`ImageChops.difference(...).getbbox() is None`), `docs/gui/telemovel/pc_antes_1366.jpg`, `pc_depois_1366.jpg`.
+- **Mudança depois da maquete:** o botão da legenda saiu do canto de baixo à esquerda (onde estava no protótipo) para baixo dos botões de zoom: ali recebia os arrastos de um dedo do tabuleiro (`test_arrastar_com_um_dedo_o_grupo_escolhido_cdp`, `test_m3_pointerup_perdido_nao_mata_o_tabuleiro` falharam) [V depois da mudança].
+- **Capturas:** `docs/gui/telemovel/` (antes, maqA, maqB, depois, por tipo; JPEG); as dos testes com `PPF_SHOTS`; prova da GUI em `%TEMP%/ppf_prova_gui/prova_gui/20261201-223319` (56 capturas), vistas montar/lupa/peças/peça/testar a 390.
+- **Verify:** `--rapido` no início código 0 (54,2 s), no fim código 0 (69,8 s). **Suite:** `1359 passed, 1 skipped, 3270 warnings in 2304.08s` (código 0; perto do `timeout 2400`). **Prova:** `prova da GUI: código 0 em 253.8 s; 56 capturas`. `graphify update .` feito. `sha1(projects/alpes/log.jsonl)` = `0717ab69…` no início e no fim [V].
+- **[NT]:** telemóvel real (Safari/iPhone, Chrome/Android: `100dvh` com a barra a entrar e sair, teclado virtual com a lupa aberta, `:has()` no Safari ≥ 15.4), paisagem.
+- **Decisões pendentes (técnicas):** nenhuma; para o Tiago, a dos separadores no menu (B) contra a linha própria (A).

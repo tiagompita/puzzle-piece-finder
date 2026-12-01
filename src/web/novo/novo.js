@@ -412,7 +412,9 @@ function drawTrabalho() {
 }
 function renderMontar() {
   const prev = saidaPainel();
+  S.compacto = false;
   renderMontar1();
+  aplicarCompacto();
   if (prev && !$("#tab-montar .painel-anim")) lancarSaida(prev.el, prev.rect);      // saiu do painel: só a imagem desliza
   drawTrabalho();
   if (typeof drawPcUltimo === "function") drawPcUltimo();                          // F3: a faixa «Desfazer» também em «Peças»
@@ -441,6 +443,24 @@ function lancarSaida(el, rect) {
   if (g.animate) g.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateX(24px)" }], { duration: ANIM_MS, easing: "ease-out" }).onfinish = fim;
   setTimeout(fim, ANIM_MS + 120);
 }
+// ------------------------------------------------------------ telemóvel (2026-12-01): o cartão em faixa no fundo
+// Com um cartão na fila, no telemóvel (@media max-width 900px) o painel é só a faixa: imagem, saco · nº, os botões e ▲;
+// ▲ abre o cartão inteiro (o painel volta à metade de baixo) até a peça mudar. No PC o atributo não tem efeito (só CSS do
+// telemóvel) e o ▲ não se vê. ``S.compacto`` decide-se em cada renderMontar1; ``S.cartaoAberto`` = a chave do cartão aberto.
+const TEL_MQ = window.matchMedia("(max-width: 900px)");
+const chaveCartao = (cur) => (cur.tipo === "grupo" ? `g:${cur.gid}` : `p:${cur.piece}`);
+function cartaoCompacto(cur) { return S.cartaoAberto !== chaveCartao(cur); }
+function aplicarCompacto() {
+  const on = !!S.compacto && S.tab === "montar";
+  if (on !== $("#app").hasAttribute("data-compacto")) { $("#app").toggleAttribute("data-compacto", on); requestAnimationFrame(posToast); }
+}
+/** ▲ / ▼ do cartão (só no telemóvel): mostra ou esconde o resto do cartão. */
+function botaoMais(cur) {
+  const k = chaveCartao(cur), aberto = S.cartaoAberto === k;
+  const txt = aberto ? "Mostrar só o essencial" : (cur.tipo === "grupo" ? "Mais sobre este grupo" : "Mais sobre esta peça");
+  return h("button", { type: "button", class: "icon-btn so-tel b-mais-cartao", id: "b-mais-cartao", "aria-expanded": aberto ? "true" : "false",
+    "aria-label": txt, title: txt, onclick: () => { S.cartaoAberto = aberto ? null : k; renderMontar(); } }, ico(aberto ? "chevron-down" : "chevron-up"));
+}
 function renderMontar1() {
   const T = $("#tab-montar");
   T.replaceChildren();
@@ -468,6 +488,7 @@ function renderMontar1() {
   }
   if (S.modo === "porque") { renderPorque(T, cur); drawTarget(); return; }
   if (cur.tipo === "grupo") {                     // F4b: o grupo inteiro, nunca uma peça dele sozinha
+    S.compacto = cartaoCompacto(cur);
     T.append(grupoCartao(cur, q));
     const fora = groupsLine(m);
     if (fora) T.append(fora);
@@ -476,11 +497,14 @@ function renderMontar1() {
     return;
   }
   const g = isGuardar(cur);
+  S.compacto = cartaoCompacto(cur);
+  const curto = S.compacto && TEL_MQ.matches;           // telemóvel em faixa: os botões das duas maneiras com texto curto
   const inBag = g ? q.filter(isGuardar) : q.filter((it) => !isGuardar(it) && String(it.lote) === String(cur.lote));
   const k = inBag.indexOf(cur) + 1;
   const card = h("div", { class: "card" + (g ? " guardar" : ""), "data-piece": cur.piece, "data-tipo": cur.tipo, "data-confianca": cur.confianca });
   card.append(h("div", { class: "card-head" }, h("span", { class: "kicker" }, g ? "Ainda sem peças ao lado" : "Próxima peça"),
-    h("span", { class: "count", id: "m-count" }, g ? `${k} de ${inBag.length} ainda sem peças ao lado` : `${k} de ${inBag.length} neste saco · ${q.length} no total`)));
+    h("span", { class: "count", id: "m-count" }, g ? `${k} de ${inBag.length} ainda sem peças ao lado` : `${k} de ${inBag.length} neste saco · ${q.length} no total`),
+    botaoMais(cur)));
   // «localizar» (F1d): só ícone, com aria-label e dica; volta a centrar o tabuleiro no alvo sem mudar de peça
   const loc = cur.cell ? h("button", { type: "button", class: "icon-btn loc", id: "b-localizar", title: "Mostrar o lugar no tabuleiro",
     "aria-label": "Mostrar o lugar no tabuleiro", onclick: (e) => { S.locAviso = null; const lb = e.currentTarget; lb.classList.remove("mudou", "pisca"); delete lb.dataset.mudou; showCell(cur.cell[0], cur.cell[1], true); } }, ico("locate-fixed")) : null;
@@ -515,8 +539,8 @@ function renderMontar1() {
     acts.append(h("button", { class: "btn primary big", type: "button", id: "b-guardar", onclick: () => doGuardar(cur) }, ico("map-pin"), "Colocar aqui"));
     acts.append(h("button", { class: "btn big", type: "button", id: "b-nao", onclick: () => doNao(cur) }, ico("x"), "Não pertence aqui"));
   } else {
-    acts.append(h("button", { class: "btn primary big", type: "button", id: "b-encaixa", onclick: () => doEncaixa(cur) }, ico("check"), ambig ? "Encaixa da 1.ª maneira" : "Encaixa"));
-    if (ambig) acts.append(h("button", { class: "btn primary big", type: "button", id: "b-encaixa-alt", onclick: () => doEncaixaAlt(cur) }, ico("check"), "Encaixa da 2.ª maneira"));
+    acts.append(h("button", { class: "btn primary big", type: "button", id: "b-encaixa", onclick: () => doEncaixa(cur) }, ico("check"), ambig ? (curto ? "Encaixa 1.ª" : "Encaixa da 1.ª maneira") : "Encaixa"));
+    if (ambig) acts.append(h("button", { class: "btn primary big", type: "button", id: "b-encaixa-alt", onclick: () => doEncaixaAlt(cur) }, ico("check"), curto ? "Encaixa 2.ª" : "Encaixa da 2.ª maneira"));
     if (cur.nao_encaixa) acts.append(h("button", { class: "btn big", type: "button", id: "b-nao", onclick: () => doNao(cur) }, ico("x"), "Não encaixa"));
   }
   card.append(acts);
@@ -1482,10 +1506,14 @@ function openDefinicoes() {
 }
 
 // ------------------------------------------------------------ separadores
+const TAB_NOME = { montar: "Montar", testar: "Testar", pecas: "Peças", importar: "Importar scan", diagnostico: "Diagnóstico" };
 function showTab(t) {
   if (S.pose && t !== "montar") posFechar();
   S.tab = t;
   $("#vista-sw").hidden = t !== "montar";
+  $("#vista-tel").hidden = t !== "montar";                       // telemóvel: o ícone dos grupos soltos só no Montar
+  $$("#m-tabs button").forEach((b) => { if (b.dataset.tab === t) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
+  $("#tab-atual").textContent = TAB_NOME[t] || "";
   $$("#tabs button").forEach((b) => { const on = b.dataset.tab === t; b.classList.toggle("on", on); b.setAttribute("aria-selected", on ? "true" : "false"); });
   $$("#panel .tab").forEach((x) => x.classList.toggle("on", x.id === `tab-${t}`));
   // F3: «Peças» e «Importar scan» ocupam a largura toda (o tabuleiro fica por baixo, escondido mas com o tamanho dele)
@@ -1499,6 +1527,7 @@ function showTab(t) {
   else if (S.achado && S.tabAnterior === "testar") setAchado(null);   // o lugar marcado pelo «Testar» sai com o separador
   S.tabAnterior = t;
   if (t === "pecas") { renderPecas(); if (S.pecasSujo && S.pecas) loadPecas(); }
+  aplicarCompacto();
   drawTarget(false);
 }
 // ------------------------------------------------------------ procurar peça ou lugar (lupa, F2c)
@@ -1542,9 +1571,10 @@ function lupaMsg(modo, txt) {
 }
 function openLupa(modo) {
   modo = modo === "pos" ? "pos" : "peca";
-  if (S.lupa === modo) { closeCaixa(); return; }
+  if (S.lupa === modo) { if (TEL_MQ.matches) $(`#lupa-q-${modo}`).focus(); else closeCaixa(); return; }
   S.lupa = S.lupaUlt = modo;
   lsSet(LUPA_KEY, modo);
+  $("#search").setAttribute("data-aberta", ""); $("#lupa-tel").setAttribute("aria-expanded", "true");
   for (const k of ["peca", "pos"]) {
     const on = k === modo, box = $(`#lupa-c-${k}`), b = $(`#lupa-b-${k}`);
     b.setAttribute("aria-expanded", on ? "true" : "false"); b.classList.toggle("on", on); b.classList.remove("lupa-ult");
@@ -1558,6 +1588,7 @@ function openLupa(modo) {
 }
 function closeCaixa() {
   S.lupa = null;
+  $("#search").removeAttribute("data-aberta"); $("#lupa-tel").setAttribute("aria-expanded", "false");
   for (const k of ["peca", "pos"]) {
     $(`#lupa-c-${k}`).hidden = true; $(`#lupa-c-${k}`).classList.remove("abre");
     const b = $(`#lupa-b-${k}`); b.setAttribute("aria-expanded", "false"); b.classList.remove("on"); b.classList.toggle("lupa-ult", k === S.lupaUlt);
@@ -1568,6 +1599,7 @@ function initSearch() {
   S.lupaUlt = lsGet(LUPA_KEY) === "pos" ? "pos" : "peca";
   $(`#lupa-b-${S.lupaUlt}`).classList.add("lupa-ult");
   for (const b of $$(".lupa-b")) b.onclick = () => openLupa(b.dataset.modo);
+  $("#lupa-tel").onclick = () => { if (S.lupa) closeCaixa(); else openLupa(S.lupaUlt); };      // telemóvel: o ícone da lupa
   for (const k of ["peca", "pos"]) {
     $(`#lupa-c-${k}`).addEventListener("submit", (e) => { e.preventDefault(); onSearch(k); });
     $(`#lupa-q-${k}`).addEventListener("input", () => lupaMsg(k, ""));
@@ -1760,6 +1792,7 @@ function initMenu() {
   $("#m-atividade").onclick = () => abrirDiag("atividade");
   $("#m-definicoes").onclick = () => { close(); openDefinicoes(); };
   $("#m-testar").onclick = () => { close(); showTab("testar"); };
+  $$("#m-tabs button").forEach((b) => (b.onclick = () => { close(); showTab(b.dataset.tab); }));      // telemóvel: os separadores
   const bind = (id, key, prop, after) => {
     const el = $(id); el.checked = !!S[prop];
     el.onchange = () => { S[prop] = el.checked; lsSet(key, el.checked ? "1" : "0"); after(); };
@@ -1830,6 +1863,7 @@ function posToast() {
   const t = $("#toast"), lg = $("#legend");
   if (!t || !lg) return;
   t.style.bottom = "";
+  if (TEL_MQ.matches && $("#app").hasAttribute("data-compacto")) t.style.bottom = `${Math.ceil(window.innerHeight - $("#panel").getBoundingClientRect().top + 8)}px`;
   const L = lg.getBoundingClientRect();
   if (!L.width || !L.height || !t.children.length) return;
   for (const el of t.children) {
@@ -1847,8 +1881,23 @@ function vigiarToast() {
   if (typeof ResizeObserver === "function") new ResizeObserver(f).observe($("#legend"));
   window.addEventListener("resize", f);
 }
+/** Telemóvel: a legenda do tabuleiro começa escondida; o botão (olho) mostra-a e esconde-a e a escolha fica neste aparelho.
+ * No PC a legenda mostra-se sempre (o atributo só conta no CSS do telemóvel). */
+const LEGENDA_KEY = "novo-legenda";
+function setLegenda(on) {
+  $("#board-wrap").toggleAttribute("data-legenda", on);
+  const b = $("#lg-btn");
+  b.setAttribute("aria-pressed", on ? "true" : "false");
+  b.setAttribute("aria-label", on ? "Esconder a legenda" : "Mostrar a legenda");
+}
+function initLegenda() {
+  setLegenda(lsGet(LEGENDA_KEY) === "1");
+  $("#lg-btn").onclick = () => { const on = !$("#board-wrap").hasAttribute("data-legenda"); lsSet(LEGENDA_KEY, on ? "1" : "0"); setLegenda(on); };
+}
 async function boot() {
   vigiarToast();
+  initLegenda();
+  TEL_MQ.addEventListener("change", () => renderMontar());          // rodar o telemóvel / mudar a janela: os textos curtos
   $$("#tabs button").forEach((b) => (b.onclick = () => showTab(b.dataset.tab)));
   initSearch();
   $("#lb-close").onclick = () => { $("#lightbox").hidden = true; };
