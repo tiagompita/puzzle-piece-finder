@@ -1,4 +1,4 @@
-# Lista «ir buscar» — 2026-12-01T18:29:25
+# Lista «ir buscar» — 2026-12-01T19:14:02
 
 Projeto `alpes`; 1492 peças; por estado {'solta': 373, 'emparelhada': 2, 'posicao_conhecida': 0, 'colocada': 886, 'em_seccao': 226, 'descartada': 5}; tabuleiro 886 ocupadas / 3008.
 p_twin_placed = 0.113 (len(pending_twins) / n_por_colocar = 240 / 2122).
