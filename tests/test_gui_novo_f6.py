@@ -162,8 +162,13 @@ def test_botao_direito_numa_miniatura_copiar_e_guardar(f6, browser):
 	url, gui, (placed, a, b, tid) = f6
 	pg, errs, phone = _abrir(browser, url, accept_downloads=True)
 	try:
+		# 2026-12-01 tarde: esperar que o ranking dos buracos e o painel assentem; com o painel mais alto (botão «Está no lugar
+		# certo, mas rodada») um redesenho a meio fechava o menu antes do clique (Playwright: «element was detached», 2 em 4
+		# corridas depois de test_gui_novo_f4; 0 em 4 antes da ronda; com a espera 6 em 6)
+		pg.wait_for_function("() => S.montar && !(S.montar.a_preparar && S.montar.a_preparar.buracos)", timeout=60_000)
 		pg.evaluate("openPainel(2, 3)")
 		pg.wait_for_selector("#p-peca img", timeout=30_000)
+		pg.wait_for_function("() => S.painel && S.painel.d && !S.busy && !S.pendente", timeout=30_000)
 		pg.click("#p-peca img", button="right")
 		pg.wait_for_selector("#ctx-menu", state="visible")
 		assert pg.inner_text("#ctx-menu").splitlines() == ["Copiar imagem", "Guardar imagem"]

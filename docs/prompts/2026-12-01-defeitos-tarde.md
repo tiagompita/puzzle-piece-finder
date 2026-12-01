@@ -93,7 +93,7 @@ Regras do CLAUDE.md (cópia para medir, esperas/timeouts, verify completo, suite
 
 **Testes da área durante a ronda:** `tests/test_fit.py tests/test_nivel_testar.py tests/test_rotacao.py tests/test_montar.py tests/test_fit_alta.py tests/test_server_alta.py tests/test_especular.py tests/test_confirm*.py tests/test_state*.py`: 146 passed; GUI/servidor (`test_gui_novo_testar`, `_especular`, `_f5b`, `test_gui_novo`, `_f2`, `test_server_alta`, `test_server`): 96 passed; `test_gui_novo_rodar.py` 4 passed; `test_gui_novo_saco.py` 2 passed.
 
-**Verificações do fim:** (preenchido depois de correrem)
+**Verificações do fim (árvore parada, depois de `ef8f8db`):** verify completo código 0 (266,4 s; regras absolutas 0, E-sym 20/20, E-real-2 sem aceites em negativos, quadrados 40/40, molde LOO sem regressão) [V]. Suite completa uma vez: 1331 passed, 1 skipped, 2 failed (27 min 52 s): `test_gui_novo_f4.py::test_arrastar_com_um_dedo_o_grupo_escolhido_cdp` (passou sozinho e nas 14 repetições seguintes) e `test_gui_novo_f6.py::test_botao_direito_numa_miniatura_copiar_e_guardar`: este falhou 2 em 4 corridas depois do teste da f4 com o código novo e 0 em 4 com o de antes da ronda (worktree em `69df800`) [F, causado pela ronda]: o menu de copiar/guardar saía do DOM antes do clique («element was detached»), com o painel da peça mais alto pelo botão novo e o ranking dos buracos ainda a acabar. Correção no teste (esperar que o ranking e o painel assentem antes do botão direito): 6 em 6. O comportamento de fundo (um redesenho a meio fecha o menu) já existia e fica como decisão pendente 7. Prova da GUI: código 0, 56 capturas em `%TEMP%\ppf_prova_gui\prova_gui61201-200310` (vi o Montar e o painel da peça a 1366). `graphify update .` feito.
 
 **Decisões pendentes (técnicas):**
 1. `MROT_AMBIGUA` 1,15 → 1,30 (apanha P0955 e mais 2 em 828; +18 cartões com duas orientações em 828). A regra fixada antes era fraca (passava sem limiar); está em «Precisa de ti».
@@ -102,3 +102,4 @@ Regras do CLAUDE.md (cópia para medir, esperas/timeouts, verify completo, suite
 4. «Está no lugar certo, mas rodada» não aparece em peças de grupo (o CLI aceita; a pose de um membro passaria a sobrepor-se à do grupo).
 5. `montar.track_record` («quase certo») não conta as falhas de rotação; só o contador por regra e a pausa as contam.
 6. Uma rotação de 90 seguida de outra de 270 (sem desfazer) conta 2 correções de pé (falha de rotação) mesmo voltando à pose inicial.
+7. O menu de copiar/guardar a imagem fecha-se quando o painel se redesenha por baixo dele (ex.: o ranking dos buracos a acabar); não é desta ronda, mas ficou mais provável com o painel mais alto.
