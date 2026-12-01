@@ -155,7 +155,8 @@ def confirm(pr, piece_id: Optional[str] = None, *, cell=None, origin: Optional[s
 			pose_repor: bool = False, nota: str = "", hole=None, hole_reject=None, gemea: bool = False,
 			desfaz: bool = False, undo_reject=None, clear_position: bool = False, theta_force: bool = False,
 			reposicao: bool = False, anchor_meta: Optional[dict] = None, same_as: Optional[str] = None,
-			same_as_undo: bool = False, hole_origin: str = "buraco", undiscard: bool = False, redo_reject=None) -> dict:
+			same_as_undo: bool = False, hole_origin: str = "buraco", undiscard: bool = False, redo_reject=None,
+			grupo: Optional[dict] = None) -> dict:
 	"""Apply one confirmation; returns ``{messages, affected_cells, affected_pieces, entries, invariants}``
 	or ``{'error': str}`` (nothing applied in that case, except steps already logged before the error).
 
@@ -204,6 +205,7 @@ def confirm(pr, piece_id: Optional[str] = None, *, cell=None, origin: Optional[s
 	twin outcome as today (``placed`` with origin ``gemeo`` + ``twin_confirmed``, or ``twin_rejected`` so the
 	proposal leaves the list), in one write and one re-query."""
 	msgs, cells, pieces = [], set(), set()
+	grupo_out: dict = {}
 	try:
 		if cell_full is not None or cell_empty is not None:
 			for lst, full in ((cell_full or [], True), (cell_empty or [], False)):
@@ -275,7 +277,7 @@ def confirm(pr, piece_id: Optional[str] = None, *, cell=None, origin: Optional[s
 			pieces.add(piece_id)
 		elif unplace:
 			p = pr.piece(piece_id)
-			if p.seccao_id is not None:
+			if p.seccao_id is not None and not _hand_placed_member(pr, p):
 				return {"error": f"{piece_id} é da secção {p.seccao_id}: usa --unanchor {p.seccao_id}"}
 			if p.estado != "colocada" or p.celula is None:
 				return {"error": f"{piece_id} está '{p.estado}': não está colocada"}
@@ -417,8 +419,16 @@ def confirm(pr, piece_id: Optional[str] = None, *, cell=None, origin: Optional[s
 				msgs.append(f"CONFLITO: {c['piece']} → {tuple(c['cell'])} já tem {c['occupant']} (não sobrescrito)")
 			for pl in ev["placements"]:
 				cells |= _around(pr, tuple(pl["cell"]))
+		elif grupo is not None:
+			r = _grupo(pr, grupo)
+			if "error" in r:
+				return r
+			msgs.extend(r["messages"])
+			pieces.update(r["pieces"])
+			cells |= {tuple(pr.piece(x).celula) for x in r["pieces"] if pr.piece(x).celula}
+			grupo_out = r
 		elif unanchor is not None:
-			ev = pr.unanchor_section(unanchor)
+			ev = pr.unanchor_section(unanchor, desfaz=desfaz)
 			msgs.append(f"{unanchor}: «{AQUI_TXT}» desfeito, {len(ev['placements'])} peças voltam a ficar sem lugar")
 			for pl in ev["placements"]:
 				cells |= _around(pr, tuple(pl["cell"]))
@@ -461,8 +471,110 @@ def confirm(pr, piece_id: Optional[str] = None, *, cell=None, origin: Optional[s
 	if requery and not bad:
 		from src.query import run_query
 		entries = run_query(pr, only_cells=cells, only_pieces=pieces, use_image=use_image)
-	return {"messages": msgs, "affected_cells": sorted(cells), "neighbour_cells": neigh,
-			"affected_pieces": sorted(pieces), "entries": entries, "invariants": bad}
+	out = {"messages": msgs, "affected_cells": sorted(cells), "neighbour_cells": neigh,
+		   "affected_pieces": sorted(pieces), "entries": entries, "invariants": bad}
+	if grupo is not None:
+		out["grupo"] = {k: v for k, v in grupo_out.items() if k not in ("messages", "pieces")}
+	return out
+
+
+def _hand_placed_member(pr, p) -> bool:
+	"""``p`` is a member of a loose group the user assembled, placed by hand («Tirar do lugar» puts it back in the
+	group, :meth:`src.state.Project.unplace`; F4b)."""
+	g = pr.sections.get(p.seccao_id) if p.seccao_id else None
+	return bool(g is not None and g.fonte == "tiago" and not g.anchor.get("anchored"))
+
+
+GRUPO_ACOES = ("tenho", "diferente", "nao_tenho", "repor", "dissolver")
+
+
+def _grupo(pr, g: dict) -> dict:
+	"""The answers to a proposed group (F4b, ronda 2026-12-01; ``grupo={acao, proposta?, pecas?, section?}``):
+
+	* ``tenho``: «Tenho assim»: every available piece of the proposal (:func:`src.propostas.disponiveis`) becomes a
+	  loose group (``section_registered`` with ``rot_local``, ``proposta``, ``fonte='tiago'``; pieces already placed by
+	  hand join it and keep their cell), then its place candidates by colour (:func:`src.grupos.group_candidates`,
+	  ``section_candidates_updated``); inverse ``dissolver``;
+	* ``diferente``: «Está diferente»: only ``pecas`` (a connected subset of >= 2 pieces,
+	  :func:`src.propostas.validar_escolha`), with the proposal's cells and rotations; inverse ``dissolver``;
+	* ``nao_tenho``: «Não tenho / desmanchei» (``group_proposal_declined``); inverse ``repor``;
+	* ``repor``: the undo of ``nao_tenho`` (``group_proposal_restored``); inverse ``nao_tenho``;
+	* ``dissolver``: the undo of ``tenho`` / ``diferente`` (``section_dissolved``, a group not anchored); inverse: the
+	  same pieces again (``diferente`` with the group's pieces).
+
+	Returns ``{messages, pieces, gid?, inversa}`` or ``{'error'}`` (nothing written)."""
+	from src import grupos as GR
+	from src import propostas as PRO
+	acao = str(g.get("acao") or "")
+	if acao not in GRUPO_ACOES:
+		return {"error": f"ação de grupo desconhecida {acao!r}"}
+	if acao == "dissolver":
+		gid = g.get("section")
+		s = pr.sections.get(gid) if gid else None
+		if s is None or s.fonte != "tiago":
+			return {"error": f"grupo desconhecido {gid}"}
+		pecas, prop = sorted(s.cells_local), s.proposta
+		try:
+			pr.dissolve_section(gid)
+		except Exception as e:  # noqa: BLE001 - StateError: refused, nothing written
+			return {"error": str(e)}
+		return {"messages": [f"{gid} desfeito: as peças voltam a estar soltas"], "pieces": pecas, "gid": gid,
+				"inversa": {"acao": "grupo", "grupo": {"acao": "diferente", "proposta": prop, "pecas": pecas}}}
+	props = PRO.por_id(PRO.ler(pr))
+	prop = props.get(g.get("proposta"))
+	if prop is None:
+		return {"error": f"proposta desconhecida {g.get('proposta')}"}
+	pid_all = [p["peca"] for p in prop["pecas"]]
+	if acao == "nao_tenho":
+		if prop["id"] in pr.model.propostas_recusadas:
+			return {"error": "Já disseste que não tens este grupo."}
+		if PRO.estado(pr, prop)["grupo"]:
+			return {"error": "Este grupo já está confirmado: desfaz primeiro."}
+		pr.decline_proposal(prop["id"], pid_all, nota=str(g.get("nota") or "")[:200])
+		return {"messages": [f"{prop['id']}: não tenho / desmanchei"], "pieces": [],
+				"inversa": {"acao": "grupo", "grupo": {"acao": "repor", "proposta": prop["id"]}}}
+	if acao == "repor":
+		try:
+			pr.restore_proposal(prop["id"])
+		except Exception as e:  # noqa: BLE001
+			return {"error": str(e)}
+		return {"messages": [f"{prop['id']}: volta a estar por responder"], "pieces": [],
+				"inversa": {"acao": "grupo", "grupo": {"acao": "nao_tenho", "proposta": prop["id"]}}}
+	if PRO.estado(pr, prop)["grupo"]:
+		return {"error": "Este grupo já está confirmado."}
+	disp = PRO.disponiveis(pr, prop)
+	if acao == "tenho":
+		sel = [x for x in pid_all if disp.get(x) is None]
+		if len(sel) < 2:
+			return {"error": "Este grupo já não tem duas peças disponíveis."}
+	else:
+		chosen = list(g.get("pecas") or [])
+		bad = PRO.validar_escolha(prop, chosen)
+		if bad:
+			return {"error": bad}
+		sel = [x for x in pid_all if x in set(chosen)]
+		fora = [x for x in sel if disp.get(x) is not None]
+		if fora:
+			return {"error": "Há peças escolhidas que já não estão disponíveis (" + ", ".join(fora) + ")."}
+	if prop["id"] in pr.model.propostas_recusadas:
+		pr.restore_proposal(prop["id"])          # changed his mind: the «não tenho» stops counting
+	cl, rl = PRO.layout(prop, sel)
+	nota = "tenho assim" if acao == "tenho" else "está diferente"
+	gid = pr.register_section(None, "seccao", cl, rot_local=rl, proposta=prop["id"], fonte="tiago", aceitar_colocadas=True,
+							  notes=f"montado pelo Tiago ({nota})")
+	msgs = [f"{gid}: grupo {prop['id']} registado com {len(sel)} peças"]
+	try:
+		cands = GR.group_candidates(pr, gid)
+	except Exception as e:  # noqa: BLE001 - no candidates is not an error of the answer
+		cands = []
+		msgs.append(f"AVISO: lugares candidatos não calculados ({e})")
+	if cands:
+		pr.update_section_candidates(gid, cands)
+	ia = GR.implied_anchor(pr, gid)
+	if ia and "error" in ia:
+		msgs.append(f"AVISO: {ia['error']}")
+	return {"messages": msgs, "pieces": sel, "gid": gid, "candidatos": cands,
+			"inversa": {"acao": "grupo", "grupo": {"acao": "dissolver", "section": gid}}}
 
 
 def _hole_meta_for(pr, piece_id: str, cell) -> dict:

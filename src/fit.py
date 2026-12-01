@@ -57,7 +57,7 @@ __all__ = [
 	"HoleSide", "HoleQuery", "FitItem", "FitCalibration", "PoolArrays",
 	"lab_of", "eroded_sides", "side_strips", "side_orientation", "board_dirs", "zone_of", "wilson",
 	"pool_arrays", "side_costs", "joint_costs", "theta_for", "confidence", "rank_hole", "assign",
-	"calibration", "piece_strips", "strip_key", "side_key", "SidesStore", "hole_queries", "pool_items", "board_sigma", "rank_all", "report", "main",
+	"calibration", "piece_strips", "strip_key", "side_key", "SidesStore", "hole_queries", "pool_items", "pool_ids", "board_sigma", "rank_all", "report", "main",
 	"ALTA_JANELA", "ALTA_MAX_FALHAS", "alta_counter", "alta_suggestions",
 	"REGRA_ALTA", "REGRA_UMA_VIZINHA", "SUGGESTION_RULES", "suggestion_rule", "uma_zone_ok", "suggestions", "rule_counter", "placed_theta",
 ]
@@ -892,8 +892,7 @@ class _Cache:
 				if not pr.board.occupied(n) and (cell_set is None or tuple(n) in cell_set):
 					out.add(pid)
 					break
-		for p in pr.loose_pieces(lote):
-			out.add(p.id)
+		out.update(pool_ids(pr, lote))
 		return sorted(out)
 
 	def strips_todo(self, cells=None, lote=None) -> list:
@@ -1010,10 +1009,28 @@ def hole_queries(project, *, cells=None, min_neighbours: int = 1, cache: Optiona
 	return out
 
 
+def pool_ids(project, lote: Optional[int] = None) -> list:
+	"""Ids of the pool of the hole ranking, sorted: the loose pieces (``solta`` / ``emparelhada``, not re-scans) plus,
+	as individual pieces exactly as before they were grouped (F4b, fallback of Tiago 2026-12-01: no rotation
+	restriction, no footprint reserved), the ``em_seccao`` members of the loose groups the user assembled
+	(``fonte == 'tiago'`` with ``rot_local``, not anchored); the server turns a hole won by one of them into the
+	group's anchor. Without such groups: the loose pieces only, as before."""
+	ids = {p.id for p in project.loose_pieces(lote)}
+	for _gid, s in project.sections.items():
+		if s.fonte != "tiago" or not s.rot_local or s.anchor.get("anchored"):
+			continue
+		for pid in s.cells_local:
+			p = project.piece(pid)
+			if p.estado == "em_seccao" and not p.same_as and (lote is None or p.lote == lote):
+				ids.add(pid)
+	return sorted(ids)
+
+
 def pool_items(project, *, lote: Optional[int] = None, pieces=None, cache: Optional[_Cache] = None) -> list:
-	"""Loose pieces (``solta`` / ``emparelhada``, not re-scans) as :class:`FitItem` (eroded sides, strips)."""
+	"""The pool of :func:`pool_ids` (loose pieces + members of the user's loose groups) as :class:`FitItem` (eroded
+	sides, strips)."""
 	cache = cache or _Cache(project, calibration(project))
-	ids = list(pieces) if pieces is not None else [p.id for p in project.loose_pieces(lote)]
+	ids = list(pieces) if pieces is not None else pool_ids(project, lote)
 	out = []
 	for pid in ids:
 		sh = cache.shape(pid)

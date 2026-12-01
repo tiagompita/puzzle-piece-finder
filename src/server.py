@@ -1409,8 +1409,12 @@ class Gui:
 		pr = self.pr
 		p = pr.pieces.get(pid)
 		cell = tuple(h["cell"])
-		if p is None or p.estado not in ("solta", "emparelhada") or (pid, cell) in rejected:
+		if p is None or (pid, cell) in rejected:
 			return False
+		if p.estado not in ("solta", "emparelhada"):
+			from src import grupos as GR
+			if not (p.estado == "em_seccao" and GR.tiago_member(pr, pid)):
+				return False
 		if pr.board[cell]["estado"] != "vazia" or any(q.estado == "posicao_conhecida" and q.celula == cell for q in pr.pieces.values()):
 			return False
 		for v in h.get("vizinhas", []):
@@ -1641,6 +1645,9 @@ class Gui:
 				return {"error": f"peça desconhecida {pid}"}
 			if not pr.profile.in_grid(l, c):
 				return {"error": f"célula ({l},{c}) fora da grelha"}
+			from src import grupos as GR
+			if GR.tiago_member(pr, pid):
+				return {"error": "Esta peça está num grupo que montaste: usa o cartão do grupo no Montar (o grupo vai inteiro)."}
 			h = self.hole_json(l, c)
 			if "error" in h:
 				return {"error": h["error"]}
@@ -2342,8 +2349,9 @@ class Gui:
 		last_scan = next((e["scan"]["id"] for e in reversed(evs) if e.get("action") == "scan_added"), None)
 		ultimo_saco = (pr.model.scans.get(last_scan) or {}).get("lote") if last_scan else None
 		rec = MT.track_record(evs, pr.profile)
+		gc = self.grupo_cards(f)
 		q = MT.fila(f["entries"], f.get("buracos_alta"), rec, pr.profile, saco_atual=saco_atual, ultimo_saco=ultimo_saco,
-					uma=f.get("buracos_uma_vizinha"))
+					uma=f.get("buracos_uma_vizinha"), grupos=gc["cartoes"])
 		alta = f.get("buracos_alta") or {}
 		in_q = {it["piece"] for it in q["itens"]}
 		guardadas = sum(1 for p in pr.pieces.values() if p.estado == "posicao_conhecida" and p.id not in in_q)
@@ -2353,7 +2361,138 @@ class Gui:
 				"a_preparar": {"buracos": bool(alta.get("a_calcular")), "progresso": alta.get("progresso")},
 				"historico": [{"origem": k[0], "zona": k[1], **v}
 							  for k, v in sorted(rec.items(), key=lambda kv: (str(kv[0][0]), str(kv[0][1])))],
+				"grupos_caidos": gc["caidos"],
 				"regra": {"n_min": MT.QUASE_CERTO_N, "wilson_min": MT.QUASE_CERTO_WILSON}}
+
+	def grupo_cards(self, f: Optional[dict] = None) -> dict:
+		"""The group cards of the Montar (F4b, ronda 2026-12-01; :func:`src.montar.fila` ``grupos=``): ``{cartoes,
+		caidos}``. A card proposes the WHOLE group at one place and rotation, validated as «Fixar» validates
+		(:func:`src.grupos.valid` + :func:`src.grupos.rotation_check`: no neighbour ``discordam``); one that does not
+		validate falls (``caidos``, with the reason). Sources, in order:
+
+		* a hole ``alta`` / ``uma_vizinha`` of the ranking won by a member of a loose group the user assembled (the
+		  fallback of Tiago: the members stay in the ranking as individual pieces): the anchor that puts that member
+		  there with its fit rotation (:func:`src.grupos.member_anchor`);
+		* the members placed by hand before the group was confirmed (:func:`src.grupos.implied_anchor`, ``colocadas``);
+		* the likely place (:func:`src.grupos.likely_place`, any loose group) with at least one mounted neighbour
+		  (``lugar_provavel``).
+
+		A (member, cell, ``grupo``) rejection («Não encaixa» of a card) hides that card. Cached per log version and
+		suggestion list."""
+		from src import grupos as GR
+		from src import mesa as ME
+		pr = self.pr
+		f = f if f is not None else self.fetch_json()
+		blocks = (("alta", f.get("buracos_alta") or {}), ("uma_vizinha", f.get("buracos_uma_vizinha") or {}))
+		key = (self.version(), tuple((r, e.get("piece"), tuple(e.get("cell") or ())) for r, b in blocks
+									 for e in (b.get("entries") or [])))
+		c = getattr(self, "_gcards", None)
+		if c is not None and c[0] == key:
+			return c[1]
+		index = ME.last_anchor_index(pr)
+		shown_all, lps = self._shown_all(index)
+		placements = dict(self.placements())
+		rejected = pr.model.rejections
+		cards, drop, done = [], [], set()
+
+		def check(gid, anchor):
+			shown = {k: v for k, v in shown_all.items() if k != gid}
+			bad = GR.valid(pr, gid, anchor, shown)
+			if bad:
+				return None, bad["error"]
+			chk = GR.rotation_check(pr, gid, anchor, placements, shown=shown, checked=True)
+			if chk["vizinhas"] == "discordam":
+				return None, GR.AVISO_DISCORDAM
+			return chk, None
+
+		for regra, b in blocks:
+			if b.get("em_pausa"):
+				continue
+			for e in b.get("entries") or []:
+				pid = e.get("piece")
+				gid = GR.tiago_member(pr, pid) if pid else None
+				if gid is None or gid in done or not e.get("cell"):
+					continue
+				cell = (int(e["cell"][0]), int(e["cell"][1]))
+				if (pid, cell, GR.ORIGEM_GRUPO) in rejected:
+					continue
+				try:
+					rot = int(((e.get("hole") or {}).get("candidatas") or [{}])[0]["rot"])
+				except (KeyError, TypeError, ValueError, IndexError):
+					continue
+				anchor = GR.member_anchor(pr, gid, pid, cell, rot)
+				chk, why = check(gid, anchor)
+				if why:
+					drop.append({"gid": gid, "piece": pid, "cell": list(cell), "regra": regra, "motivo": why})
+					continue
+				done.add(gid)
+				cards.append(self._grupo_card(gid, pid, cell, anchor, regra, chk, hole=e.get("hole"), margin=e.get("margin")))
+		for gid in sorted(pr.sections):
+			if gid in done or not GR.is_tiago(pr, gid) or not ME.is_loose(pr, gid):
+				continue
+			ia = GR.implied_anchor(pr, gid)
+			if ia is None:
+				continue
+			if "error" in ia:
+				drop.append({"gid": gid, "piece": ia.get("desacordo"), "cell": None, "regra": "colocadas", "motivo": ia["error"]})
+				continue
+			rep_pid = ia["pecas"][0]
+			cell = tuple(pr.piece(rep_pid).celula)
+			if (rep_pid, cell, GR.ORIGEM_GRUPO) in rejected:
+				continue
+			chk, why = check(gid, ia)
+			if why:
+				drop.append({"gid": gid, "piece": rep_pid, "cell": list(cell), "regra": "colocadas", "motivo": why})
+				continue
+			done.add(gid)
+			cards.append(self._grupo_card(gid, rep_pid, cell, ia, "colocadas", chk))
+		for gid, lp in sorted(lps.items()):
+			if gid in done or lp is None or lp.get("vizinhas") in (None, "sem_vizinhas") or not ME.is_loose(pr, gid):
+				continue
+			anchor = {"l0": int(lp["cell0"][0]), "c0": int(lp["cell0"][1]), "rot": int(lp["rot"]), "mirror": bool(lp.get("mirror"))}
+			s = pr.sections[gid]
+			cells = dict(zip(sorted(s.cells_local), GR.footprint(s, anchor)))
+			rep_pid = next((q for q, cl in cells.items() if pr.board.n_occupied_neighbours(cl)), None)
+			if rep_pid is None:
+				continue
+			cell = tuple(cells[rep_pid])
+			if (rep_pid, cell, GR.ORIGEM_GRUPO) in rejected:
+				continue
+			chk, why = check(gid, anchor)
+			if why:
+				drop.append({"gid": gid, "piece": rep_pid, "cell": list(cell), "regra": "lugar_provavel", "motivo": why})
+				continue
+			done.add(gid)
+			cards.append(self._grupo_card(gid, rep_pid, cell, anchor, "lugar_provavel", chk, margin=lp.get("margin")))
+		out = {"cartoes": cards, "caidos": drop}
+		self._gcards = (key, out)
+		return out
+
+	def _grupo_card(self, gid: str, pid: str, cell, anchor: dict, regra: str, chk: dict, *, hole=None, margin=None) -> dict:
+		"""One group card (:meth:`grupo_cards`), with the words of the Montar."""
+		from src import grupos as GR
+		pr = self.pr
+		s = pr.sections[gid]
+		a = {"l0": int(anchor["l0"]), "c0": int(anchor["c0"]), "rot": int(anchor["rot"]) % 360, "mirror": False}
+		fp = GR.footprint(s, a)
+		pecas = [{"piece": q, "lote": pr.piece(q).lote, "n_no_lote": pr.piece(q).n_no_lote, "cell": list(cl),
+				  "colocada": pr.piece(q).estado == "colocada"} for q, cl in zip(sorted(s.cells_local), fp)]
+		p = pr.piece(pid)
+		quem = f"saco {p.lote} · nº {p.n_no_lote}" if p.lote is not None else pid
+		l, c = int(cell[0]), int(cell[1])
+		frase = {"alta": f"A peça {quem} do grupo encaixa na linha {l}, coluna {c}, com as peças ao lado: o grupo inteiro vai aqui.",
+				 "uma_vizinha": f"A peça {quem} do grupo encaixa na linha {l}, coluna {c}, com só uma peça ao lado: experimenta na mesa antes de o deixar.",
+				 "colocadas": f"Já puseste a peça {quem} na linha {l}, coluna {c}: o resto do grupo vai à volta dela.",
+				 "lugar_provavel": "Pela imagem, o grupo fica aqui, ao lado de peças já montadas."}[regra]
+		viz = chk.get("vizinhas")
+		txt = [frase]
+		if viz == "confirmam":
+			txt.append("As peças montadas ao lado confirmam a rotação.")
+		return {"origin": "grupo", "gid": gid, "piece": pid, "cell": [l, c], "decision": regra, "anchor": a,
+				"footprint": [list(x) for x in fp], "pecas": pecas, "n_pecas": len(pecas), "proposta": s.proposta,
+				"vizinhas": viz, "hole": hole, "margin": margin, "lote": None, "n_no_lote": None, "theta_deg": None,
+				"png": f"/api/grupos/{gid}.png?rot={a['rot']}&r={GR.PNG_REGRA}",
+				"origem_txt": "Grupo que montaste", "razoes_txt": txt}
 
 	def cell_json(self, l: int, c: int) -> dict:
 		pr = self.pr
@@ -2677,6 +2816,7 @@ class Gui:
 			reps = self._open_reports_by_piece()
 		rab = [r for p in pecas for r in reps.get(p["id"], [])]
 		return {"id": gid, "kind": s.kind, "n": len(s.cells_local), "pecas": pecas,
+				"montado_por_ti": GR.is_tiago(pr, gid), "proposta": s.proposta,
 				"reports_abertos": rab, "tem_report": bool(rab),
 				"sacos": sorted({p["lote"] for p in pecas if p["lote"] is not None}),
 				"mostrado": pos is not None,
@@ -2856,21 +2996,67 @@ class Gui:
 		finally:
 			self.wlock.release()
 
-	def grupo_fixar(self, gid: str) -> dict:
+	def grupo_rejeitar(self, gid: str, body: dict) -> dict:
+		"""``POST /api/grupos/{gid}/rejeitar`` {piece, cell, l0, c0, rot, regra} («Não encaixa» of a group card of the
+		Montar, F4b): ``hole_rejected`` origin ``grupo`` of the member ``piece`` for ``cell`` (the card leaves, the member
+		is no longer ranked for that cell). The answer carries ``inversa`` (``undo_reject``)."""
+		from src import grupos as GR
+		self._grupo_begin()
+		try:
+			pr = self.pr
+			s = pr.sections.get(gid)
+			pid = body.get("piece")
+			try:
+				cell = (int(body["cell"][0]), int(body["cell"][1]))
+			except (KeyError, TypeError, ValueError, IndexError):
+				return {"error": "falta a célula", "motivo": "pedido_invalido", "_http": 400}
+			if s is None or pid not in s.cells_local:
+				return {"error": f"grupo desconhecido {gid}", "motivo": "grupo_desconhecido", "_http": 404}
+			before = board_snapshot(pr.board, pr.pieces, OV.latest_arestas(pr))
+			anc = f"{body.get('l0')},{body.get('c0')},{body.get('rot')}"
+			try:
+				pr.hole_reject(pid, cell, meta={"grupo": gid, "ancora": anc, "regra": body.get("regra")},
+							   origin=GR.ORIGEM_GRUPO)
+			except Exception as e:  # noqa: BLE001 - StateError: nothing written
+				return {"error": str(e), "motivo": "estado", "_http": 400}
+			pr.save()
+			self._after_write(before, [])
+			self._gcards = None
+			self.emit("grupos_changed", {"grupo": gid, "acao": "rejeitar"})
+			return {"ok": True, "inversa": {"url": "/api/confirm", "body": {"acao": "undo_reject", "rejeicoes": [
+				{"piece": pid, "cell": list(cell), "origin": GR.ORIGEM_GRUPO}]}}}
+		finally:
+			self.wlock.release()
+
+	def grupo_fixar(self, gid: str, body: Optional[dict] = None) -> dict:
 		"""``POST /api/grupos/{gid}/fixar``: «Fixar aqui» = the ``anchor`` of today at the group's effective position
 		(:func:`src.mesa.effective_position`), with ``fonte: "manual"`` and, decided here (C1), ``rot_fonte`` =
 		``tiago`` when the group's LAST counting ``mesa.jsonl`` line has ``rodado: true`` (state of the line, F4 B4),
 		else ``programa``; the neighbours' check of the rotation piece by piece (:func:`src.grupos.rotation_check`,
 		C2, timed apart in ``verificacao_s``) and ``confianca`` (:func:`src.grupos.confidence`). Then the incremental
 		re-query, as the ``anchor`` of ``/api/confirm``. Refused (409, C3) when the group is not shown or is
-		``sobreposto``."""
+		``sobreposto``.
+
+		F4b (ronda 2026-12-01): the «Encaixa» of a group card of the Montar sends ``{l0, c0, rot, origem: "grupo", piece,
+		cell, regra}``: the group is anchored THERE (validated like any position; it need not be shown), the anchor
+		carries ``origem: grupo``, ``celula`` and ``regra`` (the track record of origin ``grupo``) and the answer the
+		``inversa`` (``unanchor`` with ``desfaz: true``). Without ``origem: grupo`` the body has no say (C1)."""
 		from src import grupos as GR
+		body = body if isinstance(body, dict) else {}
+		card = body.get("origem") == GR.ORIGEM_GRUPO
 		self._grupo_begin()
 		try:
 			shown, bad = self._grupo_target(gid)
 			if bad:
 				return bad
 			pos = shown.get(gid)
+			if card:
+				try:
+					pos = {"l0": int(body["l0"]), "c0": int(body["c0"]), "rot": int(body.get("rot") or 0) % 360,
+						   "mirror": False, "rodado": False}
+				except (KeyError, TypeError, ValueError):
+					return {"error": "fixar = {l0, c0, rot}", "motivo": "pedido_invalido", "_http": 400}
+				shown = {k: v for k, v in shown.items() if k != gid}
 			if pos is None:
 				return {"error": "O grupo não está no tabuleiro: mostra-o primeiro.", "motivo": "nao_mostrado"}
 			sob = GR.sobreposto(self.pr, gid, pos, shown)
@@ -2884,6 +3070,10 @@ class Gui:
 			conf = GR.confidence(rot_fonte, chk["vizinhas"])
 			meta = {"confianca": conf, "rot_fonte": rot_fonte, "vizinhas": chk["vizinhas"],
 					"vizinhas_pecas": dict(chk["pecas"])}
+			if card:
+				cl = body.get("cell")
+				meta.update(origem=GR.ORIGEM_GRUPO, regra=str(body.get("regra") or ""), peca=body.get("piece"),
+							celula=([int(cl[0]), int(cl[1])] if isinstance(cl, (list, tuple)) and len(cl) == 2 else None))
 			activity.get("evento").info(
 				f"fixar {gid} em ({pos['l0']},{pos['c0']}) rot {pos['rot']}: rot_fonte {rot_fonte}, vizinhas "
 				f"{chk['vizinhas']}, {conf}; verificação {chk['segundos']:.3f} s")
@@ -2893,12 +3083,72 @@ class Gui:
 				return dict(r, motivo="estado", _http=400)
 			out = dict(r, grupo=gid, posicao={k: pos[k] for k in ("l0", "c0", "rot", "mirror")}, rot_fonte=rot_fonte,
 					   vizinhas=chk["vizinhas"], vizinhas_pecas=chk["pecas"], rot_alt_deg=chk["rot_alt_deg"],
-					   nao_avaliadas=chk["nao_avaliadas"], confianca=conf, verificacao_s=chk["segundos"])
+					   nao_avaliadas=chk["nao_avaliadas"], confianca=conf, verificacao_s=chk["segundos"],
+					   inversa={"url": "/api/confirm", "body": {"acao": "unanchor", "section": gid, "desfaz": True}})
 			if chk["vizinhas"] == "discordam":
 				out["aviso"] = GR.aviso_discordam(self.pr, chk["pecas"])
 			return out
 		finally:
 			self.wlock.release()
+
+	def propostas_json(self) -> dict:
+		"""``GET /api/grupos/propostas`` (F4b, ronda 2026-12-01): the groups the user assembled among loose pieces, for
+		him to confirm (``grupos_propostos.json``, :mod:`src.propostas`): ``{propostas: [{id, estado, grupo, n, margem,
+		png, pecas: [{peca, saco, n_no_saco, linha, coluna, rot, estado, motivo}], colocadas}], n_por_responder}``. The
+		bag and number are the piece's of now (a «Mudar de saco» renumbers)."""
+		from src import grupos as GR
+		from src import propostas as PRO
+
+		def run():
+			pr = self.pr
+			d = PRO.ler(pr)
+			rows = []
+			for p in (d or {}).get("propostas") or []:
+				e = PRO.estado(pr, p)
+				disp = PRO.disponiveis(pr, p)
+				pcs = []
+				for q in p["pecas"]:
+					x = pr.pieces.get(q["peca"])
+					pcs.append({"peca": q["peca"], "saco": (x.lote if x else q.get("saco")),
+								"n_no_saco": (x.n_no_lote if x else q.get("n_no_saco")), "linha": q["linha"],
+								"coluna": q["coluna"], "rot": q["rot"], "estado": (x.estado if x else None),
+								"motivo": disp.get(q["peca"])})
+				rows.append({"id": p["id"], "quadrados": p.get("quadrados"), "margem": p.get("margem"), "estado": e["estado"],
+							 "grupo": e["grupo"], "pecas_grupo": e["pecas_grupo"], "colocadas": e["colocadas"],
+							 "n": len(p["pecas"]), "pecas": pcs,
+							 "png": f"/api/grupos/propostas/{p['id']}.png?r={GR.PNG_REGRA}"})
+			return {"versao": self.version(), "propostas": rows,
+					"n_por_responder": sum(1 for r in rows if r["estado"] == "por_responder")}
+		return self.read(run)
+
+	def proposta_png(self, prop_id: str, ppc: Optional[float] = None) -> bytes:
+		"""``GET /api/grupos/propostas/{id}.png``: the proposed group as «Tenho assim» would register it (every piece,
+		:func:`src.propostas.secao_hipotetica`, the pose of each piece from its rotation in the group), drawn like the
+		image of a loose group (:func:`src.grupos.group_rgba`); LRU with the groups' images."""
+		from src import grupos as GR
+		from src import propostas as PRO
+		from src import render
+		pr = self.pr
+		prop = PRO.por_id(PRO.ler(pr)).get(prop_id)
+		if prop is None:
+			raise FileNotFoundError(f"proposta desconhecida {prop_id}")
+		ppc = float(min(max(float(ppc or GRUPO_PPC), 16.0), 240.0))
+		sec = PRO.secao_hipotetica(prop)
+		sig = (tuple(sorted((pid, tuple(rc), sec.rot_local[pid]) for pid, rc in sec.cells_local.items())),
+			   tuple((pid, render.piece_asset_sig(pr, pid), tuple(pr.piece(pid).chords_mm or ())) for pid in sorted(sec.cells_local)),
+			   render.display_params(), GR.PNG_REGRA)
+		key = ("proposta", prop_id, ppc, sig)
+		c = self._grupo_pngs.get(key)
+		if c is not None:
+			self._grupo_pngs.move_to_end(key)
+			return c
+		rgba = self.read(lambda: GR.group_rgba(pr, prop_id, 0, ppc, ready=lambda pid: self.ready.get(pr, pid), section=sec))
+		ok, buf = cv2.imencode(".png", np.ascontiguousarray(rgba[..., [2, 1, 0, 3]]))
+		data = buf.tobytes()
+		self._grupo_pngs[key] = data
+		while len(self._grupo_pngs) > GRUPO_PNG_LRU:
+			self._grupo_pngs.popitem(last=False)
+		return data
 
 	def grupo_png(self, gid: str, rot: int = 0, ppc: Optional[float] = None) -> bytes:
 		"""``GET /api/grupos/{gid}.png?rot=``: the assembled group (:func:`src.grupos.group_rgba`, RGBA, transparent
@@ -3269,7 +3519,15 @@ class Gui:
 			elif acao == "unanchor":
 				if not body.get("section"):
 					return {"error": "falta a secção"}
-				r = confirm(pr, unanchor=body["section"], **kw)
+				r = confirm(pr, unanchor=body["section"], desfaz=body.get("desfaz") is True, **kw)
+			elif acao == "grupo":
+				# F4b (ronda 2026-12-01): «Tenho assim» / «Está diferente» / «Não tenho» and their undos
+				g = body.get("grupo")
+				if not isinstance(g, dict):
+					return {"error": "falta o pedido do grupo"}
+				r = confirm(pr, grupo=g, **kw)
+				if "error" not in r:
+					inversa = {"url": "/api/confirm", "body": r["grupo"]["inversa"]}
 			elif acao == "discard":
 				r = confirm(pr, pid, discard=True, reason=str(body.get("reason") or "gui"), **kw)
 			elif acao == "undiscard":
@@ -3332,6 +3590,11 @@ class Gui:
 				ME.write_hidden(pr, body.get("section"), wlock=self.wlock, require_shown=False)
 			if acao in ("anchor", "unanchor"):
 				self.emit("grupos_changed", {"grupo": body.get("section"), "acao": acao})
+			if acao == "grupo":
+				self._gcards = None
+				extra["grupo"] = {k: v for k, v in r["grupo"].items() if k != "inversa"}
+				self.emit("grupos_changed", {"grupo": r["grupo"].get("gid"), "acao": "grupo",
+											 "resposta": (body.get("grupo") or {}).get("acao")})
 			if acao in HINT_ACTIONS:
 				# the hatch may stay the same (photo -> user): tell the clients the cell changed anyway
 				if list(hc) not in extra["celulas_mudadas"]:
@@ -5073,7 +5336,23 @@ def create_app(gui: Gui):
 
 	@app.post("/api/grupos/{gid}/fixar")
 	async def post_grupo_fixar(gid: str, request: Request):
-		return await _grupo_post(request, lambda b: gui.grupo_fixar(gid))   # the body has no say (C1)
+		return await _grupo_post(request, lambda b: gui.grupo_fixar(gid, b))   # the body has a say only for a Montar card (F4b)
+
+	@app.post("/api/grupos/{gid}/rejeitar")
+	async def post_grupo_rejeitar(gid: str, request: Request):
+		return await _grupo_post(request, lambda b: gui.grupo_rejeitar(gid, b))
+
+	@app.get("/api/grupos/propostas")
+	def grupos_propostas():
+		ready()
+		gui.after_detail()
+		return JSON(gui.propostas_json())
+
+	@app.get("/api/grupos/propostas/{prop_id}.png")
+	def grupo_proposta_png(prop_id: str, ppc: Optional[float] = None):
+		ready()
+		gui.after_detail()
+		return img(guard(lambda: gui.proposta_png(prop_id, ppc)), "image/png")
 
 	@app.post("/api/confirm")
 	async def post_confirm(request: Request):

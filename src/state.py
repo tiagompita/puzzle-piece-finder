@@ -154,7 +154,7 @@ ACTIONS = (
 	"report", "report_closed", "report_edited", "report_reopened", "report_deleted", "report_restored",
 	"piece_resegmented", "suspect_dismissed", "suspect_restored", "pose_set", "pose_cleared", "holes_alta_resumed",
 	"rejection_undone", "pair_unrejected", "rejection_noted", "position_cleared", "pair_unconfirmed",
-	"same_as_cleared", "piece_undiscarded",
+	"same_as_cleared", "piece_undiscarded", "section_dissolved", "group_proposal_declined", "group_proposal_restored",
 )
 REJECTION_MOTIVES = ("forma", "imagem", "nao_sei")   # rejection_noted: «Porquê?» after «Não encaixa» (ESPEC §4.2)
 RESEGMENT_FIELDS = ("bbox", "cls", "n_flat", "chords_mm", "area_mm2", "shape_ok", "flags", "mean_lab")  # piece_resegmented
@@ -179,9 +179,11 @@ def _cell(v) -> Optional[tuple]:
 
 HOLE_META = ("rank", "custo", "margem", "confianca", "m", "fit_version", "nota",   # hole_confirmed / hole_rejected (M11)
 			 "conjunto", "zona", "fonte_viz", "nenhuma",      # + the «Testar encaixes» answers (origin teste, 2026-11-28)
-			 "regra")      # the suggestion rule of the hole at decision time (src.fit.SUGGESTION_RULES, 2026-11-30)
-HOLE_ORIGINS = ("buraco", "teste")   # teste: «Testar encaixes» (GUI nova); no counter of the suggestions takes it
-_HOLE_STR = ("confianca", "fit_version", "nota", "conjunto", "zona", "fonte_viz", "regra")
+			 "regra",      # the suggestion rule of the hole at decision time (src.fit.SUGGESTION_RULES, 2026-11-30)
+			 "grupo", "ancora")   # origin grupo (F4b): the group and its anchor «l0,c0,rot» of the refused card
+HOLE_ORIGINS = ("buraco", "teste", "grupo")   # teste: «Testar encaixes» (GUI nova); no counter of the suggestions takes it;
+                                              # grupo: «Não encaixa» of a group card of the Montar (F4b; piece = a member)
+_HOLE_STR = ("confianca", "fit_version", "nota", "conjunto", "zona", "fonte_viz", "regra", "grupo", "ancora")
 
 
 def _activity_line(ev: dict) -> None:
@@ -310,6 +312,9 @@ class Pair:
 		return cls(**copy.deepcopy(d))
 
 
+_SECTION_OPTIONAL = ("rot_local", "proposta", "fonte")   # left out of Section.to_dict when empty (legacy dicts unchanged)
+
+
 def _default_anchor() -> dict:
 	return {"anchored": False, "l0": None, "c0": None, "rot": 0, "mirror": False, "fonte": None,
 			"confianca": None, "margin": None}
@@ -322,6 +327,12 @@ class Section:
 	``anchor``: {anchored, l0, c0, rot, mirror, fonte, confianca, margin}; see
 	:func:`section_cell` for the local→board mapping. ``candidates``: top-3 of
 	``locate_group`` (``cell0``, ``rot``, ``mirror``, ``score``, ``margin``).
+
+	A group the user assembled among loose pieces (F4b, 2026-12-01) also carries ``rot_local`` {piece_id: 0..3} (side
+	k of the piece faces the local direction ``DIRS[(k - rot) % 4]``, N E S W, the convention of
+	``docs/diagnostico/grupos_soltos/quadrados_17.json`` and of :func:`src.fit.theta_for` with sigma +1), ``proposta``
+	(the id in ``grupos_propostos.json``) and ``fonte`` (``"tiago"``). The legacy sections have none of the three and
+	their dict is the same as before (:meth:`to_dict` leaves out the empty ones).
 	"""
 
 	id: str
@@ -331,10 +342,16 @@ class Section:
 	anchor: dict = field(default_factory=_default_anchor)
 	candidates: list = field(default_factory=list)
 	notes: str = ""
+	rot_local: dict = field(default_factory=dict)
+	proposta: Optional[str] = None
+	fonte: Optional[str] = None
 
 	def to_dict(self) -> dict:
 		d = {f.name: copy.deepcopy(getattr(self, f.name)) for f in fields(self)}
 		d["cells_local"] = {k: _cell_list(v) for k, v in self.cells_local.items()}
+		for k in _SECTION_OPTIONAL:
+			if not d.get(k):
+				d.pop(k, None)
 		return d
 
 	@classmethod
@@ -472,6 +489,7 @@ class Model:
 		self.sections: dict = {}
 		self.photos: dict = {}            # id -> meta {id, file, sha256, date}
 		self.rejections: set = set()       # (piece_id, (l, c) | None, origin)
+		self.propostas_recusadas: dict = {}   # proposal id -> [piece ids] («Não tenho / desmanchei», F4b)
 		self.falsos_alarmes: dict = {}     # (piece_id, grau) -> {assinatura, cell, nota, t} (suspect_dismissed)
 		self.max_ids = {p: 0 for p in ID_PREFIXES}
 
@@ -561,7 +579,9 @@ def apply(m: Model, ev: dict) -> None:
 		m._seen(s.id)
 		for pid in s.cells_local:
 			p = _piece(m, pid)
-			p.estado, p.seccao_id = "em_seccao", s.id
+			p.seccao_id = s.id
+			if p.estado != "colocada":    # F4b: a piece already placed joins the group and keeps its state and cell
+				p.estado = "em_seccao"
 	elif a == "section_anchored":
 		s = m.sections[ev["section"]]
 		s.anchor = dict(_default_anchor(), **ev["anchor"])
@@ -578,6 +598,18 @@ def apply(m: Model, ev: dict) -> None:
 			m.board.set(_cell(pl["cell"]), pl["restore"])
 			p.estado, p.celula = "em_seccao", None
 			p.pose_manual = None
+	elif a == "section_dissolved":
+		# the undo of «Tenho assim» / «Está diferente» (F4b, 2026-12-01): the members get back the state of before
+		for pid, to in (ev.get("pecas") or {}).items():
+			p = _piece(m, pid)
+			p.seccao_id = None
+			if to:
+				p.estado = to
+		m.sections.pop(ev["section"], None)
+	elif a == "group_proposal_declined":
+		m.propostas_recusadas[ev["proposta"]] = list(ev.get("pecas") or [])
+	elif a == "group_proposal_restored":
+		m.propostas_recusadas.pop(ev["proposta"], None)
 	elif a == "piece_discarded":
 		p = _piece(m, ev["piece"])
 		p.estado, p.celula = "descartada", None
@@ -663,15 +695,23 @@ def undone_decisions(events: list) -> set:
 	``unplaced`` is neutral and closes the placement); a ``twin_rejected`` / ``hole_rejected`` by a later
 	``rejection_undone`` with the same (piece, cell, origin); a ``pair_rejected`` by a later ``pair_unrejected``; a
 	``pair_confirmed`` by a later ``pair_unconfirmed`` with ``desfaz: true`` (the «desfazer» of «Encaixa» of a pair piece,
-	F2; without ``desfaz`` it came from «Tirar do lugar», neutral like a plain ``unplaced``)."""
+	F2; without ``desfaz`` it came from «Tirar do lugar», neutral like a plain ``unplaced``); a ``section_anchored`` of
+	origin ``grupo`` (the «Encaixa» of a group card, F4b) by a later ``section_unanchored`` with ``desfaz: true``."""
 	out = set()
 	conf: dict = {}     # (piece, cell) -> [index] of the confirmations of the current placement
 	rej: dict = {}      # (piece, cell, origin) -> [index] still standing
 	prej: dict = {}     # pair -> [index]
 	pconf: dict = {}    # pair -> [index] of its confirmations
+	gconf: dict = {}    # section -> [index] of its anchors of origin «grupo» (F4b: a group card of the Montar)
 	for i, ev in enumerate(events):
 		a = ev.get("action")
-		if a in _CONFIRM_DECISIONS:
+		if a == "section_anchored" and (ev.get("anchor") or {}).get("origem") == "grupo":
+			gconf.setdefault(ev.get("section"), []).append(i)
+		elif a == "section_unanchored":
+			ks = gconf.pop(ev.get("section"), [])
+			if ev.get("desfaz"):
+				out.update(ks)
+		elif a in _CONFIRM_DECISIONS:
 			conf.setdefault((ev.get("piece"), _cell(ev.get("cell"))), []).append(i)
 		elif a == "unplaced":
 			ks = conf.pop((ev.get("piece"), _cell(ev.get("cell"))), [])
@@ -1184,6 +1224,9 @@ class Project:
 		if p.estado != "colocada":
 			raise StateError(f"{piece_id} não está colocada")
 		to = "emparelhada" if _active_pair(self.model, piece_id) else "solta"
+		g = self.sections.get(p.seccao_id) if p.seccao_id else None
+		if g is not None and g.fonte == "tiago" and not g.anchor.get("anchored"):
+			to = "em_seccao"        # F4b: a member of a loose group the user assembled goes back to the group
 		prev = _empty_cell()
 		for ev in reversed(self.events()):
 			if ev["action"] == "placed" and ev["piece"] == piece_id:
@@ -1255,7 +1298,7 @@ class Project:
 			raise StateError(f"origem inválida {origin!r}")
 		p = self.piece(piece_id)
 		cell = self._check_cell(cell)
-		if p.estado not in _PLACEABLE_FROM:
+		if p.estado not in _PLACEABLE_FROM and not (origin == "grupo" and p.estado in ("em_seccao", "colocada")):
 			raise StateError(f"{piece_id} está '{p.estado}': não é candidata")
 		return self._emit("hole_rejected", piece=piece_id, cell=cell, origin=origin, **_hole_meta(dict(meta or {})))
 
@@ -1330,20 +1373,73 @@ class Project:
 		return self._emit("pair_rejected", pair=pair_id)
 
 	def register_section(self, scan_id: Optional[str], kind: str, cells_local: dict, candidates=None,
-						 notes: str = "") -> str:
-		"""Register a section; its pieces go to ``em_seccao``. Returns the section id."""
+						 notes: str = "", *, rot_local: Optional[dict] = None, proposta: Optional[str] = None,
+						 fonte: Optional[str] = None, aceitar_colocadas: bool = False) -> str:
+		"""Register a section; its pieces go to ``em_seccao``. Returns the section id.
+
+		F4b (groups the user assembled among loose pieces, 2026-12-01): ``rot_local`` {pid: 0..3} for every member,
+		``proposta`` and ``fonte`` (see :class:`Section`); ``aceitar_colocadas``: a member already ``colocada`` joins the
+		group and keeps its state and cell (it was placed by hand before the group was confirmed). A piece in another
+		section is refused."""
 		if kind not in SECTION_KINDS:
 			raise StateError(f"tipo de secção inválido {kind!r}")
+		ok_states = LOOSE_STATES + (("colocada",) if aceitar_colocadas else ())
 		for pid in cells_local:
-			if self.piece(pid).estado not in LOOSE_STATES:
-				raise StateError(f"{pid} está '{self.piece(pid).estado}': não pode entrar numa secção")
+			q = self.piece(pid)
+			if q.estado not in ok_states:
+				raise StateError(f"{pid} está '{q.estado}': não pode entrar numa secção")
+			if q.seccao_id is not None and q.seccao_id in self.sections:
+				raise StateError(f"{pid} já está no grupo {q.seccao_id}")
 		if len({tuple(v) for v in cells_local.values()}) != len(cells_local):
 			raise StateError("duas peças com a mesma célula local")
+		rl = {}
+		if rot_local is not None:
+			if set(rot_local) != set(cells_local):
+				raise StateError("rot_local tem de dar a rotação de cada peça do grupo (e só dessas)")
+			for pid, r in rot_local.items():
+				if isinstance(r, bool) or not isinstance(r, int) or not 0 <= r <= 3:
+					raise StateError(f"{pid}: rotação local {r!r} (0 a 3)")
+			rl = {k: int(v) for k, v in rot_local.items()}
 		gid = self._new_id("G")
 		s = Section(id=gid, scan_id=scan_id, kind=kind, cells_local={k: _cell(v) for k, v in cells_local.items()},
-					candidates=list(candidates or []), notes=notes)
+					candidates=list(candidates or []), notes=notes, rot_local=rl, proposta=proposta, fonte=fonte)
 		self._emit("section_registered", section=s.to_dict())
 		return gid
+
+	def dissolve_section(self, section_id: str, *, desfaz: bool = True) -> dict:
+		"""Undo the registration of a loose group (F4b: the «desfazer» of «Tenho assim» / «Está diferente»; event
+		``section_dissolved``). Refused for an anchored section (take it off the board first). The members get back
+		the state of a loose piece (``emparelhada`` with an active pair, else ``solta``); a member that is ``colocada``
+		keeps its state and cell. New action: a checkout older than 2026-12-01 cannot read a log with it."""
+		s = self.sections.get(section_id)
+		if s is None:
+			raise StateError(f"secção desconhecida {section_id}")
+		if s.anchor.get("anchored"):
+			raise StateError(f"{section_id} tem lugar no tabuleiro: tira-o do lugar primeiro")
+		pecas = {}
+		for pid in sorted(s.cells_local):
+			q = self.piece(pid)
+			if q.estado == "em_seccao":
+				pecas[pid] = "emparelhada" if _active_pair(self.model, pid) else "solta"
+			else:
+				pecas[pid] = None
+		extra = {"desfaz": True} if desfaz else {}
+		return self._emit("section_dissolved", section=section_id, proposta=s.proposta, pecas=pecas, **extra)
+
+	def decline_proposal(self, proposta: str, pecas: list, nota: str = "") -> dict:
+		"""«Não tenho / desmanchei» of a proposed group (F4b; event ``group_proposal_declined``, informative for the
+		pieces: they stay as they are)."""
+		if not proposta:
+			raise StateError("proposta sem id")
+		for pid in pecas:
+			self.piece(pid)
+		return self._emit("group_proposal_declined", proposta=str(proposta), pecas=list(pecas), nota=nota)
+
+	def restore_proposal(self, proposta: str) -> dict:
+		"""The undo of :meth:`decline_proposal` (event ``group_proposal_restored``)."""
+		if proposta not in self.model.propostas_recusadas:
+			raise StateError(f"a proposta {proposta} não está recusada")
+		return self._emit("group_proposal_restored", proposta=str(proposta), desfaz=True)
 
 	def anchor_section(self, section_id: str, l0: int, c0: int, rot: int = 0, mirror: bool = False,
 					   fonte: str = "manual", confianca=None, margin=None, extra: Optional[dict] = None) -> dict:
@@ -1381,8 +1477,10 @@ class Project:
 		self._emit_placeable(before)
 		return ev
 
-	def unanchor_section(self, section_id: str) -> dict:
-		"""Undo :meth:`anchor_section` (cells get back their previous state)."""
+	def unanchor_section(self, section_id: str, *, desfaz: bool = False) -> dict:
+		"""Undo :meth:`anchor_section` (cells get back their previous state). ``desfaz``: the user's «desfazer» right
+		after a «Fixar» / «Encaixa» of a group (the event carries ``desfaz: true``; an anchor of origin ``grupo`` stops
+		counting, :func:`undone_decisions`)."""
 		if section_id not in self.sections:
 			raise StateError(f"secção desconhecida {section_id}")
 		if not self.sections[section_id].anchor.get("anchored"):
@@ -1397,7 +1495,8 @@ class Project:
 			p = self.pieces[pl["piece"]]
 			if p.estado == "colocada" and p.celula == _cell(pl["cell"]):
 				placements.append(pl)
-		return self._emit("section_unanchored", section=section_id, placements=placements)
+		extra = {"desfaz": True} if desfaz else {}
+		return self._emit("section_unanchored", section=section_id, placements=placements, **extra)
 
 	def register_photo(self, photo: Photo) -> list:
 		"""Register a board photo and reconcile the board with it; returns warnings (str).
@@ -1745,6 +1844,19 @@ class Project:
 			errs.append("estado das peças != replay(log)")
 		if rm.falsos_alarmes != self.model.falsos_alarmes:
 			errs.append("falsos alarmes != replay(log)")
+		if rm.propostas_recusadas != self.model.propostas_recusadas:
+			errs.append("propostas recusadas != replay(log)")
+		owner = {}
+		for gid, sec in self.sections.items():
+			for pid in sec.cells_local:
+				if pid in owner:
+					errs.append(f"{pid} em dois grupos {owner[pid]} e {gid}")
+				owner[pid] = gid
+			if sec.rot_local and set(sec.rot_local) != set(sec.cells_local):
+				errs.append(f"{gid}: rot_local não cobre as mesmas peças que cells_local")
+		for p in self.pieces.values():
+			if p.estado == "em_seccao" and owner.get(p.id) != p.seccao_id:
+				errs.append(f"{p.id} em_seccao do grupo {p.seccao_id} mas não está nas células desse grupo")
 		if disk:
 			fp = self.p("board.json")
 			if os.path.exists(fp):

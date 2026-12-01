@@ -45,7 +45,11 @@ __all__ = [
 	"count_loose", "place_calibrated", "auto_positions", "AUTO_ORIGEM", "margin_min", "rotation_check", "verdict", "confidence", "VIZINHAS", "NAO_CABE_RODADO",
 	"AVISO_DISCORDAM", "aviso_discordam", "MARGIN_ROUND", "group_theta", "group_frame", "group_placements", "group_rgba", "PNG_MARGIN_CELLS", "PNG_REGRA",
 	"lying_rotation", "LYING_TURN", "LYING_MIN_MM",
+	"is_tiago", "tiago_member", "group_candidates", "member_anchor", "implied_anchor", "ORIGEM_GRUPO", "IMPLIED_TOL_DEG",
 ]
+
+ORIGEM_GRUPO = "grupo"         # origin of the anchors / rejections of a group card of the Montar (F4b, track record apart)
+IMPLIED_TOL_DEG = 30.0         # implied_anchor: a placed member's pose within this of a whole turn of the group
 
 footprint = mesa.footprint
 effective_position = mesa.effective_position
@@ -361,18 +365,13 @@ def count_loose(project) -> dict:
 
 
 # ---------------------------------------------------------------- the rotation before «Fixar» (C2, decisions 1–2)
-def group_theta(project, pid: str, rot: int, cache: Optional[dict] = None) -> Optional[float]:
+def group_theta(project, pid: str, rot: int, cache: Optional[dict] = None, section=None) -> Optional[float]:
 	"""Board pose (deg) of the section piece ``pid`` under an anchor of rotation ``rot``: the rule of
-	:func:`src.render.initial_theta` for an anchored section (page rotation + body angle + ``rot``), for a group that
-	is not anchored (yet)."""
-	from src.locate import body_beta_deg, wrap_deg
-	from src.render import _section_rotation
-	p = project.piece(pid)
-	sh = project.shape(pid)
-	if sh is None:
-		return float(rot)
-	srot = _section_rotation(project, p.seccao_id, cache if cache is not None else {})
-	return float(srot + wrap_deg(body_beta_deg(sh) - srot) + float(rot))
+	:func:`src.render.initial_theta` for an anchored section (:func:`src.render.section_theta`: page rotation + body
+	angle + ``rot`` for the legacy; the piece's rotation in the group for a group with ``rot_local``, F4b), for a group
+	that is not anchored (yet)."""
+	from src.render import section_theta
+	return section_theta(project, pid, rot, cache, section=section)
 
 
 def _piece_word(g: dict, outside: bool) -> str:
@@ -519,16 +518,16 @@ def group_frame(profile, section, rot: int, ppc: float) -> dict:
 			"H": int(round((r1 - r0 + 1 + 2 * m) * h_mm * ppm))}
 
 
-def group_placements(project, gid: str, rot: int, cache: Optional[dict] = None) -> dict:
+def group_placements(project, gid: str, rot: int, cache: Optional[dict] = None, section=None) -> dict:
 	"""``{pid: placement entry}`` of the group ``gid`` at ``rot`` in the frame of :func:`group_frame`: the cell of each
 	piece is its local cell at ``rot`` counted from the top-left cell of the box = (1, 1) (board mm of that frame = the
 	group image's mm minus the margin), and its pose is the board's (2026-11-29b): :func:`src.render.register_at`
 	(corners / F lines, rule «cantos») from :func:`group_theta`, i.e. the pose the board would give the piece if the
 	group were anchored there at ``rot``. A piece with a manual pose (only an anchored group: a manual pose belongs to
 	the piece's current cell) keeps it, turned by ``rot`` minus the anchor's rotation. Pieces without a shape are
-	left out."""
+	left out. ``section``: a section not registered (a proposal, F4b), drawn the same way."""
 	from src import render
-	s = project.sections[gid]
+	s = section if section is not None else project.sections[gid]
 	a = {"l0": 0, "c0": 0, "rot": int(rot) % 360, "mirror": False}
 	cells = {pid: section_cell(a, rc) for pid, rc in s.cells_local.items()}
 	r0, q0, _, _ = _box(cells.values())
@@ -536,7 +535,7 @@ def group_placements(project, gid: str, rot: int, cache: Optional[dict] = None) 
 	out = {}
 	for pid, (dr, dc) in cells.items():
 		cell = (dr - r0 + 1, dc - q0 + 1)
-		pm = render.manual_pose(project, pid)
+		pm = render.manual_pose(project, pid) if section is None else None
 		if pm is not None:
 			d = float(rot) - float(s.anchor.get("rot") or 0)
 			R = render._R(d)
@@ -547,25 +546,26 @@ def group_placements(project, gid: str, rot: int, cache: Optional[dict] = None) 
 			continue
 		if project.shape(pid) is None:
 			continue
-		e = render.register_at(project, pid, cell, group_theta(project, pid, rot, cache))
+		e = render.register_at(project, pid, cell, group_theta(project, pid, rot, cache, section=section))
 		if "error" not in e:
 			out[pid] = e
 	return out
 
 
-def group_rgba(project, gid: str, rot: int, ppc: float, ready=None) -> np.ndarray:
+def group_rgba(project, gid: str, rot: int, ppc: float, ready=None, section=None) -> np.ndarray:
 	"""The assembled group as straight RGBA uint8 (RGB order) in its local frame (:func:`group_frame`), transparent
 	around the pieces, drawn as the board draws (2026-11-29b): the poses of :func:`group_placements` (the board's
 	corner rule in the group's own cells), the crops ``ready(pid)`` (:func:`src.render.piece_ready`, e.g. the server's
 	cache: the cleaned crop, the shadow rim dropped, the bleed) and the piece loop of :func:`src.render.compose_board`
-	(bleed pass, then the pieces with depth priority, in cell order) over a transparent base."""
+	(bleed pass, then the pieces with depth priority, in cell order) over a transparent base. ``section``: a section
+	not registered (a proposal before the user confirms it, F4b)."""
 	from src import render
-	s = project.sections[gid]
+	s = section if section is not None else project.sections[gid]
 	prof = project.profile
 	fr = group_frame(prof, s, rot, ppc)
 	ppm, W, H, m = fr["ppm"], fr["W"], fr["H"], fr["margem"]
 	w_mm, h_mm = float(prof.cell_mm["w"]), float(prof.cell_mm["h"])
-	pls = group_placements(project, gid, rot)
+	pls = group_placements(project, gid, rot, section=section)
 	jobs = []
 	for pid in sorted(pls, key=lambda q: (tuple(pls[q]["cell"]), q)):
 		rd = ready(pid) if ready is not None else render.piece_ready(project, pid)
@@ -580,4 +580,118 @@ def group_rgba(project, gid: str, rot: int, ppc: float, ready=None) -> np.ndarra
 	rgb = acc[..., ::-1] / np.maximum(a, 1e-6)
 	out = np.dstack([np.clip(rgb + 0.5, 0, 255), np.clip(a * 255 + 0.5, 0, 255)]).astype(np.uint8)
 	out[..., :3][out[..., 3] == 0] = 0
+	return out
+
+
+# ---------------------------------------------------------------- groups the user assembled among loose pieces (F4b)
+def is_tiago(project, gid) -> bool:
+	"""``gid`` is a group the user confirmed among loose pieces (``fonte == 'tiago'`` with ``rot_local``)."""
+	s = project.sections.get(gid) if isinstance(gid, str) else None
+	return bool(s is not None and s.fonte == "tiago" and s.rot_local)
+
+
+def tiago_member(project, pid: str) -> Optional[str]:
+	"""The loose (not anchored) user group ``pid`` belongs to, or None."""
+	p = project.pieces.get(pid)
+	if p is None or not p.seccao_id or not is_tiago(project, p.seccao_id):
+		return None
+	return p.seccao_id if mesa.is_loose(project, p.seccao_id) else None
+
+
+def _turn(dr: int, dc: int, q: int) -> tuple:
+	for _ in range(q % 4):
+		dr, dc = dc, -dr
+	return dr, dc
+
+
+def member_anchor(project, gid: str, pid: str, cell, rot: int) -> dict:
+	"""The anchor that puts member ``pid`` on ``cell`` with the fit rotation ``rot`` (side k faces ``DIRS[(k - rot) %
+	4]``, :func:`src.fit.theta_for` with sigma +1): group turn ``q = rot_local[pid] - rot`` quarter turns, ``(l0, c0)`` =
+	``cell`` minus the member's local cell turned by ``q``. ``{l0, c0, rot (deg), mirror: False}``."""
+	s = project.sections[gid]
+	q = (int(s.rot_local[pid]) - int(rot)) % 4
+	dr, dc = _turn(int(s.cells_local[pid][0]), int(s.cells_local[pid][1]), q)
+	return {"l0": int(cell[0]) - dr, "c0": int(cell[1]) - dc, "rot": 90 * q, "mirror": False}
+
+
+def implied_anchor(project, gid: str) -> Optional[dict]:
+	"""The anchor the members placed by hand imply (F4b, point 4: pieces placed before the group was confirmed), or
+	None when no member is placed. Each placed member votes for the whole turn of the group whose pose for it
+	(:func:`group_theta`) is nearest its board pose (:func:`src.fit.placed_theta`), within :data:`IMPLIED_TOL_DEG`, and
+	for the cell that puts it on its own cell. One vote for all: ``{l0, c0, rot, mirror, pecas}``; votes that disagree
+	(or a member without a pose / out of tolerance): ``{error, desacordo: pid, pecas}``."""
+	from src.fit import placed_theta
+	from src.locate import wrap_deg
+	s = project.sections.get(gid)
+	if s is None or not s.rot_local:
+		return None
+	placed = sorted(pid for pid in s.cells_local if project.piece(pid).estado == "colocada"
+					and project.piece(pid).celula is not None)
+	if not placed:
+		return None
+	votes = {}
+	for pid in placed:
+		th = placed_theta(project, pid)
+		if th is None:
+			return {"error": f"{pid} está colocada sem pose: não dá o lugar do grupo.", "desacordo": pid, "pecas": placed}
+		d = {q: abs(float(wrap_deg(group_theta(project, pid, 90 * q, section=s) - th))) for q in range(4)}
+		q = min(d, key=lambda k: (d[k], k))
+		if d[q] > IMPLIED_TOL_DEG:
+			return {"error": f"{pid} está colocada numa rotação que não é a do grupo.", "desacordo": pid, "pecas": placed}
+		dr, dc = _turn(int(s.cells_local[pid][0]), int(s.cells_local[pid][1]), q)
+		cell = project.piece(pid).celula
+		votes[pid] = (int(cell[0]) - dr, int(cell[1]) - dc, 90 * q)
+	first = votes[placed[0]]
+	for pid in placed[1:]:
+		if votes[pid] != first:
+			return {"error": f"{pid} e {placed[0]} estão colocadas em lugares que não são do mesmo grupo.",
+					"desacordo": pid, "pecas": placed}
+	return {"l0": first[0], "c0": first[1], "rot": first[2], "mirror": False, "pecas": placed}
+
+
+def group_candidates(project, gid: str, art=None, prior=None, n: int = 3) -> list:
+	"""Stored candidates (``Section.candidates``, the legacy format: ``cell0``, ``rot``, ``mirror``, ``score``,
+	``margin``) of a user group, by colour: :func:`src.locate.locate_group` with each member's crop turned to the
+	group's frame (:func:`group_theta` at 0), the F sides in the group's directions, no mirror, the loose-pieces prior
+	(``prior_expect = 0``), and every cell allowed except those of placed pieces that are not members on their own cell.
+	``margin`` = :func:`src.legacy.distinct_margin` of the placements (the same for the ``n`` kept, as the legacy). [] when
+	the art or a member's colour is missing."""
+	from src.legacy import _project_art, _project_prior, distinct_margin
+	from src.locate import locate_group
+	from src.render import DIRS
+	s = project.sections[gid]
+	prof = project.profile
+	art = _project_art(project, art)
+	if art is None:
+		return []
+	if prior is None:
+		prior = _project_prior(project)
+	items = []
+	for pid, rc in sorted(s.cells_local.items()):
+		q = project.piece(pid)
+		if q.mean_lab is None:
+			return []
+		sh = project.shape(pid)
+		it = {"mean_lab": q.mean_lab, "rc": (int(rc[0]), int(rc[1])), "rgba": project.crop_rgba(pid),
+			  "theta_deg": group_theta(project, pid, 0, section=s), "shape": sh}
+		if sh is not None and sh.ok and len(sh.sides) == 4 and pid in s.rot_local:
+			it["flat_dirs"] = {DIRS[(k - int(s.rot_local[pid])) % 4] for k, sd in enumerate(sh.sides) if sd.kind == "F"}
+		items.append(it)
+	am = np.ones((prof.rows, prof.cols), bool)
+	for (l, c), cell in project.board.iter_cells():
+		if cell["estado"] == "colocada" and cell["peca_id"] not in s.cells_local:
+			am[l - 1, c - 1] = False
+	res = locate_group(items, prof, art, constraints={"allowed": am}, prior=prior, topk=5, mirror=False, refine=True,
+					   prior_expect=0, mm_per_px=prof.mm_per_px())
+	if not res:
+		return []
+	mg, _ = distinct_margin(res)
+	out = []
+	for r in res:
+		if not np.isfinite(r["score"]):
+			continue
+		out.append({"cell0": [int(r["cell0"][0]), int(r["cell0"][1])], "rot": int(r["rot"]), "mirror": False,
+					"score": round(float(r["score"]), 3), "margin": None if not np.isfinite(mg) else round(float(mg), 3)})
+		if len(out) == n:
+			break
 	return out

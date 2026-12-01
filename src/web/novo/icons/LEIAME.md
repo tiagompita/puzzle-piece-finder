@@ -22,3 +22,6 @@ sem alterações do mesmo ramo `main` nessa data.
 
 F6 passo 1 (2026-11-30): `eye` («Ver encaixe»), `copy` e `download` («Copiar imagem» / «Guardar imagem»), copiados sem
 alterações do mesmo ramo `main` nessa data.
+
+F4b (2026-12-01): `arrow-up-narrow-wide` e `arrow-down-wide-narrow` (ordenar a lista «Grupos soltos» pelo nº de peças:
+crescente / decrescente), copiados sem alterações do mesmo ramo `main` nessa data.

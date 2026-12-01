@@ -78,7 +78,7 @@ __all__ = [
 	"BAND_MM", "LIGHT_BAND_MAX_MM", "BG_DIST_MAX", "PIECE_P5_FRAC", "LIGHT_BAND_MM", "LIGHT_PIECE_P5_MIN", "is_light", "BG_LUMA_WEIGHT", "SHADOW_L_DELTA", "SHADOW_CHROMA_MAX", "SHADOW_DEFAULT",
 	"INTERIOR_MM", "SEAM_TRIM", "BLEED_MM", "RELAX_GAP_MM", "RELAX_MAX_MM", "DIRS",
 	"cell_corners_mm", "cell_centre_mm", "kabsch_2d", "corner_register", "pose_matrix", "board_contour",
-	"initial_theta", "baseline_placement", "image_refine", "register_piece", "register_at", "register_all", "registered_theta",
+	"initial_theta", "layout_theta", "section_theta", "baseline_placement", "image_refine", "register_piece", "register_at", "register_all", "registered_theta",
 	"manual_pose", "manual_pose_note", "effective_pose", "pose_brief", "candidate_entry",
 	"seam_gaps", "relax", "bg_distance", "fringe_masks", "decontaminate", "clean_crop", "clean_all", "compose_board",
 	"compose_zone_vs_art", "rebuild_assets", "rebuild_piece", "load_placements", "save_placements", "main",
@@ -406,10 +406,54 @@ def _section_rotation(project, gid: str, cache: dict) -> float:
 	return cache[gid]
 
 
+_LAYOUT_NORMAL = {"N": -90.0, "E": 0.0, "S": 90.0, "W": 180.0}   # = src.fit.NORMAL_DEG (outward normal, image frame)
+
+
+def layout_theta(shape, rot: int) -> Optional[float]:
+	"""Board pose (deg, image frame, as ``theta_deg`` of the log) that puts side k of ``shape`` facing the direction
+	``DIRS[(k - rot) % 4]`` (N E S W): circular mean over the 4 sides of ``normal(dir) - angle(chord midpoint - body
+	centre)``, the rule of :func:`src.fit.theta_for` (sigma +1) and of the 2×2 squares of 2026-11-10. None without 4
+	sides."""
+	if shape is None or not shape.ok or len(shape.sides) != 4:
+		return None
+	ctr = body_center_mm(shape)
+	z = 0j
+	for k, sd in enumerate(shape.sides):
+		v = 0.5 * (np.asarray(sd.p0_mm, float) + np.asarray(sd.p1_mm, float)) - ctr
+		a = float(np.degrees(np.arctan2(v[1], v[0])))
+		z += np.exp(1j * np.radians(_LAYOUT_NORMAL[DIRS[(k - int(rot)) % 4]] - a))
+	if z == 0:
+		return None
+	return float(wrap_deg(np.degrees(np.angle(z))))
+
+
+def section_theta(project, pid: str, rot, cache: Optional[dict] = None, section=None) -> float:
+	"""Board pose (deg) of the section piece ``pid`` under an anchor of rotation ``rot`` (deg, multiple of 90).
+
+	A group the user assembled among loose pieces (``Section.rot_local``, F4b 2026-12-01: its pieces come from
+	different scan sheets, so no page rotation exists): :func:`layout_theta` with the piece's rotation in the group
+	minus the anchor's quarter turns. Otherwise (legacy sections, one sheet) the section rotation + the body angle +
+	``rot`` (as :func:`src.legacy.solve_project_sections`); ``float(rot)`` without a shape. ``section``: a
+	:class:`src.state.Section` not registered (a proposal drawn before the user confirms it)."""
+	p = project.piece(pid)
+	sh = project.shape(pid)
+	if sh is None:
+		return float(rot)
+	s = section if section is not None else (project.sections.get(p.seccao_id) if p.seccao_id else None)
+	if s is not None and s.rot_local and pid in s.rot_local:
+		q = int(round(float(rot) / 90.0)) % 4
+		th = layout_theta(sh, (int(s.rot_local[pid]) - q) % 4)
+		if th is not None:
+			return th
+	srot = _section_rotation(project, p.seccao_id, cache if cache is not None else {})
+	return float(srot + wrap_deg(body_beta_deg(sh) - srot) + float(rot))
+
+
 def initial_theta(project, pid: str, cache: Optional[dict] = None) -> Optional[float]:
-	"""Initial board pose of a placed piece: the log ``theta_deg``, else (legacy sections) the
-	section rotation + the body angle + the anchor rotation (as :func:`src.legacy.solve_project_sections`),
-	else None."""
+	"""Initial board pose of a placed piece: the log ``theta_deg``, else (anchored sections) :func:`section_theta`
+	with the anchor rotation (legacy: the section rotation + the body angle + the anchor rotation, as
+	:func:`src.legacy.solve_project_sections`; a group with ``rot_local``: the piece's rotation in the group), else
+	None."""
 	p = project.piece(pid)
 	if p.theta_deg is not None:
 		return float(p.theta_deg)
@@ -417,11 +461,7 @@ def initial_theta(project, pid: str, cache: Optional[dict] = None) -> Optional[f
 		s = project.sections[p.seccao_id]
 		if not s.anchor.get("anchored"):
 			return None
-		sh = project.shape(pid)
-		if sh is None:
-			return float(s.anchor.get("rot") or 0)
-		rot = _section_rotation(project, p.seccao_id, cache if cache is not None else {})
-		return float(rot + wrap_deg(body_beta_deg(sh) - rot) + float(s.anchor.get("rot") or 0))
+		return section_theta(project, pid, float(s.anchor.get("rot") or 0), cache)
 	return None
 
 

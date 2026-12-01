@@ -1,0 +1,1417 @@
+{
+ "secoes": 38,
+ "sem_rotacao": 0,
+ "segundos": 78.9,
+ "regra": {
+  "alta": {
+   "certas": 28,
+   "n": 28,
+   "wilson": [
+    0.879,
+    1.0
+   ]
+  },
+  "uma_vizinha": {
+   "certas": 29,
+   "n": 29,
+   "wilson": [
+    0.883,
+    1.0
+   ]
+  }
+ },
+ "conversao": {
+  "alta": {
+   "certas": 28,
+   "n": 28,
+   "caidas": 0,
+   "wilson": [
+    0.879,
+    1.0
+   ]
+  },
+  "uma_vizinha": {
+   "certas": 29,
+   "n": 29,
+   "caidas": 0,
+   "wilson": [
+    0.883,
+    1.0
+   ]
+  }
+ },
+ "precisao_regra": 1.0,
+ "precisao_conversao": 1.0,
+ "criterio": "precisao_conversao >= precisao_regra",
+ "passa": true,
+ "casos": [
+  {
+   "grupo": "G0001",
+   "n": 9,
+   "cell": [
+    14,
+    62
+   ],
+   "regra": "alta",
+   "rank1": "P0194",
+   "verdade": "P0194",
+   "regra_certa": true,
+   "m": 3,
+   "margem": 1.8396668840577854,
+   "vizinhas": "confirmam",
+   "conversao": true,
+   "ancora": {
+    "l0": 14,
+    "c0": 62,
+    "rot": 0,
+    "mirror": false
+   },
+   "ancora_certa": true,
+   "caiu": null
+  },
+  {
+   "grupo": "G0001",
+   "n": 9,
+   "cell": [
+    14,
+    64
+   ],
+   "regra": "uma_vizinha",
+   "rank1": "P0196",
+   "verdade": "P0196",
+   "regra_certa": true,
+   "m": 1,
+   "margem": 6.984920640440074,
+   "vizinhas": "confirmam",
+   "conversao": true,
+   "ancora": {
+    "l0": 14,
+    "c0": 62,
+    "rot": 0,
+    "mirror": false
+   },
+   "ancora_certa": true,
+   "caiu": null
+  },
+  {
+   "grupo": "G0003",
+   "n": 7,
+   "cell": [
+    13,
+    64
+   ],
+   "regra": "alta",
+   "rank1": "P0230",
+   "verdade": "P0230",
+   "regra_certa": true,
+   "m": 2,
+   "margem": 2.4904976354170176,
+   "vizinhas": "confirmam",
+   "conversao": true,
+   "ancora": {
+    "l0": 7,
+    "c0": 64,
+    "rot": 0,
+    "mirror": false
+   },
+   "ancora_certa": true,
+   "caiu": null
+  },
+  {
+   "grupo": "G0003",
+   "n": 7,
+   "cell": [
+    7,
+    64
+   ],
+   "regra": "alta",
+   "rank1": "P0200",
+   "verdade": "P0200",
+   "regra_certa": true,
+   "m": 2,
+   "margem": 2.0995068938170527,
+   "vizinhas": "confirmam",
+   "conversao": true,
+   "ancora": {
+    "l0": 7,
+    "c0": 64,
+    "rot": 0,
+    "mirror": false
+   },
+   "ancora_certa": true,
+   "caiu": null
+  },
+  {
+   "grupo": "G0003",
+   "n": 7,
+   "cell": [
+    11,
+    64
+   ],
+   "regra": "uma_vizinha",
+   "rank1": "P0220",
+   "verdade": "P0220",
+   "regra_certa": true,
+   "m": 1,
+   "margem": 3.0343583261660516,
+   "vizinhas": "confirmam",
+   "conversao": true,
+   "ancora": {
+    "l0": 7,
+    "c0": 64,
+    "rot": 0,
+    "mirror": false
+   },
+   "ancora_certa": true,
+   "caiu": null
+  },
+  {
+   "grupo": "G0003",
+   "n": 7,
+   "cell": [
+    12,
+    64
+   ],
+   "regra": "uma_vizinha",
+   "rank1": "P0225",
+   "verdade": "P0225",
+   "regra_certa": true,
+   "m": 1,
+   "margem": 2.242578170423496,
+   "vizinhas": "confirmam",
+   "conversao": true,
+   "ancora": {
+    "l0": 7,
+    "c0": 64,
+    "rot": 0,
+    "mirror": false
+   },
+   "ancora_certa": true,
+   "caiu": null
+  },
+  {
+   "grupo": "G0003",
+   "n": 7,
+   "cell": [
+    10,
+    64
+   ],
+   "regra": "uma_vizinha",
+   "rank1": "P0215",
+   "verdade": "P0215",
+   "regra_certa": true,
+   "m": 1,
+   "margem": 2.1394876053107863,
+   "vizinhas": "confirmam",
+   "conversao": true,
+   "ancora": {
+    "l0": 7,
+    "c0": 64,
+    "rot": 0,
+    "mirror": false
+   },
+   "ancora_certa": true,
+   "caiu": null
+  },
+  {
+   "grupo": "G0003",
+   "n": 7,
+   "cell": [
+    8,
+    64
+   ],
+   "regra": "uma_vizinha",
+   "rank1": "P0205",
+   "verdade": "P0205",
+   "regra_certa": true,
+   "m": 1,
+   "margem": 1.7519589794940567,
+   "vizinhas": "confirmam",
+   "conversao": true,
+   "ancora": {
+    "l0": 7,
+    "c0": 64,
+    "rot": 0,
+    "mirror": false
+   },
+   "ancora_certa": true,
+   "caiu": null
+  },
+  {
+   "grupo": "G0003",
+   "n": 7,
+   "cell": [
+    9,
+    64
+   ],
+   "regra": "uma_vizinha",
+   "rank1": "P0210",
+   "verdade": "P0210",
+   "regra_certa": true,
+   "m": 1,
+   "margem": 1.6396083878474739,
+   "vizinhas": "confirmam",
+   "conversao": true,
+   "ancora": {
+    "l0": 7,
+    "c0": 64,
+    "rot": 0,
+    "mirror": false
+   },
+   "ancora_certa": true,
+   "caiu": null
+  },
+  {
+   "grupo": "G0004",
+   "n": 6,
+   "cell": [
+    6,
+    64
+   ],
+   "regra": "alta",
+   "rank1": "P0231",
+   "verdade": "P0231",
+   "regra_certa": true,
+   "m": 2,
+   "margem": 3.3046183873523702,
+   "vizinhas": "confirmam",
+   "conversao": true,
+   "ancora": {
+    "l0": 6,
+    "c0": 64,
+    "rot": 270,
+    "mirror": false
+   },
+   "ancora_certa": true,
+   "caiu": null
+  },
+  {
+   "grupo": "G0004",
+   "n": 6,
+   "cell": [
+    2,
+    64
+   ],
+   "regra": "uma_vizinha",
+   "rank1": "P0235",
+   "verdade": "P0235",
+   "regra_certa": true,
+   "m": 1,
+   "margem": 5.052068641271445,
+   "vizinhas": "confirmam",
+   "conversao": true,
+   "ancora": {
+    "l0": 6,
+    "c0": 64,
+    "rot": 270,
+    "mirror": false
+   },
+   "ancora_certa": true,
+   "caiu": null
+  },
+  {
+   "grupo": "G0004",
+   "n": 6,
+   "cell": [
+    3,
+    64
+   ],
+   "regra": "uma_vizinha",
+   "rank1": "P0234",
+   "verdade": "P0234",
+   "regra_certa": true,
+   "m": 1,
+   "margem": 1.9692069628512252,
+   "vizinhas": "confirmam",
+   "conversao": true,
+   "ancora": {
+    "l0": 6,
+    "c0": 64,
+    "rot": 270,
+    "mirror": false
+   },
+   "ancora_certa": true,
+   "caiu": null
+  },
+  {
+   "grupo": "G0004",
+   "n": 6,
+   "cell": [
+    4,
+    64
+   ],
+   "regra": "uma_vizinha",
+   "rank1": "P0233",
+   "verdade": "P0233",
+   "regra_certa": true,
+   "m": 1,
+   "margem": 1.9142971653750247,
+   "vizinhas": "confirmam",
+   "conversao": true,
+   "ancora": {
+    "l0": 6,
+    "c0": 64,
+    "rot": 270,
+    "mirror": false
+   },
+   "ancora_certa": true,
+   "caiu": null
+  },
+  {
+   "grupo": "G0009",
+   "n": 16,
+   "cell": [
+    3,
+    41
+   ],
+   "regra": "alta",
+   "rank1": "P0260",
+   "verdade": "P0260",
+   "regra_certa": true,
+   "m": 2,
+   "margem": 3.4281726452801866,
+   "vizinhas": "confirmam",
+   "conversao": true,
+   "ancora": {
+    "l0": 1,
+    "c0": 45,
+    "rot": 90,
+    "mirror": false
+   },
+   "ancora_certa": true,
+   "caiu": null
+  },
+  {
+   "grupo": "G0009",
+   "n": 16,
+   "cell": [
+    3,
+    42
+   ],
+   "regra": "alta",
+   "rank1": "P0254",
+   "verdade": "P0254",
+   "regra_certa": true,
+   "m": 2,
+   "margem": 2.6480393100527646,
+   "vizinhas": "confirmam",
+   "conversao": true,
+   "ancora": {
+    "l0": 1,
+    "c0": 45,
+    "rot": 90,
+    "mirror": false
+   },
+   "ancora_certa": true,
+   "caiu": null
+  },
+  {
+   "grupo": "G0009",
+   "n": 16,
+   "cell": [
+    1,
+    38
+   ],
+   "regra": "uma_vizinha",
+   "rank1": "P0272",
+   "verdade": "P0272",
+   "regra_certa": true,
+   "m": 1,
+   "margem": 1.9058949601357862,
+   "vizinhas": "confirmam",
+   "conversao": true,
+   "ancora": {
+    "l0": 1,
+    "c0": 45,
+    "rot": 90,
+    "mirror": false
+   },
+   "ancora_certa": true,
+   "caiu": null
+  },
+  {
+   "grupo": "G0009",
+   "n": 16,
+   "cell": [
+    1,
+    39
+   ],
+   "regra": "uma_vizinha",
+   "rank1": "P0266",
+   "verdade": "P0266",
+   "regra_certa": true,
+   "m": 1,
+   "margem": 1.8634982512459515,
+   "vizinhas": "confirmam",
+   "conversao": true,
+   "ancora": {
+    "l0": 1,
+    "c0": 45,
+    "rot": 90,
+    "mirror": false
+   },
+   "ancora_certa": true,
+   "caiu": null
+  },
+  {
+   "grupo": "G0009",
+   "n": 16,
+   "cell": [
+    2,
+    43
+   ],
+   "regra": "uma_vizinha",
+   "rank1": "P0248",
+   "verdade": "P0248",
+   "regra_certa": true,
+   "m": 1,
+   "margem": 1.6708949959219244,
+   "vizinhas": "confirmam",
+   "conversao": true,
+   "ancora": {
+    "l0": 1,
+    "c0": 45,
+    "rot": 90,
+    "mirror": false
+   },
+   "ancora_certa": true,
+   "caiu": null
+  },
+  {
+   "grupo": "G0009",
+   "n": 16,
+   "cell": [
+    1,
+    45
+   ],
+   "regra": "uma_vizinha",
+   "rank1": "P0237",
+   "verdade": "P0237",
+   "regra_certa": true,
+   "m": 1,
+   "margem": 1.6035688700652069,
+   "vizinhas": "confirmam",
+   "conversao": true,
+   "ancora": {
+    "l0": 1,
+    "c0": 45,
+    "rot": 90,
+    "mirror": false
+   },
+   "ancora_certa": true,
+   "caiu": null
+  },
+  {
+   "grupo": "G0009",
+   "n": 16,
+   "cell": [
+    2,
+    44
+   ],
+   "regra": "uma_vizinha",
+   "rank1": "P0242",
+   "verdade": "P0242",
+   "regra_certa": true,
+   "m": 1,
+   "margem": 1.5351648354235727,
+   "vizinhas": "confirmam",
+   "conversao": true,
+   "ancora": {
+    "l0": 1,
+    "c0": 45,
+    "rot": 90,
+    "mirror": false
+   },
+   "ancora_certa": true,
+   "caiu": null
+  },
+  {
+   "grupo": "G0010",
+   "n": 13,
+   "cell": [
+    2,
+    46
+   ],
+   "regra": "alta",
+   "rank1": "P0281",
+   "verdade": "P0281",
+   "regra_certa": true,
+   "m": 3,
+   "margem": 2.393415305142528,
+   "vizinhas": "confirmam",
+   "conversao": true,
+   "ancora": {
+    "l0": 1,
+    "c0": 54,
+    "rot": 90,
+    "mirror": false
+   },
+   "ancora_certa": true,
+   "caiu": null
+  },
+  {
+   "grupo": "G0010",
+   "n": 13,
+   "cell": [
+    2,
+    53
+   ],
+   "regra": "alta",
+   "rank1": "P0244",
+   "verdade": "P0244",
+   "regra_certa": true,
+   "m": 2,
+   "margem": 2.0614811605136047,
+   "vizinhas": "confirmam",
+   "conversao": true,
+   "ancora": {
+    "l0": 1,
+    "c0": 54,
+    "rot": 90,
+    "mirror": false
+   },
+   "ancora_certa": true,
+   "caiu": null
+  },
+  {
+   "grupo": "G0010",
+   "n": 13,
+   "cell": [
+    1,
+    54
+   ],
+   "regra": "alta",
+   "rank1": "P0239",
+   "verdade": "P0239",
+   "regra_certa": true,
+   "m": 2,
+   "margem": 1.9479841270297582,
+   "vizinhas": "confirmam",
+   "conversao": true,
+   "ancora": {
+    "l0": 1,
+    "c0": 54,
+    "rot": 90,
+    "mirror": false
+   },
+   "ancora_certa": true,
+   "caiu": null
+  },
+  {
+   "grupo": "G0010",
+   "n": 13,
+   "cell": [
+    1,
+    47
+   ],
+   "regra": "uma_vizinha",
+   "rank1": "P0275",
+   "verdade": "P0275",
+   "regra_certa": true,
+   "m": 1,
+   "margem": 2.034673421399702,
+   "vizinhas": "confirmam",
+   "conversao": true,
+   "ancora": {
+    "l0": 1,
+    "c0": 54,
+    "rot": 90,
+    "mirror": false
+   },
+   "ancora_certa": true,
+   "caiu": null
+  },
+  {
+   "grupo": "G0010",
+   "n": 13,
+   "cell": [
+    1,
+    48
+   ],
+   "regra": "uma_vizinha",
+   "rank1": "P0269",
+   "verdade": "P0269",
+   "regra_certa": true,
+   "m": 1,
+   "margem": 2.029476410007751,
+   "vizinhas": "confirmam",
+   "conversao": true,
+   "ancora": {
+    "l0": 1,
+    "c0": 54,
+    "rot": 90,
+    "mirror": false
+   },
+   "ancora_certa": true,
+   "caiu": null
+  },
+  {
+   "grupo": "G0010",
+   "n": 13,
+   "cell": [
+    1,
+    50
+   ],
+   "regra": "uma_vizinha",
+   "rank1": "P0261",
+   "verdade": "P0261",
+   "regra_certa": true,
+   "m": 1,
+   "margem": 1.5870804808409646,
+   "vizinhas": "confirmam",
+   "conversao": true,
+   "ancora": {
+    "l0": 1,
+    "c0": 54,
+    "rot": 90,
+    "mirror": false
+   },
+   "ancora_certa": true,
+   "caiu": null
+  },
+  {
+   "grupo": "G0010",
+   "n": 13,
+   "cell": [
+    1,
+    49
+   ],
+   "regra": "uma_vizinha",
+   "rank1": "P0264",
+   "verdade": "P0264",
+   "regra_certa": true,
+   "m": 1,
+   "margem": 1.5326214926065602,
+   "vizinhas": "confirmam",
+   "conversao": true,
+   "ancora": {
+    "l0": 1,
+    "c0": 54,
+    "rot": 90,
+    "mirror": false
+   },
+   "ancora_certa": true,
+   "caiu": null
+  },
+  {
+   "grupo": "G0010",
+   "n": 13,
+   "cell": [
+    1,
+    46
+   ],
+   "regra": "uma_vizinha",
+   "rank1": "P0280",
+   "verdade": "P0280",
+   "regra_certa": true,
+   "m": 1,
+   "margem": 1.5002662680274579,
+   "vizinhas": "confirmam",
+   "conversao": true,
+   "ancora": {
+    "l0": 1,
+    "c0": 54,
+    "rot": 90,
+    "mirror": false
+   },
+   "ancora_certa": true,
+   "caiu": null
+  },
+  {
+   "grupo": "G0011",
+   "n": 6,
+   "cell": [
+    1,
+    63
+   ],
+   "regra": "alta",
+   "rank1": "P0240",
+   "verdade": "P0240",
+   "regra_certa": true,
+   "m": 2,
+   "margem": 1.5877655585693864,
+   "vizinhas": "confirmam",
+   "conversao": true,
+   "ancora": {
+    "l0": 1,
+    "c0": 63,
+    "rot": 90,
+    "mirror": false
+   },
+   "ancora_certa": true,
+   "caiu": null
+  },
+  {
+   "grupo": "G0011",
+   "n": 6,
+   "cell": [
+    1,
+    62
+   ],
+   "regra": "uma_vizinha",
+   "rank1": "P0245",
+   "verdade": "P0245",
+   "regra_certa": true,
+   "m": 1,
+   "margem": 6.469286133418065,
+   "vizinhas": "confirmam",
+   "conversao": true,
+   "ancora": {
+    "l0": 1,
+    "c0": 63,
+    "rot": 90,
+    "mirror": false
+   },
+   "ancora_certa": true,
+   "caiu": null
+  },
+  {
+   "grupo": "G0011",
+   "n": 6,
+   "cell": [
+    1,
+    60
+   ],
+   "regra": "uma_vizinha",
+   "rank1": "P0257",
+   "verdade": "P0257",
+   "regra_certa": true,
+   "m": 1,
+   "margem": 2.2067774189077385,
+   "vizinhas": "confirmam",
+   "conversao": true,
+   "ancora": {
+    "l0": 1,
+    "c0": 63,
+    "rot": 90,
+    "mirror": false
+   },
+   "ancora_certa": true,
+   "caiu": null
+  },
+  {
+   "grupo": "G0011",
+   "n": 6,
+   "cell": [
+    1,
+    59
+   ],
+   "regra": "uma_vizinha",
+   "rank1": "P0262",
+   "verdade": "P0262",
+   "regra_certa": true,
+   "m": 1,
+   "margem": 1.7549992065748983,
+   "vizinhas": "confirmam",
+   "conversao": true,
+   "ancora": {
+    "l0": 1,
+    "c0": 63,
+    "rot": 90,
+    "mirror": false
+   },
+   "ancora_certa": true,
+   "caiu": null
+  },
+  {
+   "grupo": "G0011",
+   "n": 6,
+   "cell": [
+    1,
+    61
+   ],
+   "regra": "uma_vizinha",
+   "rank1": "P0251",
+   "verdade": "P0251",
+   "regra_certa": true,
+   "m": 1,
+   "margem": 1.7265948973735952,
+   "vizinhas": "confirmam",
+   "conversao": true,
+   "ancora": {
+    "l0": 1,
+    "c0": 63,
+    "rot": 90,
+    "mirror": false
+   },
+   "ancora_certa": true,
+   "caiu": null
+  },
+  {
+   "grupo": "G0012",
+   "n": 6,
+   "cell": [
+    3,
+    40
+   ],
+   "regra": "alta",
+   "rank1": "P0268",
+   "verdade": "P0268",
+   "regra_certa": true,
+   "m": 2,
+   "margem": 2.382587580122279,
+   "vizinhas": "confirmam",
+   "conversao": true,
+   "ancora": {
+    "l0": 2,
+    "c0": 40,
+    "rot": 90,
+    "mirror": false
+   },
+   "ancora_certa": true,
+   "caiu": null
+  },
+  {
+   "grupo": "G0012",
+   "n": 6,
+   "cell": [
+    2,
+    38
+   ],
+   "regra": "alta",
+   "rank1": "P0278",
+   "verdade": "P0278",
+   "regra_certa": true,
+   "m": 2,
+   "margem": 1.9526767797541373,
+   "vizinhas": "confirmam",
+   "conversao": true,
+   "ancora": {
+    "l0": 2,
+    "c0": 40,
+    "rot": 90,
+    "mirror": false
+   },
+   "ancora_certa": true,
+   "caiu": null
+  },
+  {
+   "grupo": "G0012",
+   "n": 6,
+   "cell": [
+    3,
+    38
+   ],
+   "regra": "alta",
+   "rank1": "P0279",
+   "verdade": "P0279",
+   "regra_certa": true,
+   "m": 2,
+   "margem": 1.6927738036523576,
+   "vizinhas": "confirmam",
+   "conversao": true,
+   "ancora": {
+    "l0": 2,
+    "c0": 40,
+    "rot": 90,
+    "mirror": false
+   },
+   "ancora_certa": true,
+   "caiu": null
+  },
+  {
+   "grupo": "G0012",
+   "n": 6,
+   "cell": [
+    2,
+    40
+   ],
+   "regra": "alta",
+   "rank1": "P0267",
+   "verdade": "P0267",
+   "regra_certa": true,
+   "m": 2,
+   "margem": 1.6705205611936733,
+   "vizinhas": "confirmam",
+   "conversao": true,
+   "ancora": {
+    "l0": 2,
+    "c0": 40,
+    "rot": 90,
+    "mirror": false
+   },
+   "ancora_certa": true,
+   "caiu": null
+  },
+  {
+   "grupo": "G0012",
+   "n": 6,
+   "cell": [
+    3,
+    39
+   ],
+   "regra": "uma_vizinha",
+   "rank1": "P0274",
+   "verdade": "P0274",
+   "regra_certa": true,
+   "m": 1,
+   "margem": 2.6355141304593337,
+   "vizinhas": "confirmam",
+   "conversao": true,
+   "ancora": {
+    "l0": 2,
+    "c0": 40,
+    "rot": 90,
+    "mirror": false
+   },
+   "ancora_certa": true,
+   "caiu": null
+  },
+  {
+   "grupo": "G0012",
+   "n": 6,
+   "cell": [
+    2,
+    39
+   ],
+   "regra": "uma_vizinha",
+   "rank1": "P0273",
+   "verdade": "P0273",
+   "regra_certa": true,
+   "m": 1,
+   "margem": 1.6215235770952863,
+   "vizinhas": "confirmam",
+   "conversao": true,
+   "ancora": {
+    "l0": 2,
+    "c0": 40,
+    "rot": 90,
+    "mirror": false
+   },
+   "ancora_certa": true,
+   "caiu": null
+  },
+  {
+   "grupo": "G0016",
+   "n": 3,
+   "cell": [
+    2,
+    35
+   ],
+   "regra": "alta",
+   "rank1": "P0285",
+   "verdade": "P0285",
+   "regra_certa": true,
+   "m": 3,
+   "margem": 3.889345460769923,
+   "vizinhas": "confirmam",
+   "conversao": true,
+   "ancora": {
+    "l0": 1,
+    "c0": 36,
+    "rot": 90,
+    "mirror": false
+   },
+   "ancora_certa": true,
+   "caiu": null
+  },
+  {
+   "grupo": "G0017",
+   "n": 3,
+   "cell": [
+    2,
+    34
+   ],
+   "regra": "alta",
+   "rank1": "P0287",
+   "verdade": "P0287",
+   "regra_certa": true,
+   "m": 2,
+   "margem": 2.3993476891609977,
+   "vizinhas": "confirmam",
+   "conversao": true,
+   "ancora": {
+    "l0": 1,
+    "c0": 34,
+    "rot": 90,
+    "mirror": false
+   },
+   "ancora_certa": true,
+   "caiu": null
+  },
+  {
+   "grupo": "G0017",
+   "n": 3,
+   "cell": [
+    3,
+    34
+   ],
+   "regra": "alta",
+   "rank1": "P0288",
+   "verdade": "P0288",
+   "regra_certa": true,
+   "m": 3,
+   "margem": 1.9921312136123412,
+   "vizinhas": "confirmam",
+   "conversao": true,
+   "ancora": {
+    "l0": 1,
+    "c0": 34,
+    "rot": 90,
+    "mirror": false
+   },
+   "ancora_certa": true,
+   "caiu": null
+  },
+  {
+   "grupo": "G0018",
+   "n": 2,
+   "cell": [
+    2,
+    33
+   ],
+   "regra": "alta",
+   "rank1": "P0290",
+   "verdade": "P0290",
+   "regra_certa": true,
+   "m": 3,
+   "margem": 3.2223799144254155,
+   "vizinhas": "confirmam",
+   "conversao": true,
+   "ancora": {
+    "l0": 1,
+    "c0": 33,
+    "rot": 90,
+    "mirror": false
+   },
+   "ancora_certa": true,
+   "caiu": null
+  },
+  {
+   "grupo": "G0020",
+   "n": 2,
+   "cell": [
+    2,
+    30
+   ],
+   "regra": "alta",
+   "rank1": "P0299",
+   "verdade": "P0299",
+   "regra_certa": true,
+   "m": 3,
+   "margem": 4.220813251214255,
+   "vizinhas": "confirmam",
+   "conversao": true,
+   "ancora": {
+    "l0": 2,
+    "c0": 30,
+    "rot": 90,
+    "mirror": false
+   },
+   "ancora_certa": true,
+   "caiu": null
+  },
+  {
+   "grupo": "G0020",
+   "n": 2,
+   "cell": [
+    3,
+    30
+   ],
+   "regra": "alta",
+   "rank1": "P0300",
+   "verdade": "P0300",
+   "regra_certa": true,
+   "m": 3,
+   "margem": 3.075106359398533,
+   "vizinhas": "confirmam",
+   "conversao": true,
+   "ancora": {
+    "l0": 2,
+    "c0": 30,
+    "rot": 90,
+    "mirror": false
+   },
+   "ancora_certa": true,
+   "caiu": null
+  },
+  {
+   "grupo": "G0048",
+   "n": 2,
+   "cell": [
+    45,
+    19
+   ],
+   "regra": "alta",
+   "rank1": "P0583",
+   "verdade": "P0583",
+   "regra_certa": true,
+   "m": 2,
+   "margem": 1.9004396278076914,
+   "vizinhas": "confirmam",
+   "conversao": true,
+   "ancora": {
+    "l0": 45,
+    "c0": 19,
+    "rot": 0,
+    "mirror": false
+   },
+   "ancora_certa": true,
+   "caiu": null
+  },
+  {
+   "grupo": "G0052",
+   "n": 4,
+   "cell": [
+    45,
+    10
+   ],
+   "regra": "alta",
+   "rank1": "P0621",
+   "verdade": "P0621",
+   "regra_certa": true,
+   "m": 2,
+   "margem": 2.0160991113975304,
+   "vizinhas": "confirmam",
+   "conversao": true,
+   "ancora": {
+    "l0": 44,
+    "c0": 10,
+    "rot": 0,
+    "mirror": false
+   },
+   "ancora_certa": true,
+   "caiu": null
+  },
+  {
+   "grupo": "G0052",
+   "n": 4,
+   "cell": [
+    44,
+    10
+   ],
+   "regra": "alta",
+   "rank1": "P0616",
+   "verdade": "P0616",
+   "regra_certa": true,
+   "m": 2,
+   "margem": 1.8487453331888668,
+   "vizinhas": "confirmam",
+   "conversao": true,
+   "ancora": {
+    "l0": 44,
+    "c0": 10,
+    "rot": 0,
+    "mirror": false
+   },
+   "ancora_certa": true,
+   "caiu": null
+  },
+  {
+   "grupo": "G0057",
+   "n": 5,
+   "cell": [
+    6,
+    1
+   ],
+   "regra": "alta",
+   "rank1": "P0628",
+   "verdade": "P0628",
+   "regra_certa": true,
+   "m": 2,
+   "margem": 2.1127695943251816,
+   "vizinhas": "confirmam",
+   "conversao": true,
+   "ancora": {
+    "l0": 6,
+    "c0": 1,
+    "rot": 0,
+    "mirror": false
+   },
+   "ancora_certa": true,
+   "caiu": null
+  },
+  {
+   "grupo": "G0057",
+   "n": 5,
+   "cell": [
+    10,
+    1
+   ],
+   "regra": "alta",
+   "rank1": "P0652",
+   "verdade": "P0652",
+   "regra_certa": true,
+   "m": 2,
+   "margem": 2.0687544380920984,
+   "vizinhas": "confirmam",
+   "conversao": true,
+   "ancora": {
+    "l0": 6,
+    "c0": 1,
+    "rot": 0,
+    "mirror": false
+   },
+   "ancora_certa": true,
+   "caiu": null
+  },
+  {
+   "grupo": "G0057",
+   "n": 5,
+   "cell": [
+    7,
+    1
+   ],
+   "regra": "uma_vizinha",
+   "rank1": "P0634",
+   "verdade": "P0634",
+   "regra_certa": true,
+   "m": 1,
+   "margem": 3.206388410323977,
+   "vizinhas": "confirmam",
+   "conversao": true,
+   "ancora": {
+    "l0": 6,
+    "c0": 1,
+    "rot": 0,
+    "mirror": false
+   },
+   "ancora_certa": true,
+   "caiu": null
+  },
+  {
+   "grupo": "G0057",
+   "n": 5,
+   "cell": [
+    8,
+    1
+   ],
+   "regra": "uma_vizinha",
+   "rank1": "P0640",
+   "verdade": "P0640",
+   "regra_certa": true,
+   "m": 1,
+   "margem": 2.444976271544556,
+   "vizinhas": "confirmam",
+   "conversao": true,
+   "ancora": {
+    "l0": 6,
+    "c0": 1,
+    "rot": 0,
+    "mirror": false
+   },
+   "ancora_certa": true,
+   "caiu": null
+  },
+  {
+   "grupo": "G0058",
+   "n": 5,
+   "cell": [
+    2,
+    1
+   ],
+   "regra": "uma_vizinha",
+   "rank1": "P0672",
+   "verdade": "P0672",
+   "regra_certa": true,
+   "m": 1,
+   "margem": 4.390030396393509,
+   "vizinhas": "confirmam",
+   "conversao": true,
+   "ancora": {
+    "l0": 1,
+    "c0": 1,
+    "rot": 90,
+    "mirror": false
+   },
+   "ancora_certa": true,
+   "caiu": null
+  },
+  {
+   "grupo": "G0061",
+   "n": 2,
+   "cell": [
+    11,
+    2
+   ],
+   "regra": "uma_vizinha",
+   "rank1": "P0660",
+   "verdade": "P0660",
+   "regra_certa": true,
+   "m": 1,
+   "margem": 1.6123086151318278,
+   "vizinhas": "confirmam",
+   "conversao": true,
+   "ancora": {
+    "l0": 11,
+    "c0": 1,
+    "rot": 0,
+    "mirror": false
+   },
+   "ancora_certa": true,
+   "caiu": null
+  },
+  {
+   "grupo": "G0075",
+   "n": 2,
+   "cell": [
+    14,
+    61
+   ],
+   "regra": "alta",
+   "rank1": "P0840",
+   "verdade": "P0840",
+   "regra_certa": true,
+   "m": 2,
+   "margem": 1.7840904441098608,
+   "vizinhas": "confirmam",
+   "conversao": true,
+   "ancora": {
+    "l0": 15,
+    "c0": 61,
+    "rot": 270,
+    "mirror": false
+   },
+   "ancora_certa": true,
+   "caiu": null
+  },
+  {
+   "grupo": "G0075",
+   "n": 2,
+   "cell": [
+    15,
+    61
+   ],
+   "regra": "alta",
+   "rank1": "P0839",
+   "verdade": "P0839",
+   "regra_certa": true,
+   "m": 2,
+   "margem": 1.767524857740913,
+   "vizinhas": "confirmam",
+   "conversao": true,
+   "ancora": {
+    "l0": 15,
+    "c0": 61,
+    "rot": 270,
+    "mirror": false
+   },
+   "ancora_certa": true,
+   "caiu": null
+  },
+  {
+   "grupo": "G0077",
+   "n": 2,
+   "cell": [
+    15,
+    60
+   ],
+   "regra": "alta",
+   "rank1": "P0848",
+   "verdade": "P0848",
+   "regra_certa": true,
+   "m": 2,
+   "margem": 2.587288512240512,
+   "vizinhas": "confirmam",
+   "conversao": true,
+   "ancora": {
+    "l0": 15,
+    "c0": 59,
+    "rot": 0,
+    "mirror": false
+   },
+   "ancora_certa": true,
+   "caiu": null
+  }
+ ]
+}

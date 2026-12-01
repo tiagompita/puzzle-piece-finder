@@ -28,7 +28,7 @@ import time
 
 import numpy as np
 
-from src import fit, grupos, mesa
+from src import fit, grupos, mesa, propostas
 from src.fit import DIR_IDX, DIRS, OPP, STEP, HoleQuery, HoleSide, f_adjacent
 from src.state import Project
 
@@ -411,7 +411,9 @@ def main(argv=None):
 			 "rejeicoes_ceu": len(rej_ceu), "rejeicoes_ceu_vivas": len(rej_vivas),
 			 "rejeicoes_ceu_por_origem": dict(collections.Counter(o for _p, _c, o in rej_ceu)),
 			 "rejeitada_seria_primeira": rank1_sem_rej,
-			 "grupos_mostrados": g_shown, "grupos_derivados": g_auto, "celulas_sob_grupo_ceu": sum(1 for c in gcells if c in sky and not pr.board.occupied(c))}
+			 "grupos_mostrados": g_shown, "grupos_derivados": g_auto, "celulas_sob_grupo_ceu": sum(1 for c in gcells if c in sky and not pr.board.occupied(c)),
+			 # F4b (ronda 2026-12-01): peças em grupos montados pelo Tiago entre soltas, por confirmar / confirmadas
+			 "grupos_tiago": propostas.contagem(pr, propostas.ler(pr))}
 
 	out = {"segundos": round(time.time() - t0, 1), "calib": {"t_abs": calib.t_abs, "margin_min": calib.margin_min},
 		   "n_pool": len(items), "n_soltas": len(loose), "n_ceu": len(sky), "n_vazias_ceu": len(empty_sky),

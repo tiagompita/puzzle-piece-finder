@@ -1,0 +1,26 @@
+{
+ "api_grupos": {
+  "n_grupos": 31,
+  "n_pecas": 72,
+  "n_mostrados": 6,
+  "com_lugar_provavel": 0,
+  "segundos": 0.31
+ },
+ "lista_1366": {
+  "linhas": 31,
+  "no_tabuleiro": 6,
+  "propostas": 13
+ },
+ "lista_390": {
+  "linhas": 31,
+  "no_tabuleiro": 6,
+  "propostas": 13
+ },
+ "tenho_Q11": {
+  "ok": true,
+  "gid": "G0101",
+  "segundos": 1.61
+ },
+ "cartao_1366": "GRUPO QUE MONTASTE\n1 de 1 grupo · 8 no total\nGrupo de 4 peças\nestá na mesa, não num saco\nLinha 5 · coluna 41\nPelo encaixe\nA confirmar por ti\n\nA peça saco 8 · nº 26 do grupo encaixa na linha 5, coluna 41, com as peças ao lado: o grupo inteiro vai aqui.\n\nAs peças montadas ao lado confirmam a rotação.\n\nPeças: Saco 5 · 26, Saco 6 · 15, Saco 8 · 26, Saco 8 · 74\nEncaixa\nNão encaixa\nVer lugar\nSaltar por ",
+ "cartao_390": "GRUPO QUE MONTASTE\n1 de 1 grupo · 8 no total\nGrupo de 4 peças\nestá na mesa, não num saco\nLinha 5 · coluna 41\nPelo encaixe\nA confirmar por ti\n\nA peça saco 8 · nº 26 do grupo encaixa na linha 5, coluna 41, com as peças ao lado: o grupo inteiro vai aqui.\n\nAs peças montadas ao lado confirmam a rotação.\n\nPeças: Saco 5 · 26, Saco 6 · 15, Saco 8 · 26, Saco 8 · 74\nEncaixa\nNão encaixa\nVer lugar\nSaltar por "
+}

@@ -174,6 +174,8 @@ def is_loose(project, gid) -> bool:
 	s = project.sections.get(gid) if isinstance(gid, str) else None
 	if s is None or s.anchor.get("anchored"):
 		return False
+	if s.cells_local and all(project.piece(pid).estado == "colocada" for pid in s.cells_local):
+		return False        # F4b: a group the user assembled whose every piece was placed by hand: nothing left to place
 	return not (s.cells_local and all(project.piece(pid).same_as for pid in s.cells_local))
 
 
@@ -330,8 +332,11 @@ def check_position(project, gid: str, l0, c0, rot, mirror: bool = False, shown: 
 	for cell in cells:
 		if not prof.in_grid(*cell):
 			return _refuse("fora_da_grelha", "Não cabe aqui: sai do tabuleiro.", celula=list(cell))
-	for cell in cells:
+	members = sorted(s.cells_local)
+	for pid, cell in zip(members, cells):
 		cur = board[cell]
+		if cur["estado"] == "colocada" and cur["peca_id"] == pid:
+			continue        # F4b: a member placed by hand before the group was confirmed, on its own cell
 		if cur["estado"] == "colocada":
 			return _refuse("colocada", f"Não cabe aqui: a linha {cell[0]}, coluna {cell[1]} já tem uma peça.",
 						   celula=list(cell))

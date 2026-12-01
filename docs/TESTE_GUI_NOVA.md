@@ -64,6 +64,8 @@ Perguntas:
 - [ ] Num grupo, toca numa peça › «Corrigir recorte», grava o recorte e volta: a imagem do grupo atualiza-se.
 - [ ] Ver um grupo solto: as peças encostam sem riscas transparentes.
 - [ ] Pré-visualizar um grupo: aparece deitado (peças mais largas do que altas, como no puzzle). Experimenta os grupos G0072 e G0080. Se a imagem estiver de pernas para o ar, basta meia volta («Rodar» duas vezes). Algum grupo aparece de lado? ____________
+- [ ] (2026-12-01) No topo da lista, «Grupos que montaste: confirma»: responde a cada grupo («Tenho assim», «Está diferente», «Não tenho / desmanchei»), com «Desfazer» depois de cada um. O passo a passo está no `docs/HANDOFF.md`, ponto 0. As imagens batem com o que tens na mesa? ____________
+- [ ] (2026-12-01) O botão ao lado do título «Grupos soltos» ordena pelo número de peças (1.º toque do mais pequeno para o maior, o 2.º ao contrário); recarrega e a ordem fica.
 
 ## 6. O que veio agora da interface antiga
 

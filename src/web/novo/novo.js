@@ -62,7 +62,8 @@ function saveSess() { ssSet("novo-saltos", sess.saltos); ssSet("novo-saco", sess
 const CONF_TXT = { quase_certo: "quase certo", a_confirmar: "a confirmar por ti" };
 const CONF_LONG = { quase_certo: "O programa tem quase a certeza", a_confirmar: "A confirmar por ti" };
 const lugarTxt = (cell) => (cell ? `Linha ${cell[0]} · coluna ${cell[1]}` : "sem lugar");
-const quem = (it) => (it.lote !== null && it.lote !== undefined ? `Saco ${it.lote} · nº ${it.n_no_lote ?? "?"}` : "Peça sem saco");
+const quem = (it) => (it.tipo === "grupo" ? `Grupo de ${it.n_pecas} ${it.n_pecas === 1 ? "peça" : "peças"}`
+  : (it.lote !== null && it.lote !== undefined ? `Saco ${it.lote} · nº ${it.n_no_lote ?? "?"}` : "Peça sem saco"));
 
 // ------------------------------------------------------------ fila com os saltos da sessão
 function queue() {
@@ -72,8 +73,10 @@ function queue() {
   const bagIx = (it) => { const i = order.indexOf(String(it.lote)); return i < 0 ? order.length : i; };
   // cartões sem vizinha montada («Colocar aqui», F1c/F1d) só depois de esgotadas as «coloca agora»; saltada 2 vezes vai para o fim de tudo
   const g = (it) => (it.tipo === "guardar" ? 1 : 0);
+  // F4b: os cartões de grupo vêm à frente (os grupos estão na mesa, não num saco)
+  const gr = (it) => (it.tipo === "grupo" ? 0 : 1);
   return m.itens.map((it, i) => ({ it, i, n: sess.saltos[it.piece] || 0 }))
-    .sort((a, b) => ((a.n >= 2) - (b.n >= 2)) || (g(a.it) - g(b.it)) || (bagIx(a.it) - bagIx(b.it)) || ((a.n >= 1) - (b.n >= 1)) || (a.i - b.i))
+    .sort((a, b) => ((a.n >= 2) - (b.n >= 2)) || (g(a.it) - g(b.it)) || (gr(a.it) - gr(b.it)) || (bagIx(a.it) - bagIx(b.it)) || ((a.n >= 1) - (b.n >= 1)) || (a.i - b.i))
     .map((x) => x.it);
 }
 const isGuardar = (it) => !!it && it.tipo === "guardar";
@@ -228,6 +231,8 @@ function drawTarget(move = true) {
   }
   if (cur && cur.cell) {
     const [l, c] = cur.cell;
+    // F4b: um cartão de grupo marca todas as células onde o grupo fica
+    if (cur.tipo === "grupo") for (const [fl, fc] of cur.footprint || []) if (fl !== l || fc !== c) a.append(rectEl(fl, fc, cls("alvo"), 0.08));
     // sem vizinha montada: alvo tracejado (lugar provável, sem vizinha para verificar), nunca o «vai aqui» cheio
     const g = isGuardar(cur);
     a.append(rectEl(l, c, cls(g ? "alvo_guardar" : "alvo"), 0.02));
@@ -459,6 +464,14 @@ function renderMontar1() {
     return;
   }
   if (S.modo === "porque") { renderPorque(T, cur); drawTarget(); return; }
+  if (cur.tipo === "grupo") {                     // F4b: o grupo inteiro, nunca uma peça dele sozinha
+    T.append(grupoCartao(cur, q));
+    const fora = groupsLine(m);
+    if (fora) T.append(fora);
+    if (m.em_pausa) T.append(pauseLine());
+    drawTarget();
+    return;
+  }
   const g = isGuardar(cur);
   const inBag = g ? q.filter(isGuardar) : q.filter((it) => !isGuardar(it) && String(it.lote) === String(cur.lote));
   const k = inBag.indexOf(cur) + 1;

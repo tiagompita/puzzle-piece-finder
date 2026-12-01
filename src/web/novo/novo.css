@@ -206,6 +206,8 @@ h3 { margin: 0 0 4px; font-size: 18px; }
 .i-scissors { -webkit-mask-image: url("icons/scissors.svg"); mask-image: url("icons/scissors.svg"); }
 .i-settings { -webkit-mask-image: url("icons/settings.svg"); mask-image: url("icons/settings.svg"); }
 .i-sun { -webkit-mask-image: url("icons/sun.svg"); mask-image: url("icons/sun.svg"); }
+.i-arrow-down-wide-narrow { -webkit-mask-image: url("icons/arrow-down-wide-narrow.svg"); mask-image: url("icons/arrow-down-wide-narrow.svg"); }
+.i-arrow-up-narrow-wide { -webkit-mask-image: url("icons/arrow-up-narrow-wide.svg"); mask-image: url("icons/arrow-up-narrow-wide.svg"); }
 /* F1d: «localizar» ao lado do lugar; a última ação com «Desfazer» no topo do painel; peças «por confirmar» */
 .where-row { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
 .where-row .where { margin-top: 0; flex: 1 1 auto; min-width: 0; }
@@ -792,3 +794,30 @@ body[data-pose] #board { cursor: default; }
 #ctx-menu button:hover, #ctx-menu button:focus-visible { background: var(--bg3); outline: none; }
 #ctx-menu button.off { color: var(--muted); cursor: not-allowed; }
 .dg-par .dg-par-pecas { display: flex; gap: 8px; align-items: center; }
+/* F4b (2026-12-01): «Grupos que montaste: confirma», a ordenação da lista e o cartão de grupo do Montar */
+.prop-bloco { margin: 8px 0 14px; }
+.prop-bloco h3 { margin: 0 0 4px; font-size: 1rem; }
+.prop-lista { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
+.prop-card { padding: 10px; }
+.prop-cab { display: flex; gap: 10px; align-items: center; }
+.prop-img { flex: 0 0 96px; width: 96px; height: 96px; object-fit: contain; border-radius: 8px; background: var(--bg2); }
+.prop-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.prop-pecas { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 6px; margin: 8px 0; }
+.prop-peca { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg3); text-align: center; }
+.prop-peca.escolher { cursor: pointer; }
+.prop-peca.escolher:has(input:checked) { border-color: var(--violet); box-shadow: inset 0 0 0 1px var(--violet); }
+.prop-peca.indisponivel { opacity: .5; }
+.prop-peca-img { width: 56px; height: 56px; object-fit: contain; }
+.prop-peca-nome { white-space: nowrap; }
+.grp-lista-cab { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 6px; }
+.grp-lista-cab h3 { margin: 0; font-size: 1rem; }
+.grp-ordenar { width: 44px; height: 44px; }   /* pequeno no desenho, mas o alvo de toque tem 44 px (regra da F4) */
+.grp-ordenar:not(.on) .ico { opacity: .55; }
+.card-grupo .grp-cartao-img img { max-width: 100%; max-height: 220px; object-fit: contain; }
+.grp-cartao-pecas { margin: 6px 0; }
+.grp-razao { margin: 4px 0; }
+.card-grupo .who .bag { font-size: 20px; line-height: 1.2; }
+.card-grupo .who .num { font-size: 14px; font-weight: 400; color: var(--muted, inherit); }
+.vista-badge { display: inline-block; min-width: 20px; margin-left: 6px; padding: 0 6px; border-radius: 10px; background: var(--amber, #f5b942);
+  color: #1b1b1b; font-size: 12px; font-weight: 700; line-height: 20px; text-align: center; vertical-align: middle; }
+.grp-cartao-png:not([src]) { visibility: hidden; min-height: 120px; }

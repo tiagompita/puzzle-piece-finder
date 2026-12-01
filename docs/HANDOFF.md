@@ -1,8 +1,25 @@
-# HANDOFF — 2026-11-30 (céu: regra (a) e os dois defeitos; antes: diagnóstico do céu, F6 passo 1: a GUI nova em «/», «Ver encaixe», pares rejeitados, copiar/guardar imagem, guião de teste único)
+# HANDOFF — 2026-12-01 (F4b: grupos montados pelo Tiago entre peças soltas; antes: céu regra (a), diagnóstico do céu, F6 passo 1)
 
 Lê isto primeiro numa sessão nova; no fim, atualiza-o e fecha o ficheiro do prompt em `docs/prompts/`.
 
 ## Para o Tiago testar / decidir
+
+0. **Confirmar os grupos que montaste com peças soltas** (F4b, 2026-12-01, `docs/prompts/2026-12-01-grupos-entre-soltas.md`). Passo a passo:
+   1. Fecha o servidor (Ctrl+C) e arranca-o de novo; abre a interface nova.
+   2. No «Montar», toca em «Grupos soltos». No topo aparece «Grupos que montaste: confirma (13)»: são os quadrados que testaste em novembro; os que partilham peças vêm juntos (um de 7 peças e um de 11 peças).
+   3. Para cada grupo: olha para a imagem e para o saco · nº de cada peça e procura-o na mesa.
+      - Se está igual: «Tenho assim».
+      - Se já não tens o grupo (desmanchaste, ou as peças voltaram para os sacos): «Não tenho / desmanchei».
+      - Se só parte dele está montada: «Está diferente», marca as peças que estão juntas e «Estas estão juntas». Se as peças marcadas não se tocarem, o programa diz-te.
+      - Enganaste-te? «Desfazer» na faixa de cima (ou na mensagem que aparece em baixo).
+   4. O que observar: se a imagem de cada grupo é igual ao que tens na mesa (peças e rotação); se o saco · nº de cada peça bate certo; se algum grupo grande (7 ou 11 peças) está afinal separado em bocados.
+   5. Depois de confirmar: os grupos aparecem na lista com «montado por ti»; em «Peças», as peças deles aparecem em «Em grupos soltos».
+   6. No «Montar», a peça do saco 8 · nº 26 deixa de aparecer sozinha: aparece um cartão «Grupo que montaste» com o grupo inteiro (numa cópia de hoje: linha 5, coluna 41). «Encaixa» pede a mesma confirmação do «Fixar aqui»: confirma na mesa que o grupo vai ali e nessa rotação. Diz ao Claude se o grupo ficou certo no tabuleiro.
+   6b. Se confirmares todos, numa cópia de hoje aparecem 2 cartões de grupo: o do saco 8 · nº 26 e o grupo de 11 peças (pela peça do saco 8 · nº 37, linha 5, coluna 46). Os outros grupos ainda não têm lugar; ficam na lista até uma peça deles ganhar um lugar.
+   7. Se esta noite puseste peças destes grupos à mão com «Pôr uma peça aqui»: confirma o grupo na mesma; o programa deixa essas peças onde estão e o cartão diz «o resto do grupo vai à volta dela».
+   8. Dúvidas que só a mesa resolve: (a) o grupo de 7 são dois quadrados que partilham a peça do saco 6 · nº 20: estão juntos na mesa numa só peça grande, ou separados? (b) o grupo de 11 são quatro quadrados ligados pelas peças do saco 2 · nº 18, saco 7 · nº 10, saco 8 · nº 12 e saco 9 · nº 44: está inteiro na mesa? Se não, usa «Está diferente». (c) no grupo com o saco 7 · nº 27 e o saco 4 · nº 24, a junta entre estas duas é a menos justa no desenho: na mesa estão bem encaixadas?
+   9. A ordem da lista: o botão ao lado de «Grupos soltos» ordena pelo número de peças (1.º toque do mais pequeno para o maior, o 2.º ao contrário); recarrega a página e vê que a escolha ficou.
+   10. Os grupos antigos (das folhas de grupos) continuam na lista; no tabuleiro só aparecem os 6 que já tinhas mostrado ou mexido, porque nenhum tem lugar provável. Não é um defeito novo.
 
 1. **Testar a interface nova inteira, por um guião só: [`docs/TESTE_GUI_NOVA.md`](TESTE_GUI_NOVA.md)** (F6 passo 1, 2026-11-30). A interface nova abre agora no endereço normal; a antiga ainda está em `/antiga/` até ao teu OK. O guião junta, por ordem, os testes que estavam aqui (Peças e Importar scan da F3, Corrigir recorte e Ajustar posição da F5 parte 1, Diagnóstico e Mudar de saco da F5 parte 2, grupos soltos) e o que veio agora da interface antiga («Ver encaixe», os pares rejeitados com «Anular», copiar/guardar a imagem de uma peça), com as perguntas (15 graus chegam? o duplo clique no recorte atrapalha? usas alguma coisa que só exista na antiga?). No fim: «Se tudo estiver OK, diz ao Claude: pode apagar a interface antiga» (é o passo 2 da F6).
    - F5 parte 2 (Diagnóstico, ordem da fila, Mudar de saco): agora em `TESTE_GUI_NOVA.md` (§2 e §4).
@@ -16,6 +33,10 @@ Lê isto primeiro numa sessão nova; no fim, atualiza-o e fecha o ficheiro do pr
    4. O que observar: quantas das 20 encaixam à primeira; se alguma das que não encaixam parece da zona errada; se a rotação proposta está certa. Se 3 das últimas 20 falharem, essas sugestões param sozinhas (Diagnóstico › Rejeições e acertos mostra o contador e «Reativar»).
    5. Diz ao Claude o resultado: se as 20 baterem certo, passa-se à regra (b) (um pouco menos exigente, mais lugares).
 3. **Ainda de antes:** confirmar na mesa se P0980 é a mesma peça que P1113. (O modo «Testar encaixes» fica para a fase do céu, com os conjuntos refeitos depois do lote 10.)
+
+## Sessão de 2026-12-01: `docs/prompts/2026-12-01-grupos-entre-soltas.md` (fechado; por commitar, ver o ficheiro da ronda)
+- **Feito [V] numa cópia:** propostas fundidas (13, `projects/alpes/grupos_propostos.json`), respostas «Tenho assim» / «Está diferente» / «Não tenho» com desfazer (ações novas no log: `section_dissolved`, `group_proposal_declined`, `group_proposal_restored`), pose por peça (`rot_local`), candidatos por cor, peças já colocadas à mão, cartão de grupo no Montar com o fallback (as peças dos grupos continuam no ranking dos buracos; a vitória de uma converte-se na âncora do grupo, validada), origem «grupo» à parte, ordenação da lista, contagem no diagnóstico do céu. 6c passou (57/57). Pormenor em `docs/decisoes.md` 2026-12-01.
+- **Para decidir (técnico):** 6a completo; grupos do legado também no ranking dos buracos; «Está diferente» só uma vez por proposta; ver a lista no fim do ficheiro da ronda.
 
 ## Sessão de 2026-11-30 (5): `docs/prompts/2026-11-30-ceu-regra-a.md` (fechado)
 - **Feito [V]:** regra (a) (sugestões de 1 vizinha com margem ≥ `margin_min` e custo ≤ `t_abs`, `fit.suggestion_rule`, contador e pausa próprios `fit.rule_counter`, campo `regra` nos eventos do molde), afetação por camadas (alta → 1 vizinha → resto), pose registada no molde (`fit.placed_theta`, P0099); Montar da GUI nova e Diagnóstico. Pormenor em `docs/decisoes.md` 2026-11-30 (céu, regra (a)) e no ficheiro da ronda (números antes/depois numa cópia).

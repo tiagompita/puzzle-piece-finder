@@ -1,0 +1,272 @@
+{
+ "copia": "C:\\Users\\tiago\\AppData\\Local\\Temp\\ppf_f4b_ponta\\alpes",
+ "ranking_s": 4.6,
+ "n_propostas": 13,
+ "antes": [
+  {
+   "piece": "P1284",
+   "cell": [
+    5,
+    41
+   ],
+   "tipo": "buraco",
+   "decision": "alta",
+   "lote": 8,
+   "n_no_lote": 26
+  },
+  {
+   "piece": "P1123",
+   "cell": [
+    5,
+    42
+   ],
+   "tipo": "buraco",
+   "decision": "uma_vizinha",
+   "lote": 6,
+   "n_no_lote": 15
+  }
+ ],
+ "respostas": {
+  "Q11": {
+   "ok": true,
+   "error": null,
+   "grupo": {
+    "gid": "G0101",
+    "candidatos": [
+     {
+      "cell0": [
+       5,
+       43
+      ],
+      "rot": 90,
+      "mirror": false,
+      "score": 6.413,
+      "margin": 1.299
+     },
+     {
+      "cell0": [
+       12,
+       7
+      ],
+      "rot": 90,
+      "mirror": false,
+      "score": 8.333,
+      "margin": 1.299
+     },
+     {
+      "cell0": [
+       5,
+       44
+      ],
+      "rot": 90,
+      "mirror": false,
+      "score": 8.615,
+      "margin": 1.299
+     }
+    ]
+   },
+   "segundos": 1.08,
+   "mensagens": [
+    "G0101: grupo Q11 registado com 4 peças"
+   ]
+  },
+  "Q01+Q12": {
+   "ok": true,
+   "error": null,
+   "grupo": {
+    "gid": "G0102",
+    "candidatos": [
+     {
+      "cell0": [
+       14,
+       16
+      ],
+      "rot": 0,
+      "mirror": false,
+      "score": 9.859,
+      "margin": 1.134
+     },
+     {
+      "cell0": [
+       14,
+       15
+      ],
+      "rot": 0,
+      "mirror": false,
+      "score": 11.184,
+      "margin": 1.134
+     },
+     {
+      "cell0": [
+       14,
+       17
+      ],
+      "rot": 90,
+      "mirror": false,
+      "score": 12.698,
+      "margin": 1.134
+     }
+    ]
+   },
+   "segundos": 1.43,
+   "mensagens": [
+    "G0102: grupo Q01+Q12 registado com 7 peças"
+   ]
+  }
+ },
+ "ranking2_s": 1.4,
+ "depois": {
+  "sozinhas": [],
+  "cartoes_grupo": [
+   {
+    "gid": "G0101",
+    "piece": "P1284",
+    "cell": [
+     5,
+     41
+    ],
+    "decision": "alta",
+    "anchor": {
+     "l0": 5,
+     "c0": 42,
+     "rot": 90,
+     "mirror": false
+    },
+    "confianca": "a_confirmar",
+    "vizinhas": "confirmam",
+    "razoes_txt": [
+     "A peça saco 8 · nº 26 do grupo encaixa na linha 5, coluna 41, com as peças ao lado: o grupo inteiro vai aqui.",
+     "As peças montadas ao lado confirmam a rotação."
+    ]
+   }
+  ],
+  "caidos": []
+ },
+ "lugar_continua": [
+  {
+   "piece": "P1123",
+   "cell": [
+    5,
+    42
+   ],
+   "cartao_grupo": false,
+   "caiu": false
+  },
+  {
+   "piece": "P1284",
+   "cell": [
+    5,
+    41
+   ],
+   "cartao_grupo": true,
+   "caiu": false
+  }
+ ],
+ "pecas_grupo": [
+  "P1059",
+  "P1123",
+  "P1128",
+  "P1133",
+  "P1229",
+  "P1284",
+  "P1308",
+  "P1314",
+  "P1332",
+  "P1348",
+  "P1374"
+ ],
+ "grupos_soltos": [
+  {
+   "id": "G0101",
+   "n": 4,
+   "montado_por_ti": true,
+   "lugar_provavel": null
+  },
+  {
+   "id": "G0102",
+   "n": 7,
+   "montado_por_ti": true,
+   "lugar_provavel": null
+  }
+ ],
+ "encaixa": {
+  "ok": true,
+  "error": null,
+  "vizinhas": "confirmam",
+  "confianca": "confirmado",
+  "celulas": {
+   "P1123": [
+    5,
+    42
+   ],
+   "P1332": [
+    6,
+    42
+   ],
+   "P1284": [
+    5,
+    41
+   ],
+   "P1059": [
+    6,
+    41
+   ]
+  },
+  "anchor": {
+   "anchored": true,
+   "l0": 5,
+   "c0": 42,
+   "rot": 90,
+   "mirror": false,
+   "fonte": "manual",
+   "confianca": "confirmado",
+   "margin": null,
+   "rot_fonte": "programa",
+   "vizinhas": "confirmam",
+   "vizinhas_pecas": {
+    "P1059": "sem_vizinhas",
+    "P1123": "confirmam",
+    "P1284": "confirmam",
+    "P1332": "sem_vizinhas"
+   },
+   "origem": "grupo",
+   "regra": "alta",
+   "peca": "P1284",
+   "celula": [
+    5,
+    41
+   ]
+  },
+  "inversa": {
+   "url": "/api/confirm",
+   "body": {
+    "acao": "unanchor",
+    "section": "G0101",
+    "desfaz": true
+   }
+  },
+  "poses": {
+   "P1123": 179.9311531934011,
+   "P1332": -163.17559990146674,
+   "P1284": -84.0796279679371,
+   "P1059": 1.1110816293201253
+  },
+  "desfazer": {
+   "ok": true,
+   "error": null
+  },
+  "replay_igual_depois_de_desfazer": true
+ },
+ "desfazer_respostas": {
+  "Q01+Q12": {
+   "ok": true,
+   "error": null
+  },
+  "Q11": {
+   "ok": true,
+   "error": null
+  }
+ },
+ "replay_igual_ao_inicio": true,
+ "invariantes": []
+}

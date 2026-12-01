@@ -29,6 +29,8 @@ Atualizado no fim de cada ronda (regra de 2026-11-28 no `CLAUDE.md`, «Sessões�
 - Ver encaixe (interface nova): num lugar vazio, ou no Diagnóstico › Buracos, ver no tabuleiro como fica uma peça candidata no lugar, rodada, com as vizinhas; «Voltar» (ou Esc) volta ao que estavas a ver.
 - Pares de peças soltas rejeitados (interface nova, Diagnóstico › Rejeições): a lista dos pares que disseste que não eram um par, com «Anular» e desfazer.
 - Copiar ou guardar a imagem de uma peça (interface nova): botão direito na imagem, ou «Mais opções» no painel da peça (no telemóvel); copiar só no próprio computador.
+- Grupos que montaste com peças soltas (interface nova, «Grupos soltos»): o programa mostra os grupos que já montaste na mesa (os quadrados que testaste em novembro, juntos quando partilham peças), cada um com a imagem e o saco · nº de cada peça, e pergunta «Tenho assim», «Está diferente» (escolhes as peças que estão juntas) ou «Não tenho / desmanchei»; cada resposta tem «Desfazer». Um grupo confirmado passa a grupo solto como os outros (pré-visualizar, mover, rodar, fixar, e aparece em Peças › Em grupos soltos), e uma peça dele nunca aparece sozinha no Montar: quando o programa tem lugar para ela, o cartão propõe o grupo inteiro, já rodado, e «Encaixa» fixa-o todo. Uma peça que já puseste à mão continua no lugar e o resto do grupo vai à volta dela.
+- Ordenar a lista «Grupos soltos» pelo número de peças (botão ao lado do título: o 1.º toque põe do mais pequeno para o maior, o seguinte ao contrário); a escolha fica guardada neste aparelho.
 
 ## Em curso
 
@@ -41,7 +43,7 @@ Atualizado no fim de cada ronda (regra de 2026-11-28 no `CLAUDE.md`, «Sessões�
 
 - Grupos soltos (depois dos ecrãs): arrastar um grupo escolhido sem carregar em «Mover», com «Rodar à esquerda» / «Rodar à direita» enquanto se move.
 
-- Fase do céu (a seguir aos ecrãs): a regra nova para os lugares com uma peça ao lado, e perceber porque é que a imagem das peças dos sacos encaixa pior do que a das folhas antigas; grupos propostos pelo programa e verificar as junções de um grupo ficam para essa fase.
+- Fase do céu (a seguir aos ecrãs): a regra nova para os lugares com uma peça ao lado, e perceber porque é que a imagem das peças dos sacos encaixa pior do que a das folhas antigas; grupos novos propostos pelo programa (além dos que já montaste) e verificar as junções de um grupo ficam para essa fase.
 
 - Montanha e vale: sugestões depois de calibrar com as respostas do Tiago.
 - Fotografia do tabuleiro e dos sacos com o telemóvel, e o programa diz onde vai cada peça (objetivo final).

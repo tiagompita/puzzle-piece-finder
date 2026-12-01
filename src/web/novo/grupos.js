@@ -48,6 +48,7 @@ function loadGrupos() {
       do {
         gruposDeNovo = false;
         try { S.grupos = await api("/api/grupos"); S.gruposErro = null; } catch (e) { S.gruposErro = e.message; }
+        try { S.propostas = await api("/api/grupos/propostas"); } catch (e) { S.propostas = null; }   // F4b: os grupos a confirmar
         if (S.grupoSel && !grupo(S.grupoSel)) S.grupoSel = null;
         if (S.fixado && S.fixado.gid && grupo(S.fixado.gid)) S.fixado = null;      // M1: solto por outro caminho: o cartão e o contorno acabam
         if (S.mover && (!grupo(S.mover.gid) || !grupo(S.mover.gid).mostrado)) S.mover = null;
@@ -68,7 +69,13 @@ function drawVistaSw() {
   const nG = S.grupos ? S.grupos.n_grupos : gruposSoltosMontar().grupos;
   const bp = $("#vista-pecas"), bg = $("#vista-grupos");
   bp.textContent = `Peça a peça · ${nP}`;
+  // F4b: os grupos por confirmar num distintivo (o rótulo inteiro não cabia no comutador a 1366 nem a 390 px)
+  const nP2 = porResponder().length;
   bg.textContent = `Grupos soltos · ${nG}`;
+  if (nP2) {
+    const t = `${plural(nP2, "grupo", "grupos")} a confirmar`;
+    bg.append(h("span", { class: "vista-badge", title: t, "aria-label": t }, String(nP2)));
+  }
   bp.setAttribute("aria-pressed", S.vista === "pecas" ? "true" : "false");
   bg.setAttribute("aria-pressed", S.vista === "grupos" ? "true" : "false");
 }
@@ -174,6 +181,16 @@ function carregarPngs() {
           pngsOk().add(u);
           for (const el of document.querySelectorAll("#lyr-grupos image.grupo-img")) if (el.getAttribute("data-url") === u) el.setAttribute("href", u);
           for (const el of document.querySelectorAll("img.grp-thumb")) if (el.getAttribute("data-url") === u) el.setAttribute("src", u);
+        }
+        // F4b: a imagem do cartão de grupo do Montar, com a mesma regra (só depois do 1.º detalhe, uma de cada vez)
+        for (const el of [...document.querySelectorAll("img.grp-cartao-png[data-url]")]) {
+          const u = el.getAttribute("data-url");
+          if (!u || pngsFalhou().has(u)) continue;
+          if (!pngsOk().has(u)) {
+            if (!(await descarregarPng(u))) continue;
+            pngsOk().add(u);
+          }
+          for (const x of document.querySelectorAll("img.grp-cartao-png")) if (x.getAttribute("data-url") === u) x.setAttribute("src", u);
         }
       } while (pngsDeNovo);
     } finally { pngsP = null; }
@@ -637,6 +654,7 @@ function grupoRow(g) {
     grupoThumb(g),
     h("button", { type: "button", class: "grp-open", onclick: () => escolherGrupo(g.id) },
       h("span", { class: "grp-n" }, plural(g.n, "peça", "peças"), g.tem_report ? flagReport() : null),
+      g.montado_por_ti ? h("span", { class: "grp-sub small muted grp-teu" }, "montado por ti") : null,
       h("span", { class: "grp-sub small muted" }, sub),
       h("span", { class: "grp-est small" + (g.sobreposto ? " aviso" : " muted") }, g.sobreposto ? "por cima de peças já montadas" : (g.mostrado ? "no tabuleiro" : "ainda fora do tabuleiro"))),
     g.lugar_provavel ? h("span", { class: "chip grp-chip-provavel", "data-chip": "lugar_provavel" }, "lugar provável") : null,
@@ -743,6 +761,99 @@ function grupoPainel(T, g) {
     h("div", { class: "grp-lista-pecas" }, (g.pecas || []).map((p, i) => pecaGrupoEl(p, i, g)))));
   T.append(box);
 }
+// ------------------------------------------------------------ F4b (ronda 2026-12-01): «Grupos que montaste: confirma»
+// Os grupos que o Tiago montou entre peças soltas (GET /api/grupos/propostas) só passam a grupo com a resposta dele:
+// «Tenho assim», «Não tenho / desmanchei» e «Está diferente» (escolher as peças que estão juntas). Cada resposta entra no
+// desfazer global com o pedido inverso que o servidor devolve (``inversa``). Estado: ``S.propostas`` e ``S.propDif``
+// ({id, sel: Set de peças}) enquanto o Tiago escolhe as peças de «Está diferente».
+const porResponder = () => ((S.propostas && S.propostas.propostas) || []).filter((p) => p.estado === "por_responder");
+const nomePropPeca = (q) => (q.saco !== null && q.saco !== undefined ? `Saco ${q.saco} · ${q.n_no_saco ?? "?"}` : "Peça sem saco");
+async function responderProposta(p, grupo, msg) {
+  if (S.busy) return;
+  lockButtons(true);
+  try {
+    const r = await post("/api/confirm", { acao: "grupo", grupo });
+    S.propDif = null;
+    S.undo = { tipo: "grupo", msg, inversa: r.inversa, depois: () => loadGrupos() };
+    toastUndo(msg);
+    await loadGrupos();
+    renderMontar();
+  } catch (e) { toast(e.message, true); } finally { lockButtons(false); }
+}
+function propostaEl(p) {
+  const dif = S.propDif && S.propDif.id === p.id ? S.propDif : null;
+  const box = h("div", { class: "card prop-card", "data-proposta": p.id, role: "listitem" });
+  box.append(h("div", { class: "prop-cab" },
+    h("img", { class: "prop-img", src: `${p.png}&v=${S.ver}`, alt: `O grupo de ${plural(p.n, "peça", "peças")} como o montaste`, loading: "lazy" }),
+    h("div", { class: "prop-txt" }, h("strong", {}, `Grupo de ${plural(p.n, "peça", "peças")}`),
+      h("span", { class: "small muted" }, dif ? "Marca as peças que estão juntas na mesa." : "Tens este grupo montado assim na mesa?"))));
+  const grade = h("div", { class: "prop-pecas" });
+  for (const q of p.pecas) {
+    const indis = q.motivo ? { descartada: "descartada", repetida: "repetida", noutro_grupo: "noutro grupo", guardada: "guardada à parte", desconhecida: "desconhecida" }[q.motivo] || q.motivo : null;
+    const lab = h("span", { class: "prop-peca-nome small" }, nomePropPeca(q));
+    const img = h("img", { class: "prop-peca-img", src: `/api/pieces/${q.peca}.png?pose=scan&size=112&v=${pv(q.peca)}`, alt: "", width: 56, height: 56, loading: "lazy" });
+    let el;
+    if (dif && !indis) {
+      const cb = h("input", { type: "checkbox", class: "prop-cb", "data-peca": q.peca, "aria-label": `${nomePropPeca(q)} está junta`,
+        onchange: (ev) => { if (ev.currentTarget.checked) dif.sel.add(q.peca); else dif.sel.delete(q.peca); } });
+      cb.checked = dif.sel.has(q.peca);
+      el = h("label", { class: "prop-peca escolher", "data-peca": q.peca }, cb, img, lab);
+    } else el = h("div", { class: "prop-peca" + (indis ? " indisponivel" : ""), "data-peca": q.peca }, img, lab,
+      indis ? h("span", { class: "small muted" }, indis) : (q.estado === "colocada" ? h("span", { class: "small muted" }, "já no tabuleiro") : null));
+    grade.append(el);
+  }
+  box.append(grade);
+  const acts = h("div", { class: "actions" });
+  if (dif) {
+    acts.append(
+      h("button", { type: "button", class: "btn primary", "data-acao": "gravar_diferente", onclick: () => {
+        const pecas = p.pecas.map((q) => q.peca).filter((x) => dif.sel.has(x));
+        if (pecas.length < 2) { toast("Escolhe pelo menos duas peças que estejam juntas.", true); return; }
+        responderProposta(p, { acao: "diferente", proposta: p.id, pecas }, `Grupo de ${plural(pecas.length, "peça", "peças")} registado.`);
+      } }, ico("check"), "Estas estão juntas"),
+      h("button", { type: "button", class: "btn", "data-acao": "cancelar_diferente", onclick: () => { S.propDif = null; renderMontar(); } }, ico("x"), "Cancelar"));
+  } else {
+    acts.append(
+      h("button", { type: "button", class: "btn primary", "data-acao": "tenho", onclick: () => responderProposta(p, { acao: "tenho", proposta: p.id }, `Grupo de ${plural(p.n, "peça", "peças")} registado.`) }, ico("check"), "Tenho assim"),
+      h("button", { type: "button", class: "btn", "data-acao": "diferente", onclick: () => { S.propDif = { id: p.id, sel: new Set() }; renderMontar(); } }, "Está diferente"),
+      h("button", { type: "button", class: "btn", "data-acao": "nao_tenho", onclick: () => responderProposta(p, { acao: "nao_tenho", proposta: p.id }, "Fica registado que não tens esse grupo.") }, ico("x"), "Não tenho / desmanchei"));
+  }
+  box.append(acts);
+  return box;
+}
+function propostasEl() {
+  const ps = porResponder();
+  if (!ps.length) return null;
+  const box = h("section", { class: "prop-bloco", id: "grp-propostas", "aria-labelledby": "grp-propostas-tit" },
+    h("h3", { id: "grp-propostas-tit" }, `Grupos que montaste: confirma (${ps.length})`),
+    h("p", { class: "small muted" }, "O programa sabe que montaste estes grupos com peças soltas. Diz se ainda os tens assim na mesa."));
+  const ul = h("div", { class: "prop-lista", role: "list" });
+  for (const p of ps) ul.append(propostaEl(p));
+  box.append(ul);
+  return box;
+}
+
+// ------------------------------------------------------------ ordenar a lista pelo nº de peças (ronda 2026-12-01, ponto 7)
+// 1.º clique ascendente, 2.º descendente, depois alterna; guardado por aparelho (``novo-grupos-ordem``); sem escolha, a
+// ordem é a do servidor (a de antes).
+const ORDEM_KEY = "novo-grupos-ordem";
+const ordemGrupos = () => { const v = lsGet(ORDEM_KEY); return v === "asc" || v === "desc" ? v : null; };
+function ordenarBtn() {
+  const o = ordemGrupos();
+  const b = h("button", { type: "button", class: "icon-btn grp-ordenar" + (o ? " on" : ""), id: "grp-ordenar", "data-ordem": o || "nenhuma",
+    title: "Ordenar por nº de peças", "aria-label": "Ordenar por nº de peças",
+    onclick: () => { lsSet(ORDEM_KEY, ordemGrupos() === "asc" ? "desc" : "asc"); renderMontar(); } },
+    ico(o === "desc" ? "arrow-down-wide-narrow" : "arrow-up-narrow-wide"));
+  if (o) b.setAttribute("aria-description", o === "asc" ? "do menor para o maior" : "do maior para o menor");
+  return b;
+}
+function gruposOrdenados(xs) {
+  const o = ordemGrupos();
+  if (!o) return xs;
+  const k = o === "asc" ? 1 : -1;
+  return xs.map((g, i) => ({ g, i })).sort((a, b) => (k * (a.g.n - b.g.n)) || (a.i - b.i)).map((x) => x.g);
+}
+
 /** O conteúdo de #tab-montar na vista «Grupos soltos»: a lista, o painel do grupo escolhido ou o vazio. */
 function renderGrupos(T) {
   // item g (2026-11-29): a faixa «Desfazer» aparece sempre depois de uma ação de grupo (também depois de fixar)
@@ -758,15 +869,84 @@ function renderGrupos(T) {
   }
   const g = grupoEscolhido();
   if (g) { grupoPainel(T, g); return; }
+  const pb = propostasEl();
+  if (pb) T.append(pb);
   if (!G.grupos.length) {
     T.append(h("div", { class: "empty", "data-vista": "grupos", "data-estado": "vazio" }, h("strong", {}, "Não há grupos soltos."),
       h("p", {}, "Quando houver peças que encaixam umas nas outras sem lugar no puzzle, aparecem aqui.")));
     return;
   }
+  T.append(h("div", { class: "grp-lista-cab" }, h("h3", { id: "grp-lista-tit" }, "Grupos soltos"), ordenarBtn()));
   T.append(h("p", { class: "small muted grp-intro" }, "Peças soltas que encaixam umas nas outras, mesmo sem tocarem no que já montaste."));
   if (!G.grupos.some((x) => x.lugar_provavel)) T.append(h("p", { class: "small muted", id: "grp-sem-provavel" }, "Nenhum grupo tem ainda lugar provável."));
-  const ul = h("div", { class: "grp-lista", "data-vista": "grupos", role: "list" });
-  for (const x of G.grupos) ul.append(grupoRow(x));
+  const ul = h("div", { class: "grp-lista", "data-vista": "grupos", role: "list", "aria-labelledby": "grp-lista-tit" });
+  for (const x of gruposOrdenados(G.grupos)) ul.append(grupoRow(x));
   T.append(ul);
   observarThumbs(ul);
+}
+
+// ------------------------------------------------------------ F4b: o cartão de um grupo no Montar (tipo «grupo»)
+// Uma peça de um grupo nunca aparece sozinha: quando o programa tem lugar para o grupo, o cartão propõe o grupo inteiro
+// nesse lugar e rotação, já validado como o «Fixar aqui». «Encaixa» pede a mesma confirmação de um clique do «Fixar aqui»
+// e grava pelo mesmo caminho (``POST /api/grupos/{gid}/fixar`` com o lugar do cartão); «Não encaixa» rejeita o par grupo ×
+// lugar. Os dois entram no desfazer com o pedido inverso que o servidor devolve.
+const GRUPO_REGRA_TXT = { alta: "Pelo encaixe", uma_vizinha: "Pelo encaixe, com só uma peça ao lado", colocadas: "À volta de uma peça que já puseste",
+  lugar_provavel: "Pela imagem" };
+function grupoCartao(cur, q) {
+  const conf = S.grupoConf === cur.gid;
+  const card = h("div", { class: "card card-grupo", "data-piece": cur.piece, "data-grupo": cur.gid, "data-tipo": "grupo", "data-confianca": cur.confianca,
+    "data-decision": cur.decision });
+  const nG = q.filter((x) => x.tipo === "grupo").length, k = q.filter((x) => x.tipo === "grupo").indexOf(cur) + 1;
+  card.append(h("div", { class: "card-head" }, h("span", { class: "kicker" }, "Grupo que montaste"),
+    h("span", { class: "count", id: "m-count" }, `${k} de ${nG} ${nG === 1 ? "grupo" : "grupos"} · ${q.length} no total`)));
+  const loc = h("button", { type: "button", class: "icon-btn loc", id: "b-localizar", title: "Mostrar o lugar no tabuleiro",
+    "aria-label": "Mostrar o lugar no tabuleiro", onclick: () => showCell(cur.cell[0], cur.cell[1], true) }, ico("locate-fixed"));
+  const u = `${cur.png}&v=${S.ver}`;
+  const im = h("img", { class: "grp-cartao-png", "data-url": u, alt: `O grupo de ${plural(cur.n_pecas, "peça", "peças")}, rodado como vai no tabuleiro` });
+  if (pngsOk().has(u)) im.setAttribute("src", u);           // senão chega em fundo, depois do 1.º detalhe (carregarPngs)
+  const img = h("button", { type: "button", class: "pimg grp-cartao-img", "aria-label": "Ver o grupo maior",
+    onclick: () => lightbox(u, `O grupo de ${plural(cur.n_pecas, "peça", "peças")}, rodado como vai no tabuleiro`) }, im);
+  queueMicrotask(() => carregarPngs());
+  const who = h("div", { class: "who" },
+    h("div", { class: "bag" }, `Grupo de ${plural(cur.n_pecas, "peça", "peças")}`),
+    h("div", { class: "num small" }, "está na mesa, não num saco"),
+    h("div", { class: "where-row" }, h("span", { class: "where" }, lugarTxt(cur.cell)), loc),
+    h("div", { class: "small muted" }, `${GRUPO_REGRA_TXT[cur.decision] || ""}`));
+  card.append(h("div", { class: "card-top" }, img, who));
+  card.append(h("div", { class: "conf", "data-conf": cur.confianca }, bars(passes(cur)), h("span", {}, CONF_LONG[cur.confianca])));
+  for (const t of (cur.razoes_txt || []).slice(0, 2)) card.append(h("p", { class: "small muted grp-razao" }, t));
+  card.append(h("div", { class: "grp-cartao-pecas small" }, h("span", { class: "muted" }, "Peças: "),
+    (cur.pecas || []).map((p, i) => h("span", { class: "grp-cartao-peca", "data-peca": p.piece }, (i ? ", " : "") + nomePecaGrupo(p, i) + (p.colocada ? " (já no tabuleiro)" : "")))));
+  if (conf) {
+    card.append(h("div", { class: "card grp-confirma", id: "m-grupo-confirma" },
+      h("p", {}, `Encaixar o grupo de ${pecasTxt(cur.n_pecas)} aqui? Confirma na mesa que está nesta rotação.`),
+      h("div", { class: "actions" },
+        h("button", { type: "button", class: "btn big primary", id: "b-grupo-sim", onclick: () => doEncaixaGrupo(cur) }, ico("check"), "Encaixa"),
+        h("button", { type: "button", class: "btn big", id: "b-grupo-cancelar", onclick: () => { S.grupoConf = null; renderMontar(); } }, ico("x"), "Cancelar"))));
+  } else {
+    card.append(h("div", { class: "actions" },
+      h("button", { class: "btn primary big", type: "button", id: "b-encaixa", onclick: () => { S.grupoConf = cur.gid; renderMontar(); } }, ico("check"), "Encaixa"),
+      h("button", { class: "btn big", type: "button", id: "b-nao", onclick: () => doNaoGrupo(cur) }, ico("x"), "Não encaixa")));
+  }
+  card.append(h("div", { class: "links" },
+    h("button", { class: "linkish", type: "button", id: "b-ver-lugar", onclick: () => openPainel(cur.cell[0], cur.cell[1], cur.piece) }, ico("map-pin"), "Ver lugar"),
+    h("button", { class: "linkish", type: "button", id: "b-saltar", onclick: () => doSaltar(cur) }, ico("skip-forward"), "Saltar por agora")));
+  return card;
+}
+async function doEncaixaGrupo(it) {
+  if (S.busy || !it || !it.encaixa) return;
+  S.grupoConf = null;
+  let aviso = null;
+  await act(it, it.encaixa, `A pôr o grupo de ${pecasTxt(it.n_pecas)} no lugar…`, (r) => {
+    if (r && r.vizinhas === "discordam") aviso = r.aviso || AVISO_GRUPO_DISCORDA;
+    return { tipo: "encaixa_grupo", msg: `Grupo de ${pecasTxt(it.n_pecas)} no lugar.`, inversa: r.inversa, depois: () => loadGrupos() };
+  });
+  if (aviso) toast(aviso, true);
+  loadGrupos();
+}
+const AVISO_GRUPO_DISCORDA = "Atenção: uma peça ao lado diz outra rotação. Confirma na mesa.";
+async function doNaoGrupo(it) {
+  if (S.busy || !it || !it.nao_encaixa) return;
+  await act(it, it.nao_encaixa, "A gravar…", (r) => ({ tipo: "nao_grupo", msg: `O grupo de ${pecasTxt(it.n_pecas)} não vai na ${lugarTxt(it.cell).toLowerCase()}.`,
+    inversa: r.inversa }), "cartao");
 }

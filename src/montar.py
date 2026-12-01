@@ -22,6 +22,12 @@ Regras (decididas pelo Tiago em 2026-11-11, ESPEC §8):
 * **Traços (§8.4).** 3 = passa com folga, 2 = passa, 1 = falha, 0 = não testado («não verificado»). Folga =
   metade do limite (forma: ``d1 <= t95 / 2`` ou custo do encaixe ``<= t_abs / 2``; imagem: ``ΔE <= p90 / 2``) ou
   margem >= 2 × ``margin_min``. Estes fatores (½ e 2×) são do ecrã, não calibrados: só mudam 2 ↔ 3 traços.
+* **Grupos (F4b, ronda 2026-12-01).** Uma peça de um grupo nunca aparece sozinha (está ``em_seccao``). Quando o
+  programa tem lugar para o grupo (uma peça dele ganhou um buraco ``alta`` / ``uma_vizinha`` e a âncora que isso dá
+  passa a validação do «Fixar»; peças do grupo já colocadas à mão; ou o lugar provável com pelo menos uma vizinha
+  montada), o cartão ``tipo == 'grupo'`` propõe o grupo inteiro nesse lugar e rotação. Vêm primeiro na fila (os grupos
+  estão na mesa: não há saco a ir buscar). «Encaixa» = o «Fixar» do grupo; «Não encaixa» = rejeição do par grupo ×
+  lugar. A origem ``grupo`` conta à parte no histórico e no «quase certo».
 """
 
 from __future__ import annotations
@@ -39,7 +45,7 @@ FOLGA_MARGEM = 2.0                  # «passa com folga»: margem >= FOLGA_MARGE
 PENDING_STATES = ("solta", "emparelhada", "posicao_conhecida")
 GUARDAR_STATES = ("solta", "emparelhada")    # «Guardar à parte»: uma peça já guardada (posicao_conhecida) não volta
 _GOOD = ("aceite", "colocavel", "alta")
-_KIND_ORDER = {"gemea": 0, "fundida": 0, "borda": 0, "par": 1, "guardada": 2, "buraco": 3}
+_KIND_ORDER = {"gemea": 0, "fundida": 0, "borda": 0, "par": 1, "guardada": 2, "buraco": 3, "grupo": 0}
 _GUARDAR_ORIGINS = ("gemeo", "borda", "par")
 
 
@@ -67,7 +73,9 @@ def track_record(events: list, profile) -> dict:
 
 	Gémea / borda: ``twin_confirmed`` / ``twin_rejected`` (pela ``origin`` do evento). Buraco: só as decisões das
 	sugestões ``alta`` de rank 1 (as que chegam ao Montar; as mesmas do contador de :func:`src.fit.alta_counter`).
-	Par: ``pair_confirmed`` / ``pair_rejected`` (sem célula: zona None). Decisões desfeitas não contam."""
+	Par: ``pair_confirmed`` / ``pair_rejected`` (sem célula: zona None). Grupo (F4b): ``section_anchored`` com
+	``anchor.origem == 'grupo'`` (o «Encaixa» de um cartão de grupo; zona da ``anchor.celula``) e ``hole_rejected`` com
+	``origin == 'grupo'``. Decisões desfeitas não contam."""
 	from src.state import undone_decisions
 	gone = undone_decisions(events)
 	acc: dict = {}
@@ -88,6 +96,10 @@ def track_record(events: list, profile) -> dict:
 				add(("buraco", _zone(profile, e.get("cell"))), a == "hole_confirmed")
 		elif a in ("pair_confirmed", "pair_rejected"):
 			add(("par", None), a == "pair_confirmed")
+		elif a == "section_anchored" and (e.get("anchor") or {}).get("origem") == "grupo":
+			add(("grupo", _zone(profile, (e.get("anchor") or {}).get("celula"))), True)
+		elif a == "hole_rejected" and e.get("origin") == "grupo":
+			add(("grupo", _zone(profile, e.get("cell"))), False)
 	for r in acc.values():
 		r["wilson_lo"] = round(_wilson_lo(r["acertos"], r["n"]), 4)
 	return acc
@@ -108,6 +120,8 @@ def confidence(item: dict, record: dict, profile=None) -> str:
 	if enc == "incompativel" or any(t.get("estado") == "falha" for t in item.get("tracos") or []):
 		return "a_confirmar"
 	sources = []
+	if item["tipo"] == "grupo":
+		sources.append(("grupo", item.get("decision")))
 	if item["tipo"] in ("gemea", "borda", "fundida", "par"):
 		sources.append((item.get("origin"), item.get("decision")))
 	if item["tipo"] == "buraco":
@@ -169,7 +183,7 @@ def tracos(item: dict, profile=None) -> list:
 	forma = 0
 	if tipo in ("gemea", "borda", "fundida", "par"):
 		forma = _level(item.get("d1_mm"), t95)
-	if tipo in ("buraco", "fundida"):
+	if tipo in ("buraco", "fundida", "grupo"):
 		f2 = _level(hole.get("J"), t_abs)
 		forma = f2 if not forma else (min(forma, f2) if f2 else forma)
 	if enc.get("estado") == "ok":
@@ -187,7 +201,7 @@ def tracos(item: dict, profile=None) -> list:
 			p90 = None
 	if tipo in ("gemea", "borda", "fundida") and item.get("dE") is not None and p90:
 		imagem = _level(item.get("dE"), p90)
-	if tipo == "buraco":
+	if tipo == "buraco" or (tipo == "grupo" and hole.get("margem") is not None):
 		dist = _margin_level(hole.get("margem"), mmin)
 	elif tipo == "guardada":
 		dist = 0
@@ -278,6 +292,11 @@ def _actions(item: dict) -> tuple:
 	"""(encaixa, nao_encaixa): ``{url, body}`` dos pedidos que o botão faz (o servidor diz qual)."""
 	pid, cell = item["piece"], item["cell"]
 	l, c = int(cell[0]), int(cell[1])
+	if item["tipo"] == "grupo":
+		a, gid = item["anchor"], item["gid"]
+		body = {"l0": a["l0"], "c0": a["c0"], "rot": a["rot"], "origem": "grupo", "piece": pid, "cell": [l, c],
+				"regra": item.get("decision")}
+		return ({"url": f"/api/grupos/{gid}/fixar", "body": body}, {"url": f"/api/grupos/{gid}/rejeitar", "body": body})
 	if item["tipo"] == "guardar":
 		return None, {"url": "/api/confirm", "body": {"acao": "reject", "piece": pid}}
 	if item["tipo"] == "fundida":
@@ -307,16 +326,23 @@ def _guardar_action(item: dict) -> dict:
 											"origin": item.get("origin"), "nota": "saquinho"}}
 
 
+_GROUP_KEEP = ("gid", "anchor", "footprint", "pecas", "n_pecas", "proposta", "vizinhas", "png", "hole", "margin",
+			   "lote", "n_no_lote", "razoes_txt", "origem_txt", "decision", "piece", "cell", "origin", "theta_deg")
+
+
 def fila(entries: list, alta: Optional[dict], record: dict, profile=None, *, saco_atual=None,
-		 ultimo_saco=None, uma: Optional[dict] = None) -> dict:
+		 ultimo_saco=None, uma: Optional[dict] = None, grupos: Optional[list] = None) -> dict:
 	"""A fila do Montar. ``entries``: entradas de ``/api/fetch`` (com ``grupo`` e ``estado_atual``); ``alta``: o
 	``buracos_alta`` de ``/api/fetch`` (``em_pausa``, ``entries``); ``uma``: o ``buracos_uma_vizinha`` (regra (a) do céu,
 	2026-11-30: buracos de 1 vizinha com margem; cartões ``buraco`` com ``decision == 'uma_vizinha'``, sempre «a
 	confirmar por ti», depois dos ``alta`` do mesmo saco, nunca fundidos com uma gémea, uma só vez por peça, fora da
 	fila enquanto a sua pausa durar). Devolve ``{itens, saco, ordem_sacos, total, em_pausa, em_pausa_alta,
 	em_pausa_uma_vizinha, n_coloca, n_guardar}``; cada item tem ``tipo`` (gemea | borda | fundida | par | guardada |
-	buraco | guardar), ``confianca``, ``tracos``, ``encaixa`` / ``nao_encaixa`` / ``guardar`` (pedidos) e os campos da
-	entrada de que o ecrã precisa. Os cartões ``guardar`` vêm sempre depois de todos os outros (F1c)."""
+	buraco | guardar | grupo), ``confianca``, ``tracos``, ``encaixa`` / ``nao_encaixa`` / ``guardar`` (pedidos) e os
+	campos da entrada de que o ecrã precisa. Os cartões ``guardar`` vêm sempre depois de todos os outros (F1c).
+	``grupos`` (F4b): os cartões de grupo já validados pelo servidor (``Gui.grupo_cards``: ``gid``, ``anchor``,
+	``decision`` alta | uma_vizinha | colocadas | lugar_provavel, ...), um por grupo, à frente de todos; os de uma regra
+	em pausa ficam de fora."""
 	alta = alta or {}
 	uma = uma or {}
 	paused = bool(alta.get("em_pausa"))
@@ -364,6 +390,14 @@ def fila(entries: list, alta: Optional[dict], record: dict, profile=None, *, sac
 			seen.add(key)
 			pieces.add(a["piece"])
 			items.append(_item(a, "buraco"))
+	gitems, gseen = [], set()
+	for g in grupos or []:
+		if g.get("gid") in gseen or (paused and g.get("decision") == "alta") or (paused_uma and g.get("decision") == "uma_vizinha"):
+			continue
+		gseen.add(g["gid"])
+		it = {k: g.get(k) for k in _GROUP_KEEP}
+		it["tipo"] = "grupo"
+		gitems.append(it)
 	in_queue = {it["piece"] for it in items}
 	keep = []
 	for e in entries:
@@ -377,7 +411,7 @@ def fila(entries: list, alta: Optional[dict], record: dict, profile=None, *, sac
 		it = _item(e, "guardar")
 		it["tipo_base"] = _kind(e)
 		keep.append(it)
-	for it in items + keep:
+	for it in gitems + items + keep:
 		it["tracos"] = tracos(it, profile)
 		it["confianca"] = confidence(it, record, profile)
 		it["encaixa"], it["nao_encaixa"] = _actions(it)
@@ -397,7 +431,9 @@ def fila(entries: list, alta: Optional[dict], record: dict, profile=None, *, sac
 	if rest:
 		start = next((k for k in (saco_atual, ultimo_saco) if k is not None and k in by), rest[0])
 		order = [start] + [k for k in rest if k != start]
-	out = [it for k in order for it in by.get(k, [])]
+	gitems.sort(key=lambda it: (it["confianca"] != "quase_certo", {"alta": 0, "colocadas": 1, "uma_vizinha": 2}.get(
+		it.get("decision"), 3), -(it.get("margin") or 0.0), it["gid"]))
+	out = gitems + [it for k in order for it in by.get(k, [])]
 	n_coloca = len(out)
 	rank = {k: i for i, k in enumerate(order)}
 	keep.sort(key=lambda it: (rank.get(it.get("lote"), len(order)), it.get("lote") is None, it.get("lote") or 0,
@@ -406,7 +442,7 @@ def fila(entries: list, alta: Optional[dict], record: dict, profile=None, *, sac
 	for i, it in enumerate(out):
 		it["posicao"] = i
 	return {"itens": out, "saco": (order[0] if order else None), "ordem_sacos": order, "total": len(out),
-			"n_coloca": n_coloca, "n_guardar": len(keep), "em_pausa": paused or paused_uma,
+			"n_coloca": n_coloca, "n_guardar": len(keep), "n_grupos": len(gitems), "em_pausa": paused or paused_uma,
 			"em_pausa_alta": paused, "em_pausa_uma_vizinha": paused_uma,
 			"n_por_saco": {str(k): len(by[k]) for k in order}}
 

@@ -1,0 +1,253 @@
+"""Grupos propostos entre peças soltas (F4b, ronda 2026-12-01): o que o Tiago confirma na GUI.
+
+Os 17 quadrados 2×2 de 2026-11-10 (``docs/diagnostico/grupos_soltos/quadrados_17.json``) foram montados fisicamente
+pelo Tiago, mas nunca registados no estado. ``projects/<id>/grupos_propostos.json`` (gerado por
+``tools/diagnostico/grupos_soltos/propostas.py``, configuração versionada) lista-os já fundidos quando partilham peças
+(1+12; 7+8+16+17); cada proposta só passa a grupo (``Project.register_section`` com ``rot_local``, ``proposta`` e
+``fonte='tiago'``) com a resposta do Tiago:
+
+* «Tenho assim»: o grupo inteiro (as peças disponíveis, :func:`disponiveis`);
+* «Está diferente»: as peças que ele marca como juntas, um subconjunto ligado com pelo menos 2 peças
+  (:func:`validar_escolha`), com as posições e rotações da proposta;
+* «Não tenho / desmanchei»: ``group_proposal_declined`` (desfaz-se com ``group_proposal_restored``).
+
+Puro: as funções recebem o projeto (só leitura) e as propostas já lidas; :func:`ler` é a única que lê um ficheiro.
+
+Convenções (as de ``quadrados_17.json``): ``linha``/``coluna`` = célula local, (0, 0) no canto de cima à esquerda,
+linha a crescer para baixo; ``rot`` = o lado k da peça olha a direção ``DIRS[(k - rot) % 4]`` (N, E, S, W).
+"""
+
+from __future__ import annotations
+
+import json
+import os
+from typing import Optional
+
+__all__ = ["FICHEIRO", "ler", "fundir_quadrados", "por_id", "disponiveis", "estado", "estados", "validar_escolha",
+		   "layout", "secao_hipotetica", "ESTADOS", "contagem"]
+
+FICHEIRO = "grupos_propostos.json"
+ESTADOS = ("por_responder", "confirmada", "diferente", "recusada", "sem_pecas")
+_STEP = ((-1, 0), (0, 1), (1, 0), (0, -1))
+
+
+def ler(project) -> Optional[dict]:
+	"""O ``grupos_propostos.json`` do projeto, ou None quando não existe."""
+	fp = project.p(FICHEIRO)
+	if not os.path.exists(fp):
+		return None
+	with open(fp, encoding="utf-8") as f:
+		return json.load(f)
+
+
+def _turn(dr: int, dc: int, q: int) -> tuple:
+	"""Offset after ``q`` quarter turns clockwise (the convention of :func:`src.state.section_cell`)."""
+	for _ in range(q % 4):
+		dr, dc = dc, -dr
+	return dr, dc
+
+
+def _pid(n: int) -> str:
+	return f"Q{int(n):02d}"
+
+
+def fundir_quadrados(grupos: list) -> list:
+	"""Os grupos de ``quadrados_17.json`` fundidos pelas peças partilhadas (componentes ligadas), num só referencial.
+
+	Cada componente começa no quadrado de número mais baixo; um quadrado que partilha a peça p com o grupo já montado
+	entra rodado ``q = rot_B(p) - rot_A(p)`` quartos de volta e transladado para p cair na sua célula. Uma peça
+	partilhada com outra célula ou outra rotação, ou duas peças na mesma célula, é incoerência: ``ValueError``.
+	Devolve ``[{id, quadrados, margem, pecas: [{peca, saco, n_no_saco, scan_id, linha, coluna, rot}]}]`` com as
+	células normalizadas (mínimo 0) e as peças por (linha, coluna)."""
+	by_n = {int(g["n"]): g for g in grupos}
+	parent = {n: n for n in by_n}
+
+	def find(x):
+		while parent[x] != x:
+			parent[x] = parent[parent[x]]
+			x = parent[x]
+		return x
+
+	owner = {}
+	for n in sorted(by_n):
+		for p in by_n[n]["pecas"]:
+			if p["peca"] in owner:
+				a, b = find(owner[p["peca"]]), find(n)
+				parent[max(a, b)] = min(a, b)
+			else:
+				owner[p["peca"]] = n
+	comps = {}
+	for n in sorted(by_n):
+		comps.setdefault(find(n), []).append(n)
+	out = []
+	for root in sorted(comps):
+		ns = comps[root]
+		info = {}
+		lay = {}
+		for p in by_n[ns[0]]["pecas"]:
+			lay[p["peca"]] = (int(p["linha"]), int(p["coluna"]), int(p["rot"]))
+			info[p["peca"]] = p
+		todo = list(ns[1:])
+		while todo:
+			n = next((m for m in todo if any(p["peca"] in lay for p in by_n[m]["pecas"])), None)
+			if n is None:
+				raise ValueError(f"quadrados {todo} sem peça em comum com {sorted(set(ns) - set(todo))}")
+			todo.remove(n)
+			sq = by_n[n]["pecas"]
+			ref = next(p for p in sq if p["peca"] in lay)
+			rA, cA, rlA = lay[ref["peca"]]
+			q = (int(ref["rot"]) - rlA) % 4
+			cells = {(r, c): pid for pid, (r, c, _) in lay.items()}
+			for p in sq:
+				dr, dc = _turn(int(p["linha"]) - int(ref["linha"]), int(p["coluna"]) - int(ref["coluna"]), q)
+				new = (rA + dr, cA + dc, (int(p["rot"]) - q) % 4)
+				if p["peca"] in lay:
+					if lay[p["peca"]] != new:
+						raise ValueError(f"{p['peca']}: posição incoerente entre quadrados ({lay[p['peca']]} != {new})")
+					continue
+				if (new[0], new[1]) in cells:
+					raise ValueError(f"{p['peca']} e {cells[(new[0], new[1])]} na mesma célula local {new[:2]}")
+				lay[p["peca"]] = new
+				cells[(new[0], new[1])] = p["peca"]
+				info[p["peca"]] = p
+		r0 = min(v[0] for v in lay.values())
+		c0 = min(v[1] for v in lay.values())
+		pecas = []
+		for pid, (r, c, rl) in sorted(lay.items(), key=lambda kv: (kv[1][0], kv[1][1])):
+			src = info[pid]
+			pecas.append({"peca": pid, "saco": src.get("saco"), "n_no_saco": src.get("n_no_saco"),
+						  "scan_id": src.get("scan_id"), "linha": r - r0, "coluna": c - c0, "rot": rl})
+		out.append({"id": "+".join(_pid(n) for n in ns), "quadrados": ns,
+					"margem": round(min(float(by_n[n].get("margem") or 0.0) for n in ns), 4), "pecas": pecas})
+	return out
+
+
+def por_id(propostas: Optional[dict]) -> dict:
+	"""``{id: proposta}`` do ``grupos_propostos.json`` lido."""
+	return {p["id"]: p for p in ((propostas or {}).get("propostas") or [])}
+
+
+def _section_of(project, prop_id: str):
+	for gid, s in sorted(project.sections.items()):
+		if s.proposta == prop_id:
+			return gid, s
+	return None, None
+
+
+def disponiveis(project, prop: dict) -> dict:
+	"""``{pid: motivo | None}``: None = a peça pode entrar no grupo agora (``solta``, ``emparelhada`` ou ``colocada``
+	à mão); senão o motivo (``descartada``, ``repetida``, ``noutro_grupo``, ``guardada``, ``desconhecida``)."""
+	out = {}
+	for p in prop["pecas"]:
+		pid = p["peca"]
+		q = project.pieces.get(pid)
+		if q is None:
+			out[pid] = "desconhecida"
+		elif q.estado == "descartada":
+			out[pid] = "descartada"
+		elif q.same_as:
+			out[pid] = "repetida"
+		elif q.seccao_id and q.seccao_id in project.sections and project.sections[q.seccao_id].proposta != prop["id"]:
+			out[pid] = "noutro_grupo"
+		elif q.estado == "posicao_conhecida":
+			out[pid] = "guardada"
+		else:
+			out[pid] = None
+	return out
+
+
+def estado(project, prop: dict) -> dict:
+	"""Estado de uma proposta a partir do estado do projeto (que vem do log): ``{estado, grupo, pecas_grupo,
+	indisponiveis {pid: motivo}, colocadas [pid]}``. ``confirmada`` = um grupo registado com esta proposta e todas as
+	peças disponíveis; ``diferente`` = um grupo com só parte delas («Está diferente»); ``recusada`` = «Não tenho /
+	desmanchei» em vigor; ``sem_pecas`` = menos de 2 peças disponíveis; senão ``por_responder``."""
+	gid, s = _section_of(project, prop["id"])
+	disp = disponiveis(project, prop)
+	ind = {pid: m for pid, m in disp.items() if m is not None}
+	col = [pid for pid, m in disp.items() if m is None and project.pieces[pid].estado == "colocada"]
+	if s is not None:
+		ok = [pid for pid, m in disp.items() if m is None]
+		est = "confirmada" if set(s.cells_local) >= set(ok) else "diferente"
+		return {"estado": est, "grupo": gid, "pecas_grupo": sorted(s.cells_local), "indisponiveis": ind, "colocadas": col}
+	if prop["id"] in project.model.propostas_recusadas:
+		return {"estado": "recusada", "grupo": None, "pecas_grupo": [], "indisponiveis": ind, "colocadas": col}
+	n_ok = sum(1 for m in disp.values() if m is None)
+	return {"estado": "por_responder" if n_ok >= 2 else "sem_pecas", "grupo": None, "pecas_grupo": [],
+			"indisponiveis": ind, "colocadas": col}
+
+
+def estados(project, propostas: Optional[dict]) -> dict:
+	"""``{id: estado(...)}`` de todas as propostas."""
+	return {pid: estado(project, p) for pid, p in por_id(propostas).items()}
+
+
+def validar_escolha(prop: dict, pecas) -> Optional[str]:
+	"""None quando ``pecas`` (as que o Tiago marcou como juntas em «Está diferente») podem formar um grupo: pelo menos 2
+	peças, todas da proposta, ligadas por lados na posição da proposta. Senão a frase para o ecrã."""
+	sel = list(dict.fromkeys(pecas or []))
+	mine = {p["peca"]: (int(p["linha"]), int(p["coluna"])) for p in prop["pecas"]}
+	if len(sel) < 2:
+		return "Escolhe pelo menos duas peças que estejam juntas."
+	fora = [pid for pid in sel if pid not in mine]
+	if fora:
+		return "Há peças escolhidas que não são deste grupo."
+	cells = {mine[pid]: pid for pid in sel}
+	seen = {mine[sel[0]]}
+	todo = [mine[sel[0]]]
+	while todo:
+		r, c = todo.pop()
+		for dr, dc in _STEP:
+			n = (r + dr, c + dc)
+			if n in cells and n not in seen:
+				seen.add(n)
+				todo.append(n)
+	if len(seen) != len(cells):
+		return "As peças escolhidas não estão todas ligadas umas às outras: escolhe só as que estão juntas."
+	return None
+
+
+def layout(prop: dict, pecas=None) -> tuple:
+	"""``(cells_local, rot_local)`` da proposta (ou só de ``pecas``), com as células normalizadas (mínimo 0)."""
+	sel = set(pecas) if pecas is not None else None
+	ps = [p for p in prop["pecas"] if sel is None or p["peca"] in sel]
+	if not ps:
+		return {}, {}
+	r0 = min(int(p["linha"]) for p in ps)
+	c0 = min(int(p["coluna"]) for p in ps)
+	return ({p["peca"]: (int(p["linha"]) - r0, int(p["coluna"]) - c0) for p in ps},
+			{p["peca"]: int(p["rot"]) for p in ps})
+
+
+def secao_hipotetica(prop: dict, pecas=None):
+	"""A :class:`src.state.Section` que «Tenho assim» registaria (não registada: só para desenhar o grupo)."""
+	from src.state import Section
+	cl, rl = layout(prop, pecas)
+	return Section(id=prop["id"], scan_id=None, kind="seccao", cells_local=cl, rot_local=rl, proposta=prop["id"],
+				   fonte="tiago")
+
+
+def contagem(project, propostas: Optional[dict]) -> dict:
+	"""Peças em grupos montados pelo Tiago (diagnóstico do céu, ronda 2026-12-01): ``por_confirmar`` = peças disponíveis
+	das propostas ainda por responder (``propostas_por_confirmar`` = quantas propostas); ``confirmadas`` = peças dos
+	grupos que ele confirmou (``fonte == 'tiago'``), separadas em ``em_grupo_solto`` (``em_seccao``) e ``colocadas``
+	(pela âncora do grupo ou à mão); ``recusadas`` = peças das propostas com «Não tenho / desmanchei»."""
+	por_conf, n_prop, rec = 0, 0, 0
+	for p in por_id(propostas).values():
+		e = estado(project, p)
+		if e["estado"] == "por_responder":
+			n_prop += 1
+			por_conf += sum(1 for m in disponiveis(project, p).values() if m is None)
+		elif e["estado"] == "recusada":
+			rec += len(p["pecas"])
+	solto = col = 0
+	for s in project.sections.values():
+		if s.fonte != "tiago":
+			continue
+		for pid in s.cells_local:
+			q = project.pieces.get(pid)
+			if q is None:
+				continue
+			solto += q.estado == "em_seccao"
+			col += q.estado == "colocada"
+	return {"por_confirmar": por_conf, "propostas_por_confirmar": n_prop,
+			"confirmadas": {"em_grupo_solto": solto, "colocadas": col, "total": solto + col}, "recusadas": rec}
