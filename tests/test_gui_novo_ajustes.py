@@ -103,11 +103,16 @@ def test_barra_dos_filtros_fica_a_vista_ao_fazer_scroll(f3, browser, vp):
 		pg.evaluate("document.querySelector('#tab-pecas').scrollTop = 1500")
 		pg.wait_for_function("document.querySelector('#tab-pecas').scrollTop > 1000", timeout=5_000)
 		r = pg.evaluate("""() => { const t = document.querySelector('#tab-pecas').getBoundingClientRect(), f = document.querySelector('#pc-filtros').getBoundingClientRect();
-			const chip = document.querySelector('#pc-filtros .pc-chip[data-f="reportada"]'), c = chip.getBoundingClientRect();
+			const chip = document.querySelector('#pc-filtros .pc-chip[data-f="reportada"]');
+			chip.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+			const c = chip.getBoundingClientRect();
 			const e = document.elementFromPoint(c.left + c.width / 2, c.top + c.height / 2);
 			return { tab: t.top, top: f.top, bottom: f.bottom, por_cima: !!e && !!e.closest('#pc-filtros') }; }""")
 		assert r["top"] >= r["tab"] - 1 and r["top"] <= r["tab"] + 2, (vp, r, topo0)     # colada ao topo do separador
 		assert r["por_cima"], (vp, r)                                                    # e nada a tapa
+		if vp[0] < 900:                                                                    # no telemóvel: uma só linha (decisão do Tiago)
+			chips = pg.evaluate("[...document.querySelectorAll('#pc-filtros .pc-chip')].map(c => Math.round(c.getBoundingClientRect().top))")
+			assert len(set(chips)) == 1, (vp, chips)
 		pg.click("#pc-filtros .pc-chip[data-f='tabuleiro']")                              # e funciona lá em cima
 		assert pg.get_attribute("#pc-lista", "data-f") == "tabuleiro"
 		assert pg.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")

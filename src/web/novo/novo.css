@@ -634,7 +634,11 @@ body.cor-tabuleiro #raster, body.cor-tabuleiro #detail { filter: brightness(var(
 @media (max-width: 900px) {
   #app.largo #panel { grid-row: 2 / -1; }
   #app.largo .tab { padding: 12px 12px 32px; }
-  .pc-filtros { top: -12px; }
+  /* 2026-12-01 (decisão do Tiago): no telemóvel a barra fixa é uma só linha que desliza para o lado */
+  .pc-filtros { top: -12px; flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none;
+    -webkit-overflow-scrolling: touch; }
+  .pc-filtros::-webkit-scrollbar { display: none; }
+  .pc-filtros > * { flex: 0 0 auto; white-space: nowrap; }
   .imp { grid-template-columns: minmax(0, 1fr); }
   .imp-passo { grid-template-columns: 32px minmax(0, 1fr); gap: 10px; padding: 12px; }
   .imp-num { width: 32px; height: 32px; font-size: 16px; }
