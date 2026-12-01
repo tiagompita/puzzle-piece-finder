@@ -1,4 +1,4 @@
-# HANDOFF — 2026-11-30 (diagnóstico do céu, só medição; antes: F6 passo 1: a GUI nova em «/», «Ver encaixe», pares rejeitados, copiar/guardar imagem, guião de teste único)
+# HANDOFF — 2026-11-30 (céu: regra (a) e os dois defeitos; antes: diagnóstico do céu, F6 passo 1: a GUI nova em «/», «Ver encaixe», pares rejeitados, copiar/guardar imagem, guião de teste único)
 
 Lê isto primeiro numa sessão nova; no fim, atualiza-o e fecha o ficheiro do prompt em `docs/prompts/`.
 
@@ -9,8 +9,17 @@ Lê isto primeiro numa sessão nova; no fim, atualiza-o e fecha o ficheiro do pr
    - F5 parte 1 (Corrigir recorte, Ajustar posição, as duas perguntas): agora em `TESTE_GUI_NOVA.md` (§3).
    - F3 (Peças, Importar scan, a lupa com a P0980): agora em `TESTE_GUI_NOVA.md` (§2).
    - Grupos soltos (pré-visualizar, localizar, tirar, mover/rodar/fixar, recorte, G0072 e G0080 deitados): agora em `TESTE_GUI_NOVA.md` (§5).
-2. **Céu: escolher a regra nova** (diagnóstico de 2026-11-30, `docs/diagnostico/ceu/DIAGNOSTICO.md`, mapas em `docs/diagnostico/ceu/d1130/`). As peças do céu estão quase todas digitalizadas; o céu parou porque quase todos os lugares vazios não têm peça ao lado e o programa não mostra lugares com só uma peça ao lado. Escolhas (o que ganha / o que arrisca): (a) mostrar também os lugares com uma peça ao lado quando uma peça se destaca muito: cerca de 70 lugares, quase sem erros; (b) ser um pouco menos exigente: cerca de 140 lugares, mais ou menos 1 errada em cada 30–50; (c) lista de 3 peças para experimentar em todos os lugares: muito mais lugares, mas cerca de 1 em cada 4 sem a certa. Teste na mesa depois da escolha: as primeiras 20 sugestões novas, «Encaixa» ou «Não encaixa». Os conjuntos do «Testar» (feitos antes do lote 10) refazem-se nessa fase.
+2. **Céu: testar na mesa as sugestões novas «com só uma peça ao lado»** (regra (a), 2026-11-30, `docs/prompts/2026-11-30-ceu-regra-a.md`). Passo a passo:
+   1. Fecha o servidor (Ctrl+C) e arranca-o de novo; abre a interface nova e espera que o «A preparar as sugestões…» acabe.
+   2. No «Montar» aparecem, além das de antes, cartões com a nota «Pelo encaixe, com só uma peça ao lado: experimenta na mesa antes de a deixar.» Hoje devem ser 17, todas no céu e voltam também as sugestões «com a certeza» que tinham desaparecido (por exemplo linha 3 · coluna 51 e linha 6 · coluna 15).
+   3. Para as primeiras 20 sugestões com essa nota: vai buscar a peça ao saco, experimenta no lugar e carrega em «Encaixa» se encaixa e a imagem continua, ou «Não encaixa» se não. Depois de cada «Encaixa» podem aparecer sugestões novas ao lado (o céu avança assim).
+   4. O que observar: quantas das 20 encaixam à primeira; se alguma das que não encaixam parece da zona errada; se a rotação proposta está certa. Se 3 das últimas 20 falharem, essas sugestões param sozinhas (Diagnóstico › Rejeições e acertos mostra o contador e «Reativar»).
+   5. Diz ao Claude o resultado: se as 20 baterem certo, passa-se à regra (b) (um pouco menos exigente, mais lugares).
 3. **Ainda de antes:** confirmar na mesa se P0980 é a mesma peça que P1113. (O modo «Testar encaixes» fica para a fase do céu, com os conjuntos refeitos depois do lote 10.)
+
+## Sessão de 2026-11-30 (5): `docs/prompts/2026-11-30-ceu-regra-a.md` (fechado)
+- **Feito [V]:** regra (a) (sugestões de 1 vizinha com margem ≥ `margin_min` e custo ≤ `t_abs`, `fit.suggestion_rule`, contador e pausa próprios `fit.rule_counter`, campo `regra` nos eventos do molde), afetação por camadas (alta → 1 vizinha → resto), pose registada no molde (`fit.placed_theta`, P0099); Montar da GUI nova e Diagnóstico. Pormenor em `docs/decisoes.md` 2026-11-30 (céu, regra (a)) e no ficheiro da ronda (números antes/depois numa cópia).
+- **Para decidir (técnico):** ver a lista no fim do ficheiro da ronda (rotação ambígua de P0099, GUI antiga, commit bloqueado pelas alterações do Tiago em `projects/alpes`).
 
 ## Sessão de 2026-11-30 (4): `docs/prompts/2026-11-30-diagnostico-ceu.md` (fechado; só medição)
 - **Medido [V]** (`docs/diagnostico/ceu/DIAGNOSTICO.md`, guiões `tools/diagnostico/ceu/d1130_*.py`, mapas e números em `docs/diagnostico/ceu/d1130/`): premissa do Tiago verdadeira (547 soltas + 18 em grupos com aspeto de céu para 527 vazios; π 0,78); funil dos 527 vazios: 449 sem vizinha, 65 com 1 vizinha, 11 margem baixa, 2 perdidos pela afetação, 0 mostrados; simulação [NT]: regra de hoje +0, 1 vizinha com margem ≥ 1,5 +68, margem ≥ 1,3 +142, top-3 +335 (≈ 1 em 4 errada a 1 vizinha).

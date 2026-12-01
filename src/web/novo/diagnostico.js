@@ -454,25 +454,28 @@ async function dgSuspeitas(box) {
 
 // ------------------------------------------------------------ 5. Rejeições e acertos
 async function dgRejeicoes(box) {
-  const [r, alta] = await Promise.all([api("/api/rejeicoes"), api("/api/holes/alta").catch(() => null)]);
+  const [r, alta, uma] = await Promise.all([api("/api/rejeicoes"), api("/api/holes/alta").catch(() => null),
+    api("/api/holes/uma_vizinha").catch(() => null)]);
   if (!box.isConnected) return;
   box.replaceChildren();
-  const c = alta && alta.contador;
-  const ct = h("div", { class: "dg-card", id: "dg-alta" }, h("strong", {}, "Sugestões «alta» pelo encaixe"));
-  if (!c) ct.append(h("p", { class: "small muted" }, alta && alta.a_calcular ? "A calcular o molde dos buracos…" : "Sem contador."));
-  else {
+  // um cartão por regra (2026-11-30): «alta» e «1 vizinha» têm contador e pausa independentes
+  const regraCard = (d, id, nome, regra, sufixo) => {
+    const c = d && d.contador;
+    const ct = h("div", { class: "dg-card", id }, h("strong", {}, `Sugestões ${nome} pelo encaixe`));
+    if (!c) { ct.append(h("p", { class: "small muted" }, d && d.a_calcular ? "A calcular o molde dos buracos…" : "Sem contador.")); return ct; }
     ct.append(dgTabela([
       ["Acertos", String(c.acertos)], ["Falhas", String(c.falhas)], ["Total", String(c.total)],
       ["Precisão", altaPct(c) + altaIc(c)],
       ["Falhas nas últimas decisões", c.janela ? `${c.janela.falhas} em ${c.janela.n}` : "—", "< 3 em 20", c.janela ? c.janela.falhas < 3 : null],
     ]));
-    if (alta.em_pausa) {
-      ct.append(h("p", { class: "note", id: "dg-pausa" }, "Em pausa: as sugestões «alta» saíram do Montar até as reativares."),
-        h("div", { class: "actions" }, h("button", { class: "btn primary", type: "button", id: "dg-reativar", onclick: () =>
-          dgAcao(dgPost("/api/holes/alta/reativar", { nota: "Diagnóstico" }), "A reativar…", () => ({ tipo: "reativar", msg: "Sugestões «alta» reativadas." })) }, "Reativar")));
+    if (d.em_pausa) {
+      ct.append(h("p", { class: "note", id: "dg-pausa" + sufixo }, `Em pausa: as sugestões ${nome} saíram do Montar até as reativares.`),
+        h("div", { class: "actions" }, h("button", { class: "btn primary", type: "button", id: "dg-reativar" + sufixo, onclick: () =>
+          dgAcao(dgPost("/api/holes/alta/reativar", { nota: "Diagnóstico", regra }), "A reativar…", () => ({ tipo: "reativar", msg: `Sugestões ${nome} reativadas.` })) }, "Reativar")));
     }
-  }
-  box.append(ct);
+    return ct;
+  };
+  box.append(regraCard(alta, "dg-alta", "«alta»", "alta", ""), regraCard(uma, "dg-uma", "«1 vizinha»", "uma_vizinha", "-uma"));
   const rs = r.rejeicoes || [];
   box.append(h("h4", {}, `Rejeições em vigor (${rs.length})`),
     h("p", { class: "small muted" }, "«A peça X não vai no lugar Y»: o programa deixa de a propor para esse lugar. «Anular» faz a proposta poder voltar."));

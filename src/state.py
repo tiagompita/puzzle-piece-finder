@@ -178,9 +178,10 @@ def _cell(v) -> Optional[tuple]:
 
 
 HOLE_META = ("rank", "custo", "margem", "confianca", "m", "fit_version", "nota",   # hole_confirmed / hole_rejected (M11)
-			 "conjunto", "zona", "fonte_viz", "nenhuma")      # + the «Testar encaixes» answers (origin teste, 2026-11-28)
+			 "conjunto", "zona", "fonte_viz", "nenhuma",      # + the «Testar encaixes» answers (origin teste, 2026-11-28)
+			 "regra")      # the suggestion rule of the hole at decision time (src.fit.SUGGESTION_RULES, 2026-11-30)
 HOLE_ORIGINS = ("buraco", "teste")   # teste: «Testar encaixes» (GUI nova); no counter of the suggestions takes it
-_HOLE_STR = ("confianca", "fit_version", "nota", "conjunto", "zona", "fonte_viz")
+_HOLE_STR = ("confianca", "fit_version", "nota", "conjunto", "zona", "fonte_viz", "regra")
 
 
 def _activity_line(ev: dict) -> None:
@@ -1237,11 +1238,14 @@ class Project:
 		self.place(piece_id, cell, origin=place_origin, rank=meta.get("rank"), score=meta.get("custo"), theta_deg=theta_deg)
 		return ev
 
-	def resume_alta(self, *, autor: str = "tiago", nota: str = "") -> dict:
+	def resume_alta(self, *, autor: str = "tiago", nota: str = "", regra: Optional[str] = None) -> dict:
 		"""Log ``holes_alta_resumed`` (informative): the user re-enables the ``alta`` hole suggestions in «Vai buscar»
 		after the pause rule of :func:`src.fit.alta_counter` fired; the decision window restarts here
-		(M11_CRITERIOS §8). Same log-compatibility note as :meth:`set_pose`."""
-		return self._emit("holes_alta_resumed", autor=str(autor or "tiago"), nota=str(nota or ""))
+		(M11_CRITERIOS §8). Same log-compatibility note as :meth:`set_pose`. ``regra`` (2026-11-30): another suggestion
+		rule (``uma_vizinha``, :func:`src.fit.rule_counter`) restarts only its own window; None / ``alta`` = as before
+		(no ``regra`` key written)."""
+		extra = {"regra": str(regra)} if regra not in (None, "alta") else {}
+		return self._emit("holes_alta_resumed", autor=str(autor or "tiago"), nota=str(nota or ""), **extra)
 
 	def hole_reject(self, piece_id: str, cell, *, meta: Optional[dict] = None, origin: str = "buraco") -> dict:
 		"""The user says ``piece_id`` does not fit the hole ``cell``: log ``hole_rejected`` (origin ``buraco`` + meta);

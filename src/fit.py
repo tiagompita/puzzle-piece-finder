@@ -59,6 +59,7 @@ __all__ = [
 	"pool_arrays", "side_costs", "joint_costs", "theta_for", "confidence", "rank_hole", "assign",
 	"calibration", "piece_strips", "strip_key", "side_key", "SidesStore", "hole_queries", "pool_items", "board_sigma", "rank_all", "report", "main",
 	"ALTA_JANELA", "ALTA_MAX_FALHAS", "alta_counter", "alta_suggestions",
+	"REGRA_ALTA", "REGRA_UMA_VIZINHA", "SUGGESTION_RULES", "suggestion_rule", "uma_zone_ok", "suggestions", "rule_counter", "placed_theta",
 ]
 
 FIT_VERSION = "m11-1"
@@ -74,6 +75,12 @@ CONFIDENCES = ("alta", "media", "sem")
 # after the last ``holes_alta_resumed``; >= ALTA_MAX_FALHAS rejections among them pause the suggestions.
 ALTA_JANELA = 20
 ALTA_MAX_FALHAS = 3
+# Rules that put a hole suggestion on screen (rank_hole ``sugestao``; ceu-regra-a, decided by Tiago 2026-11-30):
+# ``alta`` (m >= 2, M11_CRITERIOS §3) and ``uma_vizinha`` (m = 1, margin >= ``FitCalibration.margin_one``, d1 <= t_abs:
+# variant V1 of docs/diagnostico/ceu/DIAGNOSTICO.md §4), each with its own counter and pause (same window / limit).
+REGRA_ALTA = "alta"
+REGRA_UMA_VIZINHA = "uma_vizinha"
+SUGGESTION_RULES = (REGRA_ALTA, REGRA_UMA_VIZINHA)
 PROGRESS_EVERY_N = 20          # rank_all(progress=): a line every this many strips computed ...
 PROGRESS_EVERY_S = 5.0         # ... or every this many seconds
 
@@ -147,7 +154,10 @@ class FitCalibration:
 
 	chord_cut: multiple of the per-type chord tolerance above which a side is infinite (1.0 = the hard
 	filter of the E-fit; None = never infinite by chord). t_abs: absolute rejection on the joint cost
-	(None = off). calibrated: read from the profile (False = defaults, not calibrated).
+	(None = off). calibrated: read from the profile (False = defaults, not calibrated). margin_one: margin
+	of the ``uma_vizinha`` suggestion rule (:func:`suggestion_rule`); None = the rule is off. From the profile:
+	``calibration.buraco.margem_uma_vizinha``, else ``margin_min`` (the same margin as ``alta``, the V1 of the sky
+	diagnosis); ``calibration.buraco.uma_vizinha: false`` turns it off.
 	"""
 
 	erosion_mm: float = 0.0
@@ -159,12 +169,13 @@ class FitCalibration:
 	soft_slope: float = SOFT_SLOPE_PER_MM
 	f_rule: bool = True
 	calibrated: bool = False
+	margin_one: Optional[float] = None
 
 	def to_dict(self) -> dict:
 		return {"erosion_mm": self.erosion_mm, "chord_cut": self.chord_cut, "t_abs": self.t_abs,
 				"margin_min": self.margin_min, "chord_normal_mm": self.chord_normal_mm,
 				"chord_f_adj_mm": self.chord_f_adj_mm, "soft_slope": self.soft_slope, "f_rule": self.f_rule,
-				"calibrated": self.calibrated, "fit_version": FIT_VERSION}
+				"calibrated": self.calibrated, "margin_one": self.margin_one, "fit_version": FIT_VERSION}
 
 	@classmethod
 	def from_profile(cls, profile) -> "FitCalibration":
@@ -172,10 +183,14 @@ class FitCalibration:
 		cal = getattr(profile, "calibration", None) or {}
 		ch = cal.get("chord") or {}
 		b = cal.get(CALIB_KEY) or {}
+		mmin = float(cal.get("margin_min", 1.5))
+		one = None
+		if b.get("uma_vizinha", True) is not False:
+			one = float(b["margem_uma_vizinha"]) if b.get("margem_uma_vizinha") is not None else mmin
 		return cls(erosion_mm=float(b.get("erosion_mm", 0.0)),
 				   chord_cut=(None if b.get("chord_cut", 1.0) is None else float(b.get("chord_cut", 1.0))),
 				   t_abs=(None if b.get("t_abs") is None else float(b["t_abs"])),
-				   margin_min=float(cal.get("margin_min", 1.5)),
+				   margin_min=mmin, margin_one=one,
 				   chord_normal_mm=float(ch.get("normal_mm", 1.0)), chord_f_adj_mm=float(ch.get("f_adj_mm", 2.0)),
 				   f_rule=bool(b.get("f_rule", True)), calibrated=bool(b))
 
@@ -467,10 +482,38 @@ def confidence(m: int, d1, d2, calib: FitCalibration) -> str:
 	return "media" if m >= 2 else "sem"
 
 
+def uma_zone_ok(profile, cell) -> bool:
+	"""The ``uma_vizinha`` rule only where the image decides: in a profile with row zones, a zone with a calibrated
+	``dE_p90`` (the same condition that lets a twin be ``aceite``, src/twin.py; in the Alpes only the sky). Visual check
+	of 2026-11-30: the 3 suggestions outside the sky (grass, valley, mountain) had pieces of the wrong colour for the cell
+	in at least one case. A profile without zones: everywhere."""
+	if profile is None or not getattr(profile, "has_zone_rows", None) or not profile.has_zone_rows():
+		return True
+	try:
+		z = profile.zone_of(int(cell[0]), int(cell[1]))
+	except (ValueError, TypeError):
+		return False
+	return z is not None and (profile.zones().get(z) or {}).get("dE_p90") is not None
+
+
+def suggestion_rule(m: int, d1, d2, calib: FitCalibration) -> Optional[str]:
+	"""The rule that would put this hole's rank-1 candidate on screen: ``'alta'`` (:func:`confidence` ``alta``),
+	``'uma_vizinha'`` (m = 1, d1 <= t_abs, a finite 2nd candidate and d2/d1 >= ``calib.margin_one``; never with
+	``margin_one`` None nor without a calibrated ``t_abs``: one side alone is never shown uncalibrated) or None (shown
+	nowhere but the hole list). The zone condition (:func:`uma_zone_ok`) is applied by :func:`rank_all`."""
+	if confidence(m, d1, d2, calib) == "alta":
+		return REGRA_ALTA
+	if m != 1 or calib.margin_one is None or d1 is None or not np.isfinite(d1) or d2 is None or not np.isfinite(d2):
+		return None
+	if calib.t_abs is None or d1 > calib.t_abs:
+		return None
+	return REGRA_UMA_VIZINHA if d2 / max(d1, MIN_D1) >= calib.margin_one else None
+
+
 def rank_hole(hole: HoleQuery, pool, *, calib: FitCalibration, sigma: int = 1, top: int = 3, exclude=()) -> dict:
 	"""Rank the pool for one hole.
 
-	Returns ``{'cell', 'm', 'n_pool', 'n_finite', 'd1', 'd2', 'margin', 'confidence', 'candidates':
+	Returns ``{'cell', 'm', 'n_pool', 'n_finite', 'd1', 'd2', 'margin', 'confidence', 'sugestao', 'candidates':
 	[{id, lote, n_no_lote, J, rot, theta_deg, per_side: [{direction, piece, rms, dl, dE, pen, cost}],
 	rank}], 'ranking': [{id, J, rot}] (all finite, best first), 'reasons': [str], 'version', 'calib'}``
 	or ``{'error': str}``. ``pool``: a list of :class:`FitItem` or a :class:`PoolArrays`. ``exclude``:
@@ -527,26 +570,37 @@ def rank_hole(hole: HoleQuery, pool, *, calib: FitCalibration, sigma: int = 1, t
 	return {"cell": tuple(hole.cell), "m": hole.m, "zone": hole.zone, "n_pool": len(pa.ids), "n_finite": len(order),
 			"sides": [{"direction": hs.direction, "piece": hs.piece_id, "kind": hs.side.kind, "scan_id": hs.scan_id} for hs in hole.sides],
 			"f_required": list(hole.f_required),
-			"d1": d1, "d2": d2, "margin": margin, "confidence": conf, "candidates": cands,
+			"d1": d1, "d2": d2, "margin": margin, "confidence": conf, "sugestao": suggestion_rule(hole.m, d1, d2, calib),
+			"candidates": cands,
 			"ranking": [{"id": pa.ids[i], "J": float(J[i]), "rot": int(rot[i])} for i in order],
 			"reasons": reasons, "version": FIT_VERSION, "calib": calib.to_dict()}
 
 
+def _assign_tier(r: dict) -> int:
+	"""Tier of a hole in :func:`assign`: 0 ``alta``, 1 ``uma_vizinha`` (``sugestao``), 2 the holes shown nowhere."""
+	if r.get("confidence") == "alta":
+		return 0
+	return 1 if r.get("sugestao") == REGRA_UMA_VIZINHA else 2
+
+
 def assign(results: list) -> dict:
-	"""Joint assignment holes x pieces over several :func:`rank_hole` results: greedy by ``J`` over every
-	finite (hole, piece) pair (ties broken towards the hole with more neighbours, then hole order, then piece
-	id); each piece ends in one hole and each hole with one piece. Annotates each
-	result with ``assigned`` (piece id or None) and, on its candidates, ``melhor_para`` = the cell that
-	took that piece when it is not this one. Returns ``{cell: piece}``."""
+	"""Joint assignment holes x pieces over several :func:`rank_hole` results, by tiers: first the ``alta`` holes among
+	themselves, then the ``uma_vizinha`` holes (``sugestao``) with the pieces left, then every other hole (ceu-regra-a,
+	2026-11-30: a hole that shows nothing, or a 1-neighbour hole with its lower and noisier one-side cost, never takes the
+	rank-1 piece of an ``alta`` hole; DIAGNOSTICO.md §5.1). Inside a tier greedy by ``J`` over every finite (hole, piece)
+	pair (ties broken towards the hole with more neighbours, then hole order, then piece id); each piece ends in one hole
+	and each hole with one piece. Annotates each result with ``assigned`` (piece id or None) and, on its candidates,
+	``melhor_para`` = the cell that took that piece when it is not this one. Returns ``{cell: piece}``."""
 	pairs = []
 	for h, r in enumerate(results):
 		if "error" in r:
 			continue
+		t = _assign_tier(r)
 		for e in r.get("ranking", []):
-			pairs.append((round(float(e["J"]), 6), -int(r.get("m", 0)), h, e["id"]))     # ties (to 1e-6): more neighbours first
+			pairs.append((t, round(float(e["J"]), 6), -int(r.get("m", 0)), h, e["id"]))     # ties (to 1e-6): more neighbours first
 	pairs.sort()
 	hole_of, piece_of = {}, {}
-	for J, _negm, h, pid in pairs:
+	for _t, J, _negm, h, pid in pairs:
 		if h in hole_of or pid in piece_of:
 			continue
 		hole_of[h], piece_of[pid] = pid, h
@@ -875,16 +929,31 @@ class _Cache:
 		self.dirty = False
 
 
+def placed_theta(project, pid: str, rc: Optional[dict] = None) -> Optional[float]:
+	"""Board rotation of a placed piece for the mould: :func:`src.render.initial_theta` (the log ``theta_deg`` or the
+	anchored section), else the registered pose the board draws (:func:`src.render.registered_theta`: the
+	``placements.json`` entry, or the corner registration). The fallback is for a piece placed without a pose in the
+	log (P0099, placed from a position known without pose: it was nobody's neighbour, DIAGNOSTICO.md §5.2); None when
+	neither exists."""
+	from src import render
+	th = render.initial_theta(project, pid, rc)
+	if th is not None:
+		return th
+	try:
+		return render.registered_theta(project, pid)
+	except Exception:  # noqa: BLE001 - no pose = not a neighbour, as before
+		return None
+
+
 def _placed_dirs(project, cache: _Cache, dcache: dict):
 	"""``{pid: board_dirs}`` of the placed pieces with shape and pose (None when either is missing)."""
-	from src import render
 	rc = {}
 	for pid, p in project.pieces.items():
 		if p.estado != "colocada" or p.celula is None:
 			continue
 		if pid not in dcache:
 			sh = cache.shape(pid)
-			th = render.initial_theta(project, pid, rc)
+			th = placed_theta(project, pid, rc)
 			dcache[pid] = board_dirs(sh, th) if (sh is not None and sh.ok and th is not None) else None
 	return {pid: dcache[pid] for pid, p in project.pieces.items() if p.estado == "colocada" and pid in dcache}
 
@@ -923,9 +992,8 @@ def hole_queries(project, *, cells=None, min_neighbours: int = 1, cache: Optiona
 			if bn["estado"] != "colocada" or not pid or pid == exclude_piece:
 				continue
 			if pid not in dcache:
-				from src import render
 				sh = cache.shape(pid)
-				th = render.initial_theta(project, pid)
+				th = placed_theta(project, pid)
 				dcache[pid] = board_dirs(sh, th) if (sh is not None and sh.ok and th is not None) else None
 			dr = dcache[pid]
 			if dr is None:
@@ -1040,7 +1108,11 @@ def rank_all(project, *, calib: Optional[FitCalibration] = None, lote: Optional[
 	for h in holes:
 		if pause is not None:
 			pause()
-		res.append(rank_hole(h, pa, calib=calib, sigma=sg["sigma"], top=top, exclude=rej.get(tuple(h.cell), ())))
+		r = rank_hole(h, pa, calib=calib, sigma=sg["sigma"], top=top, exclude=rej.get(tuple(h.cell), ()))
+		if r.get("sugestao") == REGRA_UMA_VIZINHA and not uma_zone_ok(project.profile, h.cell):
+			r["sugestao"] = None
+			r["reasons"].append("1 vizinha: nesta zona a imagem ainda não decide (sem dE_p90 calibrado): não é sugerida")
+		res.append(r)
 	assigned = assign(res) if joint else {}
 	res.sort(key=lambda r: (_CONF_ORDER.get(r.get("confidence"), 3), 0 if r.get("m", 0) >= 2 else 1,
 							-(r.get("margin") or 0.0), r.get("d1") if r.get("d1") is not None else np.inf))
@@ -1050,14 +1122,17 @@ def rank_all(project, *, calib: Optional[FitCalibration] = None, lote: Optional[
 			"calib": calib.to_dict(), "assigned": {f"{c[0]},{c[1]}": p for c, p in assigned.items()}, "tiras": tiras}
 
 
-def alta_suggestions(holes: list) -> list:
-	"""The ``alta`` suggestions for «Vai buscar» (M11_CRITERIOS §8) out of ``rank_all()['holes']``: one dict per hole
-	with ``confidence == 'alta'`` whose rank-1 candidate agrees with the joint assignment (``assigned`` is that piece,
-	or there is no assignment); ``{'hole': rank_hole dict, 'candidate': its rank-1 candidate}``. Holes whose
-	assignment goes to another piece are left out (``conflito`` in the GUI list), as are media / sem."""
+def suggestions(holes: list, regra: str = REGRA_ALTA) -> list:
+	"""The suggestions of one rule (:data:`SUGGESTION_RULES`) out of ``rank_all()['holes']``: one dict per hole of that
+	rule (``alta``: ``confidence == 'alta'``; ``uma_vizinha``: ``sugestao == 'uma_vizinha'``) whose rank-1 candidate
+	agrees with the joint assignment (``assigned`` is that piece, or there is no assignment); ``{'hole': rank_hole dict,
+	'candidate': its rank-1 candidate}``. Holes whose assignment goes to another piece are left out (``conflito``)."""
+	if regra not in SUGGESTION_RULES:
+		raise ValueError(f"regra desconhecida {regra!r}")
 	out = []
 	for h in holes:
-		if h.get("confidence") != "alta" or not h.get("candidates"):
+		ok = h.get("confidence") == "alta" if regra == REGRA_ALTA else h.get("sugestao") == regra
+		if not ok or not h.get("candidates"):
 			continue
 		c0 = h["candidates"][0]
 		if int(c0.get("rank") or 0) != 1:
@@ -1069,9 +1144,58 @@ def alta_suggestions(holes: list) -> list:
 	return out
 
 
+def alta_suggestions(holes: list) -> list:
+	"""The ``alta`` suggestions for «Vai buscar» (M11_CRITERIOS §8): :func:`suggestions` with ``regra='alta'``."""
+	return suggestions(holes, REGRA_ALTA)
+
+
+def _rule_decision(e: dict, regra: str) -> bool:
+	"""A decision of rule ``regra``: ``hole_confirmed`` / ``hole_rejected``, origin ``buraco``, rank 1, and for ``alta``
+	``confianca == 'alta'`` (as since 2026-11-08), for the others the event's ``regra``."""
+	if not (e.get("action") in ("hole_confirmed", "hole_rejected") and e.get("origin") == "buraco"
+			and e.get("rank") is not None and int(e["rank"]) == 1):
+		return False
+	return e.get("confianca") == "alta" if regra == REGRA_ALTA else e.get("regra") == regra
+
+
 def _alta_decision(e: dict) -> bool:
-	return (e.get("action") in ("hole_confirmed", "hole_rejected") and e.get("origin") == "buraco"
-			and e.get("confianca") == "alta" and e.get("rank") is not None and int(e["rank"]) == 1)
+	return _rule_decision(e, REGRA_ALTA)
+
+
+def _resume_rule(e: dict) -> str:
+	"""Rule a ``holes_alta_resumed`` restarts (no ``regra`` = ``alta``, the events before 2026-11-30)."""
+	return e.get("regra") or REGRA_ALTA
+
+
+def rule_counter(project, regra: str = REGRA_ALTA, events: Optional[list] = None) -> dict:
+	"""Counter and pause state of the suggestions of rule ``regra`` (:func:`alta_counter` for ``alta``): the same window
+	(:data:`ALTA_JANELA`) and limit (:data:`ALTA_MAX_FALHAS`), independent per rule (a ``holes_alta_resumed`` with
+	``regra`` restarts only that rule's window). Same return as :func:`alta_counter` plus ``regra``."""
+	if regra not in SUGGESTION_RULES:
+		raise ValueError(f"regra desconhecida {regra!r}")
+	from src.state import undone_decisions
+	evs = project.events() if events is None else events
+	gone = undone_decisions(evs)
+	dec, start, resumed = [], 0, None
+	for i, e in enumerate(evs):
+		if i in gone:
+			continue
+		if e.get("action") == "holes_alta_resumed":
+			if _resume_rule(e) == regra:
+				start, resumed = len(dec), e.get("t")
+		elif _rule_decision(e, regra):
+			dec.append(e)
+	ok = sum(1 for e in dec if e["action"] == "hole_confirmed")
+	bad = len(dec) - ok
+	lo, hi = wilson(ok, len(dec))
+	win = dec[start:][-ALTA_JANELA:]
+	wbad = sum(1 for e in win if e["action"] == "hole_rejected")
+	paused = wbad >= ALTA_MAX_FALHAS
+	return {"regra": regra, "acertos": ok, "falhas": bad, "total": len(dec), "precisao": (ok / len(dec) if dec else None),
+			"ic95": ([lo, hi] if dec else None),
+			"janela": {"n": len(win), "falhas": wbad, "acertos": len(win) - wbad, "tamanho": ALTA_JANELA,
+					   "max_falhas": ALTA_MAX_FALHAS, "em_pausa": paused},
+			"em_pausa": paused, "reativado_em": resumed, "ultima_decisao": (dec[-1].get("t") if dec else None)}
 
 
 def alta_counter(project, events: Optional[list] = None) -> dict:
@@ -1082,35 +1206,15 @@ def alta_counter(project, events: Optional[list] = None) -> dict:
 	precisao, ic95, janela: {n, falhas, acertos, tamanho, max_falhas, em_pausa}, em_pausa, reativado_em,
 	ultima_decisao}``; everything is derived from the log. A decision undone afterwards
 	(:func:`src.state.undone_decisions`: «desfazer» of «Encaixa» / of «Não encaixa») does not count (ESPEC §8.1)."""
-	from src.state import undone_decisions
-	evs = project.events() if events is None else events
-	gone = undone_decisions(evs)
-	dec, start, resumed = [], 0, None
-	for i, e in enumerate(evs):
-		if i in gone:
-			continue
-		if e.get("action") == "holes_alta_resumed":
-			start, resumed = len(dec), e.get("t")
-		elif _alta_decision(e):
-			dec.append(e)
-	ok = sum(1 for e in dec if e["action"] == "hole_confirmed")
-	bad = len(dec) - ok
-	lo, hi = wilson(ok, len(dec))
-	win = dec[start:][-ALTA_JANELA:]
-	wbad = sum(1 for e in win if e["action"] == "hole_rejected")
-	paused = wbad >= ALTA_MAX_FALHAS
-	return {"acertos": ok, "falhas": bad, "total": len(dec), "precisao": (ok / len(dec) if dec else None),
-			"ic95": ([lo, hi] if dec else None),
-			"janela": {"n": len(win), "falhas": wbad, "acertos": len(win) - wbad, "tamanho": ALTA_JANELA,
-					   "max_falhas": ALTA_MAX_FALHAS, "em_pausa": paused},
-			"em_pausa": paused, "reativado_em": resumed, "ultima_decisao": (dec[-1].get("t") if dec else None)}
+	return rule_counter(project, REGRA_ALTA, events)
 
 
 def format_counter(c: dict) -> str:
 	ic = f" (Wilson {_pct(*c['ic95'])})" if c.get("ic95") else ""
 	prec = f"{100 * c['precisao']:.0f} %" if c.get("precisao") is not None else "—"
 	w = c["janela"]
-	return (f"sugestões alta em «Vai buscar» (rank 1): acertos {c['acertos']} / falhas {c['falhas']} / total {c['total']}; precisão {prec}{ic}; "
+	nome = "1 vizinha" if c.get("regra") == REGRA_UMA_VIZINHA else "alta"
+	return (f"sugestões {nome} em «Vai buscar» (rank 1): acertos {c['acertos']} / falhas {c['falhas']} / total {c['total']}; precisão {prec}{ic}; "
 			f"janela {w['falhas']} falhas em {w['n']} (pausa a partir de {w['max_falhas']} em {w['tamanho']}): "
 			+ ("EM PAUSA" if c["em_pausa"] else "ativas") + (f"; reativadas em {c['reativado_em']}" if c.get("reativado_em") else ""))
 
@@ -1154,7 +1258,7 @@ def report(project) -> dict:
 			"limiar_15_6": {"n_ge_60": len(conf) >= 60, "n_m2_ge_40": n_m2 >= 40, "fora_do_ceu": n_fora_ceu > 0,
 							"atingido": len(conf) >= 60 and n_m2 >= 40 and n_fora_ceu > 0},
 			"versoes": sorted({str(e.get("fit_version")) for e in evs}),
-			"alta": alta_counter(project)}
+			"alta": alta_counter(project), "uma_vizinha": rule_counter(project, REGRA_UMA_VIZINHA)}
 
 
 def _motives(project, rej: list) -> dict:
@@ -1186,6 +1290,8 @@ def format_report(r: dict) -> str:
 				 + f" [n ≥ 60: {lim['n_ge_60']}, ≥ 2 viz. ≥ 40: {lim['n_m2_ge_40']}, fora do céu: {lim['fora_do_ceu']}]")
 	if r.get("alta"):
 		lines.append(format_counter(r["alta"]))
+	if r.get("uma_vizinha"):
+		lines.append(format_counter(r["uma_vizinha"]))
 	return "\n".join(lines)
 
 

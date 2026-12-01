@@ -263,3 +263,69 @@ def test_alta_stale_entry_dropped_when_piece_is_placed(env, monkeypatch):
 	finally:
 		gate.set()
 	gui._holes_thread.join(30)
+
+
+# ---------------------------------------------------------------- regra (a) do céu (2026-11-30): sugestões de 1 vizinha
+def _as_uma_vizinha(gui, monkeypatch):
+	"""O buraco (2,3) do projeto sintético servido como se tivesse 1 vizinha e a regra ``uma_vizinha`` (o ranking
+	sintético dá custos ~0, sem margem com sentido a 1 vizinha: a regra em si está em tests/test_fit.py)."""
+	import copy
+	d = copy.deepcopy(gui.holes_json(wait=True))
+	h = next(x for x in d["buracos"] if x["cell"] == [2, 3])
+	h.update(m=1, confianca="media", sugestao="uma_vizinha", vizinhas=h["vizinhas"][:1], atribuida=h["candidatas"][0]["piece"])
+	for x in d["buracos"]:
+		if x is not h and x.get("sugestao") is not None:
+			x["sugestao"] = None
+	monkeypatch.setattr(gui, "holes_json", lambda wait=False: d)
+	return h
+
+
+def test_uma_vizinha_in_fetch_montar_and_counter(env, monkeypatch):
+	gui, client, pr, ids = env
+	h = _as_uma_vizinha(gui, monkeypatch)
+	u = client.get("/api/holes/uma_vizinha").json()
+	assert u["regra"] == "uma_vizinha" and u["em_pausa"] is False and u["contador"]["total"] == 0
+	e = next(x for x in u["entries"] if x["cell"] == [2, 3])
+	assert e["decision"] == "uma_vizinha" and e["piece"] == ids["A"] and e["origem_txt"] == S.ORIGIN_TXT_UMA
+	assert e["hole"]["regra"] == "uma_vizinha" and e["hole"]["m"] == 1 and "1 vizinha" in e["razoes_txt"][0]
+	assert not [x for x in client.get("/api/holes/alta").json()["entries"] if x["cell"] == [2, 3]]    # não é «alta»
+	f = client.get("/api/fetch").json()
+	assert f["buracos_uma_vizinha"]["entries"][0]["piece"] == ids["A"]
+	m = client.get("/api/montar").json()
+	it = next(x for x in m["itens"] if x["piece"] == ids["A"])
+	assert it["tipo"] == "buraco" and it["decision"] == "uma_vizinha" and it["confianca"] == "a_confirmar"
+	assert it["encaixa"]["url"] == "/api/holes/2/3/confirmar"
+	# «Encaixa»: o evento leva a regra e conta só no contador da regra
+	r = client.post("/api/holes/2/3/confirmar", json={"piece": ids["A"]})
+	assert r.status_code == 200 and r.json().get("ok"), r.text
+	ev = _events(pr, "hole_confirmed")[-1]
+	assert ev["regra"] == "uma_vizinha" and ev["confianca"] == "media" and ev["rank"] == 1 and ev["m"] == 1
+	p2 = Project.open(pr.path)
+	assert F.rule_counter(p2, F.REGRA_UMA_VIZINHA)["acertos"] == 1 and F.alta_counter(p2)["total"] == 0
+	assert h["sugestao"] == "uma_vizinha"
+	_ok_on_disk(pr.path)
+
+
+def test_uma_vizinha_pause_and_resume_are_its_own(env, monkeypatch):
+	gui, client, pr, ids = env
+	_as_uma_vizinha(gui, monkeypatch)
+	for k, cell in enumerate([(1, 1), (1, 2), (1, 3)]):
+		pr.log_event("hole_rejected", piece=ids["D"], cell=cell, origin="buraco", rank=1, custo=1.0, margem=2.0, confianca="media", m=1,
+					 fit_version="t", regra="uma_vizinha")
+	pr.save()
+	gui.sync()
+	f = client.get("/api/fetch").json()
+	assert f["buracos_uma_vizinha"]["em_pausa"] is True and f["buracos_alta"]["em_pausa"] is False
+	m = client.get("/api/montar").json()
+	assert m["em_pausa"] and m["em_pausa_uma_vizinha"] and not m["em_pausa_alta"]
+	assert not [x for x in m["itens"] if x.get("decision") == "uma_vizinha"]
+	# reativar a «alta» não tira a pausa da «1 vizinha»
+	assert client.post("/api/holes/alta/reativar", json={}).status_code == 200
+	assert client.get("/api/holes/uma_vizinha").json()["em_pausa"] is True
+	r = client.post("/api/holes/alta/reativar", json={"regra": "uma_vizinha", "nota": "na mesa"})
+	assert r.status_code == 200 and r.json()["contador"]["em_pausa"] is False and r.json()["contador"]["regra"] == "uma_vizinha"
+	ev = _events(Project.open(pr.path), "holes_alta_resumed")
+	assert "regra" not in ev[-2] and ev[-1]["regra"] == "uma_vizinha"
+	assert client.post("/api/holes/alta/reativar", json={"regra": "outra"}).status_code == 400
+	assert [x for x in client.get("/api/montar").json()["itens"] if x.get("decision") == "uma_vizinha"]
+	_ok_on_disk(pr.path)

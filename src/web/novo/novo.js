@@ -476,6 +476,9 @@ function renderMontar1() {
     h("div", { class: "pid" }, cur.piece));
   card.append(h("div", { class: "card-top" }, pieceImg(cur), who));
   card.append(h("div", { class: "conf", "data-conf": cur.confianca }, bars(passes(cur)), h("span", {}, CONF_LONG[cur.confianca])));
+  // regra (a) do céu (2026-11-30): sugestão pelo encaixe com uma só peça ao lado, rótulo próprio, sempre a confirmar
+  if (cur.tipo === "buraco" && cur.decision === "uma_vizinha") card.append(h("p", { class: "small muted", id: "m-uma" },
+    "Pelo encaixe, com só uma peça ao lado: experimenta na mesa antes de a deixar."));
   if (g) card.append(h("p", { class: "small muted guardar-txt", id: "m-guardar-txt" },
     "Ainda não há nenhuma peça montada ao lado deste lugar, por isso o encaixe não se pode verificar. ",
     "Põe-na no lugar: fica no tabuleiro «por confirmar» até uma vizinha encaixar."));

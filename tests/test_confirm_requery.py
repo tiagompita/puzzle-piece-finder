@@ -83,5 +83,9 @@ def test_placing_next_to_a_free_cell_requeries_it(tmp_path):
     assert (3, 4) in {tuple(c) for c in r["affected_cells"]}
     assert (2, 3) not in {tuple(c) for c in r["affected_cells"]}         # occupied neighbour (Q) not added
     te = next(x for x in _fetch(pr)["entries"] if x["origin"] == "gemeo" and x["cell"] == [3, 4])
-    assert te["piece"] == t and te["query"] == q and te["decision"] == "aceite"
+    # E is a random piece placed without pose: since 2026-11-30 (fit.placed_theta) it IS a neighbour of (3, 4) through its
+    # registered pose, so the twin/fit cross-check of src.query may demote T to «ambigua» (never deleted; the decision
+    # before the cross-check stays «aceite»). The point here is that the entry was re-queried.
+    assert te["piece"] == t and te["query"] == q
+    assert te["decision"] == "aceite" or (te["decision"] == "ambigua" and te.get("decision_antes_encaixe") == "aceite"), te
     assert "marcador do teste" not in te["reasons"] and abs(te["margin"] - m0) < 1e-9

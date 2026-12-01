@@ -184,3 +184,54 @@ def test_wilson_and_zone():
 	assert 0.69 < lo < 0.71 and 0.96 < hi < 0.98
 	assert all(x != x for x in F.wilson(0, 0))      # nan, nan
 	assert F.zone_of((3, 10)) == "céu" and F.zone_of((45, 2)) == "relva" and F.zone_of(None) == "sem posição"
+
+
+def test_uma_vizinha_rule_and_calibration_from_profile():
+	"""Regra (a) do céu (2026-11-30): 1 vizinha, margem >= ``margin_one`` e custo <= ``t_abs``; ``alta`` não muda."""
+	cal = F.FitCalibration(t_abs=2.5, margin_one=1.5)
+	assert F.suggestion_rule(2, 1.0, 3.0, cal) == F.REGRA_ALTA
+	assert F.suggestion_rule(1, 1.0, 1.5, cal) == F.REGRA_UMA_VIZINHA
+	assert F.suggestion_rule(1, 1.0, 1.49, cal) is None                      # margem abaixo
+	assert F.suggestion_rule(1, 2.6, 9.0, cal) is None                       # custo acima de t_abs
+	assert F.suggestion_rule(1, 1.0, None, cal) is None and F.suggestion_rule(1, None, None, cal) is None
+	assert F.suggestion_rule(2, 1.0, 1.2, cal) is None                       # 2+ vizinhas com margem baixa: nunca
+	assert F.suggestion_rule(1, 1.0, 3.0, F.FitCalibration(t_abs=2.5)) is None   # margin_one None = regra desligada
+	assert F.suggestion_rule(1, 1.0, 3.0, F.FitCalibration(t_abs=None, margin_one=1.5)) is None   # sem t_abs calibrado: nunca
+	assert F.suggestion_rule(1, 1.0, 1.8, F.FitCalibration(t_abs=2.5, margin_one=2.0)) is None
+
+	class P:
+		def __init__(self, cal):
+			self.calibration = cal
+	c = F.FitCalibration.from_profile(P({"margin_min": 1.7, "buraco": {"t_abs": 2.0}}))
+	assert c.margin_one == 1.7 and c.margin_min == 1.7                       # por omissão a margem do «alta»
+	assert F.FitCalibration.from_profile(P({"buraco": {"t_abs": 2.0, "margem_uma_vizinha": 2.2}})).margin_one == 2.2
+	assert F.FitCalibration.from_profile(P({"buraco": {"t_abs": 2.0, "uma_vizinha": False}})).margin_one is None
+	assert F.FitCalibration.from_profile(P({})).margin_one == 1.5
+	assert "margin_one" in c.to_dict()
+
+
+def test_rank_hole_carries_the_suggestion_rule():
+	hole, _ = _hole(("N",))
+	pool = _decoys(25) + [_item("T", _shape(TRUE_KINDS, deltas=(0.8, -0.5, 0.6, -0.9)))]
+	on = F.FitCalibration(**{**CAL.__dict__, "margin_one": 1.5, "t_abs": 1e9})
+	res = F.rank_hole(hole, pool, calib=on, sigma=1)
+	assert res["sugestao"] == F.suggestion_rule(res["m"], res["d1"], res["d2"], on)
+	assert (res["sugestao"] == F.REGRA_UMA_VIZINHA) == (res["confidence"] == "media")   # a mesma regra do «media» de 1 vizinha
+	assert res["sugestao"] != F.REGRA_ALTA                                   # 1 vizinha nunca é «alta»
+	off = F.FitCalibration(**{**CAL.__dict__, "margin_one": None})
+	assert F.rank_hole(hole, pool, calib=off, sigma=1)["sugestao"] is None
+
+
+def test_uma_vizinha_only_in_zones_where_the_image_decides():
+	class P:
+		def __init__(self, zones):
+			self.z = zones
+		def has_zone_rows(self):
+			return bool(self.z)
+		def zones(self):
+			return self.z
+		def zone_of(self, l, c):
+			return next((k for k, v in self.z.items() if v["rows"][0] <= l <= v["rows"][1]), None)
+	p = P({"ceu": {"rows": [1, 14], "dE_p90": 50}, "relva": {"rows": [41, 47]}})
+	assert F.uma_zone_ok(p, (5, 37)) and not F.uma_zone_ok(p, (42, 17)) and not F.uma_zone_ok(p, (20, 3))
+	assert F.uma_zone_ok(P({}), (42, 17)) and F.uma_zone_ok(None, (1, 1))

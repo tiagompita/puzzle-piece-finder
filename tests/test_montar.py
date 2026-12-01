@@ -126,6 +126,31 @@ def test_fila_by_bag_rules():
 	assert {it["piece"]: it for it in q["itens"]}["A"]["tipo"] == "gemea"
 
 
+def test_fila_uma_vizinha_cards():
+	"""Regra (a) do céu (2026-11-30): os cartões de 1 vizinha entram como ``buraco`` com ``decision == 'uma_vizinha'``,
+	sempre «a confirmar por ti» (mesmo com histórico «alta» bom), depois do «alta» do mesmo saco, uma vez por peça, e
+	saem com a sua própria pausa (a pausa da «alta» não os tira)."""
+	rec = {("buraco", None): {"n": 30, "acertos": 30, "falhas": 0, "wilson_lo": 0.9}}
+
+	def hole(piece, cell, decision, ordem, lote=3):
+		return {"piece": piece, "lote": lote, "n_no_lote": 1, "cell": cell, "origin": "buraco", "decision": decision, "estado_atual": "solta",
+				"fundida_com_gemea": False, "ordem": ordem, "origem_txt": "pelo encaixe · 1 vizinha" if decision == "uma_vizinha" else "molde do buraco",
+				"hole": {"J": 1.0, "margem": 3.0, "regra": decision}}
+	alta = {"em_pausa": False, "entries": [hole("Z", [9, 9], "alta", 1)]}
+	uma = {"em_pausa": False, "entries": [hole("U", [5, 5], "uma_vizinha", 1), hole("Z", [6, 6], "uma_vizinha", 2),
+										  hole("V", [5, 7], "uma_vizinha", 3)]}
+	q = MT.fila([], alta, rec, uma=uma)
+	assert [it["piece"] for it in q["itens"]] == ["Z", "U", "V"]               # Z só uma vez (o «alta»)
+	by = {it["piece"]: it for it in q["itens"]}
+	assert by["Z"]["decision"] == "alta" and by["Z"]["confianca"] == "quase_certo"
+	assert by["U"]["tipo"] == "buraco" and by["U"]["decision"] == "uma_vizinha" and by["U"]["confianca"] == "a_confirmar"
+	assert by["U"]["origem_txt"] == "pelo encaixe · 1 vizinha" and by["U"]["encaixa"]["url"] == "/api/holes/5/5/confirmar"
+	q = MT.fila([], dict(alta, em_pausa=True), rec, uma=uma)
+	assert [it["piece"] for it in q["itens"]] == ["U", "Z", "V"] and q["em_pausa"] and q["em_pausa_alta"] and not q["em_pausa_uma_vizinha"]
+	q = MT.fila([], alta, rec, uma=dict(uma, em_pausa=True))
+	assert [it["piece"] for it in q["itens"]] == ["Z"] and q["em_pausa"] and q["em_pausa_uma_vizinha"] and not q["em_pausa_alta"]
+
+
 # ---------------------------------------------------------------- servidor + estado
 @pytest.fixture
 def env(tmp_path):

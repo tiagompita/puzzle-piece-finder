@@ -84,3 +84,46 @@ def test_alta_suggestions_filter():
 	out = F.alta_suggestions(holes)
 	assert [s["candidate"]["id"] for s in out] == ["A", "C"]
 	assert math.isclose(sum(1 for s in out if s["hole"]["confidence"] == "alta"), 2)
+
+
+def _ev1(action, k, rank=1, regra="uma_vizinha"):
+	e = _ev(action, k, conf="media", rank=rank)
+	e["m"] = 1
+	if regra is not None:
+		e["regra"] = regra
+	return e
+
+
+def test_uma_vizinha_counter_is_independent_of_alta():
+	"""Regra (a) do céu (2026-11-30): contador e pausa próprios (mesma janela e limite), pela ``regra`` do evento; uma
+	decisão «media» de 1 vizinha sem ``regra`` (antes de 2026-11-30, página «Buracos») não conta."""
+	uma = [_ev1("hole_rejected", k) for k in range(3)]
+	alta = [_ev("hole_confirmed", k) for k in range(10, 15)]
+	old = [_ev1("hole_rejected", 20, regra=None), _ev1("hole_rejected", 21, rank=2)]
+	evs = alta + uma + old
+	cu = F.rule_counter(None, F.REGRA_UMA_VIZINHA, events=evs)
+	ca = F.alta_counter(None, events=evs)
+	assert cu["regra"] == "uma_vizinha" and cu["total"] == 3 and cu["falhas"] == 3 and cu["em_pausa"] is True
+	assert ca["total"] == 5 and ca["falhas"] == 0 and ca["em_pausa"] is False
+	# reativar a «alta» não mexe na janela da «1 vizinha», e vice-versa
+	r_alta = {"t": "2026-11-30T01:00:00", "action": "holes_alta_resumed", "autor": "tiago", "nota": ""}
+	r_uma = dict(r_alta, t="2026-11-30T02:00:00", regra="uma_vizinha")
+	assert F.rule_counter(None, F.REGRA_UMA_VIZINHA, events=evs + [r_alta])["em_pausa"] is True
+	cu2 = F.rule_counter(None, F.REGRA_UMA_VIZINHA, events=evs + [r_uma])
+	assert cu2["em_pausa"] is False and cu2["reativado_em"] == "2026-11-30T02:00:00" and cu2["total"] == 3
+	assert F.alta_counter(None, events=evs + [r_uma])["reativado_em"] is None
+	assert "1 vizinha" in F.format_counter(cu) and "EM PAUSA" in F.format_counter(cu)
+
+
+def test_suggestions_by_rule():
+	holes = [
+		{"confidence": "alta", "sugestao": "alta", "assigned": "A", "candidates": [{"id": "A", "rank": 1}]},
+		{"confidence": "media", "sugestao": "uma_vizinha", "assigned": "B", "candidates": [{"id": "B", "rank": 1}]},
+		{"confidence": "media", "sugestao": "uma_vizinha", "assigned": "Z", "candidates": [{"id": "C", "rank": 1}]},   # conflito
+		{"confidence": "media", "sugestao": None, "assigned": "D", "candidates": [{"id": "D", "rank": 1}]},
+	]
+	assert [s["candidate"]["id"] for s in F.suggestions(holes, F.REGRA_UMA_VIZINHA)] == ["B"]
+	assert [s["candidate"]["id"] for s in F.suggestions(holes)] == ["A"] == [s["candidate"]["id"] for s in F.alta_suggestions(holes)]
+	import pytest
+	with pytest.raises(ValueError):
+		F.suggestions(holes, "outra")

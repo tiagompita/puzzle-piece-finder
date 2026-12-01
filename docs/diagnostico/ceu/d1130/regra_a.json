@@ -1,0 +1,397 @@
+{
+ "calib": {
+  "erosion_mm": 0.6,
+  "chord_cut": 2.0,
+  "t_abs": 2.6656,
+  "margin_min": 1.5,
+  "chord_normal_mm": 1.0,
+  "chord_f_adj_mm": 2.0,
+  "soft_slope": 1.0,
+  "f_rule": true,
+  "calibrated": true,
+  "margin_one": 1.5,
+  "fit_version": "m11-1"
+ },
+ "p0099": {
+  "theta_log": null,
+  "initial_theta": null,
+  "placed_theta": 79.84296965382863
+ },
+ "antes": {
+  "n_buracos": 203,
+  "n_soltas": 567,
+  "por_confianca": {
+   "alta": 2,
+   "media": 36,
+   "sem": 165
+  },
+  "m1_media_ceu": 17,
+  "alta_mostradas": [],
+  "uma_regra_total": 0,
+  "uma_mostradas_total": 0,
+  "uma_mostradas_ceu": 0,
+  "uma_mostradas": [],
+  "uma_conflito": [],
+  "celulas": {
+   "3,51": {
+    "buraco": true,
+    "m": 4,
+    "vizinhas": [
+     "P0256",
+     "P0162",
+     "P1445",
+     "P1482"
+    ],
+    "confianca": "alta",
+    "sugestao": "alta",
+    "d1": 1.0756625846897765,
+    "margem": 1.7147841193512403,
+    "top1": "P1471",
+    "atribuida": "P0107"
+   },
+   "6,15": {
+    "buraco": true,
+    "m": 3,
+    "vizinhas": [
+     "P0748",
+     "P0743",
+     "P0754"
+    ],
+    "confianca": "alta",
+    "sugestao": "alta",
+    "d1": 1.3144451400763022,
+    "margem": 1.7654247203803006,
+    "top1": "P1342",
+    "atribuida": "P1418"
+   },
+   "7,20": {
+    "buraco": true,
+    "m": 1,
+    "vizinhas": [
+     "P0344"
+    ],
+    "confianca": "sem",
+    "sugestao": null,
+    "d1": 1.0652242063400275,
+    "margem": 1.1216880475661315,
+    "top1": "P1471",
+    "atribuida": "P1471"
+   },
+   "7,18": {
+    "buraco": true,
+    "m": 1,
+    "vizinhas": [
+     "P0731"
+    ],
+    "confianca": "sem",
+    "sugestao": null,
+    "d1": 0.9289827019358565,
+    "margem": 1.2966882354159948,
+    "top1": "P0102",
+    "atribuida": "P1342"
+   },
+   "6,60": {
+    "buraco": false
+   },
+   "5,59": {
+    "buraco": true,
+    "m": 1,
+    "vizinhas": [
+     "P1409"
+    ],
+    "confianca": "sem",
+    "sugestao": null,
+    "d1": 1.1373145448422146,
+    "margem": 1.0857124977721733,
+    "top1": "P1162",
+    "atribuida": "P1162"
+   },
+   "5,60": {
+    "buraco": false
+   }
+  },
+  "segundos": 3.0
+ },
+ "depois": {
+  "n_buracos": 204,
+  "n_soltas": 567,
+  "por_confianca": {
+   "alta": 3,
+   "media": 36,
+   "sem": 165
+  },
+  "m1_media_ceu": 17,
+  "alta_mostradas": [
+   {
+    "cell": [
+     6,
+     15
+    ],
+    "piece": "P1342"
+   },
+   {
+    "cell": [
+     5,
+     59
+    ],
+    "piece": "P1162"
+   },
+   {
+    "cell": [
+     3,
+     51
+    ],
+    "piece": "P1471"
+   }
+  ],
+  "uma_regra_total": 17,
+  "uma_mostradas_total": 17,
+  "uma_mostradas_ceu": 17,
+  "uma_mostradas": [
+   {
+    "cell": [
+     5,
+     37
+    ],
+    "piece": "P1431",
+    "margem": 2.643,
+    "d1": 0.528
+   },
+   {
+    "cell": [
+     8,
+     10
+    ],
+    "piece": "P0096",
+    "margem": 2.397,
+    "d1": 0.768
+   },
+   {
+    "cell": [
+     5,
+     45
+    ],
+    "piece": "P0175",
+    "margem": 2.224,
+    "d1": 0.65
+   },
+   {
+    "cell": [
+     5,
+     41
+    ],
+    "piece": "P1284",
+    "margem": 2.079,
+    "d1": 0.919
+   },
+   {
+    "cell": [
+     7,
+     22
+    ],
+    "piece": "P0108",
+    "margem": 2.001,
+    "d1": 1.129
+   },
+   {
+    "cell": [
+     5,
+     55
+    ],
+    "piece": "P1363",
+    "margem": 1.961,
+    "d1": 0.665
+   },
+   {
+    "cell": [
+     8,
+     12
+    ],
+    "piece": "P0102",
+    "margem": 1.927,
+    "d1": 0.695
+   },
+   {
+    "cell": [
+     6,
+     32
+    ],
+    "piece": "P1139",
+    "margem": 1.842,
+    "d1": 0.873
+   },
+   {
+    "cell": [
+     7,
+     15
+    ],
+    "piece": "P1434",
+    "margem": 1.777,
+    "d1": 0.793
+   },
+   {
+    "cell": [
+     5,
+     40
+    ],
+    "piece": "P0151",
+    "margem": 1.712,
+    "d1": 0.801
+   },
+   {
+    "cell": [
+     13,
+     60
+    ],
+    "piece": "P0127",
+    "margem": 1.69,
+    "d1": 0.609
+   },
+   {
+    "cell": [
+     5,
+     35
+    ],
+    "piece": "P1318",
+    "margem": 1.69,
+    "d1": 0.674
+   },
+   {
+    "cell": [
+     5,
+     43
+    ],
+    "piece": "P1276",
+    "margem": 1.668,
+    "d1": 0.714
+   },
+   {
+    "cell": [
+     5,
+     36
+    ],
+    "piece": "P0959",
+    "margem": 1.644,
+    "d1": 0.855
+   },
+   {
+    "cell": [
+     5,
+     54
+    ],
+    "piece": "P0966",
+    "margem": 1.643,
+    "d1": 0.853
+   },
+   {
+    "cell": [
+     5,
+     46
+    ],
+    "piece": "P1295",
+    "margem": 1.584,
+    "d1": 0.717
+   },
+   {
+    "cell": [
+     8,
+     14
+    ],
+    "piece": "P1478",
+    "margem": 1.537,
+    "d1": 0.948
+   }
+  ],
+  "uma_conflito": [],
+  "celulas": {
+   "3,51": {
+    "buraco": true,
+    "m": 4,
+    "vizinhas": [
+     "P0256",
+     "P0162",
+     "P1445",
+     "P1482"
+    ],
+    "confianca": "alta",
+    "sugestao": "alta",
+    "d1": 1.0756625846897765,
+    "margem": 1.7147841193512403,
+    "top1": "P1471",
+    "atribuida": "P1471"
+   },
+   "6,15": {
+    "buraco": true,
+    "m": 3,
+    "vizinhas": [
+     "P0748",
+     "P0743",
+     "P0754"
+    ],
+    "confianca": "alta",
+    "sugestao": "alta",
+    "d1": 1.3144451400763022,
+    "margem": 1.7654247203803006,
+    "top1": "P1342",
+    "atribuida": "P1342"
+   },
+   "7,20": {
+    "buraco": true,
+    "m": 1,
+    "vizinhas": [
+     "P0344"
+    ],
+    "confianca": "sem",
+    "sugestao": null,
+    "d1": 1.0652242063400275,
+    "margem": 1.1216880475661315,
+    "top1": "P1471",
+    "atribuida": "P1125"
+   },
+   "7,18": {
+    "buraco": true,
+    "m": 1,
+    "vizinhas": [
+     "P0731"
+    ],
+    "confianca": "sem",
+    "sugestao": null,
+    "d1": 0.9289827019358565,
+    "margem": 1.2966882354159948,
+    "top1": "P0102",
+    "atribuida": "P0134"
+   },
+   "6,60": {
+    "buraco": true,
+    "m": 1,
+    "vizinhas": [
+     "P0099"
+    ],
+    "confianca": "sem",
+    "sugestao": null,
+    "d1": 0.8467006583339515,
+    "margem": 1.2822971483098053,
+    "top1": "P1032",
+    "atribuida": "P1032"
+   },
+   "5,59": {
+    "buraco": true,
+    "m": 2,
+    "vizinhas": [
+     "P1409",
+     "P0099"
+    ],
+    "confianca": "alta",
+    "sugestao": "alta",
+    "d1": 1.082222640310722,
+    "margem": 1.7412946443273007,
+    "top1": "P1162",
+    "atribuida": "P1162"
+   },
+   "5,60": {
+    "buraco": false
+   }
+  },
+  "segundos": 1.0
+ }
+}

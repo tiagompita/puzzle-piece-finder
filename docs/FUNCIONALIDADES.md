@@ -9,6 +9,7 @@ Atualizado no fim de cada ronda (regra de 2026-11-28 no `CLAUDE.md`, «Sessões�
 - Mesa de montagem (interface nova, também no telemóvel): o tabuleiro com as peças já postas e a lista «Vai buscar» com a peça seguinte, o saco e o número.
 - Sugestões pela gémea: para uma peça já posta, o programa encontra a peça com o mesmo recorte do outro lado do puzzle.
 - Sugestões pelo encaixe (quando há duas ou mais peças à volta e o programa tem a certeza).
+- Sugestões pelo encaixe com só uma peça ao lado (interface nova, «Montar», por agora só no céu), quando uma peça se destaca muito das outras: vêm com a nota «com só uma peça ao lado», são sempre para confirmares na mesa e têm contador e pausa próprios (no Diagnóstico › Rejeições e acertos). Uma sugestão «com a certeza» já não desaparece por causa de um lugar que nada mostra, e uma peça posta sem rotação conhecida volta a contar como vizinha.
 - Borda completa no programa.
 - Pôr uma peça à mão num lugar, rodá-la, tirá-la e desfazer o último passo.
 - Procurar uma peça pelo saco e número, ou um lugar pela linha e coluna.
@@ -33,7 +34,7 @@ Atualizado no fim de cada ronda (regra de 2026-11-28 no `CLAUDE.md`, «Sessões�
 
 - Interface nova como a única: todos os ecrãs feitos e a nova já abre no endereço normal; falta o teu teste pelo guião `docs/TESTE_GUI_NOVA.md` e, depois do teu OK, apagar a antiga (F6, passo 2).
 
-- Mais sugestões no céu: o diagnóstico de 2026-11-30 confirma que as peças do céu estão quase todas digitalizadas; o céu parou porque a maioria dos lugares vazios não tem nenhuma peça ao lado e o programa não mostra lugares com só uma peça ao lado. Falta escolheres a regra nova (ver «Precisa de ti» no diagnóstico) e corrigir dois defeitos pequenos que hoje escondem as únicas duas sugestões que havia.
+- Mais sugestões no céu: a regra (a) está feita (sugestões com só uma peça ao lado, os dois defeitos corrigidos); falta o teu teste na mesa das primeiras 20 sugestões novas, e com elas decidir se se passa a uma regra menos exigente.
 - Lugar provável dos grupos soltos: hoje nenhum grupo tem lugar; há propostas para usar também a forma.
 
 ## Planeado

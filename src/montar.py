@@ -110,7 +110,9 @@ def confidence(item: dict, record: dict, profile=None) -> str:
 	sources = []
 	if item["tipo"] in ("gemea", "borda", "fundida", "par"):
 		sources.append((item.get("origin"), item.get("decision")))
-	if item["tipo"] in ("buraco", "fundida"):
+	if item["tipo"] == "buraco":
+		sources.append(("buraco", item.get("decision") or "alta"))     # «uma_vizinha» não está em _GOOD: a confirmar
+	elif item["tipo"] == "fundida":
 		sources.append(("buraco", "alta"))
 	for org, dec in sources:
 		if dec in _GOOD and _record_ok(record, org, zone if org != "par" else None):
@@ -266,6 +268,12 @@ def _kind(e: dict) -> str:
 	return "gemea"
 
 
+def _kind_rank(it: dict) -> int:
+	"""Ordem do tipo dentro do saco (:data:`_KIND_ORDER`); o buraco de 1 vizinha fica depois do buraco «alta»."""
+	k = _KIND_ORDER.get(it["tipo"], 9)
+	return k + 1 if it["tipo"] == "buraco" and it.get("decision") == "uma_vizinha" else k
+
+
 def _actions(item: dict) -> tuple:
 	"""(encaixa, nao_encaixa): ``{url, body}`` dos pedidos que o botão faz (o servidor diz qual)."""
 	pid, cell = item["piece"], item["cell"]
@@ -286,7 +294,8 @@ def _actions(item: dict) -> tuple:
 
 def _item(e: dict, tipo: str) -> dict:
 	keep = ("piece", "lote", "n_no_lote", "cell", "origin", "decision", "margin", "dE", "d1_mm", "theta_deg", "pose_known",
-			"scan_id", "ordem", "encaixe", "pair", "twin_id", "twin_cell", "reasons", "razoes_txt", "hole", "gemea_decision")
+			"scan_id", "ordem", "encaixe", "pair", "twin_id", "twin_cell", "reasons", "razoes_txt", "hole", "gemea_decision",
+			"origem_txt")
 	it = {k: e.get(k) for k in keep}
 	it["tipo"] = tipo
 	return it
@@ -299,14 +308,19 @@ def _guardar_action(item: dict) -> dict:
 
 
 def fila(entries: list, alta: Optional[dict], record: dict, profile=None, *, saco_atual=None,
-		 ultimo_saco=None) -> dict:
+		 ultimo_saco=None, uma: Optional[dict] = None) -> dict:
 	"""A fila do Montar. ``entries``: entradas de ``/api/fetch`` (com ``grupo`` e ``estado_atual``); ``alta``: o
-	``buracos_alta`` de ``/api/fetch`` (``em_pausa``, ``entries``). Devolve ``{itens, saco, ordem_sacos, total,
-	em_pausa, n_coloca, n_guardar}``; cada item tem ``tipo`` (gemea | borda | fundida | par | guardada | buraco |
-	guardar), ``confianca``, ``tracos``, ``encaixa`` / ``nao_encaixa`` / ``guardar`` (pedidos) e os campos da entrada
-	de que o ecrã precisa. Os cartões ``guardar`` vêm sempre depois de todos os outros (F1c)."""
+	``buracos_alta`` de ``/api/fetch`` (``em_pausa``, ``entries``); ``uma``: o ``buracos_uma_vizinha`` (regra (a) do céu,
+	2026-11-30: buracos de 1 vizinha com margem; cartões ``buraco`` com ``decision == 'uma_vizinha'``, sempre «a
+	confirmar por ti», depois dos ``alta`` do mesmo saco, nunca fundidos com uma gémea, uma só vez por peça, fora da
+	fila enquanto a sua pausa durar). Devolve ``{itens, saco, ordem_sacos, total, em_pausa, em_pausa_alta,
+	em_pausa_uma_vizinha, n_coloca, n_guardar}``; cada item tem ``tipo`` (gemea | borda | fundida | par | guardada |
+	buraco | guardar), ``confianca``, ``tracos``, ``encaixa`` / ``nao_encaixa`` / ``guardar`` (pedidos) e os campos da
+	entrada de que o ecrã precisa. Os cartões ``guardar`` vêm sempre depois de todos os outros (F1c)."""
 	alta = alta or {}
+	uma = uma or {}
 	paused = bool(alta.get("em_pausa"))
+	paused_uma = bool(uma.get("em_pausa"))
 	fused = {}
 	if not paused:
 		for a in alta.get("entries") or []:
@@ -339,6 +353,17 @@ def fila(entries: list, alta: Optional[dict], record: dict, profile=None, *, sac
 				continue
 			seen.add(key)
 			items.append(_item(a, "buraco"))
+	if not paused_uma:
+		pieces = {it["piece"] for it in items}
+		for a in uma.get("entries") or []:
+			if a.get("estado_atual") and a["estado_atual"] not in PENDING_STATES:
+				continue
+			key = (a["piece"], tuple(a["cell"]))
+			if key in seen or a["piece"] in pieces:
+				continue                  # a gémea / «alta» da mesma peça já está na fila: esse cartão manda
+			seen.add(key)
+			pieces.add(a["piece"])
+			items.append(_item(a, "buraco"))
 	in_queue = {it["piece"] for it in items}
 	keep = []
 	for e in entries:
@@ -361,7 +386,7 @@ def fila(entries: list, alta: Optional[dict], record: dict, profile=None, *, sac
 	for it in items:
 		by.setdefault(it.get("lote"), []).append(it)
 	for k, xs in by.items():
-		xs.sort(key=lambda it: (it["confianca"] != "quase_certo", _KIND_ORDER.get(it["tipo"], 9),
+		xs.sort(key=lambda it: (it["confianca"] != "quase_certo", _kind_rank(it),
 								it.get("ordem") if it.get("ordem") is not None else 10 ** 6, it["piece"]))
 
 	def nq(k):
@@ -381,7 +406,8 @@ def fila(entries: list, alta: Optional[dict], record: dict, profile=None, *, sac
 	for i, it in enumerate(out):
 		it["posicao"] = i
 	return {"itens": out, "saco": (order[0] if order else None), "ordem_sacos": order, "total": len(out),
-			"n_coloca": n_coloca, "n_guardar": len(keep), "em_pausa": paused,
+			"n_coloca": n_coloca, "n_guardar": len(keep), "em_pausa": paused or paused_uma,
+			"em_pausa_alta": paused, "em_pausa_uma_vizinha": paused_uma,
 			"n_por_saco": {str(k): len(by[k]) for k in order}}
 
 

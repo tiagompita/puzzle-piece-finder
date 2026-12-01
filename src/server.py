@@ -226,6 +226,7 @@ def cell_text(cell: dict) -> str:
 	return CELL_SOURCE_TXT.get((cell["estado"], cell.get("fonte")), CELL_TXT.get(cell["estado"], cell["estado"]))
 ORIGIN_TXT = {"gemeo": "gémea colocada", "borda": "borda", "par": "par de soltas",
 			  "posicao_conhecida": "posição conhecida", "seccao": "grupo sem lugar", "buraco": "molde do buraco"}
+ORIGIN_TXT_UMA = "pelo encaixe · 1 vizinha"    # the ``uma_vizinha`` hole suggestions (Gui.uma_json, 2026-11-30)
 _LOG_TIPO = {"servidor": "servidor", "preparar": "arranque", "importar": "importar"}
 _LOG_TAG = re.compile(r"^\[(\w+)\]\s*")
 
@@ -686,7 +687,7 @@ class Gui:
 		self.ring = ring if ring is not None else activity.RingHandler()
 		self.ring.callback = lambda rec: self.emit("atividade", rec)
 		self._trigger = "pedido"     # who asked for the next board (re)composition: arranque | escrita | externo | pedido
-		self._alta = None            # (version, fit.alta_counter)
+		self._alta = None            # {regra: (version, fit.rule_counter)}
 		self._holes_prev = None      # the last COMPLETE hole ranking: shown (validated) while the next one is recomputed
 		self._holes_progress = None  # {n, N, segundos} while the strips of a cold hole ranking are computed
 		self._holes_hit_logged = None
@@ -1305,17 +1306,25 @@ class Gui:
 			c.rebind(self.pr)
 		return c
 
-	def _alta_counter(self) -> dict:
-		"""``fit.alta_counter`` of the current log (cached per version)."""
+	def _alta_counter(self, regra: str = "alta") -> dict:
+		"""``fit.rule_counter`` of rule ``regra`` (``alta`` = ``fit.alta_counter``) of the current log (cached per version)."""
 		from src import fit as F
 		ver = self.version()
-		c = self._alta
-		if c is None or c[0] != ver:
-			c = (ver, F.alta_counter(self.pr))
+		c = self._alta if isinstance(self._alta, dict) else {}
+		x = c.get(regra)
+		if x is None or x[0] != ver:
+			x = (ver, F.rule_counter(self.pr, regra))
+			c[regra] = x
 			self._alta = c
-		return c[1]
+		return x[1]
 
-	def alta_json(self) -> dict:
+	def uma_json(self) -> dict:
+		"""The ``uma_vizinha`` hole suggestions (ceu-regra-a, 2026-11-30): a hole with ONE mounted neighbour whose rank-1
+		candidate has margin >= ``margin_one`` and cost <= ``t_abs`` (:func:`src.fit.suggestion_rule`). Same shape as
+		:meth:`alta_json` (``decision='uma_vizinha'``, own counter and pause); never «quase certo» in the Montar."""
+		return self.alta_json(regra="uma_vizinha")
+
+	def alta_json(self, regra: str = "alta") -> dict:
 		"""The ``alta`` hole suggestions for «Vai buscar» (M11_CRITERIOS §8): ``{a_calcular, em_pausa, contador,
 		progresso, entries, conflitos, n_alta}``. Each entry has the shape of a fetch entry (``origin='buraco'``,
 		``decision='alta'``, ``grupo='coloca_agora'``) plus ``hole`` (rank, J, margem, m, d1, d2, zona, vizinhas),
@@ -1328,9 +1337,10 @@ class Gui:
 		neighbours still placed) and marked ``desatualizada``: the list the user was working with stays on screen
 		until the new one is ready (F2b, item 3; before, the entries were [] during the whole recomputation)."""
 		from src import fit as F
+		uma = regra == F.REGRA_UMA_VIZINHA
 		hj = self.holes_json(wait=False)
-		cnt = self._alta_counter()
-		out = {"a_calcular": bool(hj.get("a_calcular")), "em_pausa": bool(cnt["em_pausa"]), "contador": cnt,
+		cnt = self._alta_counter(regra)
+		out = {"regra": regra, "a_calcular": bool(hj.get("a_calcular")), "em_pausa": bool(cnt["em_pausa"]), "contador": cnt,
 			   "progresso": self._holes_progress if hj.get("a_calcular") else None, "entries": [], "conflitos": [],
 			   "n_alta": 0, "erro": hj.get("erro"), "desatualizada": False}
 		stale = False
@@ -1349,7 +1359,7 @@ class Gui:
 				twins.setdefault(e["piece"], []).append((tuple(e["cell"]), e))
 		rows = []
 		for h in hj.get("buracos", []):
-			if h["confianca"] != "alta" or not h["candidatas"]:
+			if (h.get("sugestao") != regra if uma else h["confianca"] != "alta") or not h["candidatas"]:
 				continue
 			out["n_alta"] += 1
 			c0 = h["candidatas"][0]
@@ -1366,19 +1376,21 @@ class Gui:
 			tw = twins.get(pid, [])
 			same = [e for cl, e in tw if cl == tuple(h["cell"])]
 			other = [cl for cl, _ in tw if cl != tuple(h["cell"])]
+			viz_txt = ", ".join(v["dir"] + " " + v["piece"] for v in h["vizinhas"])
 			e = {"origin": "buraco", "piece": pid, "lote": c0.get("lote"), "n_no_lote": c0.get("n_no_lote"), "scan_id": c0.get("scan_id"),
-				 "cell": list(h["cell"]), "decision": "alta", "margin": h.get("margem"), "dE": None, "d1_mm": None, "query": None, "pair": None,
+				 "cell": list(h["cell"]), "decision": regra, "margin": h.get("margem"), "dE": None, "d1_mm": None, "query": None, "pair": None,
 				 "rank": c0["rank"], "score": c0["J"], "phi_deg": None, "theta_deg": c0.get("theta_deg"),
-				 "pose_known": c0.get("theta_deg") is not None, "grupo": "coloca_agora", "origem_txt": ORIGIN_TXT["buraco"],
+				 "pose_known": c0.get("theta_deg") is not None, "grupo": "coloca_agora",
+				 "origem_txt": (ORIGIN_TXT_UMA if uma else ORIGIN_TXT["buraco"]),
 				 "estado_atual": (p.estado if p is not None else None), "crop_path": (p.crop_path if p is not None else None),
 				 "vizinhas_montadas": h["m"], "reasons": list(h.get("razoes") or []),
-				 "razoes_txt": [f"{h['m']} vizinhas montadas ({', '.join(v['dir'] + ' ' + v['piece'] for v in h['vizinhas'])}): a forma e a imagem "
-								f"dos lados encaixam (custo {_fmt(c0['J'])})",
+				 "razoes_txt": [(f"só 1 vizinha montada ({viz_txt}): a forma e a imagem desse lado encaixam (custo {_fmt(c0['J'])}); confirma na mesa"
+								 if uma else f"{h['m']} vizinhas montadas ({viz_txt}): a forma e a imagem dos lados encaixam (custo {_fmt(c0['J'])})"),
 								f"a 2.ª candidata fica a {('> 999' if (h.get('margem') or 0) > 999 else _fmt(h['margem']))}× (margem ≥ 1,5 exigida)"
 								+ (f"; {h['n_finitas']} de {h['n_pool']} soltas com custo finito" if h.get("n_pool") else "")],
 				 "hole": {"rank": c0["rank"], "J": c0["J"], "custo": c0["J"], "margem": h.get("margem"), "m": h["m"], "d1": h.get("d1"),
 						  "d2": h.get("d2"), "zona": h.get("zona"), "vizinhas": h["vizinhas"], "confianca": h["confianca"],
-						  "fit_version": F.FIT_VERSION, "candidatas": h["candidatas"]},
+						  "regra": regra, "fit_version": F.FIT_VERSION, "candidatas": h["candidatas"]},
 				 "fundida_com_gemea": bool(same), "gemea_decision": (same[0].get("decision") if same else None),
 				 "twin_id": (same[0].get("twin_id") if same else None), "twin_cell": (same[0].get("twin_cell") if same else None),
 				 "conflito_gemea": (list(other[0]) if other else None), "desenho": self._hole_drawing(h)}
@@ -1408,7 +1420,12 @@ class Gui:
 		return True
 
 	def resume_alta(self, body: dict) -> dict:
-		"""``POST /api/holes/alta/reativar`` ``{nota?}``: log ``holes_alta_resumed`` (the pause window restarts)."""
+		"""``POST /api/holes/alta/reativar`` ``{nota?, regra?}``: log ``holes_alta_resumed`` (the pause window of that rule
+		restarts; ``regra`` ``alta`` by default, or ``uma_vizinha``)."""
+		from src import fit as F
+		regra = str((body or {}).get("regra") or "alta")
+		if regra not in F.SUGGESTION_RULES:
+			return {"error": f"regra desconhecida {regra!r}"}
 		if not self.wlock.acquire(timeout=WRITE_WAIT_S):
 			raise Busy(self.job or "ocupado")
 		try:
@@ -1416,15 +1433,15 @@ class Gui:
 				raise Busy(self.job)
 			self.sync_locked()
 			nota = str((body or {}).get("nota") or "").strip()[:200]
-			cnt = self._alta_counter()
-			ev = self.pr.resume_alta(autor="tiago", nota=nota)
+			cnt = self._alta_counter(regra)
+			ev = self.pr.resume_alta(autor="tiago", nota=nota, regra=regra)
 			self.pr.save()
 			self._known_stat = self._log_stat()
 			self._alta = None
-			activity.get("buracos").info(f"sugestões alta reativadas (janela anterior: {cnt['janela']['falhas']} falhas em {cnt['janela']['n']})")
+			activity.get("buracos").info(f"sugestões {regra} reativadas (janela anterior: {cnt['janela']['falhas']} falhas em {cnt['janela']['n']})")
 			self.emit("fetch_changed", {})
-			self.emit("holes_changed", {"versao": self.version(), "reativado": True})
-			return {"ok": True, "evento": ev, "contador": self._alta_counter()}
+			self.emit("holes_changed", {"versao": self.version(), "reativado": True, "regra": regra})
+			return {"ok": True, "evento": ev, "contador": self._alta_counter(regra)}
 		finally:
 			self.wlock.release()
 
@@ -1527,7 +1544,7 @@ class Gui:
 
 	@staticmethod
 	def _hole_row(h: dict) -> dict:
-		return {"cell": list(h["cell"]), "m": h["m"], "zona": h.get("zone"), "confianca": h["confidence"], "d1": h["d1"],
+		return {"cell": list(h["cell"]), "m": h["m"], "zona": h.get("zone"), "confianca": h["confidence"], "sugestao": h.get("sugestao"), "d1": h["d1"],
 				"d2": h["d2"], "margem": h["margin"], "n_finitas": h["n_finite"], "n_pool": h["n_pool"], "atribuida": h.get("assigned"),
 				"razoes": h["reasons"], "f_exigidos": h.get("f_required", []),
 				"vizinhas": [{"dir": x["direction"], "piece": x["piece"], "kind": x.get("kind"), "scan_id": x.get("scan_id")} for x in h.get("sides", [])],
@@ -1546,6 +1563,7 @@ class Gui:
 		resumo = {"n_buracos": r["n_holes"], "n_soltas": r["n_pool"], "sigma": r["sigma"], "n_sigma": r.get("n_sigma"),
 				  "por_confianca": {k: cnt.get(k, 0) for k in F.CONFIDENCES},
 				  "alta_m2": sum(1 for h in holes if h["confianca"] == "alta" and h["m"] >= 2),
+				  "uma_vizinha": sum(1 for h in holes if h.get("sugestao") == F.REGRA_UMA_VIZINHA),
 				  "calibrado": bool(r["calib"].get("calibrated")), "versao_fit": F.FIT_VERSION, "segundos": round(secs, 1)}
 		return {"versao": key[0], "a_calcular": False, "buracos": holes, "resumo": resumo, "calib": r["calib"]}
 
@@ -1631,7 +1649,7 @@ class Gui:
 			cd = next((x for x in h["candidatas"] if x["piece"] == pid), None)
 			meta = {"m": h["m"], "confianca": h["confianca"], "fit_version": F.FIT_VERSION, "margem": h.get("margem"),
 					"rank": (cd["rank"] if cd else None), "custo": (cd["J"] if cd else None),
-					"theta_deg": (cd["theta_deg"] if cd else None)}
+					"theta_deg": (cd["theta_deg"] if cd else None), "regra": h.get("sugestao")}
 			nota = str(body.get("nota") or "").strip()
 			if nota:
 				meta["nota"] = nota[:200]
@@ -1646,12 +1664,13 @@ class Gui:
 			if "error" in r:
 				self._known_stat = self._log_stat()
 				return {"error": r["error"]}
-			if meta.get("confianca") == "alta" and meta.get("rank") == 1:
+			regra = "alta" if meta.get("confianca") == "alta" else meta.get("regra")
+			if regra in F.SUGGESTION_RULES and meta.get("rank") == 1:
 				self._alta = None
-				cnt = self._alta_counter()
-				activity.get("buracos").info(f"decisão alta {'confirmada' if confirm_it else 'REJEITADA'}: {pid} → ({l},{c}); contador "
+				cnt = self._alta_counter(regra)
+				activity.get("buracos").info(f"decisão {regra} {'confirmada' if confirm_it else 'REJEITADA'}: {pid} → ({l},{c}); contador "
 											 f"{cnt['acertos']}/{cnt['falhas']}/{cnt['total']}, janela {cnt['janela']['falhas']} falhas em {cnt['janela']['n']}"
-											 + ("; SUGESTÕES ALTA EM PAUSA" if cnt["em_pausa"] else ""))
+											 + (f"; SUGESTÕES {regra.upper()} EM PAUSA" if cnt["em_pausa"] else ""))
 			now = board_snapshot(pr.board, pr.pieces, OV.latest_arestas(pr))
 			placed = [p.id for p in pr.pieces.values() if p.estado == "colocada"
 					  and before[(p.celula[0] - 1) * pr.profile.cols + p.celula[1] - 1]
@@ -2195,8 +2214,14 @@ class Gui:
 		except Exception as e:  # noqa: BLE001 - the twin list must never depend on the hole ranking
 			self.log(f"[servidor] sugestões de buraco indisponíveis: {e}")
 			alta = {"a_calcular": False, "em_pausa": False, "contador": None, "entries": [], "conflitos": [], "erro": str(e)}
+		try:
+			uma = self.uma_json()
+		except Exception as e:  # noqa: BLE001 - idem
+			self.log(f"[servidor] sugestões de 1 vizinha indisponíveis: {e}")
+			uma = {"regra": "uma_vizinha", "a_calcular": False, "em_pausa": False, "contador": None, "entries": [], "conflitos": [], "erro": str(e)}
 		return {"t": f.get("t"), "entries": entries, "suprimidas": f.get("suprimidas", []),
-				"notes": f.get("notes", []), "rest": len(f.get("rest", []) or []), "buracos_alta": alta}
+				"notes": f.get("notes", []), "rest": len(f.get("rest", []) or []), "buracos_alta": alta,
+				"buracos_uma_vizinha": uma}
 
 	def testes_json(self) -> dict:
 		"""``GET /api/testes`` («Testar encaixes», 2026-11-28): os conjuntos ativos com o estado de cada lugar
@@ -2317,7 +2342,8 @@ class Gui:
 		last_scan = next((e["scan"]["id"] for e in reversed(evs) if e.get("action") == "scan_added"), None)
 		ultimo_saco = (pr.model.scans.get(last_scan) or {}).get("lote") if last_scan else None
 		rec = MT.track_record(evs, pr.profile)
-		q = MT.fila(f["entries"], f.get("buracos_alta"), rec, pr.profile, saco_atual=saco_atual, ultimo_saco=ultimo_saco)
+		q = MT.fila(f["entries"], f.get("buracos_alta"), rec, pr.profile, saco_atual=saco_atual, ultimo_saco=ultimo_saco,
+					uma=f.get("buracos_uma_vizinha"))
 		alta = f.get("buracos_alta") or {}
 		in_q = {it["piece"] for it in q["itens"]}
 		guardadas = sum(1 for p in pr.pieces.values() if p.estado == "posicao_conhecida" and p.id not in in_q)
@@ -5164,6 +5190,11 @@ def create_app(gui: Gui):
 	def get_holes_alta():
 		ready()
 		return JSON(gui.read(gui.alta_json))
+
+	@app.get("/api/holes/uma_vizinha")
+	def get_holes_uma_vizinha():
+		ready()
+		return JSON(gui.read(gui.uma_json))
 
 	@app.post("/api/holes/alta/reativar")
 	async def post_holes_alta_reativar(request: Request):
