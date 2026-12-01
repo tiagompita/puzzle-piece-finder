@@ -17,14 +17,21 @@
   ]
  },
  "anchor": {
-  "anchored": false,
-  "l0": null,
-  "c0": null,
-  "rot": 0,
+  "anchored": true,
+  "l0": 15,
+  "c0": 57,
+  "rot": 270,
   "mirror": false,
-  "fonte": null,
-  "confianca": null,
-  "margin": null
+  "fonte": "manual",
+  "confianca": "confirmado",
+  "margin": null,
+  "rot_fonte": "tiago",
+  "vizinhas": "confirmam",
+  "vizinhas_pecas": {
+   "P0843": "sem_vizinhas",
+   "P0845": "confirmam",
+   "P0846": "confirmam"
+  }
  },
  "candidates": [
   {

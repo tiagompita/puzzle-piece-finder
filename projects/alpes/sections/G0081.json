@@ -33,14 +33,25 @@
   ]
  },
  "anchor": {
-  "anchored": false,
-  "l0": null,
-  "c0": null,
-  "rot": 0,
+  "anchored": true,
+  "l0": 15,
+  "c0": 56,
+  "rot": 90,
   "mirror": false,
-  "fonte": null,
-  "confianca": null,
-  "margin": null
+  "fonte": "manual",
+  "confianca": "confirmado",
+  "margin": null,
+  "rot_fonte": "tiago",
+  "vizinhas": "confirmam",
+  "vizinhas_pecas": {
+   "P0866": "confirmam",
+   "P0871": "sem_vizinhas",
+   "P0876": "sem_vizinhas",
+   "P0880": "sem_vizinhas",
+   "P0881": "sem_vizinhas",
+   "P0885": "sem_vizinhas",
+   "P0890": "sem_vizinhas"
+  }
  },
  "candidates": [
   {

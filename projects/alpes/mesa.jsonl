@@ -28,3 +28,7 @@
 {"gid": "G0079", "l0": 33, "c0": 31, "rot": 0, "t": "2026-11-30T18:57:55", "log_n": 3288, "log_sig": "c18cd1fe7a3235107b0676c65965c403fea2bfb6", "rodado": true}
 {"gid": "G0079", "l0": 33, "c0": 31, "rot": 270, "t": "2026-11-30T18:58:31", "log_n": 3289, "log_sig": "a4a703075efc0b139b887a6f7a130def294053be", "rodado": true}
 {"gid": "G0079", "l0": 33, "c0": 31, "rot": 0, "t": "2026-11-30T18:58:39", "log_n": 3289, "log_sig": "a4a703075efc0b139b887a6f7a130def294053be", "rodado": true}
+{"gid": "G0072", "l0": 8, "c0": 52, "rot": 90, "t": "2026-12-01T03:31:49", "log_n": 3478, "log_sig": "419c386ffd46b50160aaf6ae2da22ce8e26fe787"}
+{"gid": "G0072", "l0": 8, "c0": 51, "rot": 0, "t": "2026-12-01T03:31:57", "log_n": 3478, "log_sig": "419c386ffd46b50160aaf6ae2da22ce8e26fe787", "rodado": true}
+{"gid": "G0072", "l0": 9, "c0": 51, "rot": 270, "t": "2026-12-01T03:31:58", "log_n": 3478, "log_sig": "419c386ffd46b50160aaf6ae2da22ce8e26fe787", "rodado": true}
+{"gid": "G0072", "l0": 15, "c0": 57, "rot": 270, "t": "2026-12-01T03:32:19", "log_n": 3478, "log_sig": "419c386ffd46b50160aaf6ae2da22ce8e26fe787", "rodado": true}

@@ -867,10 +867,13 @@
    "index_in_scan": 20,
    "lote": 1,
    "n_no_lote": 21,
-   "estado": "solta",
-   "celula": null,
+   "estado": "colocada",
+   "celula": [
+    8,
+    48
+   ],
    "theta_deg": null,
-   "seccao_id": null,
+   "seccao_id": "G0107",
    "same_as": null,
    "flags": {
     "touches_frame": false,

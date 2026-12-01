@@ -1,0 +1,89 @@
+{
+ "id": "G0110",
+ "scan_id": null,
+ "kind": "seccao",
+ "cells_local": {
+  "P1123": [
+   0,
+   0
+  ],
+  "P1332": [
+   0,
+   1
+  ],
+  "P1284": [
+   1,
+   0
+  ],
+  "P1059": [
+   1,
+   1
+  ]
+ },
+ "anchor": {
+  "anchored": true,
+  "l0": 5,
+  "c0": 42,
+  "rot": 90,
+  "mirror": false,
+  "fonte": "manual",
+  "confianca": "confirmado",
+  "margin": null,
+  "rot_fonte": "programa",
+  "vizinhas": "confirmam",
+  "vizinhas_pecas": {
+   "P1059": "sem_vizinhas",
+   "P1123": "confirmam",
+   "P1284": "confirmam",
+   "P1332": "sem_vizinhas"
+  },
+  "origem": "grupo",
+  "regra": "alta",
+  "peca": "P1284",
+  "celula": [
+   5,
+   41
+  ]
+ },
+ "candidates": [
+  {
+   "cell0": [
+    5,
+    43
+   ],
+   "rot": 90,
+   "mirror": false,
+   "score": 6.413,
+   "margin": 1.299
+  },
+  {
+   "cell0": [
+    12,
+    7
+   ],
+   "rot": 90,
+   "mirror": false,
+   "score": 8.333,
+   "margin": 1.299
+  },
+  {
+   "cell0": [
+    5,
+    44
+   ],
+   "rot": 90,
+   "mirror": false,
+   "score": 8.615,
+   "margin": 1.299
+  }
+ ],
+ "notes": "montado pelo Tiago (tenho assim)",
+ "rot_local": {
+  "P1123": 2,
+  "P1332": 2,
+  "P1284": 1,
+  "P1059": 0
+ },
+ "proposta": "Q11",
+ "fonte": "tiago"
+}
