@@ -243,7 +243,8 @@ def test_recorte_manual_voltar_automatico_e_desfazer(tmp_path):
 			pg.wait_for_selector("#ced[hidden]", state="attached", timeout=60_000)
 			pg.wait_for_selector("#b-desfazer-ultimo", timeout=30_000)
 			pg.click("#b-desfazer-ultimo")
-			pg.wait_for_function("!S.undo && !S.busy", timeout=60_000)
+			# 2026-12-01 (pilha do desfazer): fica o 1.º recorte por desfazer, por baixo
+			pg.wait_for_function("S.hist.length === 1 && S.undo.tipo === 'recorte' && !S.busy", timeout=60_000)
 			assert _lines(path)[-1]["motivo"] == "desfazer"
 			assert _state(path, placed) == manual1
 			# «Voltar ao recorte automático» (Mais opções, confirmação em página) e desfazer
@@ -258,7 +259,7 @@ def test_recorte_manual_voltar_automatico_e_desfazer(tmp_path):
 			assert _state(path, placed) == auto
 			pg.wait_for_selector("#b-desfazer-ultimo", timeout=30_000)
 			pg.click("#b-desfazer-ultimo")
-			pg.wait_for_function("!S.undo && !S.busy", timeout=60_000)
+			pg.wait_for_function("S.hist.length === 1 && !S.busy", timeout=60_000)
 			assert _state(path, placed) == manual1
 			assert not dialogs and not errs, (dialogs, errs)
 			br.close()
@@ -525,8 +526,9 @@ def test_posicao_limite_folgas_gravar_repor_desfazer(tmp_path):
 			_strip(pg, "Posição automática reposta.")
 			assert _manual(path, placed) is None
 			pg.click("#b-desfazer-ultimo")
-			pg.wait_for_function("!S.busy && (!S.undo || document.querySelector('#toast').textContent)", timeout=60_000)
-			assert pg.evaluate("!S.undo"), pg.inner_text("#toast")
+			# 2026-12-01 (pilha do desfazer): por baixo fica o «Posição gravada.» de antes
+			pg.wait_for_function("!S.busy && (S.hist.length === 1 || document.querySelector('#toast').textContent)", timeout=60_000)
+			assert pg.evaluate("S.hist.length === 1 && S.undo.msg === 'Posição gravada.'"), pg.inner_text("#toast")
 			assert _manual(path, placed) == m2
 			# cancelar com alterações: pergunta em página
 			_open_pose(pg)

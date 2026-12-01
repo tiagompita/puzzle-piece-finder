@@ -2773,12 +2773,13 @@ class Gui:
 	def pecas_json(self) -> dict:
 		"""``GET /api/pecas`` (GUI nova, ecrã «Peças», F3): as peças por saco com o filtro de cada uma
 		(:func:`src.pecas.vista`): a fila do Montar (:meth:`montar_json`), os sacos (:meth:`lots_json`) e os grupos soltos
-		visíveis (:func:`src.mesa.is_loose`). Sem cache própria: o custo é o do ``/api/montar``."""
+		visíveis (:func:`src.mesa.is_loose`) e as peças com report aberto. Sem cache própria: o custo é o do ``/api/montar``."""
 		from src import mesa as ME
 		from src import pecas as PC
 		m = self.montar_json()
 		soltos = [gid for gid in self.pr.sections if ME.is_loose(self.pr, gid)]
-		return dict(PC.vista(self.lots_json(), m["itens"], soltos), versao=self.version(), a_preparar=m["a_preparar"])
+		reportadas = self._open_reports_by_piece()                # 2026-12-01: o filtro «Reportadas»
+		return dict(PC.vista(self.lots_json(), m["itens"], soltos, reportadas), versao=self.version(), a_preparar=m["a_preparar"])
 
 	def proximo_saco(self) -> int:
 		"""O nº de saco proposto em «Importar scan»: 1 + o maior saco do projeto e dos trabalhos em fila / a correr

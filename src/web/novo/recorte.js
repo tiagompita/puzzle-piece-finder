@@ -192,8 +192,8 @@ function rcRegistaDesfazer(E, r, msg) {
   if ((S.pecaV[pid] || 0) === E.pv0) pecaMudou(pid);          // o SSE «piece_changed» pode já ter chegado
   const depois = async () => { pecaMudou(pid); await rcRefrescaOrigem(v); };
   S.undo = { painel: true, pecas: v.tipo === "solta" && v.onde === "pecas", tipo: "recorte", msg, depois,
-    inversa: r && r.desfazer ? { url: `/api/pieces/${pid}/contorno/repor`, body: r.desfazer } : null };
-  if (!S.undo.inversa) S.undo.msg = null;
+    inversa: r && r.desfazer ? { url: `/api/pieces/${pid}/contorno/repor`, body: r.desfazer } : null,
+    razao: r && r.desfazer ? undefined : "o servidor não disse como repor o recorte de antes." };   // ponto 5: fica no histórico, sem desfazer
   S.fixado = null;
   toastUndo(msg);
 }

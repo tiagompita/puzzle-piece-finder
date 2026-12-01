@@ -95,7 +95,7 @@ async function dgContar() {
 function dgUltimo() {
   const u = S.undo;
   if (S.pendente) return h("div", { class: "ultimo", id: "dg-ultimo", "data-estado": "a_gravar" }, h("span", {}, S.pendente));
-  if (!u || !u.msg || !u.dg) return null;
+  if (!u || !u.msg || !u.dg || semInversa(u)) return null;
   const b = h("button", { class: "btn", type: "button", id: "dg-desfazer", onclick: () => doUndo() }, ico("undo-2"), "Desfazer");
   if (S.busy) b.disabled = true;
   return h("div", { class: "ultimo", id: "dg-ultimo", "data-tipo": u.tipo }, h("span", { class: "ultimo-txt" }, u.msg), b);

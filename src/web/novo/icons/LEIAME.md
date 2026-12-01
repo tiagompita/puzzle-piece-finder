@@ -25,3 +25,7 @@ alterações do mesmo ramo `main` nessa data.
 
 F4b (2026-12-01): `arrow-up-narrow-wide` e `arrow-down-wide-narrow` (ordenar a lista «Grupos soltos» pelo nº de peças:
 crescente / decrescente), copiados sem alterações do mesmo ramo `main` nessa data.
+
+2026-12-01 (ajustes da GUI): `history` (botão do histórico do desfazer, ao lado da procura): os caminhos do pacote
+`lucide-static` v1.85.0 (`icons/history.svg`, ISC), no formato dos outros desta pasta (sem o comentário de licença nem a
+`class` do pacote); o caminho antigo no ramo `main` do repositório já não existe.

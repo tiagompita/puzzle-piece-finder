@@ -14,6 +14,10 @@
  *   gancho   S.onBoardTap(l, c, ev)  toque/clique sem arrastar numa célula (app.js: sugestões / gaveta). Opcional.
  *   opção    S.toqueDuplo    bool (F2e, só a GUI nova): com ponteiro touch, o toque simples espera 250 ms por um segundo
  *                           toque e o toque duplo aproxima 2x no ponto tocado (limite: célula = 1/3 do ecrã). Rato: igual.
+ *   gancho   S.onDragClaim({x, y}, ev)  (2026-12-01, só a GUI nova: arrastar o grupo escolhido) perguntado UMA vez por
+ *                           gesto, quando o ponteiro único passa o limiar de movimento (6 px) desde ``{x, y}`` (onde pousou,
+ *                           px de ecrã); true = o gesto é da casca: sem pan nem toque até ao fim dele. Um 2.º dedo faz a
+ *                           pinça como sempre (a casca larga o seu arrasto). Depois de uma pinça não se pergunta. Opcional.
  * Campos de S que este ficheiro escreve e lê (a casca só lhes dá o valor inicial, se quiser): rows, cols, hr, ppc,
  * ver, rotGemea (drawRaster), vb (setView; {x, y, w, h} antes do primeiro fitBoard), detailKey, gesto (true entre o
  * 1.º pointerdown e o último pointerup/pointercancel no tabuleiro: arrastar ou pinça) e saltoPendente (um salto pedido
@@ -219,8 +223,13 @@ function initPointer() {
       return;
     }
     if (start && ptrs.size === 1) {
+      if (start.reclamado) return;                                     // o gesto é da casca (S.onDragClaim): sem pan
       const dx = e.clientX - start.x, dy = e.clientY - start.y;
       if (Math.hypot(dx, dy) > 6) moved = true;
+      if (moved && !start.perguntado) {
+        start.perguntado = true;
+        if (typeof S.onDragClaim === "function" && S.onDragClaim({ x: start.x, y: start.y }, e)) { start.reclamado = true; return; }
+      }
       if (moved) {
         el.classList.add("dragging");
         setView({ x: start.vb.x - dx / r.width * start.vb.w, y: start.vb.y - dy / r.height * start.vb.h, w: start.vb.w });
@@ -245,7 +254,7 @@ function initPointer() {
       if (jp) zoomCells(...jp);
     } else if (ptrs.size === 1) {
       const [a] = [...ptrs.values()];
-      start = { x: a.x, y: a.y, vb: { ...S.vb } };   // o que fica arrasta a partir de onde está, sem salto (moved continua true)
+      start = { x: a.x, y: a.y, vb: { ...S.vb }, perguntado: true };   // o que fica arrasta a partir de onde está, sem salto (moved continua true); depois de uma pinça é sempre pan
     }
   };
   el.addEventListener("pointerup", up);

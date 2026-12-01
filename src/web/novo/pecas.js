@@ -7,6 +7,9 @@
  * peças: o filtro só esconde por CSS (não redesenha), os mosaicos são reaproveitados de um desenho para o seguinte e as
  * miniaturas só se pedem quando o mosaico entra na área visível (IntersectionObserver, até 4 de cada vez, 2 novas
  * tentativas como em grupos.js).
+ * 2026-12-01 (ajustes da GUI): a barra dos filtros fica sempre à vista ao fazer scroll (``position: sticky``, ponto 3) e
+ * há o filtro «Reportadas» (peças com report aberto, de qualquer outro filtro; marca ``data-rep`` e uma bandeira no
+ * mosaico, ponto 4). No painel da peça, cada report aberto tem «Fechar» / «Eliminar» com «Desfazer» (reportBlock, novo.js).
  *
  * Painel da peça solta (``S.solta``): imagem, folha com a peça marcada, saco · nº, estado em palavras, «Ver o grupo»,
  * as propostas com «Ver lugar», «Corrigir recorte», «Algo está errado» e «Mais opções › Não é uma peça / está
@@ -18,16 +21,18 @@
 
 const PC_FILTROS = [
   ["todas", "Todas"], ["buscar", "Para ir buscar"], ["grupo", "Em grupos soltos"], ["tabuleiro", "Já no tabuleiro"], ["espera", "À espera"],
+  ["reportada", "Reportadas"],
 ];
 const PC_FRASE = {
   espera: "Peças ainda sem lugar: soltas sem sugestão, pares e as que já puseste no lugar «por confirmar». Não vale a pena procurá-las agora.",
   buscar: "Peças com uma sugestão no Montar: vai buscá-las ao saco.",
   grupo: "Peças que fazem parte de um grupo solto, ainda fora do tabuleiro.",
   tabuleiro: "Peças já postas no tabuleiro.",
+  reportada: "Peças com um problema reportado por ti e ainda aberto. Toca numa para o fechar ou eliminar.",
 };
 const PC_VAZIO = {
   todas: "Ainda não digitalizaste nenhuma peça.", buscar: "Nada para ir buscar agora.", grupo: "Nenhuma peça em grupos soltos.",
-  tabuleiro: "Ainda nenhuma peça no tabuleiro.", espera: "Nenhuma peça à espera.",
+  tabuleiro: "Ainda nenhuma peça no tabuleiro.", espera: "Nenhuma peça à espera.", reportada: "Nenhuma peça com um problema reportado em aberto.",
 };
 const PC_THUMB = 128;          // px da miniatura pedida (o mosaico mostra ≈ 56 px; 2× para ecrãs densos)
 const PC_PARALELO = 4;         // miniaturas a descarregar ao mesmo tempo
@@ -115,23 +120,30 @@ function pcTile(p) {
   let t = pcTiles.get(p.id);
   if (!t) {
     const img = h("img", { alt: "", "data-pid": p.id, width: 56, height: 56 });
+    const flag = ico("flag"); flag.classList.add("pc-flag");
     const el = h("button", { type: "button", class: "pc-tile", "data-piece": p.id, onclick: () => abrirPeca(p.id) }, img,
-      h("span", { class: "pc-n" }), h("span", { class: "pc-extra" }));
+      h("span", { class: "pc-n" }), h("span", { class: "pc-extra" }), flag);
     t = { el, img, observado: false };
     pcTiles.set(p.id, t);
   }
   const { el } = t;
   el.dataset.filtro = p.filtro;
   el.dataset.estado = p.estado;
+  el.dataset.rep = p.reportada ? "1" : "0";
   el.classList.toggle("por-confirmar", !!p.por_confirmar);
   el.querySelector(".pc-n").textContent = p.n !== null && p.n !== undefined ? `nº ${p.n}` : "sem nº";
   const ex = p.filtro === "descartada" ? "posta de lado" : (p.grupo_n ? `grupo ${p.grupo_n}` : (p.repetida ? "repetida" : ""));
   el.querySelector(".pc-extra").textContent = ex;
-  el.setAttribute("aria-label", `${p.n !== null && p.n !== undefined ? `nº ${p.n}` : "peça"}: ${p.estado_txt}`);
-  el.title = p.estado_txt;
+  const txt = p.estado_txt + (p.reportada ? "; tem um problema reportado" : "");
+  el.setAttribute("aria-label", `${p.n !== null && p.n !== undefined ? `nº ${p.n}` : "peça"}: ${txt}`);
+  el.title = txt;
   return el;
 }
-function pcDot(k) { return k === "todas" ? null : h("span", { class: `pc-dot ${k}`, "aria-hidden": "true" }); }
+function pcDot(k) {
+  if (k === "todas") return null;
+  if (k === "reportada") { const f = ico("flag"); f.classList.add("pc-dot-flag"); return f; }
+  return h("span", { class: `pc-dot ${k}`, "aria-hidden": "true" });
+}
 function renderPecas() {
   const T = $("#tab-pecas");
   if (!T.dataset.built) {
@@ -172,7 +184,10 @@ function renderPecas() {
       : h("details", { class: "pc-folhas" }, h("summary", {}, `Folhas (${folhas.length})`),
         h("div", { class: "pc-folhas-l" }, folhas.map((f, i) => h("button", { type: "button", class: "btn", onclick: () => pcFolha(b, f, i) }, `Folha ${i + 1} · ${plural(f.n || 0, "peça", "peças")}`)))));
     const cnt = {};
-    for (const p of b.pecas) cnt[p.filtro] = (cnt[p.filtro] || 0) + 1;
+    for (const p of b.pecas) {
+      cnt[p.filtro] = (cnt[p.filtro] || 0) + 1;
+      if (p.reportada && p.filtro !== "descartada") cnt.reportada = (cnt.reportada || 0) + 1;
+    }
     blocos.append(h("section", { class: "pc-bloco", id: `pc-${b.id}`, "data-bloco": b.id, "aria-label": b.titulo, "data-cont": JSON.stringify(cnt) },
       h("div", { class: "pc-bloco-head" }, h("h3", {}, b.titulo), h("span", { class: "muted pc-sub" }, b.subtitulo), fl), grid));
   }
@@ -207,7 +222,7 @@ function pcAplicaFiltro() {
   let n = 0;
   for (const sec of $$("#pc-blocos .pc-bloco")) {
     const cnt = JSON.parse(sec.dataset.cont || "{}");
-    const k = f === "todas" ? Object.values(cnt).reduce((a, x) => a + x, 0) : (cnt[f] || 0);
+    const k = f === "todas" ? Object.entries(cnt).reduce((a, [q, x]) => a + (q === "reportada" ? 0 : x), 0) : (cnt[f] || 0);
     sec.hidden = !k; n += k;
   }
   const fr = $("#pc-frase");
@@ -237,7 +252,7 @@ function drawPcUltimo() {
   const u = S.undo;
   U.replaceChildren();
   if (S.pendente && S.tab === "pecas") { U.append(h("div", { class: "ultimo", "data-estado": "a_gravar" }, h("span", {}, S.pendente))); return; }
-  if (!u || !u.msg || !u.pecas) return;
+  if (!u || !u.msg || !u.pecas || semInversa(u)) return;
   const b = h("button", { class: "btn", type: "button", id: "pc-desfazer", onclick: () => doUndo() }, ico("undo-2"), "Desfazer");
   if (S.busy) b.disabled = true;
   U.append(h("div", { class: "ultimo", id: "pc-ultimo-faixa", "data-tipo": u.tipo }, h("span", { class: "ultimo-txt" }, u.msg), b));
@@ -357,7 +372,7 @@ function soltaEl(P) {
   col.append(h("button", { class: "btn", type: "button", id: "ps-recorte",
     onclick: () => abrirRecorte(pc.id, { tipo: "solta", onde: P.onde, foco: "#ps-recorte" }) }, ico("scissors"), "Corrigir recorte"));
   box.append(col);
-  reportBlock(box, { cell: null, reports_abertos: d.reports_abertos || [] }, pc, { P, render: soltaRender, refresh: refreshSolta, vista: `novo/${P.onde}/peca` });
+  reportBlock(box, { cell: null, reports_abertos: d.reports_abertos || [] }, pc, { P, render: soltaRender, refresh: refreshSolta, act: actSolta, vista: `novo/${P.onde}/peca` });
   // «Mais opções» (P9): pôr de lado (só soltas e pares: é o que o motor aceita) ou voltar a pôr nas peças
   const pode = ["solta", "emparelhada"].includes(pc.estado), volta = pc.estado === "descartada";
   const saco = volta ? null : sacoBloco(pc, P, soltaRender, actSolta);       // F5 parte 2: «Mudar de saco» (saco.js)

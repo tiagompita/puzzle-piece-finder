@@ -11,6 +11,10 @@ Filtros (um por peça, por esta ordem de prioridade):
 * ``espera`` «À espera»: o resto (soltas sem sugestão, pares, guardadas à parte = ``posicao_conhecida`` fora da fila,
   P13; e os segundos scans de outra peça, marcados ``repetida``).
 
+Além destes, um filtro transversal ``reportada`` «Reportadas» (2026-12-01, ajustes da GUI, ponto 4): as peças com um report
+aberto, qualquer que seja o filtro delas (menos as postas de lado, que só aparecem em «Todas»); marca ``reportada`` em cada
+peça.
+
 Blocos: um por saco, do mais recente (nº maior) para o mais antigo; as peças sem saco (legado e verdade de terreno) num
 bloco por folha, «Peças antigas · folha N», depois dos sacos. Os textos não mostram P####, mm nem (l, c) (ESPEC §6):
 o id vai só nos dados, para o painel da peça.
@@ -24,7 +28,7 @@ __all__ = ["FILTROS", "FILTRO_TXT", "ESTADO_TXT", "filtro_de", "vista"]
 
 FILTROS = ("buscar", "grupo", "tabuleiro", "espera", "descartada")
 FILTRO_TXT = {"todas": "Todas", "buscar": "Para ir buscar", "grupo": "Em grupos soltos", "tabuleiro": "Já no tabuleiro",
-			  "espera": "À espera", "descartada": "Postas de lado"}
+			  "espera": "À espera", "descartada": "Postas de lado", "reportada": "Reportadas"}
 ESTADO_TXT = {"buscar": "para ir buscar", "grupo": "num grupo solto", "tabuleiro": "no tabuleiro",
 			  "espera": "à espera: ainda sem lugar", "descartada": "posta de lado (não é peça ou está repetida)"}
 LEGADO_TIPO_TXT = {"montado": "já montadas antes", "blocos": "em blocos", "gt": "de teste"}
@@ -52,7 +56,7 @@ def filtro_de(p: dict, na_fila: set, soltos: set) -> str:
 	return "espera"
 
 
-def _tile(p: dict, f: str) -> dict:
+def _tile(p: dict, f: str, reportadas: frozenset = frozenset()) -> dict:
 	est = p.get("estado")
 	txt = ESTADO_TXT[f]
 	if f == "espera" and est == "posicao_conhecida":
@@ -66,25 +70,30 @@ def _tile(p: dict, f: str) -> dict:
 	g = p.get("seccao_id") if f == "grupo" else None
 	return {"id": p["id"], "n": p.get("n_no_lote"), "estado": est, "filtro": f, "estado_txt": txt,
 			"grupo": g, "grupo_n": _grupo_n(g), "por_confirmar": est == "posicao_conhecida",
-			"repetida": bool(p.get("same_as")), "celula": p.get("celula"), "scan_id": p.get("scan_id")}
+			"repetida": bool(p.get("same_as")), "celula": p.get("celula"), "scan_id": p.get("scan_id"),
+			"reportada": p["id"] in reportadas}
 
 
-def vista(lots: list, fila_itens: Iterable[dict], soltos: Iterable[str]) -> dict:
-	"""``GET /api/pecas``: ``{contagens: {todas, buscar, grupo, tabuleiro, espera, descartada}, blocos: [{id, lote,
+def vista(lots: list, fila_itens: Iterable[dict], soltos: Iterable[str], reportadas: Iterable[str] = ()) -> dict:
+	"""``GET /api/pecas``: ``{contagens: {todas, buscar, grupo, tabuleiro, espera, descartada, reportada}, blocos: [{id, lote,
 	legado, titulo, subtitulo, n, n_buscar, folhas: [{scan_id, n, url}], pecas: [tile]}]}``.
 
 	``lots``: a lista de ``Gui.lots_json`` (por saco, com ``folhas`` e ``pecas``); ``fila_itens``: os itens de
 	:func:`src.montar.fila` (só se usa ``piece``); ``soltos``: ids dos grupos soltos visíveis. ``tile`` = ``{id, n,
-	estado, filtro, estado_txt, grupo, grupo_n, por_confirmar, repetida, celula, scan_id}``."""
+	estado, filtro, estado_txt, grupo, grupo_n, por_confirmar, repetida, celula, scan_id, reportada}``; ``reportadas``: ids das
+	peças com um report aberto (contadas em ``reportada`` fora das postas de lado)."""
 	na_fila = {it.get("piece") for it in fila_itens if it.get("piece")}
 	soltos = set(soltos)
-	cont = {k: 0 for k in ("todas",) + FILTROS}
+	reportadas = frozenset(reportadas)
+	cont = {k: 0 for k in ("todas",) + FILTROS + ("reportada",)}
 	sacos, legado = [], []
 	for L in lots:
-		pecas = [_tile(p, filtro_de(p, na_fila, soltos)) for p in L.get("pecas") or []]
+		pecas = [_tile(p, filtro_de(p, na_fila, soltos), reportadas) for p in L.get("pecas") or []]
 		for t in pecas:
 			cont["todas"] += 1
 			cont[t["filtro"]] += 1
+			if t["reportada"] and t["filtro"] != "descartada":
+				cont["reportada"] += 1
 		if L.get("lote") is not None:
 			n_b = sum(1 for t in pecas if t["filtro"] == "buscar")
 			n = len(pecas)
@@ -113,4 +122,4 @@ def vista(lots: list, fila_itens: Iterable[dict], soltos: Iterable[str]) -> dict
 					   "n": n, "n_buscar": n_b, "folhas": [{"scan_id": f["scan_id"], "n": f.get("n"), "url": f.get("url")}],
 					   "pecas": ts})
 	return {"contagens": cont, "blocos": blocos, "filtros": [{"id": k, "rotulo": FILTRO_TXT[k]}
-															  for k in ("todas", "buscar", "grupo", "tabuleiro", "espera")]}
+															  for k in ("todas", "buscar", "grupo", "tabuleiro", "espera", "reportada")]}

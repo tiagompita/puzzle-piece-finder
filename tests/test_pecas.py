@@ -72,7 +72,22 @@ def test_contagens():
 	assert c["todas"] == 11
 	assert (c["buscar"], c["grupo"], c["tabuleiro"], c["descartada"]) == (2, 1, 2, 1)
 	assert c["espera"] == 11 - 2 - 1 - 2 - 1
-	assert [f["id"] for f in v["filtros"]] == ["todas", "buscar", "grupo", "tabuleiro", "espera"]
+	assert [f["id"] for f in v["filtros"]] == ["todas", "buscar", "grupo", "tabuleiro", "espera", "reportada"]
+	assert c["reportada"] == 0
+
+
+def test_reportadas_transversal_e_sem_as_postas_de_lado():
+	"""2026-12-01 (ponto 4): «Reportadas» conta as peças com report aberto de qualquer filtro, menos as postas de lado."""
+	lots = _lots()
+	todas = [p for L in lots for p in L["pecas"]]
+	desc = next(p["id"] for p in todas if p["estado"] == "descartada")
+	col = next(p["id"] for p in todas if p["estado"] == "colocada")
+	v = PC.vista(lots, [{"piece": "P0010"}], ["G0005"], {desc, col, "P0010"})
+	assert v["contagens"]["reportada"] == 2
+	tiles = {t["id"]: t for b in v["blocos"] for t in b["pecas"]}
+	assert tiles[col]["reportada"] and tiles["P0010"]["reportada"] and tiles[desc]["reportada"]
+	assert tiles[col]["filtro"] == "tabuleiro"                    # o filtro de cada peça não muda
+	assert sum(t["reportada"] for t in tiles.values()) == 3
 
 
 def test_sem_codigos_internos_nos_textos():

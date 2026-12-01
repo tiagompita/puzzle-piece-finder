@@ -111,7 +111,7 @@ def test_pecas_ecra_filtros_e_alvos(f3, browser, vp):
 		assert pg.locator("#tab-pecas").is_visible()
 		chips = pg.locator("#pc-filtros .pc-chip")
 		assert [chips.nth(i).inner_text().split(" · ")[0].strip() for i in range(chips.count())] == \
-			["Todas", "Para ir buscar", "Em grupos soltos", "Já no tabuleiro", "À espera"]
+			["Todas", "Para ir buscar", "Em grupos soltos", "Já no tabuleiro", "À espera", "Reportadas"]   # 2026-12-01: + «Reportadas»
 		assert chips.nth(0).inner_text().replace("\xa0", " ").endswith("· 5")
 		assert pg.locator("#pc-filtros .pc-dot").count() == 4                       # a legenda das molduras nos filtros
 		assert pg.inner_text("#pc-saco-4 h3") == "Saco 4"

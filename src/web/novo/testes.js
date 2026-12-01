@@ -42,7 +42,8 @@ async function testeAct(body, pend, msg) {
   try {
     const r = await post("/api/confirm", body);
     writeFailed(r);
-    S.undo = { inversa: r.inversa ? [r.inversa] : null, msg, painel: false, testar: true, depois: loadTestes };
+    S.undo = { inversa: r.inversa ? [r.inversa] : null, msg, painel: false, testar: true, depois: loadTestes,
+      razao: r.inversa ? undefined : "o servidor não deu o inverso desta resposta." };
     S.testePendente = null; S.testeMudar = null;
     await loadTestes();
     $("#tab-testar").scrollTop = 0;

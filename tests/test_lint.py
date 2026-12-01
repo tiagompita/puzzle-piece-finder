@@ -71,7 +71,7 @@ ESPERAS_BRANCA = {
 	"tests/test_gui_novo_f2c.py": 9,
 	"tests/test_gui_novo_f2e.py": 7,
 	"tests/test_gui_novo_f2f.py": 10,
-	"tests/test_gui_novo_f4.py": 19,
+	"tests/test_gui_novo_f4.py": 14,
 	"tests/test_gui_novo_p0.py": 13,
 	"tests/test_gui_novo_toque.py": 2,
 	"tests/test_gui_pose.py": 4,
@@ -122,7 +122,7 @@ def test_sem_esperas_fixas_novas_em_tests():
 	v = violacoes_esperas(_fontes_testes(), ESPERAS_BRANCA)
 	assert not v, ("esperas fixas fora da lista branca (ficheiro, contagem, permitidas, linhas); acima: esperar por "
 				   "uma condição em vez de dormir; abaixo: baixar ESPERAS_BRANCA em tests/test_lint.py: " + repr(v))
-	assert sum(ESPERAS_BRANCA.values()) == 172
+	assert sum(ESPERAS_BRANCA.values()) == 167                                          # 2026-12-01: -5 (arrastar sem «Mover», tests/test_gui_novo_f4.py)
 
 
 def test_esperas_sintetico_falha():

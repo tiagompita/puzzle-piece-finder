@@ -79,11 +79,13 @@ def test_a_x_vermelho_tira_do_tabuleiro_e_desfaz(gr, browser, vp):
 		_row(pg, g2).locator(".grp-mostrar").click()                       # «Localizar»: escolhe e centra
 		pg.wait_for_selector("#g-x", timeout=10_000)
 		assert pg.get_attribute("#g-x", "aria-label") == "Tirar do tabuleiro"
-		bb = pg.locator("#g-x circle").bounding_box()
-		assert bb["width"] >= 32 and bb["height"] >= 32, bb                  # alvo de toque >= 32 px (390 incluido)
+		bb = pg.locator("#g-x circle.grupo-x-toque").bounding_box()
+		assert bb["width"] >= 31.5 and bb["height"] >= 31.5, bb              # alvo de toque >= 32 px (390 incluido; arredondamento do SVG)
 		canto = _xy(pg, pos0["l0"] - 0.5, pos0["c0"] - 0.5)                  # canto superior esquerdo do grupo (rot 0)
-		assert abs(bb["x"] + bb["width"] / 2 - canto["x"]) < 3 and abs(bb["y"] + bb["height"] / 2 - canto["y"]) < 3
-		fill = pg.evaluate("getComputedStyle(document.querySelector('#g-x circle')).fill")
+		# 2026-12-01 (ponto 2): fora do canto, em cima e à esquerda, sem entrar no retângulo do grupo (nunca tapa a peça)
+		assert bb["x"] + bb["width"] <= canto["x"] + 1 and bb["y"] + bb["height"] <= canto["y"] + 1, (bb, canto)
+		assert canto["x"] - (bb["x"] + bb["width"]) < 60 and canto["y"] - (bb["y"] + bb["height"]) < 60, (bb, canto)   # mas perto dele
+		fill = pg.evaluate("getComputedStyle(document.querySelector('#g-x circle.grupo-x-ver')).fill")
 		r_, g_, b_ = (int(v) for v in re.findall(r"\d+", fill)[:3])
 		assert r_ > 200 and g_ < 140 and b_ < 140, fill                       # vermelho
 		pg.locator("#g-x").click()
@@ -351,11 +353,9 @@ def test_g_faixa_desfazer_depois_de_cada_acao(gr, browser, vp):
 		_row(pg, g2).locator(".grp-mostrar").click()                       # pre-visualizar
 		_faixa(pg, "Grupo de 2 peças no tabuleiro, só para ver.")
 		p = pg.evaluate("(gid) => grupo(gid).posicao", g2)
-		# mover pelo botao «Mover» … «Feito» (o unico caminho no telemovel), uma coluna para onde couber
+		# mover pela mesma escrita do arrasto (ponto 1, 2026-12-01: sem «Mover» … «Feito»), uma coluna para onde couber
 		dc = next(d for d in (1, -1, 2, -2) if pg.evaluate("([g, d]) => motivoNaoCabe(g, 0, d) === null", [g2, d]))
-		pg.click("#g-mover")
-		pg.evaluate("(d) => { S.mover.dc = d; drawGrupos(); }", dc)
-		pg.click("#g-feito")
+		pg.evaluate("([g, d]) => { const p = grupo(g).posicao; gravarGrupo(g, { l0: p.l0, c0: p.c0 + d, rot: p.rot }, `Grupo de ${pecasTxt(grupo(g).n)} movido.`); }", [g2, dc])
 		_faixa(pg, "Grupo de 2 peças movido.")
 		pg.wait_for_function("([g, c]) => grupo(g).posicao.c0 === c", arg=[g2, p["c0"] + dc], timeout=10_000)
 		# rodar (o servidor recusa se nao couber: entao a faixa continua a do mover)

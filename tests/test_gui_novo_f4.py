@@ -430,102 +430,168 @@ def test_ctrl_arrastar_invalido_volta_sem_post(gr, browser):
 		pg.close()
 
 
-def test_mover_feito_com_rato(gr, browser):
+def test_arrastar_o_grupo_escolhido_sem_ctrl_grava(gr, browser):
+	"""Ponto 1 (2026-12-01): o grupo escolhido arrasta-se logo com o rato, sem «Mover» nem Ctrl; uma só escrita ao largar,
+	a faixa «Desfazer»; fora do grupo, arrastar continua a fazer pan."""
 	url, gui, ids = gr
 	_mostrar(url, ids, "G1")
 	pg, errs = _abrir(browser, url)
 	reqs = _espiar(pg)
 	try:
 		pg.locator("#tab-montar .grp-row").nth(0).locator(".grp-open").click()
-		pg.wait_for_selector("#g-mover", timeout=10_000)
-		assert pg.locator("#g-mover").bounding_box()["height"] >= 44
-		pg.click("#g-mover")
-		pg.wait_for_selector("#g-feito", timeout=5_000)
-		assert pg.locator("#g-feito").bounding_box()["height"] >= 44
-		assert pg.locator("#g-cancelar").count() == 1
+		pg.wait_for_selector("#g-barra", timeout=10_000)
+		assert pg.locator("#g-mover").count() == 0 and pg.locator("#g-feito").count() == 0      # sem o botão «Mover»
 		vb0 = pg.evaluate("({ ...S.vb })")
-		_arrastar(pg, (2, 4), (3, 5))                                      # SEM Ctrl: durante o «Mover» arrasta o grupo
-		assert pg.evaluate("S.vb") == vb0                                  # e nao faz pan
-		assert _movers(reqs) == []                                         # so grava no «Feito»
-		assert _grupo_api(url, ids["G1"])["posicao"]["l0"] == 2
-		pg.click("#g-feito")
+		_arrastar(pg, (2, 4), (3, 5), soltar=False)                          # SEM Ctrl
+		assert pg.evaluate("S.vb") == vb0                                  # não faz pan
+		assert pg.get_attribute(SEL % ids["G1"], "transform")              # o grupo anda, encaixado às células
+		assert pg.evaluate("document.querySelector('#board').classList.contains('arrastando-grupo')")
+		assert not pg.locator("#g-x").is_visible()                         # o X esconde-se durante o arrasto
+		pg.mouse.up()
 		pg.wait_for_function("(gid) => grupo(gid).posicao.l0 === 3 && !S.busy", arg=ids["G1"], timeout=10_000)
-		assert len(_movers(reqs)) == 1 and (_movers(reqs)[0]["l0"], _movers(reqs)[0]["c0"]) == (3, 5)
-		assert pg.locator("#g-feito").count() == 0 and pg.locator("#g-mover").count() == 1
+		mv = _movers(reqs)
+		assert len(mv) == 1 and (mv[0]["l0"], mv[0]["c0"], mv[0]["rot"]) == (3, 5, 0)
 		assert pg.locator("#m-ultimo").count() == 1
-		# fora do «Mover», arrastar sem Ctrl faz pan (comportamento de sempre)
+		# fora do grupo, arrastar sem Ctrl faz pan (comportamento de sempre)
 		_arrastar(pg, (1, 1), (1, 1.6))
 		assert pg.evaluate("S.vb.x") != vb0["x"]
+		assert len(_movers(reqs)) == 1
 		assert not errs, errs
 	finally:
 		pg.close()
 
 
-def test_mover_cancelar_e_sair_repoe(gr, browser):
+def test_rodar_a_meio_do_arrasto_grava_o_sitio_e_roda(gr, browser):
+	"""Ponto 1: a meio de um arrasto (rato), E roda: primeiro grava onde o grupo está, depois roda; largar já não grava."""
 	url, gui, ids = gr
 	_mostrar(url, ids, "G1")
 	pg, errs = _abrir(browser, url)
 	reqs = _espiar(pg)
 	try:
-		pg.locator("#tab-montar .grp-row").nth(0).locator(".grp-open").click()
-		sel = f"#lyr-grupos [data-grupo='{ids['G1']}']"
-		for sair in ("#g-cancelar", "#grp-voltar", "Escape"):
-			if not pg.locator("#g-mover").count():
-				pg.locator("#tab-montar .grp-row").nth(0).locator(".grp-open").click()
-			pg.click("#g-mover")
-			_arrastar(pg, (2, 4), (3, 5))
-			assert pg.get_attribute(sel, "transform")                       # a posicao pendente
-			if sair == "Escape":
-				pg.keyboard.press("Escape")
-			else:
-				pg.click(sair)
-			pg.wait_for_timeout(150)
-			assert pg.get_attribute(sel, "transform") is None, sair
-			assert pg.evaluate("S.mover") is None, sair
-			assert _pos_no_cliente(pg, ids["G1"]) == [2, 4, 0], sair
-		assert _movers(reqs) == []
-		assert _grupo_api(url, ids["G1"])["posicao"]["l0"] == 2
+		_escolher(pg)
+		_arrastar(pg, (2, 4), (3, 5), soltar=False)
+		pg.keyboard.press("e")
+		pg.wait_for_function("(gid) => grupo(gid).posicao.rot === 90 && !S.busy", arg=ids["G1"], timeout=10_000)
+		pg.mouse.up()
+		mv = _movers(reqs)
+		assert len(mv) == 2 and (mv[0]["l0"], mv[0]["c0"], mv[0]["rot"]) == (3, 5, 0) and mv[1] == {"rodar": 90}, mv
+		g = _grupo_api(url, ids["G1"])
+		assert (g["posicao"]["l0"], g["posicao"]["c0"], g["posicao"]["rot"]) == (3, 5, 90)
+		assert pg.evaluate("S.hist.map((u) => u.msg)")[-2:] == ["Grupo de 1 peça movido.", "Grupo de 1 peça rodado para a direita."]
 		assert not errs, errs
 	finally:
 		pg.close()
 
 
-def test_mover_feito_com_toque_cdp(gr, browser):
+def test_sem_grupo_escolhido_arrastar_por_cima_do_grupo_e_pan(gr, browser):
+	"""Ponto 1: sem grupo escolhido (lista, ou «Peça a peça»), arrastar por cima de um grupo mostrado é pan, como sempre."""
 	url, gui, ids = gr
 	_mostrar(url, ids, "G1")
+	pg, errs = _abrir(browser, url)
+	reqs = _espiar(pg)
+	try:
+		pg.wait_for_selector(SEL % ids["G1"], timeout=10_000)
+		for vista in ("lista", "pecas"):
+			if vista == "pecas":
+				pg.click("#vista-pecas")
+			x0 = pg.evaluate("S.vb.x")
+			_arrastar(pg, (2, 4), (2, 5))
+			assert pg.evaluate("S.vb.x") != x0, vista                      # pan
+			assert pg.get_attribute(SEL % ids["G1"], "transform") is None, vista
+		assert _movers(reqs) == []
+		assert not errs, errs
+	finally:
+		pg.close()
+
+
+def test_arrastar_direto_invalido_volta_sem_post_e_escape_cancela(gr, browser):
+	url, gui, ids = gr
+	_mostrar(url, ids, "G1")                                            # (2,4); A (colocada) em (2,3)
+	pg, errs = _abrir(browser, url)
+	reqs = _espiar(pg)
+	try:
+		_escolher(pg)
+		_arrastar(pg, (2, 4), (2, 3))                                      # sobre a colocada
+		pg.wait_for_function("document.querySelector('#toast').innerText.includes('já tem uma peça')", timeout=5_000)
+		assert pg.get_attribute(SEL % ids["G1"], "transform") is None
+		# Escape a meio do arrasto: o grupo volta e largar já não grava
+		_arrastar(pg, (2, 4), (3, 5), soltar=False)
+		assert pg.get_attribute(SEL % ids["G1"], "transform")
+		pg.keyboard.press("Escape")
+		assert pg.get_attribute(SEL % ids["G1"], "transform") is None
+		pg.mouse.up()
+		pg.wait_for_function("!document.querySelector('#board').classList.contains('arrastando-grupo') && !S.busy", timeout=5_000)
+		assert _movers(reqs) == [] and _pos_no_cliente(pg, ids["G1"]) == [2, 4, 0]
+		assert pg.locator("#g-barra").count() == 1                         # o Escape só cancelou o arrasto, o grupo continua escolhido
+		assert not errs, errs
+	finally:
+		pg.close()
+
+
+def _touch_ctx(browser, url):
 	ctx = browser.new_context(viewport={"width": 390, "height": 844}, has_touch=True)
 	pg = ctx.new_page()
 	errs = []
 	pg.on("pageerror", lambda e: errs.append(str(e)))
+	pg.goto(url + "/novo/")
+	pg.wait_for_selector("body[data-ready='1']", timeout=60_000)
+	pg.wait_for_selector("#vista-sw button", timeout=10_000)
+	pg.wait_for_function("!!S.grupos", timeout=30_000)
+	return ctx, pg, errs
+
+
+def test_arrastar_com_um_dedo_o_grupo_escolhido_cdp(gr, browser):
+	"""Ponto 1 em touch: um dedo que pousa no grupo escolhido arrasta o grupo (sem pan) e grava ao levantar; um dedo fora
+	do grupo faz pan; um toque sem movimento no grupo continua a ser um toque (o board.js decide)."""
+	url, gui, ids = gr
+	_mostrar(url, ids, "G1")
+	ctx, pg, errs = _touch_ctx(browser, url)
 	reqs = _espiar(pg)
 	try:
-		pg.goto(url + "/novo/")
-		pg.wait_for_selector("body[data-ready='1']", timeout=60_000)
-		pg.wait_for_selector("#vista-sw button", timeout=10_000)
-		pg.wait_for_function("!!S.grupos", timeout=30_000)
-		pg.locator("#vista-grupos").tap()
-		pg.locator("#tab-montar .grp-row").nth(0).locator(".grp-open").tap()
-		pg.wait_for_selector("#g-mover", timeout=10_000)
-		pg.locator("#g-mover").tap()
-		pg.wait_for_selector("#g-feito", timeout=5_000)
+		pg.evaluate("escolherGrupo(%r)" % ids["G1"])
+		pg.wait_for_selector("#g-barra", timeout=10_000)
 		vb0 = pg.evaluate("({ ...S.vb })")
 		a, b = _xy(pg, 2, 4), _xy(pg, 3, 5)
-		assert pg.evaluate("([x, y]) => { const e = document.elementFromPoint(x, y); return !!e && (e.id === 'board' || !!e.closest('#board')); }", [a["x"], a["y"]])
-		cdp = ctx.new_cdp_session(pg)                                       # um dedo REAL: touchStart, touchMove ..., touchEnd sem pontos
+		cdp = ctx.new_cdp_session(pg)
 		pt = lambda x, y: [{"x": x, "y": y, "id": 1}]  # noqa: E731
 		cdp.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": pt(a["x"], a["y"])})
 		for i in range(1, 9):
 			cdp.send("Input.dispatchTouchEvent", {"type": "touchMove", "touchPoints": pt(a["x"] + (b["x"] - a["x"]) * i / 8, a["y"] + (b["y"] - a["y"]) * i / 8)})
 		cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
-		pg.wait_for_timeout(100)
-		assert pg.evaluate("S.vb") == vb0                                  # um dedo no grupo nao faz pan
-		assert _movers(reqs) == []
-		assert pg.evaluate("JSON.stringify(S.mover)") == '{"gid":"%s","dl":1,"dc":1}' % ids["G1"]
-		# Do harness, nao do codigo (o revisor reproduziu-o numa pagina em branco): depois de um arrasto por CDP perde-se o 1.o
-		# toque seguinte (o 2.o ``tap()`` ja da ``click``); «Feito» e por isso um clique.
-		pg.locator("#g-feito").click()
 		pg.wait_for_function("(gid) => grupo(gid).posicao.l0 === 3 && !S.busy", arg=ids["G1"], timeout=10_000)
-		assert _grupo_api(url, ids["G1"])["posicao"]["c0"] == 5
+		assert pg.evaluate("S.vb") == vb0                                  # um dedo no grupo não faz pan
+		assert len(_movers(reqs)) == 1 and (_movers(reqs)[0]["l0"], _movers(reqs)[0]["c0"]) == (3, 5)
+		# um dedo fora do grupo: pan
+		f, g = _xy(pg, 4, 1), _xy(pg, 4, 2)
+		cdp.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": pt(f["x"], f["y"])})
+		for i in range(1, 9):
+			cdp.send("Input.dispatchTouchEvent", {"type": "touchMove", "touchPoints": pt(f["x"] + (g["x"] - f["x"]) * i / 8, f["y"])})
+		cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
+		pg.wait_for_function("(x) => S.vb.x !== x", arg=vb0["x"], timeout=5_000)
+		assert len(_movers(reqs)) == 1
+		assert not errs, errs
+	finally:
+		_fechar(ctx)
+
+
+def test_toque_duplo_no_grupo_escolhido_continua_a_aproximar(gr, browser):
+	"""Ponto 1: sem movimento não há arrasto: o toque duplo (F2e) no grupo escolhido aproxima, como em qualquer sítio."""
+	url, gui, ids = gr
+	_mostrar(url, ids, "G1")
+	ctx, pg, errs = _touch_ctx(browser, url)
+	reqs = _espiar(pg)
+	try:
+		pg.evaluate("escolherGrupo(%r)" % ids["G1"])
+		pg.wait_for_selector("#g-barra", timeout=10_000)
+		pg.evaluate("fitBoard()")
+		w0 = pg.evaluate("S.vb.w")
+		a = _xy(pg, 2, 4)
+		cdp = ctx.new_cdp_session(pg)
+		for _ in range(2):
+			cdp.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [{"x": a["x"], "y": a["y"], "id": 1}]})
+			cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
+		pg.wait_for_function("(w) => S.vb.w < w", arg=w0, timeout=5_000)
+		assert _movers(reqs) == []
 		assert not errs, errs
 	finally:
 		_fechar(ctx)
@@ -551,8 +617,9 @@ def test_rodar_sem_deslizar_e_nao_cabe(gr, browser):
 	try:
 		pg.locator("#tab-montar .grp-row").nth(1).locator(".grp-open").click()
 		pg.wait_for_selector("#g-rodar-dir", timeout=10_000)
-		for b in ("#g-rodar-dir", "#g-rodar-esq", "#g-mover"):
+		for b in ("#g-rodar-dir", "#g-rodar-esq"):
 			assert pg.locator(b).bounding_box()["height"] >= 44, b
+		assert pg.locator("#g-mover").count() == 0
 		from src import grupos as GR
 		from src import mesa as ME
 		shown = ME.effective_positions(gui.pr)
@@ -597,7 +664,7 @@ def test_desfazer_mover_e_rodar(gr, browser):
 		mv = _movers(reqs)
 		assert len(mv) == 2 and (mv[1]["l0"], mv[1]["c0"], mv[1]["rot"], mv[1]["rodado"]) == (2, 4, 0, False)   # `anterior`, rodado explicito
 		assert _grupo_api(url, ids["G1"])["rodado"] is False
-		assert pg.locator("#m-ultimo").count() == 0                        # um nivel: gasto
+		assert pg.locator("#m-ultimo").count() == 0                        # a pilha (2026-12-01) ficou vazia: era a única ação
 		# rodar e desfazer por Ctrl+Z
 		if _rodar_falha(gui, ids["G2"]) == 90:
 			pytest.skip("G2 nao cabe rodado +90 aqui")
@@ -714,65 +781,55 @@ def test_criterio_14_arrastar_com_32_grupos_sem_frames_lentos(gr, browser):
 SEL = "#lyr-grupos [data-grupo='%s']"
 
 
-def test_m1_escape_a_meio_do_arrasto_no_mover_nao_da_erro(gr, browser):
-	url, gui, ids = gr
-	_mostrar(url, ids, "G1")
-	pg, errs = _abrir(browser, url)
-	reqs = _espiar(pg)
-	try:
-		pg.locator("#tab-montar .grp-row").nth(0).locator(".grp-open").click()
-		pg.click("#g-mover")
-		_arrastar(pg, (2, 4), (3, 5), soltar=False)
-		pg.keyboard.press("Escape")                                         # S.mover passa a null com o arrasto a meio
-		pg.mouse.up()
-		pg.wait_for_timeout(150)
-		assert errs == []
-		assert pg.get_attribute(SEL % ids["G1"], "transform") is None
-		assert _pos_no_cliente(pg, ids["G1"]) == [2, 4, 0] and _movers(reqs) == []
-	finally:
-		pg.close()
-
-
-def test_m1_recarga_a_meio_do_arrasto_no_mover_nao_da_erro(gr, browser):
+def test_m1_recarga_a_meio_do_arrasto_direto_nao_da_erro(gr, browser):
 	url, gui, ids = gr
 	_mostrar(url, ids, "G1")
 	pg, errs = _abrir(browser, url)
 	try:
-		pg.locator("#tab-montar .grp-row").nth(0).locator(".grp-open").click()
-		pg.click("#g-mover")
+		_escolher(pg)
 		_arrastar(pg, (2, 4), (3, 5), soltar=False)
-		pg.evaluate("S.mover = null; drawGrupos()")                          # o que um loadGrupos faria se o grupo desaparecesse
+		pg.evaluate("drawGrupos()")                                          # o que um loadGrupos faria a meio do arrasto
 		pg.mouse.up()
-		pg.wait_for_timeout(150)
+		pg.wait_for_function("(gid) => grupo(gid).posicao.l0 === 3 && !S.busy", arg=ids["G1"], timeout=10_000)
 		assert errs == []
 		assert pg.get_attribute(SEL % ids["G1"], "transform") is None
 	finally:
 		pg.close()
 
 
-def test_m2_segundo_dedo_no_grupo_nao_arrasta_no_mover(gr, browser):
+def test_m2_segundo_dedo_durante_o_arrasto_direto_faz_pinca(gr, browser):
+	"""Ponto 1: com um dedo a arrastar o grupo escolhido, o 2.º dedo larga o arrasto (o grupo volta, nada grava) e o
+	board.js faz a pinça com os dois."""
 	url, gui, ids = gr
 	_mostrar(url, ids, "G1")
 	ctx = browser.new_context(viewport={"width": 390, "height": 844}, has_touch=True)
 	pg = ctx.new_page()
+	reqs = _espiar(pg)
 	try:
 		pg.goto(url + "/novo/")
 		pg.wait_for_selector("body[data-ready='1']", timeout=60_000)
 		pg.wait_for_selector("#vista-sw button", timeout=10_000)
 		pg.wait_for_function("!!S.grupos", timeout=30_000)
-		pg.evaluate("escolherGrupo(%r); entrarMover(%r)" % (ids["G1"], ids["G1"]))
-		pg.wait_for_selector("#g-feito", timeout=5_000)
-		f1, g = _xy(pg, 4, 1), _xy(pg, 2, 4)
+		pg.evaluate("escolherGrupo(%r)" % ids["G1"])
+		pg.wait_for_selector("#g-barra", timeout=5_000)
+		g, f2 = _xy(pg, 2, 4), _xy(pg, 4, 1)
+		w0 = pg.evaluate("S.vb.w")
 		cdp = ctx.new_cdp_session(pg)
 		send = lambda t, pts: cdp.send("Input.dispatchTouchEvent", {"type": t, "touchPoints": pts})  # noqa: E731
-		send("touchStart", [{"x": f1["x"], "y": f1["y"], "id": 1}])
-		send("touchStart", [{"x": f1["x"], "y": f1["y"], "id": 1}, {"x": g["x"], "y": g["y"], "id": 2}])
-		for i in range(1, 9):
-			send("touchMove", [{"x": f1["x"] - 6 * i, "y": f1["y"] + 6 * i, "id": 1}, {"x": g["x"] + 8 * i, "y": g["y"] + 8 * i, "id": 2}])
-		send("touchEnd", [])
-		pg.wait_for_timeout(200)
-		assert pg.evaluate("JSON.stringify(S.mover)") == '{"gid":"%s","dl":0,"dc":0}' % ids["G1"]   # o 2.o dedo nao agarrou o grupo
+		send("touchStart", [{"x": g["x"], "y": g["y"], "id": 1}])
+		for i in range(1, 5):
+			send("touchMove", [{"x": g["x"] + 10 * i, "y": g["y"] + 10 * i, "id": 1}])
+		assert pg.evaluate("arrasto !== null && arrasto.direto")             # o 1.º dedo agarrou o grupo
+		p1 = {"x": g["x"] + 40, "y": g["y"] + 40}
+		send("touchStart", [{"x": p1["x"], "y": p1["y"], "id": 1}, {"x": f2["x"], "y": f2["y"], "id": 2}])
+		assert pg.evaluate("arrasto") is None                               # largou: o grupo volta
 		assert pg.get_attribute(SEL % ids["G1"], "transform") is None
+		for i in range(1, 9):                                                # afastar os dedos: pinça (aproxima)
+			send("touchMove", [{"x": p1["x"] + 8 * i, "y": p1["y"] - 8 * i, "id": 1}, {"x": f2["x"] - 8 * i, "y": f2["y"] + 8 * i, "id": 2}])
+		send("touchEnd", [])
+		pg.wait_for_function("(w) => S.vb.w < w", arg=w0, timeout=5_000)    # a pinça aconteceu
+		assert _movers(reqs) == []
+		assert _pos_no_cliente(pg, ids["G1"]) == [2, 4, 0]
 	finally:
 		_fechar(ctx)
 
@@ -1114,9 +1171,6 @@ def test_fixar_sem_scroll_horizontal_nem_ids_em_todos_os_estados(gr90, browser, 
 		pg.locator("#tab-montar .grp-row").nth(0).locator(".grp-open").click()
 		pg.wait_for_selector("#g-barra", timeout=10_000)
 		ver("grupo mostrado")
-		pg.click("#g-mover"); pg.wait_for_selector("#g-feito")
-		ver("mover")
-		pg.click("#g-cancelar"); pg.wait_for_selector("#g-fixar")
 		pg.click("#g-fixar"); pg.wait_for_selector("#g-confirma")
 		ver("confirmacao")
 		pg.click("#g-fixar-sim"); pg.wait_for_selector("#g-fixado", timeout=15_000)
@@ -1353,12 +1407,12 @@ def test_m5_rodar_com_texto_e_sem_quebras(gr, browser, vp):
 	try:
 		_escolher(pg)
 		assert pg.inner_text("#g-rodar-esq").strip() == "Rodar à esquerda" and pg.inner_text("#g-rodar-dir").strip() == "Rodar à direita"
-		for b in ("#g-mover", "#g-rodar-esq", "#g-rodar-dir"):
+		for b in ("#g-rodar-esq", "#g-rodar-dir"):
 			assert pg.evaluate("(s) => { const e = document.querySelector(s); return e.scrollWidth <= e.clientWidth + 1; }", b), (vp, b)   # o texto cabe
 			assert pg.locator(b).bounding_box()["height"] < 70, (vp, b)                                                               # numa linha
-		bb = {b: pg.locator(b).bounding_box() for b in ("#g-mover", "#g-rodar-esq", "#g-rodar-dir")}
+		bb = {b: pg.locator(b).bounding_box() for b in ("#g-rodar-esq", "#g-rodar-dir")}
 		assert bb["#g-rodar-esq"]["y"] == bb["#g-rodar-dir"]["y"] and bb["#g-rodar-esq"]["x"] < bb["#g-rodar-dir"]["x"]   # lado a lado
-		assert bb["#g-mover"]["y"] < bb["#g-rodar-esq"]["y"]                                                               # «Mover» na linha de cima
+		assert pg.locator("#g-mover").count() == 0                                                                          # sem «Mover» (ponto 1, 2026-12-01)
 		assert pg.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
 	finally:
 		pg.close()

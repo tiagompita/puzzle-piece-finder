@@ -288,7 +288,7 @@ def test_menu_close_keeps_the_card_and_the_undo_strip(base, browser, vp, maneira
 	url, gui, tw = base
 	pg, errs = _open_vp(browser, url, vp)
 	try:
-		pg.evaluate("S.undo = { tipo: 'saltar', msg: 'Teste F2c: ação que se pode desfazer' }; renderMontar()")
+		pg.evaluate("S.undo = { tipo: 'saltar', msg: 'Teste F2c: ação que se pode desfazer', inversa: [{ url: '/api/nada', body: {} }] }; renderMontar()")
 		pg.wait_for_selector("#m-ultimo #b-desfazer-ultimo", timeout=5_000)
 		x = pg.locator("#tab-montar .card").get_attribute("data-piece")
 		pg.evaluate("document.querySelector('#tab-montar .card').dataset.marca = '1'; document.querySelector('#m-ultimo').dataset.marca = '1'")

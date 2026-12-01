@@ -88,19 +88,17 @@ def test_b1_mostrar_e_ctrl_arrastar(gr, browser):
 		pg.close()
 
 
-def test_b1_mostrar_e_mover_feito(gr, browser):
+def test_b1_mostrar_e_arrastar_direto(gr, browser):
+	"""Ponto 1 (2026-12-01): o grupo escolhido arrasta-se sem «Mover» … «Feito»; a imagem segue."""
 	url, gui, ids = gr
 	pg, errs, reqs = _abrir_g2(browser, url, ids)
 	try:
 		g2 = ids["G2"]
-		pg.wait_for_selector("#g-mover", timeout=10_000)
+		pg.wait_for_selector("#g-barra", timeout=10_000)
 		dc = _livre(pg, g2)
 		fp = pg.evaluate("(gid) => grupo(gid).footprint", g2)
 		c0 = pg.evaluate("(gid) => grupo(gid).posicao.c0", g2)
-		pg.click("#g-mover")
-		pg.wait_for_selector("#g-feito", timeout=5_000)
 		_arrastar(pg, tuple(fp[0]), (fp[0][0], fp[0][1] + dc))
-		pg.click("#g-feito")
 		pg.wait_for_function("([gid, c]) => grupo(gid).posicao.c0 === c && !S.busy", arg=[g2, c0 + dc], timeout=10_000)
 		_imagem_ok(pg, g2)
 		assert not errs, errs

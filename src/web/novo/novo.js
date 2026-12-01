@@ -12,7 +12,7 @@ const S = {
   board: null, showGrid: true, showGhost: lsGet("novo-fantasmas") === "1", pose: null,
   rows: 47, cols: 64, hr: 1, ppc: 60, ver: 0, vb: { x: 0, y: 0, w: 64, h: 47 }, detailKey: null,
   // casca nova
-  ghosts: [], montar: null, erro: null, tab: "montar", modo: "cartao", pick: null, ultimo: null, undo: null, busy: false,
+  ghosts: [], montar: null, erro: null, tab: "montar", modo: "cartao", pick: null, ultimo: null, busy: false,   // undo: o topo da pilha S.hist (ponto 5, ver «desfazer de vários passos»)
   pendente: null,
   // F2: painel do lugar tocado (peça / lugar vazio / marcado por ti) e «Pôr uma peça à mão»
   painel: null, porMao: null,
@@ -345,7 +345,6 @@ function drawLegend() {
   legendaGrupo(L);
 }
 S.onBoardTap = (l, c) => {
-  if (S.mover) return;                    // F4 B4: durante o «Mover» um toque fora do grupo não sai do modo nem abre painéis
   if (S.achado) setAchado(null);          // o destaque da lupa dura até ao próximo toque no tabuleiro
   // F1b: tocar no alvo de uma peça da fila torna-a a peça atual. F2c (decisão do Tiago, 2026-11-16): tocar no alvo do
   // cartão ATUAL mantém o cartão e não abre o painel: centra o lugar e «localizar» pisca (o painel do lugar abre-se pelo
@@ -595,7 +594,7 @@ function renderNao(T) {
 function undoStrip() {
   if (S.pendente) return h("div", { class: "ultimo", id: "m-ultimo", "data-estado": "a_gravar" }, h("span", {}, S.pendente));
   const u = S.undo;
-  if (!u || !u.msg || (u.tipo === "nao" && S.modo === "nao")) return null;
+  if (!u || !u.msg || semInversa(u) || (u.tipo === "nao" && S.modo === "nao")) return null;
   const b = h("button", { class: "btn", type: "button", id: "b-desfazer-ultimo", onclick: () => doUndo() }, ico("undo-2"), "Desfazer");
   if (S.busy) b.disabled = true;                               // a gravar: o clique não se perde em silêncio (A1b, F4)
   return h("div", { class: "ultimo", id: "m-ultimo", "data-tipo": u.tipo }, h("span", { class: "ultimo-txt" }, u.msg), b);
@@ -716,34 +715,225 @@ function doSaltar(it) {
   S.pick = null; S.modo = "cartao";
   porAcao(renderMontar);
 }
+// ------------------------------------------------------------ 2026-12-01 (ajustes da GUI, ponto 5): desfazer de vários passos
+// ``S.hist`` é a pilha das ações desta sessão do browser (sessionStorage do separador: sobrevive a recarregar a página, não
+// a fechar o separador; não é o registo inteiro). Cada ação desfazível empurra uma entrada ao fazer ``S.undo = {...}`` (o
+// mesmo código de antes: ``S.undo`` passou a ser o topo da pilha); ``S.undo = null`` tira o topo. O desfazer manda SEMPRE
+// os pedidos inversos que já existiam (``inversa``, ou o do tipo nas do Montar) ao servidor, um de cada vez; nunca escreve
+// no registo por outro caminho. Uma entrada sem inverso (``razao``) fica na lista e trava o recuo para trás dela.
+// Um recuo que falha a meio pára nesse passo: as entradas já desfeitas saíram da pilha, a que falhou fica no topo (com os
+// pedidos dela já feitos contados em ``feitos``, para não os repetir), as anteriores ficam como estavam.
+const HIST_KEY = "novo-historico", HIST_MAX = 200;
+const histItem = (it) => (it ? { piece: it.piece, cell: it.cell, lote: it.lote, n_no_lote: it.n_no_lote, tipo: it.tipo, n_pecas: it.n_pecas } : undefined);
+function histGuardar() {
+  ssSet(HIST_KEY, S.hist.map((u) => ({ id: u.id, t: u.t, tipo: u.tipo, msg: u.msg, inversa: u.inversa, rejeicoes: u.rejeicoes,
+    painel: u.painel, pecas: u.pecas, testar: u.testar, dg: u.dg, gid: u.gid, razao: u.razao, feitos: u.feitos, item: histItem(u.item) })));
+  if (typeof drawHistBtn === "function") drawHistBtn();
+}
+S.hist = ssGet(HIST_KEY, []);
+if (!Array.isArray(S.hist)) S.hist = [];
+let histSeq = S.hist.reduce((a, u) => Math.max(a, u.id || 0), 0);
+Object.defineProperty(S, "undo", {
+  configurable: true, enumerable: true,
+  get() { return S.hist.length ? S.hist[S.hist.length - 1] : null; },
+  set(v) {
+    if (v) {
+      v.id = ++histSeq; v.t = v.t || new Date().toISOString();
+      S.hist.push(v);
+      if (S.hist.length > HIST_MAX) S.hist.splice(0, S.hist.length - HIST_MAX);
+    } else S.hist.pop();
+    histGuardar();
+    if (typeof histRedesenhar === "function") histRedesenhar();
+  },
+});
+/** Porque é que a entrada ``u`` não se desfaz (texto para o Tiago), ou null se se desfaz. */
+function semInversa(u) {
+  if (!u) return "Não há nada para desfazer.";
+  if (u.razao) return u.razao;
+  if (u.inversa) return null;
+  if ((u.tipo === "encaixa" || u.tipo === "guardar") && u.item && u.item.piece) return null;
+  if (u.tipo === "nao") return null;                      // sem rejeições escritas não há nada a repor: passa
+  return "Esta ação não tem desfazer.";
+}
+/** Os pedidos inversos de ``u``, pela ordem (os de antes, F2). */
+function pedidosInversos(u) {
+  if (u.inversa) return [].concat(u.inversa);
+  if (u.tipo === "encaixa") return [confirmReq({ acao: "unplace", piece: u.item.piece, desfaz: true })];
+  if (u.tipo === "guardar") return [confirmReq({ acao: "position_clear", piece: u.item.piece, desfaz: true })];
+  if (u.tipo === "nao" && (u.rejeicoes || []).length) return [confirmReq({ acao: "undo_reject", rejeicoes: u.rejeicoes })];
+  return [];
+}
+/** Manda ao servidor os pedidos inversos de ``u`` que ainda faltam (``u.feitos``); lança no primeiro que falhe. */
+async function desfazerUm(u) {
+  const qs = pedidosInversos(u);
+  for (let i = u.feitos || 0; i < qs.length; i++) {
+    const r = await post(qs[i].url, qs[i].body);
+    if (r && r.error) throw new Error(r.error);
+    u.feitos = i + 1; histGuardar();
+  }
+  if (u.tipo === "relot") S.lots = null;              // F5 parte 2: a lupa lê os sacos de novo
+  if (u.depois) { try { await u.depois(); } catch (e) { /* só redesenho: o pedido já foi feito */ } }
+}
+/** Depois de um recuo de vários passos (ou de entradas vindas de uma recarga, sem ``depois``): tudo o que pode ter mudado. */
+async function refrescarTudo() {
+  await afterWrite();
+  if (S.grupos) await loadGrupos();
+  if (typeof pecasMudou === "function") pecasMudou();
+  if (S.testes && typeof loadTestes === "function") loadTestes().catch(() => {});
+  if (S.modo === "painel") await refreshPainel();
+  if (S.solta && typeof refreshSolta === "function") await refreshSolta();
+  if (S.tab === "diagnostico" && typeof drawDg === "function") drawDg();
+}
 async function doUndo() {
   const u = S.undo;
   if (!u || S.busy) return;
+  const nao = semInversa(u);
+  if (nao) { toast(`Não dá para desfazer «${u.msg || "a última ação"}»: ${nao}`, true); return; }
   lockButtons(true);
   S.alvoAcao = true;
   S.pendente = "A desfazer…"; renderMontar();
   try {
-    // F2: desfazer global de um nível: as ações dos painéis guardam o pedido inverso (``inversa``); as do Montar, o tipo
-    if (u.inversa) for (const q of [].concat(u.inversa)) await post(q.url, q.body);
-    else if (u.tipo === "encaixa") await post("/api/confirm", { acao: "unplace", piece: u.item.piece, desfaz: true });
-    else if (u.tipo === "guardar") await post("/api/confirm", { acao: "position_clear", piece: u.item.piece, desfaz: true });
-    else if (u.tipo === "nao" && u.rejeicoes.length) await post("/api/confirm", { acao: "undo_reject", rejeicoes: u.rejeicoes });
-    if (u.tipo === "relot") S.lots = null;              // F5 parte 2: a lupa lê os sacos de novo
-    if (u.depois) await u.depois();                  // F4 B4: os grupos recarregam (não há ``board_changed`` para os trazer)
+    await desfazerUm(u);
     S.undo = null; S.pendente = null;
     if (!u.painel) { S.modo = "cartao"; S.pick = u.item ? u.item.piece : null; }
     $$("#toast .undo-toast").forEach((x) => x.remove());
     renderMontar();
     toast(`Desfeito: ${u.item ? quem(u.item) : u.msg}`);
     await afterWrite();
-    if (u.painel) await refreshPainel();
+    if (!u.depois) await refrescarTudo();            // veio de uma recarga da página: sem o redesenho próprio
+    else if (u.painel) await refreshPainel();
   } catch (e) { S.pendente = null; renderMontar(); toast(e.message, true); } finally { lockButtons(false); S.alvoAcao = false; }
 }
+/** «Voltar até aqui» (histórico): desfaz por ordem, da mais recente para trás, todas as entradas depois de ``id`` (null =
+ * todas). Devolve ``{ok, feitas, total, erro?, passo?, msg?}``. Não começa se alguma delas não se desfaz. */
+async function voltarAte(id) {
+  const i0 = id === null ? 0 : S.hist.findIndex((u) => u.id === id) + 1;
+  if (id !== null && i0 === 0) return { ok: false, feitas: 0, total: 0, erro: "Essa ação já não está no histórico." };
+  const alvo = S.hist.slice(i0);
+  const trava = alvo.find((u) => semInversa(u));
+  if (trava) return { ok: false, feitas: 0, total: alvo.length, erro: `«${trava.msg || "uma ação"}» não se desfaz: ${semInversa(trava)}` };
+  if (S.busy) return { ok: false, feitas: 0, total: alvo.length, erro: "Espera um momento: estou a gravar." };
+  const total = alvo.length;
+  let feitas = 0;
+  lockButtons(true);
+  S.alvoAcao = true;
+  try {
+    while (S.hist.length > i0) {
+      const u = S.undo;
+      S.histProg = `A desfazer ${feitas + 1} de ${total}…`; S.pendente = S.histProg;
+      histRedesenhar(); renderMontar();
+      try { await desfazerUm(u); } catch (e) {
+        return { ok: false, feitas, total, passo: feitas + 1, msg: u.msg, erro: e.message };
+      }
+      S.undo = null;
+      feitas++;
+    }
+    return { ok: true, feitas, total };
+  } finally {
+    S.histProg = null; S.pendente = null;
+    $$("#toast .undo-toast").forEach((x) => x.remove());
+    lockButtons(false); S.alvoAcao = false;
+    renderMontar();
+    await refrescarTudo().catch(() => {});
+    histRedesenhar();
+  }
+}
+/** O aviso com «Desfazer» de uma ação: o botão desfaz ESTA ação, e só enquanto for a última (senão diz porquê). */
 function toastUndo(msg) {
+  const alvo = S.undo;
+  if (alvo && semInversa(alvo)) { toast(msg); return; }
+  $$("#toast .undo-toast").forEach((x) => x.remove());          // só o aviso da última ação tem «Desfazer» (o resto está no histórico)
   const el = h("div", { class: "undo-toast" }, h("span", {}, msg),
-    h("button", { type: "button", class: "linkish", onclick: () => { el.remove(); doUndo(); } }, ico("undo-2"), "Desfazer"));
+    h("button", { type: "button", class: "linkish", onclick: () => {
+      el.remove();
+      if (alvo && S.undo !== alvo) { toast("Já fizeste outra coisa depois: abre o histórico para voltar atrás.", true); return; }
+      doUndo();
+    } }, ico("undo-2"), "Desfazer"));
   $("#toast").append(el);
   setTimeout(() => el.remove(), 9000);
+}
+
+// ------------------------------------------------------------ o histórico (botão ao lado da procura; ponto 5)
+const horaTxt = (t) => { const d = new Date(t); return isNaN(d) ? "" : `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`; };
+const histAberto = () => !!$("#historico") && !$("#historico").hidden;
+function drawHistBtn() {
+  const b = $("#hist-btn");
+  if (!b) return;
+  const n = S.hist.length;
+  b.dataset.n = String(n);
+  const t = n ? `Histórico: ${plural(n, "ação", "ações")} nesta sessão` : "Histórico (ainda vazio)";
+  b.setAttribute("aria-label", t); b.title = t;
+}
+function setHist(on) {
+  const m = $("#historico");
+  if (!m) return;
+  if (on && menuAberto()) setMenu(false);
+  if (!on) S.histConf = null;
+  m.hidden = !on;
+  $("#panel").classList.toggle("com-hist", on);
+  $("#hist-btn").setAttribute("aria-expanded", on ? "true" : "false");
+  if (on) { S.histRes = null; histRedesenhar(); }
+}
+/** A lista: da mais recente para a mais antiga, com a hora, as palavras da ação e «Voltar até aqui» (ou porque não). */
+function histRedesenhar() {
+  const L = $("#hist-lista");
+  if (!L || !histAberto()) return;
+  L.replaceChildren();
+  if (S.histProg) L.append(h("p", { class: "ultimo", id: "hist-prog", "data-estado": "a_gravar" }, S.histProg));
+  const R = S.histRes;
+  if (R) {
+    L.append(h("div", { class: "card hist-res" + (R.ok ? "" : " erro"), id: "hist-res", role: R.ok ? "status" : "alert" },
+      h("p", {}, R.ok ? (R.feitas === 1 ? "Desfeita 1 ação." : `Desfeitas ${R.feitas} ações.`)
+        : (R.passo ? `Parei no passo ${R.passo} de ${R.total} («${R.msg || "uma ação"}»): ${String(R.erro).replace(/\.$/, "")}. ` +
+          (R.feitas ? `${plural(R.feitas, "ação mais recente ficou desfeita", "ações mais recentes ficaram desfeitas")}; ` : "") +
+          "essa e as anteriores ficaram como estavam." : R.erro))));
+  }
+  const H = S.hist;
+  if (!H.length) {
+    L.append(h("p", { class: "small muted", id: "hist-vazio" }, "Ainda não fizeste nada nesta sessão que se possa desfazer."));
+    return;
+  }
+  // trava[i] = a entrada mais antiga sem inverso entre i+1 e o topo (impede «Voltar até aqui» em i), ou null
+  const trava = new Array(H.length + 1).fill(null);
+  for (let i = H.length - 1; i >= 0; i--) trava[i] = semInversa(H[i]) ? H[i] : trava[i + 1];
+  const ul = h("ol", { class: "hist-l", id: "hist-l" });
+  const conf = S.histConf;
+  const linha = (u, i) => {
+    const posteriores = H.length - 1 - i;           // i = -1: o início da sessão (todas)
+    const bloq = trava[i + 1];
+    const li = h("li", { class: "hist-row" + (u && semInversa(u) ? " sem-inversa" : ""), "data-hist": u ? String(u.id) : "inicio" },
+      h("span", { class: "hist-hora" }, u ? horaTxt(u.t) : ""),
+      h("span", { class: "hist-txt" }, u ? (u.msg || "Ação sem descrição") : "Início da sessão (antes de tudo)"));
+    if (u && semInversa(u)) li.append(h("span", { class: "small muted hist-nao" }, `Não se desfaz: ${semInversa(u)}`));
+    if (posteriores > 0) {
+      if (bloq) li.append(h("span", { class: "small muted hist-trava" }, `Não dá para voltar até aqui: «${bloq.msg || "uma ação"}», mais à frente, não se desfaz.`));
+      else if (conf && conf.i === i) {
+        li.append(h("div", { class: "card hist-conf", id: "hist-conf" },
+          h("p", {}, `Desfazer ${plural(posteriores, "ação", "ações")}, da mais recente para trás?`),
+          h("div", { class: "actions" },
+            h("button", { type: "button", class: "btn primary", id: "hist-sim", disabled: S.busy || null, onclick: async () => {
+              S.histConf = null;
+              S.histRes = await voltarAte(u ? u.id : null);
+              histRedesenhar();
+            } }, ico("undo-2"), `Desfazer ${posteriores}`),
+            h("button", { type: "button", class: "btn", id: "hist-nao", onclick: () => { S.histConf = null; histRedesenhar(); } }, "Cancelar"))));
+      } else {
+        li.append(h("button", { type: "button", class: "btn hist-voltar", "data-n": String(posteriores), disabled: S.busy || null,
+          onclick: () => { S.histConf = { i }; S.histRes = null; histRedesenhar(); } }, ico("history"), "Voltar até aqui"));
+      }
+    } else if (u) li.append(h("span", { class: "small muted hist-ultima" }, "A última: Ctrl+Z desfaz esta"));
+    return li;
+  };
+  for (let i = H.length - 1; i >= 0; i--) ul.append(linha(H[i], i));
+  ul.append(linha(null, -1));
+  L.append(ul);
+}
+function initHist() {
+  const b = $("#hist-btn");
+  if (!b) return;
+  b.onclick = (e) => { e.stopPropagation(); setHist(!histAberto()); };
+  $("#hist-fechar").onclick = () => setHist(false);
+  drawHistBtn();
 }
 
 // ------------------------------------------------------------ F2: painel do lugar tocado (ESPEC §4.4, §4.5)
@@ -919,9 +1109,19 @@ const REPORT_TIPOS = [["mal_lida", "O recorte está mal"], ["mal_colocada", "Est
 function reportBlock(box, d, pc, ctx = null) {
   const C = ctx || { P: S.painel, render: renderMontar, refresh: refreshPainel, vista: "novo/painel" };
   const P = C.P;
+  // 2026-12-01 (ponto 4): cada report aberto fecha-se ou elimina-se aqui, pelo mesmo pedido do Diagnóstico › Problemas
+  // reportados (POST /api/report/{id}/estado, reports.set_state) e com o mesmo inverso no «Desfazer» (reopen / restore)
+  const act = C.act || actPainel;
   for (const r of d.reports_abertos || []) {
     const t = (REPORT_TIPOS.find((x) => x[0] === r.tipo) || [null, "algo"])[1];
-    box.append(h("p", { class: "small muted p-reportado" }, `Já reportaste: ${t.toLowerCase()}${r.texto ? ` («${r.texto}»)` : ""}.`));
+    const estado = (acao, inv, palavra) => act({ url: `/api/report/${r.id}/estado`, body: { acao, nota: "no painel da peça" } }, "A gravar…",
+      () => ({ tipo: "report", msg: `Problema reportado ${palavra}: ${t.toLowerCase()}.`,
+        inversa: { url: `/api/report/${r.id}/estado`, body: { acao: inv, nota: "desfeito na GUI" } } }));
+    box.append(h("div", { class: "p-reportado-linha", "data-report": r.id },
+      h("p", { class: "small muted p-reportado" }, `Já reportaste: ${t.toLowerCase()}${r.texto ? ` («${r.texto}»)` : ""}.`),
+      h("div", { class: "actions p-report-acoes" },
+        h("button", { class: "btn", type: "button", "data-acao": "close", onclick: () => estado("close", "reopen", "fechado") }, ico("check"), "Fechar"),
+        h("button", { class: "btn", type: "button", "data-acao": "delete", onclick: () => estado("delete", "restore", "eliminado") }, ico("x"), "Eliminar"))));
   }
   if (!P.report) {
     const tem = (d.reports_abertos || []).length > 0;
@@ -1464,6 +1664,8 @@ function connectEvents() {
   // F5: um recorte gravado, reposto ou desfeito (ou uma pose): só as imagens dessa peça e dos grupos dela
   es.addEventListener("piece_changed", (e) => { const d = JSON.parse(e.data); pecaMudou(d.piece); pecasMudou(); });
   es.addEventListener("grupos_changed", () => { loadGrupos(); pecasMudou(); });
+  // 2026-12-01 (ponto 4): o filtro «Reportadas» segue os reports (abrir, fechar, eliminar, desfazer)
+  for (const ev of ["report_added", "report_changed"]) es.addEventListener(ev, () => pecasMudou());
   es.addEventListener("queue_changed", (e) => { filaMudou(JSON.parse(e.data)); });
   es.addEventListener("atividade", (e) => { try { dgAtividadeLinha(JSON.parse(e.data)); } catch (err) { /* linha inválida: ignorada */ } });
   es.addEventListener("testes_changed", () => { if (S.tab === "testar" && !S.busy) loadTestes(); });
@@ -1493,6 +1695,7 @@ function connectEvents() {
 const menuAberto = () => !$("#menu").hidden;
 function setMenu(on) {
   const m = $("#menu");
+  if (on && typeof histAberto === "function" && histAberto()) setHist(false);   // ponto 5: o histórico e o menu, um de cada vez
   if (!on && !m.hidden) { const rect = m.getBoundingClientRect(); m.hidden = true; lancarSaida(m, rect); }   // F2e: a saída é só visual
   m.hidden = !on;
   $("#panel").classList.toggle("com-menu", on);
@@ -1524,16 +1727,17 @@ function onKey(e) {
   if (S.ced) { rcKey(e); return; }                                  // F5: o editor do recorte por cima de tudo
   if (S.pose && posKey(e)) return;                                   // F5: «Ajustar posição»
   if (e.key === "Escape") {
+    if (typeof arrasto !== "undefined" && arrasto) { abandonarArrasto(); return; }   // ponto 1: a meio de um arrasto, o grupo volta
     if ($("#ctx-menu")) { closePngMenu(); return; }                  // F6: o menu de copiar / guardar a imagem
     if (S.encaixe) { fecharEncaixe(); return; }                      // F6: «Ver encaixe» → «Voltar»
     if (S.lupa) { closeCaixa(); return; }
     if (menuAberto()) { setMenu(false); return; }
+    if (histAberto()) { setHist(false); return; }                       // ponto 5: o histórico
     if (!$("#lightbox").hidden) { $("#lightbox").hidden = true; return; }
     if ($("#definicoes")) { $("#definicoes").remove(); return; }
     if (S.modo === "por_mao") { cancelPorMao(); return; }            // F2: volta ao painel do lugar
     if (S.solta && (S.tab === "pecas" || S.modo === "solta")) { fecharSolta(); return; }   // F3: o painel da peça solta
     if (S.fixarConf) { cancelarFixar(); return; }                      // F4 B4: a confirmação de «Fixar aqui»
-    if (S.mover) { cancelarMover(); return; }                          // F4 B4: «Mover» repõe a posição e fica no grupo
     if (S.vista === "grupos" && S.grupoSel) { voltarLista(); return; }   // F4 B4: do grupo escolhido para a lista
     if (S.modo !== "cartao") { S.modo = "cartao"; S.painel = null; renderMontar(); }
     return;
@@ -1605,6 +1809,7 @@ async function boot() {
   document.addEventListener("keyup", (e) => { if (S.ced) rcKey(e); });
   corApply(corGet());
   initMenu();
+  initHist();
   initPointer();
   initVista();
   initArrasto();
