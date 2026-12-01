@@ -826,6 +826,9 @@ def run_query(project, *, lote: Optional[int] = None, use_image: bool = True, on
 	``n_no_lote``, ``cell``, ``decision``, ``margin``, ``dE``, ``reasons`` ...).
 	"""
 	pr = project
+	spec = bool(getattr(pr, "spec", False))     # a speculative project (src.especular): never writes, keeps the list in memory
+	if spec:
+		write = False
 	incremental = only_cells is not None or only_pieces is not None
 	oc = {tuple(c) for c in only_cells} if only_cells is not None else None
 	op = set(only_pieces) if only_pieces is not None else None
@@ -916,10 +919,16 @@ def run_query(project, *, lote: Optional[int] = None, use_image: bool = True, on
 	t = lap("enriquecer+folhas", t)
 	if write:
 		write_fetch(pr, uniq, rest, ctx.notes, suppressed)
+	if spec:
+		# what write_fetch would put in fetch.json, as the server reads it back (JSON round trip, no time stamp)
+		pr.spec_fetch = json.loads(json.dumps({"entries": uniq, "rest": rest, "notes": ctx.notes, "suprimidas": suppressed},
+											  ensure_ascii=False, default=float))
 	if log:
 		pr.fetch_listed(uniq)
 	pr.save()
 	lap("escrever", t)
+	if spec:
+		return uniq
 	try:
 		from src import activity
 		n_prop = sum(1 for e in uniq if e.get("piece"))

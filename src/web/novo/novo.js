@@ -30,6 +30,9 @@ const S = {
   ced: null, pecaV: {},
   // F5 parte 2 (diagnostico.js): o ecrã «Diagnóstico» (secção, alvo dos «Números», atividade)
   dg: null,
+  // 2026-12-01 (ponto A): o estado «se Encaixa» / «se Não encaixa» do cartão aberto, calculado em fundo pelo servidor
+  // (POST /api/especular): {chave: {versao, montar}}; só os desta versão do registo
+  espec: {},
 };
 
 // ------------------------------------------------------------ F5: miniaturas vivas
@@ -414,6 +417,7 @@ function renderMontar() {
   if (prev && !$("#tab-montar .painel-anim")) lancarSaida(prev.el, prev.rect);      // saiu do painel: só a imagem desliza
   drawTrabalho();
   if (typeof drawPcUltimo === "function") drawPcUltimo();                          // F3: a faixa «Desfazer» também em «Peças»
+  especular();                                                                     // 2026-12-01: o cartão seguinte, em fundo
 }
 // ------------------------------------------------------------ F2e: transições (≈ 180 ms, ease-out; sem animação com prefers-reduced-motion)
 // A entrada é CSS (``@keyframes entra-lado``). A saída é só visual: o elemento já foi escondido ou trocado (o estado lógico
@@ -627,11 +631,56 @@ async function act(it, req, pend, undo, after) {
     $("#tab-montar").scrollTop = 0;              // a faixa «Desfazer» fica no topo do painel: mostra-a
     if (S.modo === "cartao") toastUndo(S.undo.msg);
     await afterWrite();
-  } catch (e) { S.pendente = null; renderMontar(); toast(e.message, true); } finally { lockButtons(false); S.alvoAcao = false; }
+    return true;
+  } catch (e) { S.pendente = null; renderMontar(); toast(e.message, true); return false; } finally { lockButtons(false); S.alvoAcao = false; }
+}
+// ------------------------------------------------------------ 2026-12-01 (ponto A): o cartão seguinte calculado antes do clique
+// Com um cartão de buraco aberto, o servidor calcula em fundo, só em memória, a fila do Montar depois de «Encaixa» e
+// depois de «Não encaixa» (src/especular.py; igual ao cálculo normal, tests/test_especular.py). No clique, se a versão
+// do registo ainda é a mesma, o cartão seguinte aparece logo; a gravação segue como antes e a recarga traz a mesma fila.
+const ESPEC_URL = /^\/api\/holes\/\d+\/\d+\/(confirmar|rejeitar)$/;
+const especSaco = () => (sess.saco !== null && sess.saco !== undefined ? sess.saco : null);
+const especChave = (req, versao) => JSON.stringify([req.url, req.body, versao, especSaco()]);
+function especular() {
+  const m = S.montar;
+  // a fila especulativa (versao < 0) espera pela verdadeira, que chega com a recarga da escrita
+  if (!m || !(m.versao >= 0) || (m.a_preparar && m.a_preparar.buracos) || S.busy || S.pendente || S.modo !== "cartao" || S.vista === "grupos") return;
+  const cur = current();
+  if (!cur) return;
+  for (const k of Object.keys(S.espec)) if (S.espec[k].versao !== m.versao) delete S.espec[k];
+  for (const req of [cur.encaixa, cur.nao_encaixa]) {
+    if (!req || !ESPEC_URL.test(req.url)) continue;
+    const chave = especChave(req, m.versao);
+    if (S.espec[chave]) continue;
+    const ent = { versao: m.versao, montar: null };
+    S.espec[chave] = ent;
+    const pede = (n) => post("/api/especular", { url: req.url, body: req.body, saco: especSaco(), espera: 25 }).then((r) => {
+      if (r.estado === "pronto" && r.versao === ent.versao) ent.montar = r.montar;
+      else if (r.estado === "a_calcular" && n > 0 && S.espec[chave] === ent) pede(n - 1);
+      else if (S.espec[chave] === ent && r.estado !== "a_calcular") delete S.espec[chave];
+    }).catch(() => { if (S.espec[chave] === ent) delete S.espec[chave]; });
+    pede(2);
+  }
+}
+/** No clique: a fila calculada em fundo para este pedido, se a versão do registo ainda é a desta fila. */
+function usarEspec(req) {
+  const m = S.montar;
+  if (!m || !req) return false;
+  const ent = S.espec[especChave(req, m.versao)];
+  if (!ent || !ent.montar || ent.versao !== m.versao) return false;
+  S.espec = {};
+  S.montar = ent.montar; S.erro = null;
+  sess.scan = ent.montar.ultimo_scan; sess.saco = ent.montar.saco;
+  saveSess();
+  drawProgress();
+  return true;
 }
 async function doEncaixa(it) {
   if (S.busy || !it || !it.encaixa) return;
-  await act(it, it.encaixa, `A pôr ${quem(it).toLowerCase()} no lugar…`, () => ({ tipo: "encaixa", msg: `${quem(it)} no lugar.` }));
+  const antes = S.montar, usou = usarEspec(it.encaixa);
+  if (!(await act(it, it.encaixa, `A pôr ${quem(it).toLowerCase()} no lugar…`, () => ({ tipo: "encaixa", msg: `${quem(it)} no lugar.` }))) && usou) {
+    S.montar = antes; renderMontar(); loadMontar();      // a gravação falhou: a fila especulativa sai
+  }
 }
 async function doGuardar(it) {
   // «Colocar aqui» (F1d; antes «Guardei à parte»): por dentro continua a ser position_known (posição conhecida)
@@ -643,10 +692,12 @@ const rejeicoes = (r) => (r.escritos || []).filter((e) => ["twin_rejected", "hol
   .map((e) => (e.action === "pair_rejected" ? { pair: e.pair, t: e.t } : { piece: e.piece, cell: e.cell, origin: e.origin, t: e.t }));
 async function doNao(it) {
   if (S.busy || !it || !it.nao_encaixa) return;
+  const antes = S.montar, usou = usarEspec(it.nao_encaixa);
   // «Não pertence aqui» (cartão sem vizinha montada, F1d) não pergunta «Porquê?»: segue para o cartão seguinte
   const g = isGuardar(it);
-  await act(it, it.nao_encaixa, "A gravar…", (r) => ({ tipo: "nao", rejeicoes: rejeicoes(r), motivo: null,
+  const ok = await act(it, it.nao_encaixa, "A gravar…", (r) => ({ tipo: "nao", rejeicoes: rejeicoes(r), motivo: null,
     msg: g ? `${quem(it)}: não pertence à ${lugarTxt(it.cell).toLowerCase()}.` : `${quem(it)}: não encaixa.` }), g ? "cartao" : "nao");
+  if (!ok && usou) { S.montar = antes; renderMontar(); loadMontar(); }
 }
 async function doMotivo(k) {
   const u = S.undo;

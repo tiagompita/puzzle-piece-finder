@@ -1824,17 +1824,19 @@ class Project:
 		}
 
 	# ------------------------------------------------------------ invariants
-	def check_invariants(self, disk: bool = False) -> list:
+	def check_invariants(self, disk: bool = False, events: Optional[list] = None) -> list:
 		"""List of violated invariants (empty = all hold).
 
 		board == replay(log); pieces' dynamic state == replay; false alarms == replay; a cell holds <= 1 piece; a
 		``colocada`` piece has exactly one cell and that cell points back to it; ids unique;
 		``n_no_lote`` unique within a bag; a piece's ``lote`` is its scan's ``lote``.
 		With ``disk=True`` also ``board.json`` == replay (call after :meth:`save`).
+		``events``: replay these instead of ``log.jsonl`` (the in-memory events of a speculative project,
+		:class:`src.especular.SpecProject`).
 		"""
 		errs = []
 		try:
-			rm = _replay_model(read_log(self.log_path), self.profile)
+			rm = _replay_model(read_log(self.log_path) if events is None else events, self.profile)
 		except Exception as e:  # noqa: BLE001 - a corrupt log is itself a violation
 			return [f"replay falhou: {e}"]
 		rb = rm.board

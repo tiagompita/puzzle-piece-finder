@@ -44,8 +44,83 @@ Regras do CLAUDE.md (cópia, esperas/timeouts, verify completo, suite uma vez no
 
 ## Resultado para o Tiago
 
-(por preencher)
+**Consegui**
+- Depois de carregares em «Encaixa» num cartão do «Montar», o cartão seguinte aparece logo, sem esperar. Enquanto vais buscar a peça ao saco, o programa já prepara o que vem a seguir, tanto para «Encaixa» como para «Não encaixa». Nas medições, em 100 cliques o cartão seguinte apareceu sempre de imediato; antes demorava cerca de dois segundos e meio, e às vezes seis.
+- O que aparece é exatamente o que apareceria se esperasses: comparei as duas coisas em todos os casos medidos e são iguais. Se entretanto mudar alguma coisa no puzzle, o programa deita fora o que preparou e faz como antes.
+- Testei a ideia de «pensar um passo à frente»: supor a peça posta e ver se as peças à volta também encaixam. Com as peças que já puseste no céu, isso não distingue as sugestões certas das erradas melhor do que o programa já faz, por isso não o liguei.
+
+**Não consegui / ficou por fazer**
+- Se carregares em «Encaixa» poucos segundos depois de o cartão aparecer, às vezes o cartão seguinte ainda não está pronto e demora como antes (com 2 segundos de espera, 4 em 20 cliques).
+- Só os cartões de sugestões pelo encaixe ficam mais rápidos; os cartões de gémea e os de grupos continuam como antes.
+- «Pensar à frente» não foi ligado: com quase todas as sugestões já certas, não há erros suficientes para ele mostrar vantagem.
+
+**Onde verificar**
+- `docs/prompts/2026-12-01-encaixe-rapido-lookahead.md`
+- `docs/decisoes.md` (entrada de 2026-12-01, «Encaixa» mais rápido e pensar à frente)
+- `docs/HANDOFF.md` e `docs/FUNCIONALIDADES.md`
+- `docs/diagnostico/gui/dados/r12_encaixe_cartao_resumo.json` e `docs/diagnostico/ceu/d1201/lookahead.json`
+
+**Precisa de ti**
+- Reiniciar o programa e montar como de costume: diz ao Claude se o cartão seguinte aparece logo depois de «Encaixa» e se alguma vez apareceu um cartão que depois mudou sozinho.
 
 ## Resultado técnico
 
-(por preencher)
+**Commits:** `593f50b` (alvo e critérios fixados antes de medir); o commit do código e medições vem a seguir no `git log`.
+
+**sha1 de `projects/alpes/log.jsonl`:** `5fe8317604a0f521a39c4a936c353221df387bd0` no início e no fim; todas as medições em cópias (`guarda.copytree`).
+
+### A. «Encaixa» → cartão seguinte
+
+**Passo 0, servidor sem browser** (`encaixe_fases.py`, sem concorrência): POST 0,60–1,16 s (reconsulta 0,33–0,87), ranking depois da escrita 0,96–1,46 s, `montar_json` 0,31–0,41 s [V].
+
+**(1) especulativo, implementado:** `src/especular.py` (`SpecProject`: cópia do modelo por pickle ≈ 9 ms, eventos em memória, `save`/`_write_json` sem efeito, invariantes contra os eventos em memória; `cache_view`: vista da cache do molde que partilha tiras e lados e nunca grava). `src/server.py`: `POST /api/especular {url, body, saco, espera}` (só `/api/holes/{l}/{c}/confirmar|rejeitar`), fio `especular` com fila; o cálculo usa `Gui._hole_apply` (o mesmo código da escrita real, extraído de `hole_action`), regista em memória as peças novas (regra de `_refresh_render_assets`), corre `fit.rank_all` na vista da cache com `pause` que aborta se a versão do log mudar e cede à GUI, e monta a fila com `_SpecGui` (os métodos de `Gui` sobre o projeto especulativo, versão −1). Na escrita real do mesmo pedido sobre a mesma versão, `_after_write(spec=)` publica o ranking especulativo para a versão nova antes dos eventos (sem recalcular) e emite `holes_changed` com `especulativo`. Qualquer escrita apaga as especulações. `/api/status.especulacao` conta calculadas / usadas / sem / descartadas; `PPF_ESPEC_VERIFICAR=1` = calcula mas nunca usa (medição). `src/query.py`: `run_query` num projeto especulativo não escreve e guarda em `spec_fetch` o que iria para `fetch.json` (ida e volta JSON), sem linha de atividade. `src/state.py`: `check_invariants(events=)`. `src/web/novo/novo.js`: `especular()` no fim de cada `renderMontar` (cartão de buraco, fila não especulativa, sem ranking a calcular), `usarEspec()` no clique «Encaixa» / «Não encaixa» (só se a versão é a mesma); `act` devolve sucesso e, se a gravação falhar, a fila anterior volta.
+
+**Igualdade [V]:** `tests/test_especular.py` (7: nada escrito; igual campo a campo em Encaixa e Não encaixa no modo de verificação; usada pela mesma escrita e igual ao recálculo; descartada com outra escrita pelo meio; endpoint; `stop`); `tests/test_gui_novo_especular.py` (`slow`: com a gravação presa pelo bloqueio, o cartão muda antes de a gravação acabar; depois a fila verdadeira); numa cópia real, 16 ações alternadas Encaixa / Não encaixa até a fila de buracos acabar: Montar, ranking (sem `versao`/`segundos`) e eventos (sem `t`) iguais 16/16, nenhum ficheiro da cópia mudou durante as especulações (`especular_iguais.py`, `docs/diagnostico/gui/dados/r12_especular_iguais.json`). Na medição no browser o cartão do clique foi o final em 100/100 (a definição de «visível» exige-o).
+
+**Medição** (protocolo fixado antes; `encaixe_cartao.py`, 10 pares alternados `593f50b` | novo, 10 cliques por corrida, espera 8 s; `docs/diagnostico/gui/dados/r12_encaixe_cartao*.json`). Mediana · p90 · máximo, s, desde o clique:
+
+| medida | antes (`593f50b`) | depois |
+|---|---|---|
+| **cartão seguinte visível** | 2,59 · 6,01 · 6,23 | **0,002 · 0,004 · 0,006** |
+| cliques ≤ 1 s | **0/100** | **100/100** [V] (alvo ≥ 90 %) |
+| POST (browser) | 0,78 · 1,37 · 1,41 | 0,86 · 1,40 · 1,64 |
+| escrita + reconsulta (`segundos` do servidor) | 0,76 · 1,34 · 1,37 | 0,85 · 1,38 · 1,63 |
+| ranking dos buracos (SSE desde o clique) | 4,93 · 5,77 · 6,89 | 0,86 · 1,41 · 1,64 (publicado com a escrita) |
+| ranking (`segundos`; depois = calculado em fundo antes do clique) | 4,20 · 4,74 · 5,50 | 1,10 · 2,11 · 2,30 |
+| suspeitas (SSE desde o clique) | 3,95 · 4,92 · 6,81 | 3,58 · 4,09 · 4,32 |
+| `/api/montar` que trouxe o cartão (duração) | 1,30 · 1,38 · 1,50 | — (cartão já no ecrã) |
+| desenho (fim do pedido → cartão no DOM) | 0,00 | 0,002 (desde o clique) |
+
+- Diferença das medianas por par: −2,41 s, IC 95 % [−2,45; −2,37] [V]. Antes, o cartão final chegava com o `/api/montar` do fim da escrita quando a lista antiga já tinha o cartão certo (≈ 2,4 s), ou só depois do ranking (≈ 6 s) quando o ranking novo o mudava.
+- A reconsulta por clique não ficou separada no browser nesta medição (o guião alinhava mal as linhas do registo; corrigido depois); a do passo 0 é 0,33–0,87 s, dentro do POST; na corrida de 2 s abaixo, 0,40 s mediana.
+- Durante parte dos pares o ponto B correu noutro processo (outro núcleo); afetou as duas versões por igual (alternadas).
+- **Informação (não conta para o alvo):** espera de 2 s, só o código novo, 2 corridas: 16/20 ≤ 1 s; os 4 lentos (2,6–3,4 s) são o 1.º clique (página aberta há 2 s, especulação a correr) e o 3.º (a especulação do cartão seguinte disputa o GIL com as suspeitas da escrita anterior) [V].
+- **(2) ranking incremental e (3) processos:** não implementados; o alvo ficou cumprido com (1) e a regra era só avançar se não chegasse. Ajudariam no caso de clicar menos de ≈ 3 s depois de o cartão aparecer.
+- Memória: até 2 especulações por cartão (modelo copiado + ranking + fila), apagadas na escrita seguinte [NT: pico não medido].
+
+### B. Lookahead (`tools/diagnostico/ceu/d1201_lookahead.py`, `docs/diagnostico/ceu/d1201/lookahead.json`)
+
+- Combinação por lado do guião verificada contra `fit.joint_costs` em 20 buracos reais: 20/20 iguais [V]. 3182 amostras (pares X, Y do céu, 2 estratos), 192 s.
+- **Peças de lotes, Y presente** (população primária): 675 amostras com d1 ≤ `t_abs`, só **3 top-1 errados**; AUC da margem 0,996.
+
+| sinal | n (errados) | AUC | AUC margem | diferença [IC 95 %] | precisão à cobertura da regra (sinal / margem) | AUC com Y ausente | passa |
+|---|---|---|---|---|---|---|---|
+| (i) fecho de ciclo ΔL | 613 (3) | 1,000 | 0,996 | +0,004 [0,000; +0,010] | 1,000 / 1,000 | 0,859 | não (a) |
+| (ii) cadeia C | 93 (1) | 0,076 | 0,967 | −0,891 [−0,977; −0,787] | 0,986 / 1,000 | 0,065 | não (a, b, c) |
+| (i2) profundidade 2 ΔL2 | 188 (3) | 0,926 | 0,987 | −0,061 [−0,171; +0,011] | 1,000 / 1,000 | 0,768 | não (a) |
+| combinação | 613 (3) | 1,000 | 0,996 | +0,004 [0,000; +0,010] | 1,000 / 1,000 | 0,991 | não (a) |
+
+- «Todas as peças»: o mesmo (ΔL +0,004 [+0,001; +0,008]; nenhum passa (a)).
+- Só nos buracos abaixo da margem da regra (informação, não é o critério): ΔL AUC 1,000 contra 0,969 (+0,031, IC [0; +0,079], 3 errados em 78); com Y ausente 0,90 contra 0,97.
+- **Decisões reais do log:** 133 (alta 115, 1 vizinha 18, «a testar» 0), 1 rejeitada (P0127 em (13,60)): **não avaliável** (< 5 rejeições). Na P0127 o ciclo fechava bem (ΔL +0,003, 2 células de ciclo): o lookahead não a teria apanhado.
+- **Decisão: não se liga.** A margem já separa quase tudo (AUC 0,996; 3 erros em 675), não há espaço para ganhar 0,03; o ganho medido do fecho de ciclo é +0,004. Com a peça vizinha ausente o ciclo castiga as certas (AUC 0,86, abaixo da margem). A cadeia sai invertida (com 1 errado não significa nada). Reavaliar quando houver ≥ 20 rejeições reais de «a testar» / «1 vizinha».
+
+### Verificações finais
+
+verify `--rapido` no início: código 0 (53,2 s) [V]. Verify completo no fim, com a árvore parada: código 0 (259,8 s) [V]. Suite completa uma vez: 1303 passaram, 1 saltado, 0 falharam (25 min 35 s) [V]. Prova da GUI: código 0, 56 capturas em %TEMP%/ppf_prova_gui/prova_gui/20261201-065004 (fora do repo) [V]. `graphify update .` corrido. O worktree temporário do código antigo (`593f50b`) foi removido.
+
+**Decisões pendentes (técnicas):**
+1. (2) ranking incremental / (3) processos para cliques rápidos (< 3 s depois do cartão): hoje 4/20 lentos com 2 s de espera.
+2. Especular também os cartões de gémea / borda (`/api/confirm` `place`) e os de grupo.
+3. A especulação disputa o GIL com as suspeitas da escrita anterior; correr as suspeitas depois da especulação, ou noutro processo.
+4. Reavaliar o lookahead (B) com ≥ 20 rejeições reais.

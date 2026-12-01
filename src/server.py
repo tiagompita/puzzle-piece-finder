@@ -739,6 +739,14 @@ class Gui:
 		self._verif_last = {}                 # (l, c, pid, theta) -> the last consistent «verificar» answer (seqlock)
 		self.n_verif_desatualizadas = 0       # «verificar» answers given as the previous one / «não verificado»
 		self.n_holes_rasgados = 0             # hole rankings crossed by a write: not published, computed again
+		# speculative state (2026-12-01, ponto A): {key: {versao, estado, montar, holes, ...}}, one worker thread
+		self._spec = {}
+		self._spec_queue = collections.deque()
+		self._spec_cond = threading.Condition()
+		self._spec_thread = None
+		self._spec_verify = bool(os.environ.get("PPF_ESPEC_VERIFICAR"))   # measurement: recompute and compare, never reuse
+		self._spec_verify_pending = None
+		self.spec_stats = {"calculadas": 0, "usadas": 0, "sem": 0, "descartadas": 0, "verificadas": 0, "diferentes": 0}
 		self.ingest_segment = None    # tests: replacement for segment_scan
 		self.stale_info = None        # start-up check of the assets against the log (render.stale_assets)
 		# P-b (DETALHE.md §13.9): start-up fill of render/placements.json (``/api/status.placements``)
@@ -772,6 +780,8 @@ class Gui:
 			self._qcond.notify_all()
 		if self._qthread is not None and self._qthread is not threading.current_thread():
 			self._qthread.join(timeout)
+		with self._spec_cond:
+			self._spec_cond.notify_all()          # the speculation worker sees _qstop and ends
 
 	# ------------------------------------------------------------ events
 	def emit(self, name: str, data=None) -> None:
@@ -1646,11 +1656,10 @@ class Gui:
 	def hole_action(self, l: int, c: int, body: dict, *, confirm_it: bool) -> dict:
 		"""``POST /api/holes/{l}/{c}/confirmar`` | ``rejeitar``: the user placed (or refused) a candidate of the hole
 		ranking; the event carries rank, custo, margem, confianca, m and ``fit_version`` (ground truth of
-		``python -m src.fit --relatorio``). One write path with the CLI: :func:`src.confirm.confirm`."""
+		``python -m src.fit --relatorio``). One write path with the CLI: :func:`src.confirm.confirm`. When the
+		speculative state of this same request on this same log version is ready (:meth:`especular`), its hole ranking
+		is published instead of recomputed (2026-12-01, ponto A)."""
 		from src import fit as F
-		from src.confirm import confirm
-		pid = body.get("piece") if isinstance(body, dict) else None
-		gemea = bool(body.get("gemea")) if isinstance(body, dict) else False
 		if not self.wlock.acquire(timeout=WRITE_WAIT_S):
 			raise Busy(self.job or "ocupado")
 		try:
@@ -1658,36 +1667,15 @@ class Gui:
 				raise Busy(self.job)
 			self.sync_locked()
 			pr = self.pr
-			if not pid or pid not in pr.pieces:
-				return {"error": f"peça desconhecida {pid}"}
-			if not pr.profile.in_grid(l, c):
-				return {"error": f"célula ({l},{c}) fora da grelha"}
-			from src import grupos as GR
-			if GR.tiago_member(pr, pid):
-				return {"error": "Esta peça está num grupo que montaste: usa o cartão do grupo no Montar (o grupo vai inteiro)."}
-			h = self.hole_json(l, c)
-			if "error" in h:
-				return {"error": h["error"]}
-			if not h.get("buraco"):
-				return {"error": f"a célula ({l},{c}) não é um buraco (ocupada ou sem vizinha montada com forma e pose)"}
-			cd = next((x for x in h["candidatas"] if x["piece"] == pid), None)
-			meta = {"m": h["m"], "confianca": h["confianca"], "fit_version": F.FIT_VERSION, "margem": h.get("margem"),
-					"rank": (cd["rank"] if cd else None), "custo": (cd["J"] if cd else None),
-					"theta_deg": (cd["theta_deg"] if cd else None), "regra": h.get("sugestao")}
-			nota = str(body.get("nota") or "").strip()
-			if nota:
-				meta["nota"] = nota[:200]
-			if cd is None:
-				meta["nota"] = (meta.get("nota", "") + " fora do top-3 mostrado").strip()
+			spec = self._spec_match(self._spec_key(f"/api/holes/{l}/{c}/{'confirmar' if confirm_it else 'rejeitar'}", body))
 			before = board_snapshot(pr.board, pr.pieces, OV.latest_arestas(pr))
 			t0 = time.time()
-			kw = {"use_image": self.use_image}
 			off = self._log_size()
-			r = confirm(pr, pid, hole=((l, c), meta) if confirm_it else None, hole_reject=None if confirm_it else ((l, c), meta),
-						gemea=gemea, **kw)
+			r, meta = self._hole_apply(pr, self.hole_json(l, c) if pr.profile.in_grid(l, c) else None, l, c, body, confirm_it)
 			if "error" in r:
 				self._known_stat = self._log_stat()
 				return {"error": r["error"]}
+			pid = body.get("piece")
 			regra = "alta" if meta.get("confianca") == "alta" else meta.get("regra")
 			if regra in F.SUGGESTION_RULES and meta.get("rank") == 1:
 				self._alta = None
@@ -1699,13 +1687,45 @@ class Gui:
 			placed = [p.id for p in pr.pieces.values() if p.estado == "colocada"
 					  and before[(p.celula[0] - 1) * pr.profile.cols + p.celula[1] - 1]
 					  != now[(p.celula[0] - 1) * pr.profile.cols + p.celula[1] - 1]]
-			extra = self._after_write(before, placed)
+			extra = self._after_write(before, placed, spec=spec)
 			if not confirm_it:
 				self.emit("board_changed", {"versao": self.version(), "celulas": [[l, c]]})
 			return {"ok": True, "mensagens": r.get("messages", []), "invariantes": r.get("invariants", []),
 					"segundos": round(time.time() - t0, 2), "meta": meta, "escritos": self._written_since(off), **extra}
 		finally:
 			self.wlock.release()
+
+	def _hole_apply(self, pr, h: Optional[dict], l: int, c: int, body: dict, confirm_it: bool) -> tuple:
+		"""The write of :meth:`hole_action` on project ``pr`` (the live one under the write lock, or a speculative copy,
+		:class:`src.especular.SpecProject`): checks, the event meta from the hole row ``h`` (:meth:`hole_json`) and
+		:func:`src.confirm.confirm`. Returns ``(confirm result | {'error'}, meta)``."""
+		from src import fit as F
+		from src import grupos as GR
+		from src.confirm import confirm
+		pid = body.get("piece") if isinstance(body, dict) else None
+		gemea = bool(body.get("gemea")) if isinstance(body, dict) else False
+		if not pid or pid not in pr.pieces:
+			return {"error": f"peça desconhecida {pid}"}, {}
+		if not pr.profile.in_grid(l, c):
+			return {"error": f"célula ({l},{c}) fora da grelha"}, {}
+		if GR.tiago_member(pr, pid):
+			return {"error": "Esta peça está num grupo que montaste: usa o cartão do grupo no Montar (o grupo vai inteiro)."}, {}
+		if h is None or "error" in h:
+			return {"error": (h or {}).get("error", "sem ranking")}, {}
+		if not h.get("buraco"):
+			return {"error": f"a célula ({l},{c}) não é um buraco (ocupada ou sem vizinha montada com forma e pose)"}, {}
+		cd = next((x for x in h["candidatas"] if x["piece"] == pid), None)
+		meta = {"m": h["m"], "confianca": h["confianca"], "fit_version": F.FIT_VERSION, "margem": h.get("margem"),
+				"rank": (cd["rank"] if cd else None), "custo": (cd["J"] if cd else None),
+				"theta_deg": (cd["theta_deg"] if cd else None), "regra": h.get("sugestao")}
+		nota = str(body.get("nota") or "").strip()
+		if nota:
+			meta["nota"] = nota[:200]
+		if cd is None:
+			meta["nota"] = (meta.get("nota", "") + " fora do top-3 mostrado").strip()
+		r = confirm(pr, pid, hole=((l, c), meta) if confirm_it else None, hole_reject=None if confirm_it else ((l, c), meta),
+					gemea=gemea, use_image=self.use_image)
+		return r, meta
 
 	# ------------------------------------------------------------ board raster
 	def _compose(self, ppc: float, region=None) -> np.ndarray:
@@ -3230,7 +3250,8 @@ class Gui:
 				"versao": self.version(), "seq": self.seq, "projeto": self.pr.meta.get("id"), "ativos": self.stale_info,
 				"contador_alta": cnt, "atividade_seq": self.ring.seq, "fila": self.queue_summary(),
 				"cache_pecas": self.ready.stats(), "remendo": self.patch_json(), "placements": dict(self.pl_info),
-				"espera_detalhe": {"n": self.det_waits["n"], "s": round(self.det_waits["s"], 3)}}
+				"espera_detalhe": {"n": self.det_waits["n"], "s": round(self.det_waits["s"], 3)},
+				"especulacao": dict(self.spec_stats)}
 
 	def patch_json(self) -> dict:
 		"""Counters of the detail regions composed since the start (``/api/status.remendo``): ``remendos`` (only the
@@ -3241,26 +3262,207 @@ class Gui:
 		return dict(out, cache=self.patches.stats())
 
 	# ------------------------------------------------------------ writes
-	def _after_write(self, before_snap: list, placed: list) -> dict:
-		"""Refresh render assets of newly placed pieces, bump caches, emit events."""
+	def _after_write(self, before_snap: list, placed: list, spec: Optional[dict] = None) -> dict:
+		"""Refresh render assets of newly placed pieces, bump caches, emit events. ``spec``: the speculative result of
+		this same request on the log version before the write (:meth:`_spec_match`): its hole ranking is published for
+		the new version (no recomputation), before the events, so the reload they trigger already sees it."""
 		self._known_stat = self._log_stat()
 		self._placements = None
 		self._alta = None
 		self._trigger = "escrita"
+		self._spec_clear()                # every speculation was of the version before this write
 		if placed:
 			self._refresh_render_assets(placed)
 		snap = board_snapshot(self.pr.board, self.pr.pieces, OV.latest_arestas(self.pr))
 		ch = changed_cells(before_snap, snap, self.pr.profile.cols)
+		self._holes = None               # hole moulds changed (new neighbour / piece out of the pool / rejection): recompute in the background
+		used = False
+		if spec is not None and spec.get("holes") is not None and not self._spec_verify:
+			key = (self.version(), id(self.pr))
+			out = dict(spec["holes"], versao=key[0])
+			self._holes = (key, out)
+			self._holes_prev = out
+			self._holes_progress = None
+			self.spec_stats["usadas"] += 1
+			used = True
+			activity.get("buracos").info(f"buracos: ranking da versão {key[0]} = o calculado em fundo antes do clique "
+										 f"({spec['segundos']} s em fundo)")
+		elif spec is not None and self._spec_verify:
+			self._spec_verify_pending = (spec, self.version())
 		self.emit("board_changed", {"versao": self.version(), "celulas": [list(x) for x in ch]})
 		self.emit("fetch_changed", {})
 		self._suspeitas = None
 		self._suspeitas_bg()             # orientation suspects (read-only), after the answer (P0b B); never fails a write
-		self._holes = None               # hole moulds changed (new neighbour / piece out of the pool / rejection): recompute in the background
-		try:
-			self.holes_json(wait=False)
-		except Exception as e:  # noqa: BLE001
-			self.log(f"[servidor] buracos não relançados: {e}")
+		if used:
+			self.emit("holes_changed", dict(self._holes[1]["resumo"], versao=self._holes[0][0], especulativo=True))
+		else:
+			try:
+				self.holes_json(wait=False)
+			except Exception as e:  # noqa: BLE001
+				self.log(f"[servidor] buracos não relançados: {e}")
 		return {"celulas_mudadas": [list(x) for x in ch]}
+
+	# ------------------------------------------------------------ speculative state (2026-12-01, ponto A)
+	_SPEC_URL = re.compile(r"^/api/holes/(\d+)/(\d+)/(confirmar|rejeitar)$")
+
+	@staticmethod
+	def _spec_key(url: str, body: dict) -> str:
+		"""Key of a speculated request: the URL and the body as the browser sends them (canonical JSON)."""
+		return json.dumps([str(url), body if isinstance(body, dict) else None], sort_keys=True, ensure_ascii=False)
+
+	def _spec_clear(self) -> None:
+		with self._spec_cond:
+			self._spec = {}
+			self._spec_queue.clear()
+			self._spec_cond.notify_all()
+
+	def _spec_match(self, key: str) -> Optional[dict]:
+		"""The finished speculation of ``key`` made on the current log version, or None (counted)."""
+		with self._spec_cond:
+			sp = self._spec.get(key)
+		if sp is None or sp.get("estado") != "pronto":
+			self.spec_stats["sem"] += 1
+			return None
+		if sp["versao"] != self.version():
+			self.spec_stats["descartadas"] += 1
+			return None
+		return sp
+
+	def especular(self, body: dict, wait_s: float = 0.0) -> dict:
+		"""``POST /api/especular`` ``{url, body, saco?}``: compute in the background the state after this request (only
+		the hole cards' «Encaixa» / «Não encaixa», ``/api/holes/{l}/{c}/confirmar|rejeitar``) on the current log
+		version, in memory (:class:`src.especular.SpecProject`: nothing is written). Returns ``{estado, versao,
+		montar?}``: ``pronto`` with the Montar of that state (as ``GET /api/montar?saco=`` would answer after the write,
+		``versao`` = the version it was computed ON), ``a_calcular`` (waited ``wait_s`` s), ``sem`` (not a speculable
+		request), ``descartado`` (a write came first) or ``erro``. A write discards every speculation
+		(:meth:`_after_write`)."""
+		url = str((body or {}).get("url") or "")
+		req = (body or {}).get("body")
+		m = self._SPEC_URL.match(url)
+		if not m or not isinstance(req, dict) or not req.get("piece"):
+			return {"estado": "sem", "motivo": "pedido não especulável"}
+		saco = (body or {}).get("saco")
+		try:
+			saco = None if saco is None else int(saco)
+		except (TypeError, ValueError):
+			saco = None
+		key = self._spec_key(url, req)
+		ver = self.version()
+		with self._spec_cond:
+			sp = self._spec.get(key)
+			if sp is None or sp["versao"] != ver or sp.get("saco") != saco or sp["estado"] == "erro":
+				sp = {"versao": ver, "saco": saco, "estado": "a_calcular", "url": url, "body": req,
+					  "l": int(m.group(1)), "c": int(m.group(2)), "confirm": m.group(3) == "confirmar"}
+				self._spec[key] = sp
+				self._spec_queue.append(key)
+				self._spec_cond.notify_all()
+				self._spec_start()
+			if wait_s > 0:
+				self._spec_cond.wait_for(lambda: self._spec.get(key) is not sp or sp["estado"] != "a_calcular" or self.closing,
+										 timeout=wait_s)
+			cur = self._spec.get(key)
+		if cur is not sp:
+			return {"estado": "descartado", "versao": sp["versao"]}
+		out = {"estado": sp["estado"], "versao": sp["versao"]}
+		if sp["estado"] == "pronto":
+			out["montar"] = sp["montar"]
+			out["segundos"] = sp["segundos"]
+		elif sp["estado"] == "erro":
+			out["erro"] = sp.get("erro")
+		return out
+
+	def _spec_start(self) -> None:
+		th = self._spec_thread
+		if th is None or not th.is_alive():
+			th = threading.Thread(target=self._spec_worker, name="especular", daemon=True)
+			self._spec_thread = th
+			th.start()
+
+	def _spec_worker(self) -> None:
+		while True:
+			with self._spec_cond:
+				self._spec_cond.wait_for(lambda: self._spec_queue or self.closing or self._qstop, timeout=60.0)
+				if self.closing or self._qstop:
+					return
+				if not self._spec_queue:
+					continue
+				key = self._spec_queue.popleft()
+				sp = self._spec.get(key)
+			if sp is None or sp["estado"] != "a_calcular":
+				continue
+			try:
+				res = self._spec_compute(sp)
+			except _SpecAbort:
+				res = None
+			except Exception as e:  # noqa: BLE001 - a speculation never breaks anything: the click falls back to the normal path
+				res = {"estado": "erro", "erro": f"{type(e).__name__}: {e}"}
+				activity.get("erro").warning(f"especulação falhou ({sp['url']}): {res['erro']}")
+			with self._spec_cond:
+				if self._spec.get(key) is sp:
+					if res is None:
+						self._spec.pop(key, None)
+					else:
+						sp.update(res)
+				self._spec_cond.notify_all()
+
+	def _spec_compute(self, sp: dict) -> dict:
+		"""One speculation (worker thread, outside every lock): copy the model while no write runs (seqlock), apply the
+		request with :meth:`_hole_apply` on the copy, register the newly placed pieces in memory (the rule of
+		:meth:`_refresh_render_assets`), rank the holes on a view of the fit cache and build the Montar with
+		:class:`_SpecGui`. Aborts (:class:`_SpecAbort`) as soon as the log version moves."""
+		from src import fit as F
+		from src import render
+		from src.especular import SPEC_VERSION, SpecProject, cache_view
+		t0 = time.perf_counter()
+		ver = sp["versao"]
+
+		def check():
+			if self.version() != ver or self.closing:
+				raise _SpecAbort()
+			self.yield_to_gui()
+
+		hj = self.holes_json(wait=False)
+		if hj.get("a_calcular") or hj.get("erro") or hj.get("versao") != ver:
+			return {"estado": "erro", "erro": "sem ranking dos buracos desta versão"}
+		ok, got = self.seq_read(lambda: (self.version(), SpecProject(self.pr), dict(self.placements())))
+		if not ok or got[0] != ver:
+			raise _SpecAbort()
+		_, spr, pl0 = got
+		check()
+		l, c, req = sp["l"], sp["c"], sp["body"]
+		hrow = next((x for x in hj.get("buracos", []) if x["cell"] == [l, c]), None)
+		h = (dict(hrow, buraco=True, parcial=False) if hrow is not None else {"cell": [l, c], "buraco": False, "a_calcular": False})
+		before = {p.id: (p.estado, p.celula) for p in spr.pieces.values()}
+		r, _meta = self._hole_apply(spr, h, l, c, req, sp["confirm"])
+		if "error" in r:
+			return {"estado": "erro", "erro": r["error"]}
+		check()
+		# placements as the real write leaves them (Gui._refresh_render_assets): the newly placed pieces registered
+		pl = {pid: e for pid, e in pl0.items() if pid in spr.pieces and e.get("key") == render._entry_key(spr, pid)}
+		image = bool(render.REGISTER_IMAGE)
+		art = (self._art or None) if image else None
+		for p in spr.pieces.values():
+			if p.estado == "colocada" and before.get(p.id) != (p.estado, p.celula):
+				e = render.register_piece(spr, p.id, art=art, image=art is not None)
+				if "error" not in e:
+					e["key"] = render._entry_key(spr, p.id)
+					e["image_used"] = art is not None
+					e["regra"] = render.register_rule()
+					pl[p.id] = json.loads(json.dumps(e, ensure_ascii=False, default=render._json_default))
+		check()
+		base_cache = self._fit_cache()
+		cache = cache_view(base_cache, spr)
+		t1 = time.perf_counter()
+		rk = F.rank_all(spr, calib=base_cache.calib, cache=cache, pause=check)
+		holes = self._holes_payload(rk, (SPEC_VERSION, id(spr)), time.perf_counter() - t1)
+		check()
+		g = _SpecGui(self, spr, holes, spr.spec_fetch if spr.spec_fetch is not None else self.fetch(), pl)
+		montar = g.montar_json(sp.get("saco"))
+		check()
+		self.spec_stats["calculadas"] += 1
+		return {"estado": "pronto", "holes": holes, "montar": montar, "segundos": round(time.perf_counter() - t0, 2),
+				"eventos": spr.spec_events()}
+
 
 	def _refresh_render_assets(self, pids: list) -> None:
 		"""Cleaned crop + fine registration of newly placed pieces with the current rule (:data:`src.render.REGISTER_IMAGE`,
@@ -4965,6 +5167,53 @@ class Gui:
 
 
 # ---------------------------------------------------------------- routes
+class _SpecAbort(Exception):
+	"""A speculation stopped because the log version moved (or the server is closing)."""
+
+
+class _SpecGui(Gui):
+	"""The Montar of a speculative state (:meth:`Gui._spec_compute`): the methods of :class:`Gui` over a
+	:class:`src.especular.SpecProject`, with the hole ranking, the «Vai buscar» list and the placements given (never
+	read from disk), version :data:`src.especular.SPEC_VERSION`, no events, no logging. Shares the base's caches that
+	are keyed by content; every cache keyed by the log version starts empty."""
+
+	def __init__(self, base: Gui, pr, holes: dict, fetch: dict, placements: dict):  # noqa: D107 - no Gui.__init__ on purpose
+		from src.especular import SPEC_VERSION
+		self.__dict__.update(base.__dict__)
+		self.pr = pr
+		self._spec_holes, self._spec_fetch, self._spec_pl = holes, fetch, placements
+		self._spec_ver = SPEC_VERSION
+		self._alta = None
+		self._gcards = None
+		self._fetch = None
+		self._placements = None
+		self._holes = None
+		self._holes_prev = None
+		self._holes_thread = None
+		self._suspeitas = None
+
+	def version(self) -> int:
+		return self._spec_ver
+
+	def render_version(self) -> tuple:
+		return (self._spec_ver, 0)
+
+	def holes_json(self, *, wait: bool = False) -> dict:
+		return self._spec_holes
+
+	def fetch(self) -> dict:
+		return self._spec_fetch
+
+	def placements(self) -> dict:
+		return self._spec_pl
+
+	def emit(self, name: str, data=None) -> None:
+		pass
+
+	def log(self, *a, **k) -> None:
+		pass
+
+
 def create_app(gui: Gui):
 	"""FastAPI app over ``gui`` (API under ``/api``, the static frontend ``src/web`` at ``/``)."""
 	from fastapi import FastAPI, File, Form, Header, HTTPException, Request, UploadFile
@@ -5040,6 +5289,23 @@ def create_app(gui: Gui):
 		gui.after_detail()
 		with gui.foreground():
 			return JSON(gui.read(gui.testes_json))
+
+	@app.post("/api/especular")
+	async def post_especular(request: Request):
+		"""2026-12-01 (ponto A): the state after a card's «Encaixa» / «Não encaixa», computed in the background on the
+		current log version, never written (:meth:`Gui.especular`); ``espera`` = seconds to wait for it (<= 30)."""
+		ready()
+		try:
+			body = await request.json()
+		except ValueError:
+			raise HTTPException(400, detail="corpo JSON inválido")
+		if not isinstance(body, dict):
+			return JSON({"error": "o corpo deve ser um objeto JSON"}, status_code=400)
+		try:
+			espera = max(0.0, min(30.0, float(body.get("espera") or 0)))
+		except (TypeError, ValueError):
+			espera = 0.0
+		return JSON(await asyncio.to_thread(lambda: gui.especular(body, wait_s=espera)))
 
 	@app.get("/api/montar")
 	def montar(saco: Optional[int] = None):

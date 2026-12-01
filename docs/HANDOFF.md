@@ -4,6 +4,12 @@ Lê isto primeiro numa sessão nova; no fim, atualiza-o e fecha o ficheiro do pr
 
 ## Para o Tiago testar / decidir
 
+00a. **«Encaixa» mais rápido** (2026-12-01, `docs/prompts/2026-12-01-encaixe-rapido-lookahead.md`). Passo a passo:
+   1. Fecha o servidor (Ctrl+C), arranca-o de novo, abre a interface nova e espera que o «A preparar as sugestões…» acabe.
+   2. No «Montar», com um cartão de sugestão pelo encaixe aberto, vai buscar a peça como de costume e carrega em «Encaixa» (ou «Não encaixa»).
+   3. O que observar: o cartão seguinte deve aparecer logo, enquanto em baixo ainda diz «A pôr … no lugar…»; depois disso o cartão não deve mudar sozinho. Se carregares muito depressa (2 ou 3 segundos depois de o cartão aparecer) pode ainda demorar como antes: isso é esperado.
+   4. Diz ao Claude se alguma vez apareceu um cartão que depois mudou sozinho, ou se o «Desfazer» se portou de forma estranha.
+
 00. **Sugestões «a testar» no céu** (2026-12-01, `docs/prompts/2026-12-01-nivel-a-testar.md`). Passo a passo:
    1. Fecha o servidor (Ctrl+C), arranca-o de novo, abre a interface nova e espera que o «A preparar as sugestões…» acabe.
    2. No «Montar», depois das sugestões de sempre, aparecem cartões com a linha «A testar: …» (numa cópia de hoje: cerca de 19, todos no céu). A linha diz porquê em palavras simples, por exemplo «encaixa nas peças ao lado, mas há outra quase tão boa» ou «só uma peça ao lado, e há outra quase tão boa».
@@ -41,6 +47,10 @@ Lê isto primeiro numa sessão nova; no fim, atualiza-o e fecha o ficheiro do pr
    4. O que observar: quantas das 20 encaixam à primeira; se alguma das que não encaixam parece da zona errada; se a rotação proposta está certa. Se 3 das últimas 20 falharem, essas sugestões param sozinhas (Diagnóstico › Rejeições e acertos mostra o contador e «Reativar»).
    5. Diz ao Claude o resultado: se as 20 baterem certo, passa-se à regra (b) (um pouco menos exigente, mais lugares).
 3. **Ainda de antes:** confirmar na mesa se P0980 é a mesma peça que P1113. (O modo «Testar encaixes» fica para a fase do céu, com os conjuntos refeitos depois do lote 10.)
+
+## Sessão de 2026-12-01 (3): `docs/prompts/2026-12-01-encaixe-rapido-lookahead.md` (fechado)
+- **Feito [V] numa cópia:** cartão seguinte calculado em fundo e mostrado no clique (`src/especular.py`, `POST /api/especular`, ranking especulativo reutilizado na escrita); 100/100 cliques ≤ 1 s contra 0/100 (10 pares). Lookahead avaliado e não ligado (não bate a margem). Pormenor em `docs/decisoes.md` 2026-12-01 («Encaixa» mais rápido).
+- **Para decidir (técnico):** ver a lista no fim do ficheiro da ronda.
 
 ## Sessão de 2026-12-01 (2): `docs/prompts/2026-12-01-nivel-a-testar.md` (fechado)
 - **Feito [V] numa cópia:** diagnóstico dos buracos do céu com ≥ 3 vizinhas sem cartão (replay de 65 momentos: só margem e afetação, nenhum defeito), leave-one-out m = 1–4, frase «provavelmente ainda não foi digitalizada» (`fit.absent_hint`), nível «a testar» em 5 faixas fixadas antes (ligadas `testar_2a` e `testar_1a`), afetação por camadas, contador/pausa por faixa, Montar e Diagnóstico. Pormenor em `docs/decisoes.md` 2026-12-01 (nível «a testar»).
