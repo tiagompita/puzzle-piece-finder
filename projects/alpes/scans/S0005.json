@@ -1472,9 +1472,12 @@
    "index_in_scan": 34,
    "lote": 1,
    "n_no_lote": 35,
-   "estado": "solta",
-   "celula": null,
-   "theta_deg": null,
+   "estado": "colocada",
+   "celula": [
+    13,
+    10
+   ],
+   "theta_deg": -72.56689692386736,
    "seccao_id": null,
    "same_as": null,
    "flags": {

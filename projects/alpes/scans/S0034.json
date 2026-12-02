@@ -142,9 +142,12 @@
    "index_in_scan": 3,
    "lote": 7,
    "n_no_lote": 4,
-   "estado": "solta",
-   "celula": null,
-   "theta_deg": null,
+   "estado": "colocada",
+   "celula": [
+    12,
+    5
+   ],
+   "theta_deg": -0.7538435053133412,
    "seccao_id": null,
    "same_as": null,
    "flags": {
@@ -906,9 +909,12 @@
    "index_in_scan": 23,
    "lote": 7,
    "n_no_lote": 22,
-   "estado": "solta",
-   "celula": null,
-   "theta_deg": null,
+   "estado": "colocada",
+   "celula": [
+    10,
+    59
+   ],
+   "theta_deg": -91.3742886765033,
    "seccao_id": null,
    "same_as": null,
    "flags": {
@@ -1339,9 +1345,12 @@
    "index_in_scan": 31,
    "lote": 7,
    "n_no_lote": 32,
-   "estado": "solta",
-   "celula": null,
-   "theta_deg": null,
+   "estado": "colocada",
+   "celula": [
+    13,
+    8
+   ],
+   "theta_deg": 178.65765472765105,
    "seccao_id": null,
    "same_as": null,
    "flags": {
@@ -1473,9 +1482,12 @@
    "index_in_scan": 34,
    "lote": 7,
    "n_no_lote": 35,
-   "estado": "solta",
-   "celula": null,
-   "theta_deg": null,
+   "estado": "colocada",
+   "celula": [
+    12,
+    6
+   ],
+   "theta_deg": 87.12996169223868,
    "seccao_id": null,
    "same_as": null,
    "flags": {
@@ -1593,9 +1605,12 @@
    "index_in_scan": 35,
    "lote": 7,
    "n_no_lote": 38,
-   "estado": "solta",
-   "celula": null,
-   "theta_deg": null,
+   "estado": "colocada",
+   "celula": [
+    8,
+    57
+   ],
+   "theta_deg": 93.18789816015578,
    "seccao_id": null,
    "same_as": null,
    "flags": {
