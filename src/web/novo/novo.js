@@ -472,12 +472,14 @@ function aplicarCompacto() {
   const on = !!S.compacto && S.tab === "montar";
   if (on !== $("#app").hasAttribute("data-compacto")) { $("#app").toggleAttribute("data-compacto", on); requestAnimationFrame(posToast); }
 }
-/** ▲ / ▼ do cartão (só no telemóvel): mostra ou esconde o resto do cartão. */
-function botaoMais(cur) {
+/** ▲ / ▼ do cartão (só no telemóvel): mostra ou esconde o resto do cartão. No telemóvel o «localizar» (``loc``) vai com ele
+ *  numa coluna (``.tel-col``): na faixa à esquerda do ▲, no cartão aberto logo por baixo do ▼; no PC fica na linha do lugar. */
+function botaoMais(cur, loc) {
   const k = chaveCartao(cur), aberto = S.cartaoAberto === k;
   const txt = aberto ? "Mostrar só o essencial" : (cur.tipo === "grupo" ? "Mais sobre este grupo" : "Mais sobre esta peça");
-  return h("button", { type: "button", class: "icon-btn so-tel b-mais-cartao", id: "b-mais-cartao", "aria-expanded": aberto ? "true" : "false",
+  const b = h("button", { type: "button", class: "icon-btn so-tel b-mais-cartao", id: "b-mais-cartao", "aria-expanded": aberto ? "true" : "false",
     "aria-label": txt, title: txt, onclick: () => { S.cartaoAberto = aberto ? null : k; renderMontar(); } }, ico(aberto ? "chevron-down" : "chevron-up"));
+  return loc && TEL_MQ.matches ? h("div", { class: "tel-col" }, b, loc) : b;
 }
 function renderMontar1() {
   const T = $("#tab-montar");
@@ -521,16 +523,16 @@ function renderMontar1() {
   const inBag = g ? q.filter(isGuardar) : q.filter((it) => !isGuardar(it) && String(it.lote) === String(cur.lote));
   const k = inBag.indexOf(cur) + 1;
   const card = h("div", { class: "card" + (g ? " guardar" : ""), "data-piece": cur.piece, "data-tipo": cur.tipo, "data-confianca": cur.confianca });
-  card.append(h("div", { class: "card-head" }, h("span", { class: "kicker" }, g ? "Ainda sem peças ao lado" : "Próxima peça"),
-    h("span", { class: "count", id: "m-count" }, g ? `${k} de ${inBag.length} ainda sem peças ao lado` : `${k} de ${inBag.length} neste saco · ${q.length} no total`),
-    botaoMais(cur)));
   // «localizar» (F1d): só ícone, com aria-label e dica; volta a centrar o tabuleiro no alvo sem mudar de peça
   const loc = cur.cell ? h("button", { type: "button", class: "icon-btn loc", id: "b-localizar", title: "Mostrar o lugar no tabuleiro",
     "aria-label": "Mostrar o lugar no tabuleiro", onclick: (e) => { S.locAviso = null; const lb = e.currentTarget; lb.classList.remove("mudou", "pisca"); delete lb.dataset.mudou; showCell(cur.cell[0], cur.cell[1], true); } }, ico("locate-fixed")) : null;
+  card.append(h("div", { class: "card-head" }, h("span", { class: "kicker" }, g ? "Ainda sem peças ao lado" : "Próxima peça"),
+    h("span", { class: "count", id: "m-count" }, g ? `${k} de ${inBag.length} ainda sem peças ao lado` : `${k} de ${inBag.length} neste saco · ${q.length} no total`),
+    botaoMais(cur, loc)));
   const who = h("div", { class: "who" },
     h("div", { class: "bag" }, cur.lote !== null && cur.lote !== undefined ? `Saco ${cur.lote}` : "Peça sem saco"),
     h("div", { class: "num" }, `peça nº ${cur.n_no_lote ?? "?"}`),
-    h("div", { class: "where-row" }, h("span", { class: "where" }, g ? `Lugar provável: ${lugarTxt(cur.cell).toLowerCase()}` : lugarTxt(cur.cell)), loc),
+    h("div", { class: "where-row" }, h("span", { class: "where" }, g ? `Lugar provável: ${lugarTxt(cur.cell).toLowerCase()}` : lugarTxt(cur.cell)), TEL_MQ.matches ? null : loc),
     cur.pose_known ? null : h("div", { class: "small muted" }, "rotação por confirmar"),
     h("div", { class: "pid" }, cur.piece));
   card.append(h("div", { class: "card-top" }, pieceImg(cur), who));

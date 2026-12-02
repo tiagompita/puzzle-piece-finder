@@ -951,10 +951,10 @@ function grupoCartao(cur, q) {
   const card = h("div", { class: "card card-grupo", "data-piece": cur.piece, "data-grupo": cur.gid, "data-tipo": "grupo", "data-confianca": cur.confianca,
     "data-decision": cur.decision });
   const nG = q.filter((x) => x.tipo === "grupo").length, k = q.filter((x) => x.tipo === "grupo").indexOf(cur) + 1;
-  card.append(h("div", { class: "card-head" }, h("span", { class: "kicker" }, "Grupo que montaste"),
-    h("span", { class: "count", id: "m-count" }, `${k} de ${nG} ${nG === 1 ? "grupo" : "grupos"} · ${q.length} no total`), botaoMais(cur)));
   const loc = h("button", { type: "button", class: "icon-btn loc", id: "b-localizar", title: "Mostrar o lugar no tabuleiro",
     "aria-label": "Mostrar o lugar no tabuleiro", onclick: () => showCell(cur.cell[0], cur.cell[1], true) }, ico("locate-fixed"));
+  card.append(h("div", { class: "card-head" }, h("span", { class: "kicker" }, "Grupo que montaste"),
+    h("span", { class: "count", id: "m-count" }, `${k} de ${nG} ${nG === 1 ? "grupo" : "grupos"} · ${q.length} no total`), botaoMais(cur, loc)));
   const u = `${cur.png}&v=${S.ver}`;
   const im = h("img", { class: "grp-cartao-png", "data-url": u, alt: `O grupo de ${plural(cur.n_pecas, "peça", "peças")}, rodado como vai no tabuleiro` });
   if (pngsOk().has(u)) im.setAttribute("src", u);           // senão chega em fundo, depois do 1.º detalhe (carregarPngs)
@@ -964,7 +964,7 @@ function grupoCartao(cur, q) {
   const who = h("div", { class: "who" },
     h("div", { class: "bag" }, `Grupo de ${plural(cur.n_pecas, "peça", "peças")}`),
     h("div", { class: "num small" }, "está na mesa, não num saco"),
-    h("div", { class: "where-row" }, h("span", { class: "where" }, lugarTxt(cur.cell)), loc),
+    h("div", { class: "where-row" }, h("span", { class: "where" }, lugarTxt(cur.cell)), TEL_MQ.matches ? null : loc),
     h("div", { class: "small muted" }, `${GRUPO_REGRA_TXT[cur.decision] || ""}`));
   card.append(h("div", { class: "card-top" }, img, who));
   card.append(h("div", { class: "conf", "data-conf": cur.confianca }, bars(passes(cur)), h("span", {}, CONF_LONG[cur.confianca])));

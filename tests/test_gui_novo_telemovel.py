@@ -229,6 +229,47 @@ def test_mais_abre_o_cartao_inteiro_e_volta(base, browser):
 		pg.close()
 
 
+CAIXAS = """() => { const r = (s) => { const e = document.querySelector(s); if (!e) return null; const b = e.getBoundingClientRect();
+	return { l: b.left, t: b.top, r: b.right, b: b.bottom, w: b.width, h: b.height }; };
+	return { n: document.querySelectorAll('#b-localizar').length, loc: r('#b-localizar'), mais: r('#b-mais-cartao') }; }"""
+
+
+@pytest.mark.parametrize("vp", TEL)
+def test_localizar_ao_lado_da_seta_na_faixa_e_por_baixo_no_cartao_aberto(base, browser, vp):
+	"""Telemóvel: na faixa o «localizar» fica à esquerda do ▲, na mesma linha; no cartão aberto fica logo por baixo do ▼,
+	encostado e na mesma coluna à direita; em ambos os casos há um só «localizar»."""
+	url, gui, tw = base
+	pg, errs = _abrir(browser, url, vp)
+	try:
+		c = pg.evaluate(CAIXAS)
+		assert c["n"] == 1 and c["loc"] and c["mais"], c
+		assert abs((c["loc"]["t"] + c["loc"]["b"]) / 2 - (c["mais"]["t"] + c["mais"]["b"]) / 2) <= 1.5, c       # mesma linha
+		assert c["loc"]["r"] <= c["mais"]["l"] + 0.5 and c["mais"]["l"] - c["loc"]["r"] <= 12, c                   # à esquerda, encostado
+		assert pg.evaluate(VIS, "#b-localizar")["ok"]
+		pg.click("#b-mais-cartao")
+		pg.wait_for_function("() => !document.querySelector('#app').hasAttribute('data-compacto')", timeout=5_000)
+		c = pg.evaluate(CAIXAS)
+		assert c["n"] == 1 and c["loc"] and c["mais"], c
+		assert abs(c["loc"]["t"] - c["mais"]["b"]) <= 1.5, c                                                        # logo por baixo, encostado
+		assert abs(c["loc"]["r"] - c["mais"]["r"]) <= 1.5, c                                                        # mesma coluna à direita
+		assert pg.locator("#tab-montar .where-row #b-localizar").count() == 0                                       # não há outro na linha do lugar
+		_shot(pg, "localizar_aberto")
+		assert not errs, errs
+	finally:
+		pg.close()
+
+
+def test_localizar_no_pc_fica_na_linha_do_lugar(base, browser):
+	url, gui, tw = base
+	pg, errs = _abrir(browser, url, PC)
+	try:
+		assert pg.locator("#b-localizar").count() == 1
+		assert pg.locator("#tab-montar .where-row #b-localizar").count() == 1
+		assert not errs, errs
+	finally:
+		pg.close()
+
+
 def test_lupa_so_ao_tocar_e_fecha_depois(base, browser):
 	url, gui, tw = base
 	pg, errs = _abrir(browser, url, TEL[0])
