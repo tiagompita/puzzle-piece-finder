@@ -4,6 +4,13 @@ Lê isto primeiro numa sessão nova; no fim, atualiza-o e fecha o ficheiro do pr
 
 ## Para o Tiago testar / decidir
 
+0000000000. **«Encaixa» sem esperas e sem cliques perdidos** (2026-12-02, frente B, `docs/prompts/2026-12-02-montar-rapido.md`). Fecha o servidor (Ctrl+C), arranca-o de novo e recarrega a página no PC e no telemóvel. Passo a passo:
+   1. No «Montar», carrega em «Encaixa» (ou «Não encaixa»): o cartão muda no mesmo instante. Ou já é a peça seguinte, ou diz «Registado» com «A preparar a próxima peça…» até a seguinte chegar (deve ser pouco tempo).
+   2. Com duas peças na mão: «Encaixa» na primeira e, logo que aparecer a seguinte, «Encaixa» nela. As duas ficam gravadas, pela ordem; Ctrl+Z (ou «Desfazer») desfaz uma de cada vez, da última para trás.
+   3. Dois toques muito rápidos no mesmo sítio contam como um só (para um toque duplo sem querer não pôr a peça seguinte).
+   4. No telemóvel: se a rede falhar, o programa tenta outra vez sozinho; se mesmo assim não conseguir, o cartão diz «Não ficou gravado… Sem ligação ao computador» com «Tentar de novo» e «Esquecer». O «load fail» não deve voltar a aparecer.
+   O que observar: algum clique que não ficou gravado (a peça não aparece no tabuleiro); algum cartão que mudou sozinho depois de aparecer; quanto tempo fica o «A preparar a próxima peça…».
+
 000000000. **Sombra do scanner no encaixe: plano** (2026-12-02, `docs/prompts/2026-12-02-sombra-plano.md`). Nada para testar na mesa. Decidir: (1) se o Claude avança com as medições (não mexem no projeto; no fim traz o resultado para decidires se se liga); (2) nas peças cujo recorte corrigiste à mão, o desenho fica igual; o Claude propõe descontar a sombra também nelas só no cálculo do encaixe (como já desconta hoje uma margem fixa); se preferires que nem no cálculo se lhes mexa, diz.
 
 00000000. **Previsões guardadas** (2026-12-01, `docs/prompts/2026-12-01-registo-previsoes.md`). Nada para testar na mesa: monta como de costume. Fecha o servidor (Ctrl+C) e arranca-o de novo; a partir daí o programa guarda o que previa antes de cada peça ser posta. De vez em quando abre menu › Diagnóstico › Números das sugestões › «Previsões guardadas»: diz «ainda a juntar dados: N erros de 20» até haver erros suficientes. Quando aparecer «pronto para decidir» numa linha, diz ao Claude: é a altura de decidir se «pensar à frente» passa a ajudar as sugestões.

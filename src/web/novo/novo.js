@@ -714,6 +714,8 @@ async function act(it, req, pend, undo, after) {
 let filaSeq = 0, filaP = null;
 const TOQUE_DUPLO_MS = 350;
 S.ultimoCliqueT = -1e9;
+/** Outra ação do Tiago entre dois cliques (saltar, motivo, desfazer): o clique seguinte não é um toque duplo. */
+function outraAcao() { S.ultimoCliqueT = -1e9; }
 const filaPorGravar = () => S.fila.filter((a) => a.estado === "espera" || a.estado === "a_gravar");
 function coberta(a) {
   if (a.estado !== "feita") return false;
@@ -899,6 +901,7 @@ function enviarMotivo(u, k) {
 }
 async function doMotivo(k) {
   const a = S.naoAcao;
+  outraAcao();
   if (a && a.u) await enviarMotivo(a.u, k);
   else if (a) a.motivo = k;                       // ainda a gravar: o motivo segue logo a seguir ao «Não encaixa»
   if (a) toast("Obrigado. Fica registado.");
@@ -906,6 +909,7 @@ async function doMotivo(k) {
 }
 function doSaltar(it) {
   if (!it) return;
+  outraAcao();
   sess.saltos[it.piece] = (sess.saltos[it.piece] || 0) + 1;
   saveSess();
   S.pick = null; S.modo = "cartao";
@@ -985,6 +989,7 @@ async function refrescarTudo() {
 async function doUndo() {
   const u = S.undo;
   if (!u || S._busy) return;
+  outraAcao();
   if (filaPorGravar().length) { toast("Espera um momento: ainda estou a gravar.", true); return; }   // frente B
   const nao = semInversa(u);
   if (nao) { toast(`Não dá para desfazer «${u.msg || "a última ação"}»: ${nao}`, true); return; }

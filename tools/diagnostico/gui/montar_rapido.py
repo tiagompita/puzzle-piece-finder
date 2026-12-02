@@ -274,6 +274,9 @@ def run_tempos(a, page, net, proj, srv):
 		c = page.evaluate(CARD_JS)
 		off = log_size(proj)
 		page.evaluate("() => { window.__reqs = []; }")
+		if with_spec and a.frio and k + 1 < a.n:
+			# --frio: the next click («sem») gets no speculation on the server either: its card never asks for one
+			page.route("**/api/especular", lambda r: r.abort())
 		t0 = time.perf_counter()
 		ok = page.evaluate(CLICK_JS, c["piece"])
 		for _ in range(300):
@@ -358,12 +361,13 @@ def main():
 	ap.add_argument("--viewport", default="1366x768")
 	ap.add_argument("--porta", type=int, default=8797)
 	ap.add_argument("--repo", default=None)
+	ap.add_argument("--frio", action="store_true", help="tempos: os cliques «sem» também sem especulativo no servidor")
 	a = ap.parse_args()
 	from playwright.sync_api import sync_playwright
 	work = tempfile.mkdtemp(prefix="ppf_mr_")
 	proj = os.path.join(work, "proj")
 	guarda.copytree(a.base, proj)
-	out = {"modo": a.modo, "viewport": a.viewport, "repo": a.repo or ROOT, "n": a.n}
+	out = {"modo": a.modo, "viewport": a.viewport, "repo": a.repo or ROOT, "n": a.n, "frio": a.frio}
 	try:
 		with Server(a, proj, work) as srv, sync_playwright() as pw:
 			out["pronto_s"] = srv.pronto_s
