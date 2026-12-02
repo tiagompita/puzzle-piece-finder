@@ -988,7 +988,7 @@ function grupoCartao(cur, q) {
   return card;
 }
 async function doEncaixaGrupo(it) {
-  if (S.busy || !it || !it.encaixa) return;
+  if (S._busy || !it || !it.encaixa) return;              // frente B: com cliques da fila por gravar, «act» espera por eles
   S.grupoConf = null;
   let aviso = null;
   await act(it, it.encaixa, `A pôr o grupo de ${pecasTxt(it.n_pecas)} no lugar…`, (r) => {
@@ -1000,7 +1000,7 @@ async function doEncaixaGrupo(it) {
 }
 const AVISO_GRUPO_DISCORDA = "Atenção: uma peça ao lado diz outra rotação. Confirma na mesa.";
 async function doNaoGrupo(it) {
-  if (S.busy || !it || !it.nao_encaixa) return;
+  if (S._busy || !it || !it.nao_encaixa) return;
   await act(it, it.nao_encaixa, "A gravar…", (r) => ({ tipo: "nao_grupo", msg: `O grupo de ${pecasTxt(it.n_pecas)} não vai na ${lugarTxt(it.cell).toLowerCase()}.`,
     inversa: r.inversa }), "cartao");
 }

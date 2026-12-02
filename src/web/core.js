@@ -57,8 +57,37 @@ function watchConnection(es, onBack) {
     if (lost) { lost = false; if (onBack) onBack(); }
   });
 }
+/** Frente B (2026-12-02): um pedido que falha por rede (sem resposta HTTP: «Load failed» no WebKit, «Failed to fetch»
+ * no Chromium) repete-se sozinho, com esperas de ``API_RECUO_MS``. Um POST leva ``X-Pedido`` (o mesmo em todas as
+ * tentativas): o servidor reconhece a repetição e devolve a resposta da 1.ª vez sem voltar a escrever. Se nenhuma
+ * tentativa chega, o erro diz-o em palavras simples (``API_SEM_LIGACAO``). Causa medida do «Load failed» no iPhone: o
+ * servidor fechava aos 5 s uma ligação parada e o WebKit mandava o POST nela (o pedido nem chegava ao servidor). */
+const API_RECUO_MS = [300, 800, 1600, 3000, 5000];
+const API_SEM_LIGACAO = "Sem ligação ao computador: não ficou gravado. Verifica a rede e tenta de novo.";
+const API_SEM_LIGACAO_LER = "Sem ligação ao computador. Verifica a rede.";
+let apiSeq = 0;
+function pedidoId() {
+  try { if (crypto && crypto.randomUUID) return crypto.randomUUID(); } catch (e) { /* http sem contexto seguro */ }
+  apiSeq += 1;
+  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}-${apiSeq}`;
+}
+const redeFalhou = (e) => !!e && e.name !== "AbortError" && (e instanceof TypeError || e.name === "TypeError");
 async function api(path, opts = {}) {
-  const r = await fetch(path, opts);
+  const metodo = String(opts.method || "GET").toUpperCase();
+  if (metodo !== "GET" && !(opts.headers && (opts.headers["X-Pedido"] || opts.headers["x-pedido"]))) {
+    opts = { ...opts, headers: { ...(opts.headers || {}), "X-Pedido": pedidoId() } };
+  }
+  let r = null;
+  for (let i = 0; ; i++) {
+    try { r = await fetch(path, opts); break; } catch (e) {
+      if (!redeFalhou(e)) throw e;
+      if (i >= API_RECUO_MS.length) {
+        const err = new Error(metodo === "GET" ? API_SEM_LIGACAO_LER : API_SEM_LIGACAO);
+        err.rede = true; err.causa = String(e && e.message); throw err;
+      }
+      await new Promise((ok) => setTimeout(ok, API_RECUO_MS[i]));
+    }
+  }
   let body = null;
   try { body = await r.json(); } catch (e) { body = null; }
   if (!r.ok) {
@@ -95,6 +124,10 @@ function cliErrSend(tipo, mensagem, fonte, stack) {
   try {
     mensagem = String(mensagem == null ? "" : mensagem);
     fonte = String(fonte || "");
+    // frente B (2026-12-02): a carteira do Brave (iPhone) injeta um script que falha («window.ethereum…» e um «Script
+    // error.» sem fonte): não é do programa, não vai para o registo (o servidor filtra o mesmo, cli_err_alheio)
+    if (/window\.ethereum/.test(mensagem + " " + String(stack || ""))) return;
+    if (/^Script error\.?$/.test(mensagem.trim()) && /^(:0:0)?$/.test(fonte.trim()) && !String(stack || "").trim()) return;
     const key = mensagem + "|" + fonte, agora = Date.now(), ant = cliErr.vistos.get(key);
     if ((ant !== undefined && agora - ant < cliErr.repete) || cliErr.n >= cliErr.sessao) return;
     cliErr.vistos.set(key, agora); cliErr.n += 1;

@@ -335,7 +335,8 @@ def run_pares(a, page, net, proj, srv):
 		quiet(page, net, 2.0, timeout=180.0)
 		evs = [(e["action"], e.get("piece")) for e in log_events(proj, off) if e.get("action") in ("hole_confirmed", "hole_rejected")]
 		want = [("hole_confirmed", c["piece"])] + ([("hole_confirmed", p2)] if p2 else [])
-		row = {"k": k, "especulativo": spec, "p1": c["piece"], "p2": p2, "clique1_ativo": ok1, "clique2": r2,
+		fb = page.evaluate("() => window.__m && window.__m.fb")
+		row = {"k": k, "especulativo": spec, "p1": c["piece"], "p2": p2, "clique1_ativo": ok1, "clique2": r2, "fb_ms": fb,
 			   "rapido": bool(r2 and r2["dt"] < 2000), "eventos": evs, "esperado": want, "certo": evs == want,
 			   "perdidos": len([w for w in want if w not in evs]), "a_mais": max(0, len(evs) - len(want))}
 		rows.append(row)
@@ -388,6 +389,12 @@ def main():
 				out["resumo"] = {"pares": len(rows), "rapidos": sum(r["rapido"] for r in rows),
 								 "perdidos": sum(r["perdidos"] for r in rows), "a_mais": sum(r["a_mais"] for r in rows),
 								 "certos": sum(r["certo"] for r in rows)}
+				out["resumo"]["fb_ms_max"] = max([r["fb_ms"] for r in rows if r.get("fb_ms") is not None] or [None], key=lambda x: x or 0)
+			try:                                     # the server's own count (frente B: GET /api/montar per state)
+				st = get(srv.base + "/api/status", 30)
+				out["servidor"] = {k: st.get(k) for k in ("montar", "especulacao")}
+			except Exception as e:  # noqa: BLE001 - an old checkout has no such field
+				out["servidor"] = {"erro": str(e)}
 			ctx.close()
 			browser.close()
 	finally:

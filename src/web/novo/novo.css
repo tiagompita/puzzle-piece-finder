@@ -248,6 +248,12 @@ h3 { margin: 0 0 4px; font-size: 18px; }
 .spin { width: 14px; height: 14px; flex: 0 0 auto; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: gira .9s linear infinite; }
 @keyframes gira { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .spin { animation-duration: 3s; } }
+/* frente B (2026-12-02): o clique registado à espera do cartão seguinte, e a ação que não ficou gravada */
+.card.espera[data-estado="registado"] { border-left: 4px solid var(--ok); }
+.card.espera[data-estado="registado"] .kicker { color: var(--ok); }
+.card.espera .a-preparar { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 15px; min-height: 48px; }
+.card.espera.falhou { border-left: 4px solid var(--red); }
+.card.espera.falhou .kicker, .erro-fila { color: var(--red); }
 #lyr-conhecida { pointer-events: none; }
 .por-confirmar-img { opacity: .5; }
 
