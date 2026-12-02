@@ -1462,9 +1462,11 @@ class Gui:
 		of :data:`src.fit.TESTAR_RULES` that are on (``FitCalibration.testar_off``), each with its own counter and pause;
 		always «a confirmar» in the Montar, after the current levels."""
 		from src import fit as F
-		off = set(F.calibration(self.pr).testar_off)
-		on = [r for r in F.TESTAR_RULES if r not in off]
-		return {"ordem": on, "desligadas": [r for r in F.TESTAR_RULES if r in off],
+		cal = F.calibration(self.pr)
+		off = set(cal.testar_off)
+		rules = [r for r in F.TESTAR_RULES if r != F.REGRA_FIM or cal.fim_zonas]   # «fim da zona» only with its switch on (2026-12-02)
+		on = [r for r in rules if r not in off]
+		return {"ordem": on, "desligadas": [r for r in rules if r in off],
 				"rotulos": dict(F.TESTAR_LABELS), "faixas": {r: dict(self.alta_json(regra=r), rotulo=F.TESTAR_LABELS[r]) for r in on}}
 
 	def alta_json(self, regra: str = "alta") -> dict:
@@ -1537,14 +1539,16 @@ class Gui:
 								+ (f"; {h['n_finitas']} de {h['n_pool']} soltas com custo finito" if h.get("n_pool") else "")],
 				 "hole": {"rank": c0["rank"], "J": c0["J"], "custo": c0["J"], "margem": h.get("margem"), "m": h["m"], "d1": h.get("d1"),
 						  "d2": h.get("d2"), "zona": h.get("zona"), "vizinhas": h["vizinhas"], "confianca": h["confianca"],
-						  "regra": regra, "fit_version": F.FIT_VERSION, "candidatas": h["candidatas"]},
+						  "regra": regra, "fit_version": F.FIT_VERSION, "candidatas": h["candidatas"],
+						  **({"fim_prec": h["fim_prec"]} if h.get("fim_prec") is not None else {})},
 				 "fundida_com_gemea": bool(same), "gemea_decision": (same[0].get("decision") if same else None),
 				 "twin_id": (same[0].get("twin_id") if same else None), "twin_cell": (same[0].get("twin_cell") if same else None),
 				 "conflito_gemea": (list(other[0]) if other else None), "desenho": self._hole_drawing(h)}
 			if stale:
 				e["desatualizada"] = True
 			rows.append(e)
-		rows.sort(key=lambda e: (-(e["margin"] or 0.0), e["piece"]))
+		# «fim da zona» (2026-12-02): the band with the highest measured precision first, then the margin (fim_prec None = 0)
+		rows.sort(key=lambda e: (-((e.get("hole") or {}).get("fim_prec") or 0.0), -(e["margin"] or 0.0), e["piece"]))
 		for i, e in enumerate(rows, 1):
 			e["ordem"] = i
 		out["entries"] = rows
@@ -1707,7 +1711,9 @@ class Gui:
 								# 2026-12-01 tarde (D): a 2.ª rotação da mesma peça; com 1 vizinha e perto da 1.ª o cartão mostra as duas
 								"theta_alt": c.get("theta_alt"), "margem_rot": c.get("margem_rot"), "rot_ambigua": bool(c.get("rot_ambigua"))}
 							   for c in h["candidates"]],
-				"cadeia_sem_fecho": h.get("cadeia_sem_fecho")}
+				"cadeia_sem_fecho": h.get("cadeia_sem_fecho"),
+				# 2026-12-02 «fim da zona»: the measured precision of the hole's band (orders those cards); absent otherwise
+				**({"fim_prec": h["fim_prec"]} if h.get("fim_prec") is not None else {})}
 
 	def _holes_payload(self, r: dict, key, secs: float) -> dict:
 		from src import fit as F
@@ -1720,7 +1726,8 @@ class Gui:
 				  "por_confianca": {k: cnt.get(k, 0) for k in F.CONFIDENCES},
 				  "alta_m2": sum(1 for h in holes if h["confianca"] == "alta" and h["m"] >= 2),
 				  "uma_vizinha": sum(1 for h in holes if h.get("sugestao") == F.REGRA_UMA_VIZINHA),
-				  "testar": {r: sum(1 for h in holes if h.get("sugestao") == r) for r in F.TESTAR_RULES},
+				  "testar": {x: sum(1 for h in holes if h.get("sugestao") == x) for x in F.TESTAR_RULES
+							 if x != F.REGRA_FIM or (r.get("calib") or {}).get("fim_zonas")},
 				  "ausente_provavel": sum(1 for h in holes if h.get("ausente_provavel")),
 				  "calibrado": bool(r["calib"].get("calibrated")), "versao_fit": F.FIT_VERSION, "segundos": round(secs, 1)}
 		return {"versao": key[0], "a_calcular": False, "buracos": holes, "resumo": resumo, "calib": r["calib"]}

@@ -62,6 +62,7 @@ __all__ = [
 	"REGRA_ALTA", "REGRA_UMA_VIZINHA", "SUGGESTION_RULES", "suggestion_rule", "uma_zone_ok", "suggestions", "rule_counter", "placed_theta",
 	"TESTAR_RULES", "TESTAR_LABELS", "RULE_LABELS", "testar_band", "absent_hint", "AUSENTE_MIN_M",
 	"MROT_AMBIGUA", "ROT_IMG_DELTA", "REGRAS_UMA", "rotation_alt", "rot_ambiguous", "orient_by_image", "chain_open",
+	"REGRA_FIM", "FIM_FAIXAS", "FIM_MAX_FALHAS", "RULE_MAX_FALHAS", "fim_band", "fim_zone_ok",
 ]
 
 FIT_VERSION = "m11-1"
@@ -109,7 +110,18 @@ REGRA_UMA_VIZINHA = "uma_vizinha"
 #   testar_2c: m >= 2, margin < cut_lo                    (m = 1 below cut_lo: no band)
 #   testar_3 (ronda 2026-12-01 tarde, E, rule of Tiago «nenhum buraco com >= 3 vizinhas sem cartão quando a 1.ª tem
 #   d1 <= t_abs»): m >= 3, margin < cut_hi (it takes the m >= 3 part of testar_2b / testar_2c); last tier, own counter.
-TESTAR_RULES = ("testar_2a", "testar_2b", "testar_2c", "testar_1a", "testar_1b", "testar_3")
+# «Fim da zona» (ronda 2026-12-02 «o céu parou», criteria fixed before measuring in docs/prompts/2026-12-02-ceu-parou.md): in
+# a zone the user declared fully scanned (``calibration.buraco.fim_de_zona``, off by default; never inferred) the right piece
+# is present with probability ~1, so a hole shown by no rule above gets the card ``fim_zona`` when its (m, margin) cell
+# was measured at precision >= 0.70 with n >= 20 holes in the joint simulation B2 (60 trials x 30 frontier sky pieces
+# removed, the server's rank_all and assign; d1 <= t_abs). FIM_FAIXAS = (m, margin_lo, margin_hi, measured precision):
+# m = 2 below 1.15 30/30 and 1.15-1.30 51/51; m = 1 1.15-1.30 25/29; m = 1 below 1.15 63/82. Measured on holes of pieces the
+# program had placed (the easy ones): a ceiling, not a forecast. Pause: >= FIM_MAX_FALHAS failures in the last 20 (smallest
+# k with P(Bin(20, 1 - 0.768) >= k) <= 0.05). Same tier as the holes shown nowhere in :func:`assign` (as measured).
+REGRA_FIM = "fim_zona"
+FIM_FAIXAS = ((2, 0.0, 1.30, 1.0), (1, 1.15, 1.30, 0.862), (1, 0.0, 1.15, 0.768))
+FIM_MAX_FALHAS = 9
+TESTAR_RULES = ("testar_2a", "testar_2b", "testar_2c", "testar_1a", "testar_1b", "testar_3", REGRA_FIM)
 SUGGESTION_RULES = (REGRA_ALTA, REGRA_UMA_VIZINHA) + TESTAR_RULES
 # words of each rule for the GUI and the reports (the band of the level «a testar» in plain words)
 TESTAR_LABELS = {
@@ -119,7 +131,9 @@ TESTAR_LABELS = {
 	"testar_1a": "só uma peça ao lado, e há outra quase tão boa",
 	"testar_1b": "só uma peça ao lado, e há outras parecidas: pode não ser esta",
 	"testar_3": "encaixa nas peças à volta, mas há outras perto: se não encaixar, a peça certa pode ainda não ter sido digitalizada",
+	REGRA_FIM: "todas as peças desta zona estão digitalizadas: é a que melhor encaixa aqui; se não encaixar, «Não encaixa» e vem a seguinte",
 }
+RULE_MAX_FALHAS = {REGRA_FIM: FIM_MAX_FALHAS}   # pause limit per rule (others: ALTA_MAX_FALHAS)
 RULE_LABELS = {REGRA_ALTA: "alta", REGRA_UMA_VIZINHA: "1 vizinha", **{r: "a testar · " + t for r, t in TESTAR_LABELS.items()}}
 PROGRESS_EVERY_N = 20          # rank_all(progress=): a line every this many strips computed ...
 PROGRESS_EVERY_S = 5.0         # ... or every this many seconds
@@ -200,7 +214,8 @@ class FitCalibration:
 	diagnosis); ``calibration.buraco.uma_vizinha: false`` turns it off. testar_cuts: the two margin cuts (hi, lo) of the
 	level «a testar» (:func:`testar_band`); testar_off: its bands turned off. From the profile: ``calibration.buraco.testar
 	= {cortes: [hi, lo], desligadas: [...]}`` (``testar: false`` turns the whole level off), else the defaults (bands of
-	docs/prompts/2026-12-01-nivel-a-testar.md).
+	docs/prompts/2026-12-01-nivel-a-testar.md). fim_zonas: zone keys of ``calibration.buraco.fim_de_zona`` (the zones the user
+	declared fully scanned, ronda 2026-12-02); empty = the rule ``fim_zona`` is off (default).
 	"""
 
 	erosion_mm: float = 0.0
@@ -215,13 +230,15 @@ class FitCalibration:
 	margin_one: Optional[float] = None
 	testar_cuts: tuple = (1.30, 1.15)
 	testar_off: tuple = ("testar_2b", "testar_2c", "testar_1b")   # leave-one-out 2026-12-01: precision < 0.70 at pi 0.78
+	fim_zonas: tuple = ()          # zones the user declared fully scanned (calibration.buraco.fim_de_zona); () = «fim da zona» off
 
 	def to_dict(self) -> dict:
 		return {"erosion_mm": self.erosion_mm, "chord_cut": self.chord_cut, "t_abs": self.t_abs,
 				"margin_min": self.margin_min, "chord_normal_mm": self.chord_normal_mm,
 				"chord_f_adj_mm": self.chord_f_adj_mm, "soft_slope": self.soft_slope, "f_rule": self.f_rule,
 				"calibrated": self.calibrated, "margin_one": self.margin_one, "testar_cuts": list(self.testar_cuts),
-				"testar_off": list(self.testar_off), "fit_version": FIT_VERSION}
+				"testar_off": list(self.testar_off), "fit_version": FIT_VERSION,
+				**({"fim_zonas": list(self.fim_zonas)} if self.fim_zonas else {})}
 
 	@classmethod
 	def from_profile(cls, profile) -> "FitCalibration":
@@ -247,7 +264,8 @@ class FitCalibration:
 				   t_abs=(None if b.get("t_abs") is None else float(b["t_abs"])),
 				   margin_min=mmin, margin_one=one,
 				   chord_normal_mm=float(ch.get("normal_mm", 1.0)), chord_f_adj_mm=float(ch.get("f_adj_mm", 2.0)),
-				   f_rule=bool(b.get("f_rule", True)), calibrated=bool(b), testar_cuts=cuts, testar_off=off)
+				   f_rule=bool(b.get("f_rule", True)), calibrated=bool(b), testar_cuts=cuts, testar_off=off,
+				   fim_zonas=tuple(str(z) for z in (b.get("fim_de_zona") or ())))
 
 
 def _fmt(x, nd: int = 2) -> str:
@@ -589,6 +607,33 @@ def suggestion_rule(m: int, d1, d2, calib: FitCalibration) -> Optional[str]:
 	return band if band is not None and band not in calib.testar_off else None
 
 
+def fim_band(m: int, d1, d2, calib: FitCalibration) -> Optional[float]:
+	"""The measured precision of the (m, margin) cell of :data:`FIM_FAIXAS` this hole falls in (rule ``fim_zona``), else None:
+	needs a calibrated ``t_abs``, d1 <= t_abs and a finite 2nd candidate (the conditions of the measurement). The zone and
+	«shown by no other rule» conditions are applied by :func:`rank_all`."""
+	if calib.t_abs is None or d1 is None or not np.isfinite(d1) or d1 > calib.t_abs or d2 is None or not np.isfinite(d2):
+		return None
+	mg = d2 / max(d1, MIN_D1)
+	for fm, lo, hi, prec in FIM_FAIXAS:
+		if m == fm and lo <= mg < hi:
+			return prec
+	return None
+
+
+def fim_zone_ok(profile, cell, calib: FitCalibration) -> bool:
+	"""The rule ``fim_zona`` may show a card at ``cell``: its zone is one the user declared fully scanned
+	(``calib.fim_zonas``) and the image decides there (:func:`uma_zone_ok`: the measurement was in such a zone)."""
+	if not calib.fim_zonas or REGRA_FIM in calib.testar_off or profile is None:
+		return False
+	if not getattr(profile, "has_zone_rows", None) or not profile.has_zone_rows():
+		return False
+	try:
+		z = profile.zone_of(int(cell[0]), int(cell[1]))
+	except (ValueError, TypeError):
+		return False
+	return z in calib.fim_zonas and uma_zone_ok(profile, cell)
+
+
 def absent_hint(m: int, d1, calib: FitCalibration, zone_ok: bool = True) -> bool:
 	"""The place panel says «A peça deste lugar provavelmente ainda não foi digitalizada» (ronda 2026-12-01, A(3)): a hole
 	in a zone where the image decides (``zone_ok``, :func:`uma_zone_ok`) with m >= :data:`AUSENTE_MIN_M` mounted neighbours
@@ -755,7 +800,7 @@ def rank_hole(hole: HoleQuery, pool, *, calib: FitCalibration, sigma: int = 1, t
 			"reasons": reasons, "version": FIT_VERSION, "calib": calib.to_dict()}
 
 
-_TIER = {REGRA_UMA_VIZINHA: 1, **{r: 2 + i for i, r in enumerate(TESTAR_RULES)}}
+_TIER = {REGRA_UMA_VIZINHA: 1, **{r: 2 + i for i, r in enumerate(TESTAR_RULES) if r != REGRA_FIM}}   # fim_zona: the last tier (as measured)
 
 
 def _assign_tier(r: dict) -> int:
@@ -1256,7 +1301,7 @@ def chain_open(project, hole: dict, placed_by: dict) -> Optional[str]:
 	if hole.get("m") != 1 or not hole.get("sides"):
 		return None
 	x = hole["sides"][0]["piece"]
-	if placed_by.get(x) not in REGRAS_UMA:
+	if placed_by.get(x) not in REGRAS_UMA + (REGRA_FIM,):     # fim_zona (2026-12-02): an m = 2 placement has 2 neighbours, never blocks
 		return None
 	p = project.piece(x)
 	if p.celula is None:
@@ -1365,6 +1410,16 @@ def rank_all(project, *, calib: Optional[FitCalibration] = None, lote: Optional[
 				r["reasons"].append(f"cadeia sem fecho: a única vizinha {x} foi posta com 1 vizinha e ainda só tem essa: "
 									"não é sugerida até ganhar outra vizinha")
 				r["sugestao"] = None
+		if "error" not in r and r.get("sugestao") is None and not r.get("cadeia_sem_fecho") and fim_zone_ok(project.profile, h.cell, calib):
+			prec = fim_band(r["m"], r.get("d1"), r.get("d2"), calib)
+			x = chain_open(project, r, pby) if (prec is not None and r["m"] == 1) else None
+			if x is not None:
+				r["cadeia_sem_fecho"] = x
+				r["reasons"].append(f"fim da zona: cadeia sem fecho (a única vizinha {x} foi posta com 1 vizinha e ainda só tem essa)")
+			elif prec is not None:
+				r["sugestao"], r["fim_prec"] = REGRA_FIM, prec
+				r["reasons"].append(f"fim da zona: todas as peças desta zona estão digitalizadas; precisão medida nesta faixa "
+									f"{round(100 * prec)} % (simulação, teto)")
 		r["ausente_provavel"] = absent_hint(r.get("m", 0), r.get("d1"), calib, zok) if "error" not in r else False
 		res.append(r)
 	try:
@@ -1457,13 +1512,14 @@ def rule_counter(project, regra: str = REGRA_ALTA, events: Optional[list] = None
 	wbad_l = sum(1 for e, _r in win if e["action"] == "hole_rejected")
 	wbad_r = sum(1 for _e, r in win if r)
 	wbad = wbad_l + wbad_r
-	paused = wbad >= ALTA_MAX_FALHAS
+	max_bad = RULE_MAX_FALHAS.get(regra, ALTA_MAX_FALHAS)
+	paused = wbad >= max_bad
 	return {"regra": regra, "acertos": ok, "falhas": bad, "total": len(dec), "precisao": (ok / len(dec) if dec else None),
 			"ic95": ([lo, hi] if dec else None),
 			"lugar": {"acertos": ok, "falhas": bad},
 			"rotacao": {"certas": ok - rbad, "erradas": rbad, "total": ok},
 			"janela": {"n": len(win), "falhas": wbad, "falhas_lugar": wbad_l, "falhas_rotacao": wbad_r,
-					   "acertos": len(win) - wbad, "tamanho": ALTA_JANELA, "max_falhas": ALTA_MAX_FALHAS, "em_pausa": paused},
+					   "acertos": len(win) - wbad, "tamanho": ALTA_JANELA, "max_falhas": max_bad, "em_pausa": paused},
 			"em_pausa": paused, "reativado_em": resumed, "ultima_decisao": (dec[-1][0].get("t") if dec else None)}
 
 
@@ -1530,7 +1586,7 @@ def report(project) -> dict:
 							"atingido": len(conf) >= 60 and n_m2 >= 40 and n_fora_ceu > 0},
 			"versoes": sorted({str(e.get("fit_version")) for e in evs}),
 			"alta": alta_counter(project), "uma_vizinha": rule_counter(project, REGRA_UMA_VIZINHA),
-			"testar": {r: rule_counter(project, r) for r in TESTAR_RULES}}
+			"testar": {r: rule_counter(project, r) for r in TESTAR_RULES if r != REGRA_FIM or calibration(project).fim_zonas}}
 
 
 def _motives(project, rej: list) -> dict:
