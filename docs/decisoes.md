@@ -1306,3 +1306,23 @@ Código `5bd56e5` (`src/grupos.py` `auto_positions`, `src/server.py` `_shown_all
 - Os erros da carteira do Brave (`window.ethereum…`, «Script error.» sem fonte) saem do registo no browser e no servidor (`cli_err_alheio`).
 
 **Depois [V]** (mesma cópia e máquina, Chromium 1366 × 768, `tools/diagnostico/gui/montar_rapido.py`, antes = `fb824b2`): 1 `/api/montar` por escrita (2 quando nada foi especulado: o 2.º traz o ranking novo), 0,14 s cada (antes 3,0 s com especulativo, 5,3 s sem); cartão seguinte 2,3 ms com especulativo (agora com os botões vivos), 0,98 s sem especulativo no browser (antes 6,3 s), 2,74 s sem especulativo em lado nenhum (antes 2,72 s); repetido na mesma versão 0,002 s (antes 0,088 s); 70 pares rápidos (60 a 1366, 10 a 390 × 844) com 0 cliques perdidos, 0 a mais, todos pela ordem (antes 10/10 perdidos); `/api/montar` igual ao cálculo de sempre em 20 + 18 + 16 estados, 0 diferenças (`tools/diagnostico/gui/montar_iguais.py`). iPhone/Brave reais [NT].
+
+## 2026-12-02 — Céu parou: diagnóstico, regra das gémeas com a imagem contra, modo «fim de zona» por juntar (frente C1, `docs/prompts/2026-12-02-ceu-parou.md`)
+
+- **Porquê nenhuma sugestão [V]:** 74 buracos no céu com vizinha (m = 1: 48, m = 2: 20, m = 3: 6); 64 com margem abaixo das faixas ligadas (34 m = 1 < 1,15 sem faixa; `testar_1b`/`2b`/`2c` desligadas), 5 com `testar_3` em pausa (3 rejeições em (14,56)), 4 com d1 > t_abs, 1 cadeia sem fecho; nenhum perdido na afetação. 55 células vazias com arte de céu nas filas 15–17 estão na zona montanha (sem `dE_p90`).
+- **LOO com π = 1 [V]:** precisão do rank 1 m = 1: 0,48 (< 1,15), 0,88 (1,15–1,30), 0,96 (1,30–1,50); m = 2: 0,79 / 1,0. Afetação conjunta melhor-mútua +1,6 pt contra critério +5 [F]: fica a afetação de hoje. Viés de seleção: são tetos.
+- **Gémeas (juntado, `src/query.py`):** gémea `ambigua` escondida quando a imagem contradiz (ΔE > 30) numa zona sem `dE_p90`; 278 gémeas verdadeiras colocadas nessas zonas com ΔE máx. 22,6 → 0 escondidas [V]; as 5 recusadas de 2026-12-02 (ΔE 54–77) passam a 0.
+- **Modo «fim de zona» (por juntar, ramo `ronda/2026-12-02-ceu`, commit `c6febc1`, `src/fit.py`/`src/server.py`):** interruptor `calibration.buraco.fim_de_zona` (lista de zonas, vazia por omissão); numa cópia com `["ceu"]` 50 cartões (14 m = 2 < 1,30; 11 m = 1 1,15–1,30; 25 m = 1 < 1,15), pausa 9 em 20. Só se liga com a confirmação do Tiago de que a zona está toda digitalizada; revisão antes de juntar.
+
+## 2026-12-02 — Juntas pretas no tabuleiro: causa é a sombra S/O do scan desenhada (frente C2, `docs/diagnostico/juntas/JUNTAS.md`)
+
+- **Causa [V]:** fundo à vista 0,000 em 1075 juntas do céu; o contorno inclui a sombra a S (1,30 mm) e O (1,15 mm) do scan, contra N 0,55 / E 0,40. O preto depende de k = nº de lados S/O do scan virados para a junta, não da origem: k = 0/1/2 preto 0,034 / 0,105 / 0,226. Legado: 642/642 juntas com k = 1 (páginas na pose do tabuleiro). H2 (`BOARD_SHADOW`/orla) e H3 (relax incremental) refutadas.
+- **Correção proposta (ronda com /plan, `src/render.py`):** translação pelo centro da face (simulado: k = 2 0,226 → 0,129, −43 %, critério −50 % [F]) + alfa do desenho sem a faixa de sombra + métrica de juntas por faces. O 2.º passo precisa de um modelo de sombra por peça (a frente A mostrou que o global não chega). Decisão do Tiago: (a) só posição já, ou (b) tudo junto.
+
+## 2026-12-02 — Sombra no contorno de encaixe: medições F0–F2, paragem P2, não se liga (frente A, `docs/prompts/2026-12-02-sombra-medicoes.md`)
+
+- Modelo global da sombra corrige a assimetria (S−N 1,25 → 0,02 mm) mas come a face em 15,9 % (O) / 7,2 % (S) dos pontos (C1 [F]); na afinação V1 e V2 pioram a 1.ª certa (C5/C6 [F]). Validação nunca aberta (fica intacta para outra tentativa, só com modelo por peça). Pista para ronda própria: `RMS_SCALE` 1,1 → ≈ 0,58 baixa rotações erradas m = 1 30 → 17, perde 25 primeiras certas.
+
+## 2026-12-02 — Telemóvel: «localizar» na coluna da seta do cartão (frente D)
+
+- Faixa: à esquerda do ▲; cartão aberto: por baixo do ▼; um só por cartão; DOM do PC inalterado (`tests/data/telemovel_pc_1366.json` intacto). Duas corridas antigas de `test_gui_novo_f4.py` (já falhavam em `fb824b2`) corrigidas no teste (`00510b3`).

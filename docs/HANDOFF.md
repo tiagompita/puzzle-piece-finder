@@ -1,8 +1,21 @@
-# HANDOFF — 2026-12-01 (registo de previsões; Montar no telemóvel; rotação ambígua a 1,30 e o recorte de P0955; defeitos da tarde: rotação no lugar certo, (5,33), saco; ajustes da GUI nova; F4b: grupos montados pelo Tiago entre peças soltas; antes: céu regra (a), diagnóstico do céu, F6 passo 1)
+# HANDOFF — 2026-12-02 (ronda de 4 frentes: céu parou, juntas pretas, sombra medida e não ligada, «Encaixa» rápido + localizar no telemóvel); antes 2026-12-01 (registo de previsões; Montar no telemóvel; rotação ambígua a 1,30 e o recorte de P0955; defeitos da tarde: rotação no lugar certo, (5,33), saco; ajustes da GUI nova; F4b: grupos montados pelo Tiago entre peças soltas; antes: céu regra (a), diagnóstico do céu, F6 passo 1)
 
 Lê isto primeiro numa sessão nova; no fim, atualiza-o e fecha o ficheiro do prompt em `docs/prompts/`.
 
 ## Para o Tiago testar / decidir
+
+**Antes de tudo (2026-12-02):** fecha o servidor (Ctrl+C), arranca-o de novo e recarrega a página no PC e no telemóvel: as mudanças desta ronda só entram assim.
+
+0000000000000. **Céu: decidir o modo «fim do céu»** (2026-12-02, `docs/prompts/2026-12-02-ceu-parou.md`). O céu parou porque, em quase todos os lugares vazios, a melhor peça fica quase empatada com outras, e esses casos não davam cartão. Há um modo novo, ainda desligado, que volta a dar cartões «a testar» nesses lugares (numa cópia de hoje: 50 cartões; pelas contas cerca de 4 em 5 deviam encaixar, na mesa provavelmente menos). Só faz sentido numa zona onde todas as peças estão digitalizadas. Decidir:
+   1. Confirmas que **todas as peças do céu (até à linha 14) estão digitalizadas**? Se sim, o Claude liga o modo para o céu na próxima ronda.
+   2. Vai à mesa ao **lugar linha 14 · coluna 56**: as peças à volta estão bem viradas? Foram recusadas lá três peças seguidas, e isso pôs em pausa as sugestões de lugares com 3 peças à volta (há mais 4 à espera). Se as vizinhas estão bem, reativa em Diagnóstico › Rejeições e acertos.
+   3. O céu entre os picos (linhas 15 a 17) conta como montanha: lá há 55 lugares de céu sem estas sugestões. O Claude propõe tratá-los como céu; diz se concordas.
+
+000000000000. **Gémeas no lugar errado** (2026-12-02). Já não aparecem cartões de gémea de uma peça de céu para um lugar do vale (as 5 que recusaste esta noite eram assim). Nada para testar: diz se voltares a ver uma gémea com a cor claramente errada.
+
+00000000000. **Juntas pretas entre as peças no tabuleiro: decidir** (2026-12-02, `docs/prompts/2026-12-02-juntas.md`). Tinhas razão: as peças postas pelo «Encaixa» mostram uma linha preta larga. Não é espaço vazio: é a sombra do scanner, que fica desenhada na peça nos dois lados que estavam em baixo e à esquerda na folha; as secções que montaste ficam justas porque foram digitalizadas já viradas como no tabuleiro. Decidir: (a) corrigir já só a posição das peças (as juntas largas ficam como as das tuas secções, ficando uma linha escura fina em todo o lado), ou (b) esperar e corrigir posição e desenho de uma vez numa ronda maior.
+
+0000000000a. **Localizar no cartão do telemóvel** (2026-12-02). No telemóvel, com o cartão em faixa, o botão «localizar» está à esquerda da seta ▲; com o cartão aberto, está logo por baixo da seta ▼. Só há um. O que observar: fica fácil de tocar? No PC nada mudou.
 
 0000000000. **«Encaixa» sem esperas e sem cliques perdidos** (2026-12-02, frente B, `docs/prompts/2026-12-02-montar-rapido.md`). Fecha o servidor (Ctrl+C), arranca-o de novo e recarrega a página no PC e no telemóvel. Passo a passo:
    1. No «Montar», carrega em «Encaixa» (ou «Não encaixa»): o cartão muda no mesmo instante. Ou já é a peça seguinte, ou diz «Registado» com «A preparar a próxima peça…» até a seguinte chegar (deve ser pouco tempo).
@@ -11,7 +24,7 @@ Lê isto primeiro numa sessão nova; no fim, atualiza-o e fecha o ficheiro do pr
    4. No telemóvel: se a rede falhar, o programa tenta outra vez sozinho; se mesmo assim não conseguir, o cartão diz «Não ficou gravado… Sem ligação ao computador» com «Tentar de novo» e «Esquecer». O «load fail» não deve voltar a aparecer.
    O que observar: algum clique que não ficou gravado (a peça não aparece no tabuleiro); algum cartão que mudou sozinho depois de aparecer; quanto tempo fica o «A preparar a próxima peça…».
 
-000000000. **Sombra do scanner no encaixe: plano** (2026-12-02, `docs/prompts/2026-12-02-sombra-plano.md`). Nada para testar na mesa. Decidir: (1) se o Claude avança com as medições (não mexem no projeto; no fim traz o resultado para decidires se se liga); (2) nas peças cujo recorte corrigiste à mão, o desenho fica igual; o Claude propõe descontar a sombra também nelas só no cálculo do encaixe (como já desconta hoje uma margem fixa); se preferires que nem no cálculo se lhes mexa, diz.
+000000000. **Sombra do scanner no encaixe: medido, não se liga** (2026-12-02, `docs/prompts/2026-12-02-sombra-medicoes.md`). Nada para testar. Descontar a sombra com uma largura igual para todas as peças piorava as sugestões, por isso parou-se antes da validação final, como o plano mandava. Ficou uma pista para uma ronda própria (pesar menos a forma nos lugares com uma só peça ao lado: menos rotações erradas, mas algumas primeiras sugestões certas perdidas); o Claude só avança se disseres.
 
 00000000. **Previsões guardadas** (2026-12-01, `docs/prompts/2026-12-01-registo-previsoes.md`). Nada para testar na mesa: monta como de costume. Fecha o servidor (Ctrl+C) e arranca-o de novo; a partir daí o programa guarda o que previa antes de cada peça ser posta. De vez em quando abre menu › Diagnóstico › Números das sugestões › «Previsões guardadas»: diz «ainda a juntar dados: N erros de 20» até haver erros suficientes. Quando aparecer «pronto para decidir» numa linha, diz ao Claude: é a altura de decidir se «pensar à frente» passa a ajudar as sugestões.
 

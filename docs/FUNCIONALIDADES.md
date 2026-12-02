@@ -43,12 +43,16 @@ Atualizado no fim de cada ronda (regra de 2026-11-28 no `CLAUDE.md`, «Sessões�
 - O cartão seguinte do «Montar» aparece logo depois de «Encaixa» ou «Não encaixa» nas sugestões pelo encaixe: o programa prepara-o enquanto vais buscar a peça.
 - Nenhum clique se perde no «Montar»: «Encaixa», «Não encaixa» e «Colocar aqui» ficam registados no momento (o cartão diz «Registado» se a peça seguinte ainda não estiver pronta) e gravam-se pela ordem, também dois seguidos; cada um desfaz-se à parte. Se a rede falhar, o programa tenta de novo sozinho e, se não conseguir, diz «Não ficou gravado» com «Tentar de novo».
 - O programa guarda, sem atrasar nada, o que previa para cada lugar antes de a peça lá ser posta (por qualquer via: cartão, à mão, gémea, grupo) e compara depois com a mesa; em Diagnóstico › Números das sugestões › «Previsões guardadas» vês quantas acertou por tipo de sugestão e se a ideia de «pensar à frente» já tem dados para decidir («ainda a juntar dados: N erros de 20»). Nada disto muda as sugestões sozinho.
+- Gémeas com a cor claramente errada para o lugar (por exemplo uma peça de céu proposta para o vale) já não aparecem no «Montar».
+- No telemóvel, o botão «localizar» do cartão fica junto da seta: ao lado dela na faixa e por baixo dela com o cartão aberto.
 
 ## Em curso
 
 - Interface nova como a única: todos os ecrãs feitos e a nova já abre no endereço normal; falta o teu teste pelo guião `docs/TESTE_GUI_NOVA.md` e, depois do teu OK, apagar a antiga (F6, passo 2).
 
 - Mais sugestões no céu: «1 vizinha» testada na mesa (17 de 18 certas); o nível «a testar» está feito e falta o teu teste na mesa das primeiras 20 sugestões dele.
+- «Fim do céu»: cartões «a testar» nos lugares do céu onde a melhor peça fica quase empatada com outras (numa cópia: 50). Feito e desligado, à espera de revisão e de confirmares que o céu está todo digitalizado.
+- Juntas pretas entre peças no tabuleiro: causa encontrada (a sombra do scanner desenhada na peça); correção à espera da tua escolha (só a posição já, ou tudo junto mais tarde).
 - «Pensar à frente» (ver se as peças à volta também encaixam): a juntar dados com o registo de previsões; quando houver 20 sugestões erradas registadas, o Diagnóstico diz se ajuda e a decisão de o ligar é tua.
 - Lugar provável dos grupos soltos: hoje nenhum grupo tem lugar; há propostas para usar também a forma.
 
@@ -57,6 +61,6 @@ Atualizado no fim de cada ronda (regra de 2026-11-28 no `CLAUDE.md`, «Sessões�
 
 - Fase do céu (a seguir aos ecrãs): a regra nova para os lugares com uma peça ao lado, e perceber porque é que a imagem das peças dos sacos encaixa pior do que a das folhas antigas; grupos novos propostos pelo programa (além dos que já montaste) e verificar as junções de um grupo ficam para essa fase.
 
-- Recorte mais justo para o encaixe: o contorno das peças apanha a sombra do scanner em dois lados de cada peça; a primeira tentativa de o corrigir no cálculo do encaixe piorou as sugestões. Plano feito (2026-12-02): tirar a sombra só no cálculo do encaixe, com critérios fixados antes de medir; à espera do OK do Tiago para medir.
+- Recorte mais justo para o encaixe: o contorno das peças apanha a sombra do scanner em dois lados de cada peça; a primeira tentativa de o corrigir no cálculo do encaixe piorou as sugestões. Medido em 2026-12-02: descontar a mesma largura de sombra em todas as peças piora as sugestões, por isso não se liga; uma nova tentativa só com a largura medida peça a peça.
 - Montanha e vale: sugestões depois de calibrar com as respostas do Tiago.
 - Fotografia do tabuleiro e dos sacos com o telemóvel, e o programa diz onde vai cada peça (objetivo final).
