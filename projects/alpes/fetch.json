@@ -1,5 +1,5 @@
 {
- "t": "2026-12-02T02:13:39",
+ "t": "2026-12-02T13:08:15",
  "entries": [
   {
    "origin": "seccao",
@@ -6398,7 +6398,6 @@
   "P0979",
   "P0980",
   "P0986",
-  "P0987",
   "P0989",
   "P0990",
   "P0991",
@@ -6447,11 +6446,9 @@
   "P1060",
   "P1062",
   "P1066",
-  "P1071",
   "P1072",
   "P1073",
   "P1074",
-  "P1075",
   "P1076",
   "P1077",
   "P1080",
@@ -6462,7 +6459,6 @@
   "P1087",
   "P1090",
   "P1091",
-  "P1093",
   "P1094",
   "P1095",
   "P1096",
@@ -6514,9 +6510,7 @@
   "P1198",
   "P1199",
   "P1201",
-  "P1206",
   "P1207",
-  "P1211",
   "P1212",
   "P1214",
   "P1220",
@@ -6535,7 +6529,6 @@
   "P1240",
   "P1243",
   "P1246",
-  "P1247",
   "P1248",
   "P1249",
   "P1250",
@@ -6566,7 +6559,6 @@
   "P1303",
   "P1304",
   "P1305",
-  "P1307",
   "P1310",
   "P1311",
   "P1312",
@@ -6607,7 +6599,6 @@
   "P1383",
   "P1384",
   "P1385",
-  "P1387",
   "P1388",
   "P1389",
   "P1390",
@@ -6654,7 +6645,6 @@
   "P1475",
   "P1479",
   "P1481",
-  "P1486",
   "P1487"
  ],
  "notes": [],
@@ -6729,6 +6719,92 @@
    "reason": "candidata única P0097: d1 0,467 mm, não proposta (decisão 2026-11-01)",
    "cand_ids": [
     "P0097"
+   ]
+  },
+  {
+   "origin": "gemeo",
+   "query": "P0987",
+   "piece": "P1110",
+   "lote": 6,
+   "n_no_lote": 2,
+   "cell": [
+    39,
+    4
+   ],
+   "candidate": {
+    "id": "P1110",
+    "d1_mm": 0.3981092674432997,
+    "phi_deg": 83.12051416273324,
+    "chord_ok": true,
+    "image": {
+     "dE": 64.43118222319838,
+     "ncc": -0.08775031890134947,
+     "pctl": null,
+     "theta_deg": 1.7722199920268182,
+     "off": [
+      2,
+      2
+     ],
+     "resid_deg": 0.2857370266592625,
+     "p90": null
+    },
+    "twin_cell": [
+     39,
+     4
+    ]
+   },
+   "d1_mm": 0.3981092674432997,
+   "decision_shape": "aceite",
+   "reason": "a imagem contradiz: ΔE 64,4 > 30 na célula (39, 4) (zona vale/aldeia sem p90: a imagem não confirma, mas aqui a cor é claramente outra)",
+   "motivo": "imagem_contradiz",
+   "dE": 64.43118222319838,
+   "cand_ids": [
+    "P1110",
+    "P1161",
+    "P1315"
+   ]
+  },
+  {
+   "origin": "gemeo",
+   "query": "P1387",
+   "piece": "P1231",
+   "lote": 7,
+   "n_no_lote": 48,
+   "cell": [
+    36,
+    9
+   ],
+   "candidate": {
+    "id": "P1231",
+    "d1_mm": 0.6299726663228773,
+    "phi_deg": -7.471774585058542,
+    "chord_ok": true,
+    "image": {
+     "dE": 40.882273888870934,
+     "ncc": 0.05515594008019539,
+     "pctl": null,
+     "theta_deg": 263.65417333999534,
+     "off": [
+      2,
+      -1
+     ],
+     "resid_deg": -0.2810124259249278,
+     "p90": null
+    },
+    "twin_cell": [
+     36,
+     9
+    ]
+   },
+   "d1_mm": 0.6299726663228773,
+   "decision_shape": "ambigua",
+   "reason": "a imagem contradiz: ΔE 40,9 > 30 na célula (36, 9) (zona vale/aldeia sem p90: a imagem não confirma, mas aqui a cor é claramente outra)",
+   "motivo": "imagem_contradiz",
+   "dE": 40.882273888870934,
+   "cand_ids": [
+    "P1231",
+    "P1090",
+    "P0961"
    ]
   }
  ]

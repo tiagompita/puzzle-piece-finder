@@ -1,7 +1,7 @@
-# Lista «ir buscar» — 2026-12-02T02:13:39
+# Lista «ir buscar» — 2026-12-02T13:08:15
 
-Projeto `alpes`; 1492 peças; por estado {'solta': 319, 'emparelhada': 2, 'posicao_conhecida': 0, 'colocada': 940, 'em_seccao': 226, 'descartada': 5}; tabuleiro 940 ocupadas / 3008.
-p_twin_placed = 0.142 (len(pending_twins) / n_por_colocar = 294 / 2068).
+Projeto `alpes`; 1492 peças; por estado {'solta': 309, 'emparelhada': 2, 'posicao_conhecida': 0, 'colocada': 950, 'em_seccao': 226, 'descartada': 5}; tabuleiro 950 ocupadas / 3008.
+p_twin_placed = 0.148 (len(pending_twins) / n_por_colocar = 304 / 2058).
 
 | ordem | lote | nº no lote | id | célula | pose | origem | decisão | margem | ΔE | razões | encaixe |
 |---:|---:|---:|---|---|---:|---|---|---:|---:|---|---|
@@ -46,5 +46,5 @@ pose = rotação (graus, positiva no sentido dos ponteiros do relógio) que leva
 
 encaixe = custo conjunto contra as vizinhas montadas (molde do buraco, pose prevista ou melhor das 4 rotações): «ok» <= T_abs, «incomp.» = lado impossível ou custo > T_abs (a decisão desce para ambígua); «—» = não testado (sem vizinha montada).
 
-Ficam na memória: 321 soltas sem proposta.
-- nota: 3 propostas suprimidas por candidata única (ver fetch.json → suprimidas)
+Ficam na memória: 311 soltas sem proposta.
+- nota: 5 propostas suprimidas (3 por candidata única, 2 porque a imagem contradiz; ver fetch.json → suprimidas)
