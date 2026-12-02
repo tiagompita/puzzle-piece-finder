@@ -44,10 +44,24 @@ def test_montar_igual_ao_calculo_e_calculado_uma_vez(env, monkeypatch):
 	ref = _plain(gui._montar_compute(None))
 	calls = []
 	orig = S.Gui._montar_compute
+	all_in = threading.Event()
+	got = []
+
+	class Fly(dict):
+		"""Counts the requests that found the computation in flight (they wait for it and share its answer)."""
+
+		def get(self, k, d=None):
+			ev = dict.get(self, k, d)
+			if ev is not None:
+				got.append(k)
+				if len(got) == 5:
+					all_in.set()
+			return ev
+	gui._mjson_fly = Fly()
 
 	def slow(self, saco=None):
 		calls.append(saco)
-		time.sleep(0.3)                        # long enough for the others to arrive while it computes
+		all_in.wait(30)                        # the computation lasts until the other five are waiting for it
 		return orig(self, saco)
 	monkeypatch.setattr(S.Gui, "_montar_compute", slow)
 	out = [None] * 6
@@ -122,16 +136,28 @@ def test_idempotent_pedidos_em_simultaneo_correm_uma_vez():
 	from fastapi import FastAPI
 	app = FastAPI()
 	n = {"w": 0}
+	second = asyncio.Event()
 
 	@app.post("/w")
 	async def w():
 		n["w"] += 1
-		await asyncio.sleep(0.2)
+		if n["w"] == 1:
+			await asyncio.wait_for(second.wait(), 30)                     # the first lasts until the repetition waits for it
 		return {"n": n["w"]}
-	app.add_middleware(S.Idempotent)
+	mw = S.Idempotent(app)
+
+	class Fly(dict):
+		"""Tells when a request found the same id in flight (it waits for it and replays its answer)."""
+
+		def get(self, k, d=None):
+			ev = dict.get(self, k, d)
+			if ev is not None:
+				second.set()
+			return ev
+	mw.fly = Fly()
 
 	async def go():
-		async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://t") as c:
+		async with httpx.AsyncClient(transport=httpx.ASGITransport(app=mw), base_url="http://t") as c:
 			a, b = await asyncio.gather(c.post("/w", headers={"X-Pedido": "x"}), c.post("/w", headers={"X-Pedido": "x"}))
 			free = await c.post("/w")                                       # no header: a normal request
 			return a, b, free

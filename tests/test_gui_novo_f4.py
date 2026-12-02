@@ -238,6 +238,9 @@ def test_vazio(gr, browser):
 		pg.wait_for_selector("body[data-ready='1']", timeout=60_000)
 		pg.wait_for_selector("#vista-sw button", state="attached", timeout=10_000)
 		pg.wait_for_function("!!S.grupos", timeout=30_000)
+		# S.grupos chega antes do desenho (loadGrupos ainda espera pelo /api/grupos/propostas); até lá o comutador mostra
+		# a contagem do /api/montar (2 grupos neste projeto): esperar pelo desenho da resposta vazia
+		pg.wait_for_function("() => /Grupos soltos\\s·\\s0$/.test(document.querySelector('#vista-grupos').textContent)", timeout=10_000)
 		assert pg.inner_text("#vista-grupos").replace("\xa0", " ") == "Grupos soltos · 0"
 		_vista(pg, "grupos")
 		assert "Não há grupos soltos." in pg.inner_text("#tab-montar")
@@ -550,6 +553,10 @@ def test_arrastar_com_um_dedo_o_grupo_escolhido_cdp(gr, browser):
 	try:
 		pg.evaluate("escolherGrupo(%r)" % ids["G1"])
 		pg.wait_for_selector("#g-barra", timeout=10_000)
+		# a 390 px o painel do grupo encolhe o tabuleiro e o ResizeObserver do board.js reajusta a vista no frame seguinte
+		# (mesmo centro e largura, outra altura): esperar por ele antes de medir, senão o reajuste conta como pan
+		pg.wait_for_function("() => { const r = svgRect(); return Math.abs(S.vb.w * r.height / r.width / S.vb.h - 1) < 0.005; }",
+							 timeout=5_000)
 		vb0 = pg.evaluate("({ ...S.vb })")
 		a, b = _xy(pg, 2, 4), _xy(pg, 3, 5)
 		cdp = ctx.new_cdp_session(pg)

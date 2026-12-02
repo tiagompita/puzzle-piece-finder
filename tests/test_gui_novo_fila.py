@@ -70,7 +70,8 @@ def test_dois_encaixa_seguidos_gravados_por_ordem_e_desfeitos_um_a_um(alta, brow
 			t = pg.evaluate("""() => { const t0 = performance.now(); document.querySelector('#b-encaixa').click();
 				const c = document.querySelector('#tab-montar .card[data-piece]'); return { dt: performance.now() - t0, piece: c && c.dataset.piece }; }""")
 			assert t["piece"] == ids["E"] and t["dt"] < 150, t      # o cartão seguinte no mesmo instante
-			pg.wait_for_timeout(450)                                # mais do que um toque duplo, menos de 2 s
+			# o 2.º clique já não é um toque duplo (> TOQUE_DUPLO_MS, 350 ms, desde o 1.º), e é dado antes de 2 s
+			pg.wait_for_function("() => performance.now() - S.ultimoCliqueT > 450", timeout=2_000)
 			pg.locator("#tab-montar .card[data-piece] #b-encaixa").click(timeout=2_000)
 			pg.wait_for_function("() => S.fila.length === 2 && S.aEspera", timeout=2_000)
 			assert pg.locator("#tab-montar .card.espera[data-estado=registado]").count() == 1
