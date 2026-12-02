@@ -106,6 +106,7 @@ from src.state import Project, StateError
 __all__ = [
 	"LEGEND", "legend_for", "BOARD_PPC", "DEFAULT_PORT", "SPAN_CELLS", "missing_assets", "changed_cells", "patch_regions",
 	"plain_reasons", "cell_text", "undo_anchor_meta", "UNDO_ANCHOR_KEYS", "LEGACY_KINDS", "job_name", "Gui", "create_app", "main",
+	"cli_err_alheio", "Idempotent",
 ]
 
 DEFAULT_PORT = 8765
@@ -137,6 +138,19 @@ YIELD_MAX_S = 30.0             # (b): longest single wait of a background job fo
 # P-a (2026-11-16, DETALHE.md §13.10): longest wait of /api/board, /api/ghosts and /api/montar for a detail region in
 # composition (Gui.after_detail); a detail that fails or is dropped (409) lets them go at once
 DETALHE_ESPERA_S = 1.0
+# frente B (2026-12-02): GET /api/montar computed once per state (Gui.montar_json): answers kept, longest wait of a
+# request for the identical one being computed (then it computes on its own)
+MONTAR_KEEP = 8
+MONTAR_WAIT_S = 30.0
+# POST with ``X-Pedido`` (the browser's id of one click, repeated on a network failure): answers kept for this long,
+# at most this many (Idempotent)
+PEDIDO_KEEP_S = 900.0
+PEDIDO_KEEP_N = 500
+# uvicorn closes an idle keep-alive connection after this (its default is 5 s): with 5 s a POST sent by WebKit (Safari,
+# Brave on the iPhone) just as the server closed the connection failed with «TypeError: Load failed» and never reached
+# the server (reproduced with 40 ms of latency, 6 in 21; docs/prompts/2026-12-02-montar-rapido.md). 75 s is longer
+# than the pauses between clicks; a failure left over is repeated by the browser (core.js ``api``, ``X-Pedido``)
+KEEP_ALIVE_S = 75
 PL_FILL_PASSES = 3             # P-b: passes of the start-up fill of render/placements.json (a write in between = one more)
 READY_MB = 600.0               # E: budget of the pieces ready to draw (--cache-pecas-mb); ≈ 0,74 MB per piece
 PATCH_MB = 128.0              # arrays of the detail regions for the patch (--cache-remendo-mb); ≈ 2 × 8,5 MB per céu region at ppc 100
@@ -230,6 +244,22 @@ ORIGIN_TXT_UMA = "pelo encaixe · 1 vizinha"    # the ``uma_vizinha`` hole sugge
 ORIGIN_TXT_TESTAR = "pelo encaixe · a testar"   # the bands of the level «a testar» (Gui.testar_json, 2026-12-01)
 _LOG_TIPO = {"servidor": "servidor", "preparar": "arranque", "importar": "importar"}
 _LOG_TAG = re.compile(r"^\[(\w+)\]\s*")
+
+
+def cli_err_alheio(raw) -> bool:
+	"""A browser error that is not the program's (frente B, 2026-12-02): the Brave wallet on the iPhone injects a script
+	at line 1 of the page that sets ``window.ethereum…`` and fails, and WebKit reports it twice («TypeError … window.ethereum
+	…» and a cross-origin «Script error.» with no source, ``@ :0:0``). ``raw``: the body of ``POST /api/cliente/erro``."""
+	try:
+		d = json.loads(raw.decode("utf-8", errors="replace") if isinstance(raw, (bytes, bytearray)) else raw)
+	except ValueError:
+		return False
+	if not isinstance(d, dict):
+		return False
+	msg, fonte, stack = (str(d.get(k) or "") for k in ("mensagem", "fonte", "stack"))
+	if "window.ethereum" in msg or "window.ethereum" in stack:
+		return True
+	return msg.strip() in ("Script error.", "Script error") and fonte.strip() in ("", ":0:0") and not stack.strip()
 
 
 def _activity_log(msg: str) -> None:
@@ -648,6 +678,77 @@ class DetailFirst:
 			await self.app(scope, receive, send)
 
 
+class Idempotent:
+	"""Frente B (2026-12-02): pure ASGI middleware for the POSTs that carry ``X-Pedido`` (the browser's id of one click,
+	``core.js`` ``api``). The first answer of an id is kept (``PEDIDO_KEEP_S``, at most ``PEDIDO_KEEP_N``); the same
+	id again (the browser repeating after a network failure: «Load failed» on the iPhone) waits for the first to end
+	and gets the same status and body without running the request again, so a write is never made twice. Without the
+	header nothing changes. Only answers below 400 are kept (a refusal wrote nothing: its repetition runs again)."""
+
+	def __init__(self, app):
+		self.app = app
+		self.done = collections.OrderedDict()      # key -> (t, [messages])
+		self.fly = {}                              # key -> asyncio.Event
+		self.stats = {"repetidos": 0}
+
+	def _key(self, scope):
+		if scope.get("type") != "http" or scope.get("method") != "POST":
+			return None
+		for k, v in scope.get("headers") or ():
+			if k == b"x-pedido":
+				v = v.decode("latin-1").strip()[:80]
+				return (scope.get("path"), v) if v else None
+		return None
+
+	def _purge(self, now):
+		while self.done and (now - next(iter(self.done.values()))[0] > PEDIDO_KEEP_S or len(self.done) > PEDIDO_KEEP_N):
+			self.done.popitem(last=False)
+
+	async def _replay(self, msgs, send):
+		start = dict(msgs[0])
+		start["headers"] = list(start.get("headers") or []) + [(b"x-pedido-repetido", b"1")]
+		await send(start)
+		for m in msgs[1:]:
+			await send(m)
+
+	async def __call__(self, scope, receive, send):
+		key = self._key(scope)
+		if key is None:
+			await self.app(scope, receive, send)
+			return
+		now = time.monotonic()
+		self._purge(now)
+		ev = self.fly.get(key)
+		if ev is not None:
+			await ev.wait()
+		got = self.done.get(key)
+		if got is not None:
+			self.stats["repetidos"] += 1
+			activity.get("pedido").info(f"pedido repetido pelo browser {scope.get('path')} ({key[1]}): a mesma resposta, sem repetir a escrita")
+			await self._replay(got[1], send)
+			return
+		ev = self.fly[key] = asyncio.Event()
+		msgs, gone = [], [False]
+
+		async def keep(m):
+			if m.get("type") in ("http.response.start", "http.response.body"):
+				msgs.append(m)
+			if gone[0]:
+				return
+			try:
+				await send(m)
+			except Exception:  # noqa: BLE001 - the browser went away: the answer is still kept for its repetition
+				gone[0] = True
+		try:
+			await self.app(scope, receive, keep)
+		finally:
+			# only an answer that did the work is kept: a refusal (409 «ocupado», 400) or an error is asked again
+			if msgs and msgs[0].get("type") == "http.response.start" and int(msgs[0].get("status") or 500) < 400:
+				self.done[key] = (time.monotonic(), msgs)
+			self.fly.pop(key, None)
+			ev.set()
+
+
 class Superseded(RuntimeError):
 	"""A detail-raster request older than the newest one of the same client (dropped before composing)."""
 
@@ -747,6 +848,12 @@ class Gui:
 		self._spec_verify = bool(os.environ.get("PPF_ESPEC_VERIFICAR"))   # measurement: recompute and compare, never reuse
 		self._spec_verify_pending = None
 		self.spec_stats = {"calculadas": 0, "usadas": 0, "sem": 0, "descartadas": 0, "verificadas": 0, "diferentes": 0}
+		# GET /api/montar (frente B, 2026-12-02): one computation per state, shared by simultaneous requests and kept for
+		# the repeated ones (:meth:`montar_json`); ``{sig: answer}`` (LRU) and ``{sig: Event}`` of the one being computed
+		self._mjson = collections.OrderedDict()
+		self._mjson_fly = {}
+		self._mjson_lock = threading.Lock()
+		self.montar_stats = {"calculadas": 0, "cache": 0, "partilhadas": 0, "semeadas": 0}
 		# prediction log (ronda registo de previsões, 2026-12-01): one line per published hole ranking, in the background
 		self._prev_on = bool(previsoes)
 		self._prev_reg = None
@@ -2406,7 +2513,78 @@ class Gui:
 			r["inversa"] = inv
 		return r
 
+	def _file_stat(self, name: str):
+		try:
+			st = os.stat(self.pr.p(name))
+			return (st.st_size, st.st_mtime_ns)
+		except OSError:
+			return None
+
+	def _montar_sig(self, saco_atual: Optional[int]) -> tuple:
+		"""Everything :meth:`_montar_compute` reads that can change while the server runs (frente B, 2026-12-02): the
+		project object and its log, the hole ranking (published one, the one being computed and its progress, the
+		previous one shown meanwhile), ``fetch.json``, ``mesa.jsonl`` (loose groups), ``grupos_propostos.json``,
+		``puzzle.json`` (calibration), ``render/placements.json`` (group rotation checks) and the bag asked for. Two
+		requests with the same signature get the same answer (``tools/diagnostico/gui/montar_iguais.py``)."""
+		h = getattr(self, "_holes", None)
+		th = getattr(self, "_holes_thread", None)
+		prog = self._holes_progress
+		return (id(self.pr), self._log_stat(), saco_atual, None if h is None else (h[0], id(h[1])),
+				bool(th is not None and th.is_alive()), id(self._holes_prev),
+				None if prog is None else tuple(sorted(prog.items())), self._file_stat("fetch.json"),
+				self._file_stat("mesa.jsonl"), self._file_stat("grupos_propostos.json"), self._file_stat("puzzle.json"),
+				self._pl_mtime())
+
+	def _montar_keep(self, sig: tuple, out: dict) -> None:
+		with self._mjson_lock:
+			self._mjson[sig] = out
+			self._mjson.move_to_end(sig)
+			while len(self._mjson) > MONTAR_KEEP:
+				self._mjson.popitem(last=False)
+
 	def montar_json(self, saco_atual: Optional[int] = None) -> dict:
+		"""``GET /api/montar``: :meth:`_montar_compute` once per state (frente B, 2026-12-02). Simultaneous requests with
+		the same signature (:meth:`_montar_sig`) wait for the one computing and get its answer; repeated ones get it
+		from a small LRU. An answer whose state moved while it was computed is returned but not kept. The answer is
+		shared: callers must not change it. Before: every request computed it again, after a write 2–4 of them at once
+		(the reload of each open page, ``holes_changed``) took 3–10 s each, all competing for the GIL."""
+		sig = self._montar_sig(saco_atual)
+		with self._mjson_lock:
+			out = self._mjson.get(sig)
+			if out is not None:
+				self._mjson.move_to_end(sig)
+				self.montar_stats["cache"] += 1
+				return out
+			ev = self._mjson_fly.get(sig)
+			lead = ev is None
+			if lead:
+				ev = self._mjson_fly[sig] = threading.Event()
+		if not lead:
+			ev.wait(MONTAR_WAIT_S)
+			with self._mjson_lock:
+				out = self._mjson.get(sig)
+			if out is not None:
+				self.montar_stats["partilhadas"] += 1
+				return out
+			return self._montar_compute(saco_atual)        # the one computing failed, or its state moved: on our own
+		try:
+			out = self._montar_compute(saco_atual)
+			self.montar_stats["calculadas"] += 1
+			if self._montar_sig(saco_atual) == sig:
+				self._montar_keep(sig, out)
+			return out
+		finally:
+			with self._mjson_lock:
+				self._mjson_fly.pop(sig, None)
+			ev.set()
+
+	def _montar_seed(self, saco_atual: Optional[int], out: dict) -> None:
+		"""The Montar of the state just written, known before any request (the speculative one of this same click,
+		equal field by field to :meth:`_montar_compute`, ``tests/test_especular.py``): kept under the current signature."""
+		self._montar_keep(self._montar_sig(saco_atual), out)
+		self.montar_stats["semeadas"] += 1
+
+	def _montar_compute(self, saco_atual: Optional[int] = None) -> dict:
 		"""``GET /api/montar`` (GUI nova, ESPEC §4.1): a fila da «Próxima peça» por saco (:func:`src.montar.fila`), o
 		progresso do topo (P12) e o estado das sugestões pelo encaixe (a calcular / em pausa)."""
 		from src import grupos as GR
@@ -3279,6 +3457,7 @@ class Gui:
 				"cache_pecas": self.ready.stats(), "remendo": self.patch_json(), "placements": dict(self.pl_info),
 				"espera_detalhe": {"n": self.det_waits["n"], "s": round(self.det_waits["s"], 3)},
 				"especulacao": dict(self.spec_stats),
+				"montar": dict(self.montar_stats),          # frente B: GET /api/montar calculados / da cache / partilhados / semeados
 				"previsoes": dict(self.prev_stats, ligado=self._prev_on)}
 
 	def patch_json(self) -> dict:
@@ -3315,6 +3494,9 @@ class Gui:
 			used = True
 			activity.get("buracos").info(f"buracos: ranking da versão {key[0]} = o calculado em fundo antes do clique "
 										 f"({spec['segundos']} s em fundo)")
+			if spec.get("montar") is not None:
+				# frente B (2026-12-02): its Montar too, before the events, so the reload they trigger gets it at once
+				self._montar_seed(spec.get("saco"), dict(spec["montar"], versao=key[0]))
 		elif spec is not None and self._spec_verify:
 			self._spec_verify_pending = (spec, self.version())
 		self.emit("board_changed", {"versao": self.version(), "celulas": [list(x) for x in ch]})
@@ -3329,7 +3511,8 @@ class Gui:
 				self.holes_json(wait=False)
 			except Exception as e:  # noqa: BLE001
 				self.log(f"[servidor] buracos não relançados: {e}")
-		return {"celulas_mudadas": [list(x) for x in ch]}
+		# versao (frente B): the browser knows which reload already shows this write (novo.js ``afterWrite``)
+		return {"celulas_mudadas": [list(x) for x in ch], "versao": self.version()}
 
 	# ------------------------------------------------------------ prediction log (ronda registo de previsões, 2026-12-01)
 	def _prev_schedule(self, key, out: dict) -> None:
@@ -5356,6 +5539,10 @@ class _SpecGui(Gui):
 	def version(self) -> int:
 		return self._spec_ver
 
+	def montar_json(self, saco_atual: Optional[int] = None) -> dict:
+		"""Always computed: the base's Montar cache (shared through ``__dict__``) is keyed by the live state."""
+		return self._montar_compute(saco_atual)
+
 	def render_version(self) -> tuple:
 		return (self._spec_ver, 0)
 
@@ -5391,6 +5578,7 @@ def create_app(gui: Gui):
 	app = FastAPI(title="Puzzle Piece Finder — mesa de montagem", docs_url="/api/docs", openapi_url="/api/openapi.json")
 	app.add_middleware(GZipMiddleware, minimum_size=2000)
 	app.add_middleware(DetailFirst, gui=gui)      # P-a: the detail goes before /api/board, /api/ghosts, /api/montar, /api/grupos
+	app.add_middleware(Idempotent)                # frente B: a POST repeated by the browser (same X-Pedido) runs once
 	app.state.gui = gui
 
 	@app.middleware("http")
@@ -6001,6 +6189,8 @@ def create_app(gui: Gui):
 		raw = raw[:CLI_ERR_MAX_BYTES]
 		if not raw.strip():
 			return JSON({"error": "corpo vazio"}, status_code=400)
+		if cli_err_alheio(raw):
+			return Response(status_code=204)       # frente B: the Brave wallet's own script, not ours: no line
 		hits.append(now)
 		activity.get("erro_cliente").warning(cli_err_line(raw))
 		return Response(status_code=204)
@@ -6242,7 +6432,7 @@ def serve(app, gui, host: str, port: int) -> int:
 					getattr(self, "_captured_signals", []).clear()     # the stop was asked for: nothing to re-raise
 
 	try:
-		_Server(uvicorn.Config(app, host=host, port=port, log_level="warning",
+		_Server(uvicorn.Config(app, host=host, port=port, log_level="warning", timeout_keep_alive=KEEP_ALIVE_S,
 							   timeout_graceful_shutdown=GRACEFUL_SHUTDOWN_S)).run()
 	except KeyboardInterrupt:       # a second Ctrl+C before the first one finished
 		pass

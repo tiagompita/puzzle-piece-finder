@@ -248,6 +248,12 @@ h3 { margin: 0 0 4px; font-size: 18px; }
 .spin { width: 14px; height: 14px; flex: 0 0 auto; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: gira .9s linear infinite; }
 @keyframes gira { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .spin { animation-duration: 3s; } }
+/* frente B (2026-12-02): o clique registado à espera do cartão seguinte, e a ação que não ficou gravada */
+.card.espera[data-estado="registado"] { border-left: 4px solid var(--ok); }
+.card.espera[data-estado="registado"] .kicker { color: var(--ok); }
+.card.espera .a-preparar { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 15px; min-height: 48px; }
+.card.espera.falhou { border-left: 4px solid var(--red); }
+.card.espera.falhou .kicker, .erro-fila { color: var(--red); }
 #lyr-conhecida { pointer-events: none; }
 .por-confirmar-img { opacity: .5; }
 
@@ -398,6 +404,11 @@ body.cor-tabuleiro #raster, body.cor-tabuleiro #detail { filter: brightness(var(
   .who .bag { font-size: 26px; }
   .who .num { font-size: 20px; }
   .card-head .b-mais-cartao { margin-left: auto; }
+  /* «localizar» no telemóvel: coluna com o ▲/▼ e, encostado por baixo, o «localizar» (o cartão aberto não reserva mais altura
+     do que os dois botões); na faixa a coluna desfaz-se e o «localizar» fica à esquerda do ▲, na mesma linha */
+  .card-head:has(.tel-col) { align-items: flex-start; }
+  .tel-col { display: flex; flex-direction: column; align-items: flex-end; gap: 0; margin-left: auto; flex: 0 0 auto; }
+  .tel-col > .icon-btn { margin: 0; }
   .legend-short { font-size: 12px; gap: 4px 10px; }
   .zoom-ui button { width: 44px; height: 44px; }
   /* F2c: o menu abre no ecrã inteiro (a 390 px o painel é a metade de baixo), com «Fechar» */
@@ -412,18 +423,20 @@ body.cor-tabuleiro #raster, body.cor-tabuleiro #detail { filter: brightness(var(
   #app[data-compacto] #tab-montar > :not(.card):not(.ultimo) { display: none; }
   #app[data-compacto] #tab-montar > .ultimo { margin: 0 0 6px; padding: 2px 2px 2px 10px; flex-wrap: nowrap; }
   #app[data-compacto] #tab-montar > .ultimo .ultimo-txt { flex: 1 1 auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 14px; }
-  #app[data-compacto] #tab-montar > .card { display: grid; grid-template-columns: 92px minmax(0, 1fr) var(--tap);
-    grid-template-areas: "img who mais" "img acts acts"; gap: 6px 10px; padding: 8px; align-items: center; }
+  #app[data-compacto] #tab-montar > .card { display: grid; grid-template-columns: 92px minmax(0, 1fr) var(--tap) var(--tap);
+    grid-template-areas: "img who loc mais" "img acts acts acts"; gap: 6px 10px; padding: 8px; align-items: center; }
   #app[data-compacto] #tab-montar > .card > :is(.card-head, .card-top) { display: contents; }
   #app[data-compacto] #tab-montar > .card > :not(.card-head):not(.card-top):not(.actions):not(.grp-confirma):not(.orient-box),
-  #app[data-compacto] #tab-montar > .card > .card-head > :not(.b-mais-cartao),
+  #app[data-compacto] #tab-montar > .card > .card-head > :not(.b-mais-cartao):not(.tel-col),
   #app[data-compacto] #tab-montar > .card .who > :not(.bag):not(.num),
   #app[data-compacto] #tab-montar > .card-grupo .who > .num { display: none; }
   #app[data-compacto] #tab-montar > .card .pimg { grid-area: img; width: 92px; height: 92px; }
   #app[data-compacto] #tab-montar > .card .who { grid-area: who; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; min-width: 0; }
   #app[data-compacto] #tab-montar > .card .who .bag { font-size: 20px; }
   #app[data-compacto] #tab-montar > .card .who .num { font-size: 16px; }
+  #app[data-compacto] #tab-montar > .card .tel-col { display: contents; }
   #app[data-compacto] #tab-montar > .card .b-mais-cartao { grid-area: mais; margin: 0; }
+  #app[data-compacto] #tab-montar > .card .tel-col > .loc { grid-area: loc; margin: 0; }
   #app[data-compacto] #tab-montar > .card > .actions { grid-area: acts; margin: 0; gap: 8px; flex-wrap: nowrap; }
   #app[data-compacto] #tab-montar > .card .actions .btn.big { min-height: 48px; font-size: 16px; padding: 0 8px; flex: 1 1 auto; min-width: 0; gap: 6px;
     white-space: normal; line-height: 1.15; text-align: center; }
@@ -432,12 +445,12 @@ body.cor-tabuleiro #raster, body.cor-tabuleiro #detail { filter: brightness(var(
   #app[data-compacto] #tab-montar > .card > .grp-confirma p { margin: 0 0 6px; font-size: 13px; }
   #app[data-compacto] #tab-montar > .card > .grp-confirma .actions { margin: 0; flex-wrap: nowrap; }
   /* «ainda sem peças ao lado»: «Colocar aqui» / «Não pertence aqui» são longos; os botões por baixo, a toda a largura */
-  #app[data-compacto] #tab-montar > .card.guardar { grid-template-columns: 64px minmax(0, 1fr) var(--tap);
-    grid-template-areas: "img who mais" "acts acts acts"; }
+  #app[data-compacto] #tab-montar > .card.guardar { grid-template-columns: 64px minmax(0, 1fr) var(--tap) var(--tap);
+    grid-template-areas: "img who loc mais" "acts acts acts acts"; }
   #app[data-compacto] #tab-montar > .card.guardar .pimg { width: 64px; height: 64px; }
   /* rotação ambígua: as duas orientações no lugar da imagem; três botões por baixo, a toda a largura */
-  #app[data-compacto] #tab-montar > .card:has(#m-orient) { grid-template-columns: auto minmax(0, 1fr) var(--tap);
-    grid-template-areas: "img who mais" "acts acts acts"; }
+  #app[data-compacto] #tab-montar > .card:has(#m-orient) { grid-template-columns: auto minmax(0, 1fr) var(--tap) var(--tap);
+    grid-template-areas: "img who loc mais" "acts acts acts acts"; }
   #app[data-compacto] #tab-montar > .card:has(#m-orient) .pimg { display: none; }
   #app[data-compacto] #m-orient { grid-area: img; margin: 0; padding: 0; border: 0; background: none; }
   #app[data-compacto] #m-orient > p { display: none; }
@@ -447,7 +460,7 @@ body.cor-tabuleiro #raster, body.cor-tabuleiro #detail { filter: brightness(var(
   #app[data-compacto] #m-orient figcaption { font-size: 12px; }
 }
 @media (max-width: 380px) {
-  #app[data-compacto] #tab-montar > .card { grid-template-columns: 80px minmax(0, 1fr) var(--tap); }
+  #app[data-compacto] #tab-montar > .card { grid-template-columns: 80px minmax(0, 1fr) var(--tap) var(--tap); }
   #app[data-compacto] #tab-montar > .card .pimg { width: 80px; height: 80px; }
   #app[data-compacto] #tab-montar > .card .actions .btn.big { font-size: 15px; padding: 0 6px; }
   #app[data-compacto] #tab-montar > .card .actions .btn.big .ico { display: none; }

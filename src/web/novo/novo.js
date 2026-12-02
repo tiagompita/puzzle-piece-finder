@@ -33,7 +33,20 @@ const S = {
   // 2026-12-01 (ponto A): o estado «se Encaixa» / «se Não encaixa» do cartão aberto, calculado em fundo pelo servidor
   // (POST /api/especular): {chave: {versao, montar}}; só os desta versão do registo
   espec: {},
+  // frente B (2026-12-02): os cliques do cartão numa fila (ver «cliques nunca perdidos»); S.montar é o que se mostra,
+  // S.montarReal a última resposta de GET /api/montar; S.aEspera = há cliques que a lista mostrada ainda não conhece
+  fila: [], montarReal: null, montarRealT: -1, aEspera: false, naoAcao: null, seguir: false, _busy: false,
 };
+// frente B: «ocupado» = uma ação fora da fila com os botões presos (``lockButtons``, ``S._busy``) OU cliques da fila que a
+// lista do Montar ainda não mostra (por gravar, ou gravados à espera da recarga). Quem só lê (recargas, painéis) vê os
+// dois; os botões do cartão e o desfazer olham para ``S._busy`` e para ``filaPorGravar`` (a fila aceita o clique seguinte
+// enquanto grava o anterior; o desfazer da última gravada não espera pela recarga).
+delete S.busy;
+Object.defineProperty(S, "busy", {
+  configurable: true, enumerable: true,
+  get() { return S._busy || S.fila.some((a) => a.estado !== "falhou"); },
+  set(v) { S._busy = !!v; },
+});
 
 // ------------------------------------------------------------ F5: miniaturas vivas
 /** A versão das imagens de uma peça: a do tabuleiro mais o contador da peça (sobe com «piece_changed»). */
@@ -71,7 +84,7 @@ const quem = (it) => (it.tipo === "grupo" ? `Grupo de ${it.n_pecas} ${it.n_pecas
 // ------------------------------------------------------------ fila com os saltos da sessão
 function queue() {
   const m = S.montar;
-  if (!m) return [];
+  if (!m || S.aEspera) return [];
   const order = (m.ordem_sacos || []).map(String);
   const bagIx = (it) => { const i = order.indexOf(String(it.lote)); return i < 0 ? order.length : i; };
   // cartões sem vizinha montada («Colocar aqui», F1c/F1d) só depois de esgotadas as «coloca agora»; saltada 2 vezes vai para o fim de tudo
@@ -128,13 +141,15 @@ function saltoLupa(l, c) {
 async function loadMontar() {
   // o saco que o browser está a esgotar fica fixo; um scan novo importado manda para o saco dele (§8.2)
   const q = sess.saco !== null && sess.saco !== undefined ? `?saco=${encodeURIComponent(sess.saco)}` : "";
+  const t0 = performance.now();
   try {
     let m = await api("/api/montar" + q);
     if (sess.scan !== null && m.ultimo_scan && m.ultimo_scan !== sess.scan && q) m = await api("/api/montar");
-    S.montar = m; S.erro = null;
+    if (t0 < S.montarRealT) return;                 // frente B: chegou depois de uma resposta pedida mais tarde: fica a nova
+    S.montarReal = m; S.montarRealT = t0; S.erro = null;
+    aplicarMontar();
     if (!(m.a_preparar && m.a_preparar.buracos)) S.sugestoesVistas = true;      // a 1.ª vez diz «preparar», as seguintes «atualizar»
-    sess.scan = m.ultimo_scan; sess.saco = m.saco;
-    saveSess();
+    if (S.montar === m) { sess.scan = m.ultimo_scan; sess.saco = m.saco; saveSess(); }   // com cliques por mostrar, fica o saco do clique
   } catch (e) {
     S.erro = e.message;
   }
@@ -393,7 +408,7 @@ function openSheet(it) {
  * sugestões pelo encaixe (o servidor diz-o em ``a_preparar.buracos``). Mostra-se no cartão e no tabuleiro; nada fica
  * bloqueado por causa das sugestões (só os botões de uma ação em curso). */
 function trabalho() {
-  if (S.pendente) return { k: "gravar", txt: "A gravar…" };
+  if (S.pendente || filaPorGravar().length) return { k: "gravar", txt: "A gravar…" };
   const m = S.montar;
   if (m && m.a_preparar && m.a_preparar.buracos) {
     const p = S.holesProgress || m.a_preparar.progresso;
@@ -413,7 +428,10 @@ function drawTrabalho() {
 function renderMontar() {
   const prev = saidaPainel();
   S.compacto = false;
-  renderMontar1();
+  // frente B: o 1.º cartão a sério depois de um clique na fila leva a vista até ao lugar dele (como antes o «act»)
+  const seg = S.seguir && !S.aEspera && S.modo === "cartao" && !S.alvoAcao;
+  if (seg) S.alvoAcao = true;
+  try { renderMontar1(); } finally { if (seg) { S.alvoAcao = false; S.seguir = false; } }
   aplicarCompacto();
   if (prev && !$("#tab-montar .painel-anim")) lancarSaida(prev.el, prev.rect);      // saiu do painel: só a imagem desliza
   drawTrabalho();
@@ -454,12 +472,14 @@ function aplicarCompacto() {
   const on = !!S.compacto && S.tab === "montar";
   if (on !== $("#app").hasAttribute("data-compacto")) { $("#app").toggleAttribute("data-compacto", on); requestAnimationFrame(posToast); }
 }
-/** ▲ / ▼ do cartão (só no telemóvel): mostra ou esconde o resto do cartão. */
-function botaoMais(cur) {
+/** ▲ / ▼ do cartão (só no telemóvel): mostra ou esconde o resto do cartão. No telemóvel o «localizar» (``loc``) vai com ele
+ *  numa coluna (``.tel-col``): na faixa à esquerda do ▲, no cartão aberto logo por baixo do ▼; no PC fica na linha do lugar. */
+function botaoMais(cur, loc) {
   const k = chaveCartao(cur), aberto = S.cartaoAberto === k;
   const txt = aberto ? "Mostrar só o essencial" : (cur.tipo === "grupo" ? "Mais sobre este grupo" : "Mais sobre esta peça");
-  return h("button", { type: "button", class: "icon-btn so-tel b-mais-cartao", id: "b-mais-cartao", "aria-expanded": aberto ? "true" : "false",
+  const b = h("button", { type: "button", class: "icon-btn so-tel b-mais-cartao", id: "b-mais-cartao", "aria-expanded": aberto ? "true" : "false",
     "aria-label": txt, title: txt, onclick: () => { S.cartaoAberto = aberto ? null : k; renderMontar(); } }, ico(aberto ? "chevron-down" : "chevron-up"));
+  return loc && TEL_MQ.matches ? h("div", { class: "tel-col" }, b, loc) : b;
 }
 function renderMontar1() {
   const T = $("#tab-montar");
@@ -473,9 +493,10 @@ function renderMontar1() {
   const m = S.montar;
   if (!m) { T.append(h("div", { class: "empty", "data-estado": "a_carregar" }, h("strong", {}, "A carregar…"))); return; }
   const q = queue(), cur = current();
-  if (S.modo === "nao" && S.undo && S.undo.tipo === "nao") { renderNao(T); drawTarget(false); return; }
+  if (S.modo === "nao" && S.naoAcao) { renderNao(T, S.naoAcao); drawTarget(false); return; }
   const ult = S.modo === "pose" && S.pose ? null : undoStrip();     // F5: a ajustar a posição, a faixa espera pelo fim
   if (ult) T.append(ult);
+  if (S.aEspera && S.modo === "cartao") { renderEspera(T); drawTarget(false); return; }   // frente B: cliques que a lista ainda não conhece
   if (S.modo === "painel" && S.painel) { renderPainel(T); drawTarget(false); return; }
   if (S.modo === "pose" && S.pose) { renderPosicao(T); drawTarget(false); return; }   // F5: «Ajustar posição»
   if (S.modo === "solta" && S.solta && S.solta.onde === "montar") { T.append(soltaEl(S.solta)); drawTarget(false); return; }   // F3: vindo da lupa
@@ -502,16 +523,16 @@ function renderMontar1() {
   const inBag = g ? q.filter(isGuardar) : q.filter((it) => !isGuardar(it) && String(it.lote) === String(cur.lote));
   const k = inBag.indexOf(cur) + 1;
   const card = h("div", { class: "card" + (g ? " guardar" : ""), "data-piece": cur.piece, "data-tipo": cur.tipo, "data-confianca": cur.confianca });
-  card.append(h("div", { class: "card-head" }, h("span", { class: "kicker" }, g ? "Ainda sem peças ao lado" : "Próxima peça"),
-    h("span", { class: "count", id: "m-count" }, g ? `${k} de ${inBag.length} ainda sem peças ao lado` : `${k} de ${inBag.length} neste saco · ${q.length} no total`),
-    botaoMais(cur)));
   // «localizar» (F1d): só ícone, com aria-label e dica; volta a centrar o tabuleiro no alvo sem mudar de peça
   const loc = cur.cell ? h("button", { type: "button", class: "icon-btn loc", id: "b-localizar", title: "Mostrar o lugar no tabuleiro",
     "aria-label": "Mostrar o lugar no tabuleiro", onclick: (e) => { S.locAviso = null; const lb = e.currentTarget; lb.classList.remove("mudou", "pisca"); delete lb.dataset.mudou; showCell(cur.cell[0], cur.cell[1], true); } }, ico("locate-fixed")) : null;
+  card.append(h("div", { class: "card-head" }, h("span", { class: "kicker" }, g ? "Ainda sem peças ao lado" : "Próxima peça"),
+    h("span", { class: "count", id: "m-count" }, g ? `${k} de ${inBag.length} ainda sem peças ao lado` : `${k} de ${inBag.length} neste saco · ${q.length} no total`),
+    botaoMais(cur, loc)));
   const who = h("div", { class: "who" },
     h("div", { class: "bag" }, cur.lote !== null && cur.lote !== undefined ? `Saco ${cur.lote}` : "Peça sem saco"),
     h("div", { class: "num" }, `peça nº ${cur.n_no_lote ?? "?"}`),
-    h("div", { class: "where-row" }, h("span", { class: "where" }, g ? `Lugar provável: ${lugarTxt(cur.cell).toLowerCase()}` : lugarTxt(cur.cell)), loc),
+    h("div", { class: "where-row" }, h("span", { class: "where" }, g ? `Lugar provável: ${lugarTxt(cur.cell).toLowerCase()}` : lugarTxt(cur.cell)), TEL_MQ.matches ? null : loc),
     cur.pose_known ? null : h("div", { class: "small muted" }, "rotação por confirmar"),
     h("div", { class: "pid" }, cur.piece));
   card.append(h("div", { class: "card-top" }, pieceImg(cur), who));
@@ -608,76 +629,233 @@ function renderPorque(T, it) {
       ico("stethoscope"), "Ver números")),
     h("div", { class: "actions" }, h("button", { class: "btn", type: "button", onclick: () => { S.modo = "cartao"; renderMontar(); } }, ico("arrow-left"), "Voltar"))));
 }
-function renderNao(T) {
-  const u = S.undo, it = u.item;
-  const box = h("div", { class: "card nao", "data-piece": it.piece },
+function renderNao(T, a) {
+  // frente B: o «Porquê?» aparece logo no clique; o «Não encaixa» grava-se na fila (o motivo segue depois dele)
+  const it = a.it, motivo = a.u ? a.u.motivo : a.motivo;
+  const box = h("div", { class: "card nao", "data-piece": it.piece, "data-estado": a.estado },
     h("h3", {}, "Não encaixou"),
     h("div", { class: "small muted" }, `Saco ${it.lote ?? "—"} · peça nº ${it.n_no_lote ?? "?"} · linha ${it.cell[0]}, coluna ${it.cell[1]}`),
     h("p", {}, "Porquê? ", h("span", { class: "muted" }, "Podes saltar")));
   const opts = h("div", { class: "motivos", id: "m-motivos" });
   for (const [k, t] of [["forma", "A forma não entra"], ["imagem", "Entra, mas a imagem não bate"], ["nao_sei", "Não sei"]]) {
-    opts.append(h("button", { class: "btn" + (u.motivo === k ? " on" : ""), type: "button", "data-motivo": k, onclick: () => doMotivo(k) }, t));
+    opts.append(h("button", { class: "btn" + (motivo === k ? " on" : ""), type: "button", "data-motivo": k, onclick: () => doMotivo(k) }, t));
   }
   box.append(opts);
-  box.append(h("div", { class: "actions" }, h("button", { class: "btn primary big", type: "button", id: "b-proxima", onclick: () => { S.modo = "cartao"; renderMontar(); } }, ico("arrow-right"), "Próxima peça")));
-  box.append(h("div", { class: "links" }, h("button", { class: "linkish", type: "button", id: "b-desfazer", onclick: () => doUndo() }, ico("undo-2"), "Enganei-me, desfazer")));
+  box.append(h("div", { class: "actions" }, h("button", { class: "btn primary big", type: "button", id: "b-proxima", onclick: () => { S.modo = "cartao"; S.naoAcao = null; renderMontar(); } }, ico("arrow-right"), "Próxima peça")));
+  if (a.estado === "falhou") box.append(h("p", { class: "small erro-fila", role: "alert" }, `Não ficou gravado: ${a.erro}`));
+  const podeDesfazer = a.estado === "feita" && S.undo === a.u;
+  box.append(h("div", { class: "links" }, h("button", { class: "linkish", type: "button", id: "b-desfazer", disabled: (!podeDesfazer && a.estado !== "espera") || null,
+    onclick: () => (a.estado === "espera" ? cancelarAcao(a) : doUndo()) }, ico("undo-2"), a.estado === "a_gravar" ? "A gravar…" : "Enganei-me, desfazer")));
   T.append(box);
 }
 /** F1d (ponto 1): a última ação fica à vista no topo do painel, com «Desfazer», até à ação seguinte ou ao desfazer
  * (o aviso temporário de 9 s não chegava: o Tiago não o viu). Enquanto grava: «A gravar…», sem botão. */
 function undoStrip() {
   if (S.pendente) return h("div", { class: "ultimo", id: "m-ultimo", "data-estado": "a_gravar" }, h("span", {}, S.pendente));
+  const n = filaPorGravar().length;
+  if (n) return h("div", { class: "ultimo", id: "m-ultimo", "data-estado": "a_gravar", "data-fila": String(n) },
+    h("span", { class: "ultimo-txt" }, n === 1 ? "A gravar…" : `A gravar ${n} ações, pela ordem…`));
   const u = S.undo;
   if (!u || !u.msg || semInversa(u) || (u.tipo === "nao" && S.modo === "nao")) return null;
   const b = h("button", { class: "btn", type: "button", id: "b-desfazer-ultimo", onclick: () => doUndo() }, ico("undo-2"), "Desfazer");
-  if (S.busy) b.disabled = true;                               // a gravar: o clique não se perde em silêncio (A1b, F4)
+  if (S._busy || filaPorGravar().length) b.disabled = true;     // a gravar: o clique não se perde em silêncio (A1b, F4)
   return h("div", { class: "ultimo", id: "m-ultimo", "data-tipo": u.tipo }, h("span", { class: "ultimo-txt" }, u.msg), b);
 }
 
 // ------------------------------------------------------------ ações
-async function post(url, body) {
-  return api(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+/** ``pid``: o identificador do clique (``X-Pedido``); o mesmo em cada repetição (core.js ``api``). */
+async function post(url, body, pid) {
+  const headers = { "Content-Type": "application/json" };
+  if (pid) headers["X-Pedido"] = pid;
+  return api(url, { method: "POST", headers, body: JSON.stringify(body) });
 }
 function lockButtons(on) { S.busy = on; $$("#tab-montar button").forEach((b) => { b.disabled = on; }); }
-// Depois de uma escrita desta página: a recarga que o SSE «board_changed» desta mesma escrita já começou serve
-// (a mesma versão, há menos de 2 s); senão, uma recarga nova. Sem temporizadores (DETALHE.md §13).
-async function afterWrite() {
-  if (reloadP && reloadV === S.ver && performance.now() - reloadT < 2000) return reloadP;
-  return reloadNow(null);
+// Depois de uma escrita desta página: a recarga da versão que a escrita deixou (``r.versao``, frente B) serve se já
+// começou (o SSE «board_changed» dessa escrita costuma chegar antes da resposta), por mais tempo que a resposta leve;
+// sem versão na resposta, a regra antiga (a mesma versão há menos de 2 s). Sem temporizadores (DETALHE.md §13).
+async function afterWrite(r) {
+  const v = r && typeof r.versao === "number" ? r.versao : null;
+  if (v !== null && reloadP && reloadV === v) return reloadP;
+  if (v === null && reloadP && reloadV === S.ver && performance.now() - reloadT < 2000) return reloadP;
+  return reloadNow(v);
 }
 function writeFailed(r) {
   if (r && r.invariantes && r.invariantes.length) toast("Algo correu mal ao gravar (ver Diagnóstico).", true);
 }
-/** Uma ação desfazível: «A gravar…» no painel enquanto o servidor escreve (a recarga por SSE pode mostrar o cartão
- * seguinte antes da resposta), depois a faixa «última ação» com «Desfazer» (fica até à ação seguinte) e o aviso. */
+/** Uma ação desfazível fora da fila do cartão (painéis, grupos): «A gravar…» no painel enquanto o servidor escreve,
+ * depois a faixa «última ação» com «Desfazer» (fica até à ação seguinte) e o aviso. Espera pelos cliques da fila
+ * (por ordem); os botões ficam livres logo que a escrita acaba: a recarga segue sem os prender (frente B). */
 async function act(it, req, pend, undo, after) {
+  if (filaPorGravar().length) await drenar();
   lockButtons(true);
   S.alvoAcao = true;                             // o cartão seguinte (mesmo o que uma recarga por SSE mostre antes da resposta)
   S.pendente = pend; renderMontar();
+  let r = null;
   try {
-    const r = await post(req.url, req.body);
+    r = await post(req.url, req.body);
     writeFailed(r);
     S.undo = { item: it, ...undo(r) }; S.fixado = null;
     S.pick = null; S.modo = after || "cartao";
     S.pendente = null;
+    S.seguir = true;
     renderMontar();
     $("#tab-montar").scrollTop = 0;              // a faixa «Desfazer» fica no topo do painel: mostra-a
     if (S.modo === "cartao") toastUndo(S.undo.msg);
-    await afterWrite();
-    return true;
   } catch (e) { S.pendente = null; renderMontar(); toast(e.message, true); return false; } finally { lockButtons(false); S.alvoAcao = false; }
+  await afterWrite(r);
+  return true;
+}
+// ------------------------------------------------------------ frente B (2026-12-02): cliques do cartão nunca perdidos
+// «Encaixa» / «Não encaixa» / «Colocar aqui» ficam registados no clique (o cartão muda logo) e entram em ``S.fila``,
+// gravada por ordem, uma de cada vez (``drenar``), sem prender os botões. O cartão seguinte mostra-se logo que exista:
+// a fila calculada em fundo para este clique (``S.espec``, só quando é o único clique que a lista ainda não conhece) ou a
+// resposta de GET /api/montar que já conhece todos os cliques (``coberta``: a versão do registo da resposta >= a que a
+// escrita deixou). Entretanto o painel diz «Registado… a preparar a próxima» (``renderEspera``), nunca um cartão que
+// os cliques já tornaram velho. Um pedido que falha por rede repete-se sozinho com o mesmo ``X-Pedido`` (core.js); se
+// falhar de vez, a ação fica «falhou», trava as seguintes e o cartão diz porquê, com «Tentar de novo».
+let filaSeq = 0, filaP = null;
+const TOQUE_DUPLO_MS = 350;
+S.ultimoCliqueT = -1e9;
+/** Outra ação do Tiago entre dois cliques (saltar, motivo, desfazer): o clique seguinte não é um toque duplo. */
+function outraAcao() { S.ultimoCliqueT = -1e9; }
+const filaPorGravar = () => S.fila.filter((a) => a.estado === "espera" || a.estado === "a_gravar");
+function coberta(a) {
+  if (a.estado !== "feita") return false;
+  const real = S.montarReal;
+  if (!real) return false;
+  return a.versao !== null ? real.versao >= a.versao : S.montarRealT >= a.tFeita;
+}
+/** O que o Montar mostra: a resposta real, a especulativa do único clique por mostrar, ou nada (``S.aEspera``). */
+function aplicarMontar() {
+  S.fila = S.fila.filter((a) => !coberta(a));
+  const real = S.montarReal, abertas = S.fila;
+  let vis = real, espera = false;
+  if (abertas.length) {
+    const a = abertas[0];
+    if (abertas.length === 1 && a.estado !== "falhou" && a.espec && real && a.especBase === real.versao) vis = a.espec;
+    else espera = true;
+  }
+  S.montar = vis; S.aEspera = espera;
+}
+function clicar(it, req, tipo, undo, after) {
+  if (!it || !req) return null;
+  if (S.fila.some((a) => a.it.piece === it.piece && a.estado !== "falhou")) return null;   // um toque duplo no mesmo cartão grava uma vez
+  // um toque duplo (2 toques em < TOQUE_DUPLO_MS) é um clique: com o cartão seguinte já no ecrã, o 2.º toque cairia no
+  // «Encaixa» dele (antes, sem querer, o «A gravar…» engolia-o); dois cliques de propósito levam mais do que isto
+  const agora = performance.now();
+  if (agora - S.ultimoCliqueT < TOQUE_DUPLO_MS) return null;
+  S.ultimoCliqueT = agora;
+  const a = { id: ++filaSeq, pid: pedidoId(), it, req, tipo, undo, after, estado: "espera", versao: null, tFeita: null,
+    espec: null, especBase: null, erro: null, motivo: null, u: null };
+  const real = S.montarReal;
+  if (real && !S.fila.length && S.montar === real) {
+    const ent = S.espec[especChave(req, real.versao)];
+    if (ent && ent.montar && ent.versao === real.versao) { a.espec = ent.montar; a.especBase = real.versao; }
+  }
+  S.espec = {};
+  S.fila.push(a);
+  S.pick = null; S.modo = after || "cartao"; S.seguir = true;
+  if (S.modo === "nao") S.naoAcao = a;
+  aplicarMontar();
+  if (a.espec && S.montar === a.espec) { sess.scan = a.espec.ultimo_scan; sess.saco = a.espec.saco; saveSess(); }
+  drawProgress();
+  renderMontar();
+  $("#tab-montar").scrollTop = 0;
+  drenar();
+  return a;
+}
+/** Uma ação ainda não enviada sai da fila («Enganei-me» antes de gravar). */
+function cancelarAcao(a) {
+  if (!a || a.estado !== "espera") return;
+  S.fila = S.fila.filter((x) => x !== a);
+  if (S.naoAcao === a) { S.naoAcao = null; S.modo = "cartao"; S.pick = a.it.piece; }
+  aplicarMontar(); renderMontar();
+  toast(`Não gravado: ${quem(a.it)}.`);
+}
+function drenar() {
+  if (filaP) return filaP;
+  filaP = (async () => {
+    await null;
+    try {
+      for (;;) {
+        if (S.fila.some((x) => x.estado === "falhou")) break;
+        const a = S.fila.find((x) => x.estado === "espera");
+        if (!a) break;
+        a.estado = "a_gravar";
+        let r = null;
+        try {
+          r = await post(a.req.url, a.req.body, a.pid);
+          writeFailed(r);
+          a.estado = "feita"; a.tFeita = performance.now();
+          a.versao = r && typeof r.versao === "number" ? r.versao : null;
+          a.u = { item: a.it, ...a.undo(r) };
+          S.undo = a.u; S.fixado = null;
+          if (a.tipo === "nao" && a.motivo) await enviarMotivo(a.u, a.motivo);     // o motivo dado enquanto gravava
+          if (S.modo === "cartao") toastUndo(a.u.msg);
+        } catch (e) {
+          a.estado = "falhou"; a.erro = e.message; a.rede = !!e.rede;
+        }
+        aplicarMontar();
+        renderMontar();
+        if (a.estado === "feita" && !S.fila.some((x) => x.estado === "espera")) afterWrite(r);   // uma recarga, depois da última
+      }
+    } finally { filaP = null; }
+  })();
+  return filaP;
+}
+function tentarDeNovo() {
+  for (const a of S.fila) if (a.estado === "falhou") { a.estado = "espera"; a.erro = null; }
+  aplicarMontar(); renderMontar(); drenar();
+}
+function esquecerFalhada() {
+  const a = S.fila.find((x) => x.estado === "falhou");
+  if (!a) return;
+  S.fila = S.fila.filter((x) => x !== a);
+  if (S.naoAcao === a) S.naoAcao = null;
+  aplicarMontar(); renderMontar(); drenar();
+  loadMontar();
+}
+/** O painel enquanto a lista mostrada ainda não conhece os cliques: «Registado», ou a ação que falhou e porquê. */
+function renderEspera(T) {
+  const f = S.fila.find((a) => a.estado === "falhou");
+  S.compacto = true;                                // no telemóvel, a faixa (o mesmo lugar dos botões do cartão)
+  const quemEl = (it, extra) => h("div", { class: "card-top" }, pieceImg(it, 120), h("div", { class: "who" },
+    h("div", { class: "bag" }, it.lote !== null && it.lote !== undefined ? `Saco ${it.lote}` : "Peça sem saco"),
+    h("div", { class: "num" }, `peça nº ${it.n_no_lote ?? "?"}${extra ? ` · ${extra}` : ""}`)));
+  if (f) {
+    const it = f.it;
+    T.append(h("div", { class: "card espera falhou", "data-estado": "falhou", role: "alert" },
+      h("div", { class: "card-head" }, h("span", { class: "kicker" }, "Não ficou gravado")),
+      quemEl(it, null),
+      h("p", { class: "erro-fila", id: "m-erro-fila" }, f.rede ? `${quem(it)}: ${f.erro}`
+        : `${f.tipo === "nao" ? `«Não encaixa» de ${quem(it).toLowerCase()}` : quem(it)}: não ficou gravado. ${f.erro || ""}`),
+      h("div", { class: "actions" },
+        h("button", { class: "btn primary big", type: "button", id: "b-tentar", onclick: tentarDeNovo }, ico("undo-2"), "Tentar de novo"),
+        h("button", { class: "btn big", type: "button", id: "b-esquecer", onclick: esquecerFalhada }, ico("x"), "Esquecer"))));
+    return;
+  }
+  const ult = S.fila[S.fila.length - 1];
+  if (!ult) return;
+  const feito = ult.tipo === "nao" ? (isGuardar(ult.it) ? "não pertence aqui" : "não encaixa") : "no lugar";
+  T.append(h("div", { class: "card espera", "data-estado": "registado", role: "status" },
+    h("div", { class: "card-head" }, h("span", { class: "kicker" }, "Registado")),
+    quemEl(ult.it, feito),
+    h("div", { class: "actions" }, h("span", { class: "a-preparar" }, h("span", { class: "spin", "aria-hidden": "true" }), "A preparar a próxima peça…"))));
 }
 // ------------------------------------------------------------ 2026-12-01 (ponto A): o cartão seguinte calculado antes do clique
 // Com um cartão de buraco aberto, o servidor calcula em fundo, só em memória, a fila do Montar depois de «Encaixa» e
 // depois de «Não encaixa» (src/especular.py; igual ao cálculo normal, tests/test_especular.py). No clique, se a versão
-// do registo ainda é a mesma, o cartão seguinte aparece logo; a gravação segue como antes e a recarga traz a mesma fila.
+// do registo ainda é a mesma, o cartão seguinte aparece logo (``clicar``); a gravação segue na fila e a recarga traz a
+// mesma fila (o servidor guarda-a para essa recarga, frente B).
 const ESPEC_URL = /^\/api\/holes\/\d+\/\d+\/(confirmar|rejeitar)$/;
 const especSaco = () => (sess.saco !== null && sess.saco !== undefined ? sess.saco : null);
 const especChave = (req, versao) => JSON.stringify([req.url, req.body, versao, especSaco()]);
 function especular() {
   const m = S.montar;
-  // a fila especulativa (versao < 0) espera pela verdadeira, que chega com a recarga da escrita
-  if (!m || !(m.versao >= 0) || (m.a_preparar && m.a_preparar.buracos) || S.busy || S.pendente || S.modo !== "cartao" || S.vista === "grupos") return;
+  // a fila especulativa (versao < 0) espera pela verdadeira, que chega com a recarga da escrita; com cliques por gravar a
+  // versão vai mudar: nada a calcular ainda
+  if (!m || !(m.versao >= 0) || (m.a_preparar && m.a_preparar.buracos) || S.busy || S.pendente || S.fila.length || S.aEspera
+    || S.modo !== "cartao" || S.vista === "grupos") return;
   const cur = current();
   if (!cur) return;
   for (const k of Object.keys(S.espec)) if (S.espec[k].versao !== m.versao) delete S.espec[k];
@@ -695,60 +873,45 @@ function especular() {
     pede(2);
   }
 }
-/** No clique: a fila calculada em fundo para este pedido, se a versão do registo ainda é a desta fila. */
-function usarEspec(req) {
-  const m = S.montar;
-  if (!m || !req) return false;
-  const ent = S.espec[especChave(req, m.versao)];
-  if (!ent || !ent.montar || ent.versao !== m.versao) return false;
-  S.espec = {};
-  S.montar = ent.montar; S.erro = null;
-  sess.scan = ent.montar.ultimo_scan; sess.saco = ent.montar.saco;
-  saveSess();
-  drawProgress();
-  return true;
+function doEncaixa(it) {
+  if (S._busy || !it || !it.encaixa) return;
+  clicar(it, it.encaixa, "encaixa", () => ({ tipo: "encaixa", msg: `${quem(it)} no lugar.` }));
 }
-async function doEncaixa(it) {
-  if (S.busy || !it || !it.encaixa) return;
-  const antes = S.montar, usou = usarEspec(it.encaixa);
-  if (!(await act(it, it.encaixa, `A pôr ${quem(it).toLowerCase()} no lugar…`, () => ({ tipo: "encaixa", msg: `${quem(it)} no lugar.` }))) && usou) {
-    S.montar = antes; renderMontar(); loadMontar();      // a gravação falhou: a fila especulativa sai
-  }
+/** Cartão de rotação ambígua (D, 2026-12-01 tarde): encaixa na 2.ª orientação (sem especulação: só a do 1.º botão). */
+function doEncaixaAlt(it) {
+  if (S._busy || !it || !it.encaixa_alt) return;
+  clicar(it, it.encaixa_alt, "encaixa", () => ({ tipo: "encaixa", msg: `${quem(it)} no lugar.` }));
 }
-/** Cartão de rotação ambígua (D, 2026-12-01 tarde): encaixa na 2.ª orientação (sem especulação: o caminho normal). */
-async function doEncaixaAlt(it) {
-  if (S.busy || !it || !it.encaixa_alt) return;
-  await act(it, it.encaixa_alt, `A pôr ${quem(it).toLowerCase()} no lugar…`, () => ({ tipo: "encaixa", msg: `${quem(it)} no lugar.` }));
-}
-async function doGuardar(it) {
+function doGuardar(it) {
   // «Colocar aqui» (F1d; antes «Guardei à parte»): por dentro continua a ser position_known (posição conhecida)
-  if (S.busy || !it || !it.guardar) return;
-  await act(it, it.guardar, `A pôr ${quem(it).toLowerCase()} no lugar…`,
-    () => ({ tipo: "guardar", msg: `${quem(it)} no lugar, por confirmar.` }));
+  if (S._busy || !it || !it.guardar) return;
+  clicar(it, it.guardar, "guardar", () => ({ tipo: "guardar", msg: `${quem(it)} no lugar, por confirmar.` }));
 }
 const rejeicoes = (r) => (r.escritos || []).filter((e) => ["twin_rejected", "hole_rejected", "pair_rejected"].includes(e.action))
   .map((e) => (e.action === "pair_rejected" ? { pair: e.pair, t: e.t } : { piece: e.piece, cell: e.cell, origin: e.origin, t: e.t }));
-async function doNao(it) {
-  if (S.busy || !it || !it.nao_encaixa) return;
-  const antes = S.montar, usou = usarEspec(it.nao_encaixa);
+function doNao(it) {
+  if (S._busy || !it || !it.nao_encaixa) return;
   // «Não pertence aqui» (cartão sem vizinha montada, F1d) não pergunta «Porquê?»: segue para o cartão seguinte
   const g = isGuardar(it);
-  const ok = await act(it, it.nao_encaixa, "A gravar…", (r) => ({ tipo: "nao", rejeicoes: rejeicoes(r), motivo: null,
+  clicar(it, it.nao_encaixa, "nao", (r) => ({ tipo: "nao", rejeicoes: rejeicoes(r), motivo: null,
     msg: g ? `${quem(it)}: não pertence à ${lugarTxt(it.cell).toLowerCase()}.` : `${quem(it)}: não encaixa.` }), g ? "cartao" : "nao");
-  if (!ok && usou) { S.montar = antes; renderMontar(); loadMontar(); }
+}
+function enviarMotivo(u, k) {
+  if (!u || !(u.rejeicoes || []).length) return Promise.resolve();
+  u.motivo = k;
+  return post("/api/confirm", { acao: "reject_reason", motivo: k, rejeicoes: u.rejeicoes }).catch((e) => toast(e.message, true));
 }
 async function doMotivo(k) {
-  const u = S.undo;
-  if (!u || u.tipo !== "nao" || !u.rejeicoes.length) { S.modo = "cartao"; renderMontar(); return; }
-  try {
-    await post("/api/confirm", { acao: "reject_reason", motivo: k, rejeicoes: u.rejeicoes });
-    u.motivo = k;
-    toast("Obrigado. Fica registado.");
-  } catch (e) { toast(e.message, true); }
-  S.modo = "cartao"; renderMontar();
+  const a = S.naoAcao;
+  outraAcao();
+  if (a && a.u) await enviarMotivo(a.u, k);
+  else if (a) a.motivo = k;                       // ainda a gravar: o motivo segue logo a seguir ao «Não encaixa»
+  if (a) toast("Obrigado. Fica registado.");
+  S.modo = "cartao"; S.naoAcao = null; renderMontar();
 }
 function doSaltar(it) {
   if (!it) return;
+  outraAcao();
   sess.saltos[it.piece] = (sess.saltos[it.piece] || 0) + 1;
   saveSess();
   S.pick = null; S.modo = "cartao";
@@ -805,13 +968,15 @@ function pedidosInversos(u) {
 /** Manda ao servidor os pedidos inversos de ``u`` que ainda faltam (``u.feitos``); lança no primeiro que falhe. */
 async function desfazerUm(u) {
   const qs = pedidosInversos(u);
+  let r = null;
   for (let i = u.feitos || 0; i < qs.length; i++) {
-    const r = await post(qs[i].url, qs[i].body);
+    r = await post(qs[i].url, qs[i].body);
     if (r && r.error) throw new Error(r.error);
     u.feitos = i + 1; histGuardar();
   }
   if (u.tipo === "relot") S.lots = null;              // F5 parte 2: a lupa lê os sacos de novo
   if (u.depois) { try { await u.depois(); } catch (e) { /* só redesenho: o pedido já foi feito */ } }
+  return r;                                            // a resposta do último inverso (``versao``, frente B)
 }
 /** Depois de um recuo de vários passos (ou de entradas vindas de uma recarga, sem ``depois``): tudo o que pode ter mudado. */
 async function refrescarTudo() {
@@ -825,23 +990,28 @@ async function refrescarTudo() {
 }
 async function doUndo() {
   const u = S.undo;
-  if (!u || S.busy) return;
+  if (!u || S._busy) return;
+  outraAcao();
+  if (filaPorGravar().length) { toast("Espera um momento: ainda estou a gravar.", true); return; }   // frente B
   const nao = semInversa(u);
   if (nao) { toast(`Não dá para desfazer «${u.msg || "a última ação"}»: ${nao}`, true); return; }
   lockButtons(true);
   S.alvoAcao = true;
   S.pendente = "A desfazer…"; renderMontar();
+  let r = null;
   try {
-    await desfazerUm(u);
+    r = await desfazerUm(u);
     S.undo = null; S.pendente = null;
-    if (!u.painel) { S.modo = "cartao"; S.pick = u.item ? u.item.piece : null; }
+    if (!u.painel) { S.modo = "cartao"; S.naoAcao = null; S.pick = u.item ? u.item.piece : null; }
     $$("#toast .undo-toast").forEach((x) => x.remove());
     renderMontar();
     toast(`Desfeito: ${u.item ? quem(u.item) : u.msg}`);
-    await afterWrite();
-    if (!u.depois) await refrescarTudo();            // veio de uma recarga da página: sem o redesenho próprio
-    else if (u.painel) await refreshPainel();
-  } catch (e) { S.pendente = null; renderMontar(); toast(e.message, true); } finally { lockButtons(false); S.alvoAcao = false; }
+  } catch (e) { S.pendente = null; renderMontar(); toast(e.message, true); return; } finally { lockButtons(false); S.alvoAcao = false; }
+  // frente B: os botões ficam livres já; a recarga (que traz o cartão desfeito, e a vista vai até ele) segue sem os prender
+  S.seguir = !u.painel;
+  await afterWrite(r);
+  if (!u.depois) await refrescarTudo();            // veio de uma recarga da página: sem o redesenho próprio
+  else if (u.painel) await refreshPainel();
 }
 /** «Voltar até aqui» (histórico): desfaz por ordem, da mais recente para trás, todas as entradas depois de ``id`` (null =
  * todas). Devolve ``{ok, feitas, total, erro?, passo?, msg?}``. Não começa se alguma delas não se desfaz. */
@@ -851,7 +1021,7 @@ async function voltarAte(id) {
   const alvo = S.hist.slice(i0);
   const trava = alvo.find((u) => semInversa(u));
   if (trava) return { ok: false, feitas: 0, total: alvo.length, erro: `«${trava.msg || "uma ação"}» não se desfaz: ${semInversa(trava)}` };
-  if (S.busy) return { ok: false, feitas: 0, total: alvo.length, erro: "Espera um momento: estou a gravar." };
+  if (S._busy || filaPorGravar().length) return { ok: false, feitas: 0, total: alvo.length, erro: "Espera um momento: estou a gravar." };
   const total = alvo.length;
   let feitas = 0;
   lockButtons(true);
@@ -950,14 +1120,14 @@ function histRedesenhar() {
         li.append(h("div", { class: "card hist-conf", id: "hist-conf" },
           h("p", {}, `Desfazer ${plural(posteriores, "ação", "ações")}, da mais recente para trás?`),
           h("div", { class: "actions" },
-            h("button", { type: "button", class: "btn primary", id: "hist-sim", disabled: S.busy || null, onclick: async () => {
+            h("button", { type: "button", class: "btn primary", id: "hist-sim", disabled: S._busy || filaPorGravar().length > 0 || null, onclick: async () => {
               S.histConf = null;
               S.histRes = await voltarAte(u ? u.id : null);
               histRedesenhar();
             } }, ico("undo-2"), `Desfazer ${posteriores}`),
             h("button", { type: "button", class: "btn", id: "hist-nao", onclick: () => { S.histConf = null; histRedesenhar(); } }, "Cancelar"))));
       } else {
-        li.append(h("button", { type: "button", class: "btn hist-voltar", "data-n": String(posteriores), disabled: S.busy || null,
+        li.append(h("button", { type: "button", class: "btn hist-voltar", "data-n": String(posteriores), disabled: S._busy || filaPorGravar().length > 0 || null,
           onclick: () => { S.histConf = { i }; S.histRes = null; histRedesenhar(); } }, ico("history"), "Voltar até aqui"));
       }
     } else if (u) li.append(h("span", { class: "small muted hist-ultima" }, "A última: Ctrl+Z desfaz esta"));
@@ -1067,7 +1237,8 @@ function renderPainel(T) {
 }
 /** Uma ação de um painel: «A gravar…», depois a faixa «Desfazer» com o pedido inverso; o painel recarrega o lugar. */
 async function actPainel(req, pend, undo) {
-  if (S.busy) return;
+  if (S._busy) return;
+  if (filaPorGravar().length) await drenar();          // frente B: os cliques do cartão primeiro, pela ordem
   lockButtons(true);
   S.pendente = pend; renderMontar();
   try {
@@ -1443,7 +1614,8 @@ function renderPorMao(T) {
 }
 async function doPorMao() {
   const M = S.porMao;
-  if (!M || !M.piece || S.busy) return;
+  if (!M || !M.piece || S._busy) return;
+  if (filaPorGravar().length) await drenar();          // frente B: os cliques do cartão primeiro, pela ordem
   if (M.ctrl) M.ctrl.abort();
   const L = M.look || {}, nome = `Saco ${L.lote ?? "?"} · nº ${L.n_no_lote ?? "?"}`, cell = M.cell, pid = M.piece;
   lockButtons(true);
@@ -1751,7 +1923,11 @@ function connectEvents() {
   es.addEventListener("testes_changed", () => { if (S.tab === "testar" && !S.busy) loadTestes(); });
   // 2026-11-25 (A2): um report novo, fechado ou reaberto muda a flag vermelha da peça e do grupo
   es.addEventListener("suspeitas_changed", () => { if (S.tab === "diagnostico" && S.dg && S.dg.sec === "suspeitas" && !S.busy && !S.dg.acaoAberta) drawDg(); loadGrupos(); if (S.modo === "painel" && !S.busy && !(S.painel && S.painel.report)) refreshPainel().catch(() => {}); });
-  es.addEventListener("holes_changed", () => { S.holesProgress = null; scheduleReload(false); pecasMudou();
+  es.addEventListener("holes_changed", (e) => { S.holesProgress = null; pecasMudou();
+    // frente B: o ranking da escrita reaproveitado do especulativo sai no mesmo instante que o «board_changed» dessa
+    // versão: a recarga que esse já pediu (depois de ele publicado) traz-no; uma 2.ª seria um pedido repetido
+    let d = {}; try { d = JSON.parse(e.data || "{}"); } catch (err) { d = {}; }
+    if (!(d.especulativo && reloadP && reloadV === d.versao)) scheduleReload(false);
     // F5 parte 2: o Diagnóstico › Buracos (e o contador «alta») acabou de ser calculado
     if (S.tab === "diagnostico" && S.dg && ["buracos", "rejeicoes"].includes(S.dg.sec) && !S.busy && !S.pendente) drawDg(); });
   es.addEventListener("holes_progress", (e) => {
