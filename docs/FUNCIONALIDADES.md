@@ -56,6 +56,6 @@ Atualizado no fim de cada ronda (regra de 2026-11-28 no `CLAUDE.md`, «Sessões�
 
 - Fase do céu (a seguir aos ecrãs): a regra nova para os lugares com uma peça ao lado, e perceber porque é que a imagem das peças dos sacos encaixa pior do que a das folhas antigas; grupos novos propostos pelo programa (além dos que já montaste) e verificar as junções de um grupo ficam para essa fase.
 
-- Recorte mais justo para o encaixe: o contorno das peças apanha a sombra do scanner em dois lados de cada peça; a primeira tentativa de o corrigir no cálculo do encaixe piorou as sugestões; fica para uma ronda própria.
+- Recorte mais justo para o encaixe: o contorno das peças apanha a sombra do scanner em dois lados de cada peça; a primeira tentativa de o corrigir no cálculo do encaixe piorou as sugestões. Plano feito (2026-12-02): tirar a sombra só no cálculo do encaixe, com critérios fixados antes de medir; à espera do OK do Tiago para medir.
 - Montanha e vale: sugestões depois de calibrar com as respostas do Tiago.
 - Fotografia do tabuleiro e dos sacos com o telemóvel, e o programa diz onde vai cada peça (objetivo final).

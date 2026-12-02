@@ -4,6 +4,8 @@ Lê isto primeiro numa sessão nova; no fim, atualiza-o e fecha o ficheiro do pr
 
 ## Para o Tiago testar / decidir
 
+000000000. **Sombra do scanner no encaixe: plano** (2026-12-02, `docs/prompts/2026-12-02-sombra-plano.md`). Nada para testar na mesa. Decidir: (1) se o Claude avança com as medições (não mexem no projeto; no fim traz o resultado para decidires se se liga); (2) nas peças cujo recorte corrigiste à mão, o desenho fica igual; o Claude propõe descontar a sombra também nelas só no cálculo do encaixe (como já desconta hoje uma margem fixa); se preferires que nem no cálculo se lhes mexa, diz.
+
 00000000. **Previsões guardadas** (2026-12-01, `docs/prompts/2026-12-01-registo-previsoes.md`). Nada para testar na mesa: monta como de costume. Fecha o servidor (Ctrl+C) e arranca-o de novo; a partir daí o programa guarda o que previa antes de cada peça ser posta. De vez em quando abre menu › Diagnóstico › Números das sugestões › «Previsões guardadas»: diz «ainda a juntar dados: N erros de 20» até haver erros suficientes. Quando aparecer «pronto para decidir» numa linha, diz ao Claude: é a altura de decidir se «pensar à frente» passa a ajudar as sugestões.
 
 0000000. **Montar no telemóvel** (2026-12-01, `docs/prompts/2026-12-01-telemovel-montar.md`). Fecha o servidor (Ctrl+C), arranca-o de novo e abre a interface no telemóvel (recarrega a página). Passo a passo:
