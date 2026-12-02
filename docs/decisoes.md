@@ -1326,3 +1326,10 @@ Código `5bd56e5` (`src/grupos.py` `auto_positions`, `src/server.py` `_shown_all
 ## 2026-12-02 — Telemóvel: «localizar» na coluna da seta do cartão (frente D)
 
 - Faixa: à esquerda do ▲; cartão aberto: por baixo do ▼; um só por cartão; DOM do PC inalterado (`tests/data/telemovel_pc_1366.json` intacto). Duas corridas antigas de `test_gui_novo_f4.py` (já falhavam em `fb824b2`) corrigidas no teste (`00510b3`).
+
+## 2026-12-02 — «Fim do céu» ligado só no céu de cima (filas 1–14) (`docs/prompts/2026-12-02-fim-do-ceu.md`)
+
+- **Decisão do Tiago (13h):** céu de cima (filas 1–14) todo digitalizado → `calibration.buraco.fim_de_zona: ["ceu"]` no `projects/alpes/puzzle.json` (`c740cbf`; reverter = `git revert`, sem `.bak`). Céu entre os picos (filas 15–17) NÃO está completo: zonas do perfil inalteradas, pendente até o Tiago avisar. Juntas pretas: para depois do céu, posição e desenho juntos (a correção só da posição fica recusada).
+- **Junção:** `c6febc1` → `bc2a656` (sem conflitos). Com o interruptor desligado, ranking e `/api/montar` iguais byte a byte aos de `17f0140` no mesmo estado (log `db07f911…`; só `segundos` tirado) [V].
+- **Estado real:** 59 buracos `fim_zona`, 49 cartões (16 m = 2; 11 m = 1 margem 1,15–1,30; 22 m = 1 < 1,15), todos nas filas 6–14; teto ≈ 42/49 [V]. «Não encaixa» → `hole_rejected` e a peça sai das candidatas do lugar [V, browser numa cópia].
+- **GUI:** a linha «A testar» passa a sair para `a_testar` (também `fim_zona`); no telemóvel a regra `#m-testar { display: none }` (para o botão do menu) escondia a linha de todos os cartões «a testar» desde 2026-12-01 → `#menu #m-testar`. O id repetido fica por renomear.

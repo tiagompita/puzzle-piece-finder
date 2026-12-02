@@ -45,14 +45,15 @@ Atualizado no fim de cada ronda (regra de 2026-11-28 no `CLAUDE.md`, «Sessões�
 - O programa guarda, sem atrasar nada, o que previa para cada lugar antes de a peça lá ser posta (por qualquer via: cartão, à mão, gémea, grupo) e compara depois com a mesa; em Diagnóstico › Números das sugestões › «Previsões guardadas» vês quantas acertou por tipo de sugestão e se a ideia de «pensar à frente» já tem dados para decidir («ainda a juntar dados: N erros de 20»). Nada disto muda as sugestões sozinho.
 - Gémeas com a cor claramente errada para o lugar (por exemplo uma peça de céu proposta para o vale) já não aparecem no «Montar».
 - No telemóvel, o botão «localizar» do cartão fica junto da seta: ao lado dela na faixa e por baixo dela com o cartão aberto.
+- «Fim do céu» (interface nova, «Montar», só no céu de cima, até à linha 14): como todas as peças dessa zona estão digitalizadas, os lugares onde a melhor peça fica quase empatada com outras voltam a ter cartões «a testar» (hoje 49), primeiro os mais prováveis; «Não encaixa» passa à peça seguinte. Falta o teu teste na mesa de pelo menos 20.
 
 ## Em curso
 
 - Interface nova como a única: todos os ecrãs feitos e a nova já abre no endereço normal; falta o teu teste pelo guião `docs/TESTE_GUI_NOVA.md` e, depois do teu OK, apagar a antiga (F6, passo 2).
 
 - Mais sugestões no céu: «1 vizinha» testada na mesa (17 de 18 certas); o nível «a testar» está feito e falta o teu teste na mesa das primeiras 20 sugestões dele.
-- «Fim do céu»: cartões «a testar» nos lugares do céu onde a melhor peça fica quase empatada com outras (numa cópia: 50). Feito e desligado, à espera de revisão e de confirmares que o céu está todo digitalizado.
-- Juntas pretas entre peças no tabuleiro: causa encontrada (a sombra do scanner desenhada na peça); correção à espera da tua escolha (só a posição já, ou tudo junto mais tarde).
+- Céu entre os picos (linhas 15 a 17): ainda sem estes cartões, à espera de dizeres que está todo digitalizado.
+- Juntas pretas entre peças no tabuleiro: causa encontrada (a sombra do scanner desenhada na peça); decidido corrigir a posição e o desenho de uma vez quando o céu estiver acabado.
 - «Pensar à frente» (ver se as peças à volta também encaixam): a juntar dados com o registo de previsões; quando houver 20 sugestões erradas registadas, o Diagnóstico diz se ajuda e a decisão de o ligar é tua.
 - Lugar provável dos grupos soltos: hoje nenhum grupo tem lugar; há propostas para usar também a forma.
 

@@ -1,4 +1,4 @@
-# HANDOFF — 2026-12-02 (ronda de 4 frentes: céu parou, juntas pretas, sombra medida e não ligada, «Encaixa» rápido + localizar no telemóvel); antes 2026-12-01 (registo de previsões; Montar no telemóvel; rotação ambígua a 1,30 e o recorte de P0955; defeitos da tarde: rotação no lugar certo, (5,33), saco; ajustes da GUI nova; F4b: grupos montados pelo Tiago entre peças soltas; antes: céu regra (a), diagnóstico do céu, F6 passo 1)
+# HANDOFF — 2026-12-02 tarde («fim do céu» ligado no céu de cima, filas 1–14); antes 2026-12-02 (ronda de 4 frentes: céu parou, juntas pretas, sombra medida e não ligada, «Encaixa» rápido + localizar no telemóvel); antes 2026-12-01 (registo de previsões; Montar no telemóvel; rotação ambígua a 1,30 e o recorte de P0955; defeitos da tarde: rotação no lugar certo, (5,33), saco; ajustes da GUI nova; F4b: grupos montados pelo Tiago entre peças soltas; antes: céu regra (a), diagnóstico do céu, F6 passo 1)
 
 Lê isto primeiro numa sessão nova; no fim, atualiza-o e fecha o ficheiro do prompt em `docs/prompts/`.
 
@@ -6,14 +6,17 @@ Lê isto primeiro numa sessão nova; no fim, atualiza-o e fecha o ficheiro do pr
 
 **Antes de tudo (2026-12-02):** fecha o servidor (Ctrl+C), arranca-o de novo e recarrega a página no PC e no telemóvel: as mudanças desta ronda só entram assim.
 
-0000000000000. **Céu: decidir o modo «fim do céu»** (2026-12-02, `docs/prompts/2026-12-02-ceu-parou.md`). O céu parou porque, em quase todos os lugares vazios, a melhor peça fica quase empatada com outras, e esses casos não davam cartão. Há um modo novo, ainda desligado, que volta a dar cartões «a testar» nesses lugares (numa cópia de hoje: 50 cartões; pelas contas cerca de 4 em 5 deviam encaixar, na mesa provavelmente menos). Só faz sentido numa zona onde todas as peças estão digitalizadas. Decidir:
-   1. Confirmas que **todas as peças do céu (até à linha 14) estão digitalizadas**? Se sim, o Claude liga o modo para o céu na próxima ronda.
-   2. Vai à mesa ao **lugar linha 14 · coluna 56**: as peças à volta estão bem viradas? Foram recusadas lá três peças seguidas, e isso pôs em pausa as sugestões de lugares com 3 peças à volta (há mais 4 à espera). Se as vizinhas estão bem, reativa em Diagnóstico › Rejeições e acertos.
-   3. O céu entre os picos (linhas 15 a 17) conta como montanha: lá há 55 lugares de céu sem estas sugestões. O Claude propõe tratá-los como céu; diz se concordas.
+00000000000000. **Céu de cima: modo «fim do céu» ligado, teste na mesa** (2026-12-02, `docs/prompts/2026-12-02-fim-do-ceu.md`). Fecha o servidor (Ctrl+C), arranca-o de novo e recarrega a página (o primeiro arranque pode demorar uns minutos mais do que o costume). Passo a passo:
+   1. No «Montar» aparecem cartões no céu (até à linha 14; hoje 49) com a linha «A testar: todas as peças desta zona estão digitalizadas: é a que melhor encaixa aqui; se não encaixar, «Não encaixa» e vem a seguinte». No telemóvel a linha está no cartão aberto (seta ▲).
+   2. Para cada um: vai buscar a peça ao saco e experimenta no lugar; «Encaixa» se encaixa e a imagem continua, «Não encaixa» se não. Faz pelo menos 20.
+   3. O que observar: quantos encaixaram à primeira, quantos encaixaram mas com a rotação errada (usa «Está no lugar certo, mas rodada») e quantos não encaixaram. Diz os três números ao Claude.
+   4. Se este tipo de cartão parar sozinho (muitas falhas seguidas), vai à mesa ver as peças à volta desses lugares; só se estiverem bem, reativa em Diagnóstico › Rejeições e acertos.
+
+0000000000000a. **Céu entre os picos (linhas 15 a 17): avisar** (2026-12-02). Ainda não está todo digitalizado (há peças em grupos soltos e nos sacos), por isso não tem estes cartões. Quando estiver todo digitalizado, diz ao Claude, que liga o modo lá também.
+
+0000000000000b. **Juntas pretas: decidido** (2026-12-02). Ficam para quando o céu estiver acabado: posição e desenho corrigidos de uma vez. Nada para fazer agora.
 
 000000000000. **Gémeas no lugar errado** (2026-12-02). Já não aparecem cartões de gémea de uma peça de céu para um lugar do vale (as 5 que recusaste esta noite eram assim). Nada para testar: diz se voltares a ver uma gémea com a cor claramente errada.
-
-00000000000. **Juntas pretas entre as peças no tabuleiro: decidir** (2026-12-02, `docs/prompts/2026-12-02-juntas.md`). Tinhas razão: as peças postas pelo «Encaixa» mostram uma linha preta larga. Não é espaço vazio: é a sombra do scanner, que fica desenhada na peça nos dois lados que estavam em baixo e à esquerda na folha; as secções que montaste ficam justas porque foram digitalizadas já viradas como no tabuleiro. Decidir: (a) corrigir já só a posição das peças (as juntas largas ficam como as das tuas secções, ficando uma linha escura fina em todo o lado), ou (b) esperar e corrigir posição e desenho de uma vez numa ronda maior.
 
 0000000000a. **Localizar no cartão do telemóvel** (2026-12-02). No telemóvel, com o cartão em faixa, o botão «localizar» está à esquerda da seta ▲; com o cartão aberto, está logo por baixo da seta ▼. Só há um. O que observar: fica fácil de tocar? No PC nada mudou.
 
