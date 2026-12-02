@@ -189,3 +189,7 @@ Fixados neste commit, antes de qualquer medição nova. «Antes» = método atua
 - `python -m tools.verify --rapido` no início: código 0 em 54,6 s [V]. Não corrido no fim (só docs).
 - Leitura nova do histórico [V por raciocínio, a confirmar na F0]: o «não é sombra» do E-real vem do alinhamento por translação, que absorve uma sombra uniforme em S/O; a assimetria só se vê sem alinhamento (face no scan) ou entre peças digitalizadas em poses diferentes.
 - Decisões pendentes técnicas: forma do modelo (global vs por folha vs termo de posição) decide-se na F1 pelas regras de 2.2; F6 (gémeas) só depois de F3.
+
+## Resultados das medições (acrescentado em 2026-12-02, ronda `2026-12-02-sombra-medicoes.md`)
+
+Nada acima foi alterado. F0–F2 feitas numa cópia; modelo global (F1; P1 passa: assimetria residual 0,02 / −0,03 mm, mas «não come a face» já falha na afinação no lado O, 15,9 % dos pontos < −0,30 mm). **P2 parou a ronda:** na afinação nem V1 nem V2 cumprem C5(a–c) (V1 m = 1 1.ª certa 1329 → 1277, V2 1330 → 1293), por isso a validação não foi aberta e não se liga. Números, imagens e decisões pendentes em `docs/prompts/2026-12-02-sombra-medicoes.md` e `docs/diagnostico/sombra/`.
