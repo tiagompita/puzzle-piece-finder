@@ -677,7 +677,7 @@ class Gui:
 
 	def __init__(self, project_path: str, *, prepare: bool = True, use_image: bool = True,
 				 uploads: Optional[str] = None, log="activity", ring=None, queue: bool = True,
-				 ready_mb: float = READY_MB, patch_mb: float = PATCH_MB):
+				 ready_mb: float = READY_MB, patch_mb: float = PATCH_MB, previsoes: bool = False):
 		self.path = os.path.abspath(project_path)
 		self.pr = Project.open(self.path)
 		self.use_image = use_image
@@ -747,6 +747,16 @@ class Gui:
 		self._spec_verify = bool(os.environ.get("PPF_ESPEC_VERIFICAR"))   # measurement: recompute and compare, never reuse
 		self._spec_verify_pending = None
 		self.spec_stats = {"calculadas": 0, "usadas": 0, "sem": 0, "descartadas": 0, "verificadas": 0, "diferentes": 0}
+		# prediction log (ronda registo de previsões, 2026-12-01): one line per published hole ranking, in the background
+		self._prev_on = bool(previsoes)
+		self._prev_reg = None
+		self._prev_pend = None           # (key, rows) of the last published ranking not yet recorded
+		self._prev_busy = False
+		self._prev_cond = threading.Condition()
+		self._prev_thread = None
+		self._prev_store = {}            # look-ahead side costs reused between states (src.previsoes.predict)
+		self._prev_report = None         # (key, report) of GET /api/previsoes
+		self.prev_stats = {"gravadas": 0, "descartadas": 0, "erros": 0, "ultima": None}
 		self.ingest_segment = None    # tests: replacement for segment_scan
 		self.stale_info = None        # start-up check of the assets against the log (render.stale_assets)
 		# P-b (DETALHE.md §13.9): start-up fill of render/placements.json (``/api/status.placements``)
@@ -782,6 +792,11 @@ class Gui:
 			self._qthread.join(timeout)
 		with self._spec_cond:
 			self._spec_cond.notify_all()          # the speculation worker sees _qstop and ends
+		with self._prev_cond:
+			self._prev_cond.notify_all()          # the prediction worker sees _qstop and ends
+		th = self._prev_thread
+		if th is not None and th is not threading.current_thread():
+			th.join(timeout)
 
 	# ------------------------------------------------------------ events
 	def emit(self, name: str, data=None) -> None:
@@ -1569,6 +1584,7 @@ class Gui:
 										 f"alta {rs['por_confianca'].get('alta', 0)} ({rs['alta_m2']} com ≥ 2 viz.), média {rs['por_confianca'].get('media', 0)}, "
 										 f"sem {rs['por_confianca'].get('sem', 0)}; tiras calculadas {tiras.get('calculadas', 0)}, em cache {tiras.get('em_cache', 0)}")
 		self.emit("holes_changed", dict(out["resumo"], versao=key[0]))
+		self._prev_schedule(key, out)
 		return None, out
 
 	@staticmethod
@@ -3262,7 +3278,8 @@ class Gui:
 				"contador_alta": cnt, "atividade_seq": self.ring.seq, "fila": self.queue_summary(),
 				"cache_pecas": self.ready.stats(), "remendo": self.patch_json(), "placements": dict(self.pl_info),
 				"espera_detalhe": {"n": self.det_waits["n"], "s": round(self.det_waits["s"], 3)},
-				"especulacao": dict(self.spec_stats)}
+				"especulacao": dict(self.spec_stats),
+				"previsoes": dict(self.prev_stats, ligado=self._prev_on)}
 
 	def patch_json(self) -> dict:
 		"""Counters of the detail regions composed since the start (``/api/status.remendo``): ``remendos`` (only the
@@ -3306,12 +3323,130 @@ class Gui:
 		self._suspeitas_bg()             # orientation suspects (read-only), after the answer (P0b B); never fails a write
 		if used:
 			self.emit("holes_changed", dict(self._holes[1]["resumo"], versao=self._holes[0][0], especulativo=True))
+			self._prev_schedule(self._holes[0], self._holes[1])
 		else:
 			try:
 				self.holes_json(wait=False)
 			except Exception as e:  # noqa: BLE001
 				self.log(f"[servidor] buracos não relançados: {e}")
 		return {"celulas_mudadas": [list(x) for x in ch]}
+
+	# ------------------------------------------------------------ prediction log (ronda registo de previsões, 2026-12-01)
+	def _prev_schedule(self, key, out: dict) -> None:
+		"""A hole ranking was published for log version ``key``: record its predictions in the background
+		(:mod:`src.previsoes`), the last one only (an older pending one is replaced: its state is gone)."""
+		from src.especular import SPEC_VERSION
+		if not self._prev_on or not out or "erro" in (out.get("resumo") or {}) or key[0] == SPEC_VERSION:
+			return
+		with self._prev_cond:
+			self._prev_pend = (key, out.get("buracos") or [])
+			if self._prev_thread is None or not self._prev_thread.is_alive():
+				self._prev_thread = threading.Thread(target=self._prev_worker, name="previsoes", daemon=True)
+				self._prev_thread.start()
+			self._prev_cond.notify_all()
+
+	def _prev_worker(self) -> None:
+		while True:
+			with self._prev_cond:
+				while self._prev_pend is None and not self._qstop and not self.closing:
+					self._prev_cond.wait(1.0)
+				if self._qstop or self.closing:
+					return
+				key, rows = self._prev_pend
+				self._prev_pend = None
+				self._prev_busy = True
+			try:
+				self._prev_record(key, rows)
+			except Exception as e:  # noqa: BLE001 - informative; never touches the GUI
+				self.prev_stats["erros"] += 1
+				activity.get("cache").warning(f"previsões não gravadas: {type(e).__name__}: {e}")
+			finally:
+				with self._prev_cond:
+					self._prev_busy = False
+					self._prev_cond.notify_all()
+
+	def _prev_record(self, key, rows) -> Optional[dict]:
+		"""One line of ``previsoes.jsonl`` for the state ``key`` (log version) whose ranking is ``rows``. Only if that is
+		still the live state and no write starts or ends while the look-ahead runs (seqlock, as the ranking): a
+		prediction never sees a later event; otherwise it is dropped (the next ranking schedules a new one). Yields to
+		the GUI between holes. Returns the line written, or None."""
+		from src import mesa
+		from src import previsoes as PV
+		from src.especular import cache_view
+
+		class _Stale(Exception):
+			pass
+		s0 = self.wlock.wait_even(WRITE_WAIT_S)      # a ranking published under a write: wait for it to end
+		if s0 % 2 or key[0] != self.version() or key[1] != id(self.pr):
+			self.prev_stats["descartadas"] += 1       # the state moved on: its own ranking schedules a new line
+			return None
+
+		def pause():
+			self.yield_to_gui()
+			if self.wlock.seq != s0 or self._qstop or self.closing:
+				raise _Stale()
+		t0 = time.perf_counter()
+		try:
+			idx = mesa.last_anchor_index(self.pr)
+			n = idx["n"]
+			sig = mesa.log_sig(idx, n)
+			base = self._fit_cache()
+			cache = cache_view(base, self.pr)
+			body = PV.predict(self.pr, rows, cache=cache, calib=base.calib, pause=pause, ctx_store=self._prev_store)
+		except _Stale:
+			self.prev_stats["descartadas"] += 1
+			return None
+		except Exception:  # noqa: BLE001 - a write changed the model under the read: the state is gone, drop
+			if self.wlock.seq == s0:
+				raise
+			self.prev_stats["descartadas"] += 1
+			return None
+		if self.wlock.seq != s0 or key[0] != self.version():
+			self.prev_stats["descartadas"] += 1
+			return None
+		secs = time.perf_counter() - t0
+		if self._prev_reg is None:
+			self._prev_reg = PV.Registo(PV.prev_path(self.pr), modo="prospetivo")
+		line = self._prev_reg.make(body, log_n=n, log_sig=sig, calib=base.calib, segundos=secs)
+		nb = self._prev_reg.write(line)
+		self.prev_stats["gravadas"] += 1
+		self.prev_stats["ultima"] = {"log_n": n, "tipo": line["tipo"], "bytes": nb, "segundos": round(secs, 2),
+									 "buracos": line["n_buracos"], "com_lookahead": line["n_look"], "reutilizado": body.get("ctx_reusado")}
+		activity.get("cache").info(f"previsões do estado {n} gravadas ({line['tipo']}, {nb} B, {secs:.1f} s)")
+		return line
+
+	def prev_wait(self, timeout: float = 60.0) -> bool:
+		"""Wait until no prediction is pending or being recorded (tests); True if it got there."""
+		with self._prev_cond:
+			return self._prev_cond.wait_for(lambda: self._prev_pend is None and not self._prev_busy, timeout=timeout)
+
+	def previsoes_json(self) -> dict:
+		"""``GET /api/previsoes``: the labelled predictions report (:func:`src.previsoes.report`) for the Diagnóstico,
+		cached per (log size, file size). Derived from the log and ``previsoes.jsonl``; writes nothing."""
+		from src import mesa
+		from src import previsoes as PV
+		fp = PV.prev_path(self.pr)
+		try:
+			fsz = os.path.getsize(fp)
+		except OSError:
+			fsz = 0
+		key = (self.version(), fsz, id(self.pr))
+		c = self._prev_report
+		if c is not None and c[0] == key:
+			return c[1]
+		t0 = time.perf_counter()
+		st = {}
+		tl = self.read(lambda: PV.timeline(self.pr))
+		sigs = [x.hex() for x in mesa.last_anchor_index(self.pr)["sigs"]]
+		lab = PV.label(PV.read_states(fp, st), tl, sigs)
+		rep = PV.report(lab)
+		rep["ficheiro"] = {"bytes": fsz, "linhas": st.get("linhas", 0), "partidas": st.get("partidas", 0),
+						   "sem_base": st.get("sem_base", 0), "invalidas": st.get("invalidas", 0)}
+		rep["ligado"] = self._prev_on
+		rep["registo"] = dict(self.prev_stats)
+		rep["segundos"] = round(time.perf_counter() - t0, 2)
+		self._prev_report = (key, rep)
+		return rep
 
 	# ------------------------------------------------------------ speculative state (2026-12-01, ponto A)
 	_SPEC_URL = re.compile(r"^/api/holes/(\d+)/(\d+)/(confirmar|rejeitar)$")
@@ -5746,6 +5881,11 @@ def create_app(gui: Gui):
 		from src import reports
 		return JSON({"reports": reports.list_reports(gui.pr, only_open=not todos, eliminados=eliminados)})
 
+	@app.get("/api/previsoes")
+	def get_previsoes():
+		ready()
+		return JSON(gui.previsoes_json())
+
 	@app.get("/api/rejeicoes")
 	def get_rejeicoes():
 		ready()
@@ -6126,6 +6266,8 @@ def _parser() -> argparse.ArgumentParser:
 					help=f"memória das regiões de detalhe guardadas para o remendo (omissão {PATCH_MB:.0f} MB)")
 	ap.add_argument("--cache-pecas-mb", type=float, default=READY_MB, metavar="MB",
 					help=f"memória das peças prontas a desenhar (omissão {READY_MB:g} MB; 0 = sem cache)")
+	ap.add_argument("--sem-previsoes", action="store_true",
+					help="não grava o registo de previsões (previsoes.jsonl; ronda 2026-12-01)")
 	return ap
 
 
@@ -6142,7 +6284,7 @@ def main(argv=None) -> int:
 	log = activity.get("arranque")
 	try:
 		gui = Gui(args.project, prepare=not args.no_prepare, use_image=not args.no_image, uploads=args.uploads, ring=ring,
-				  ready_mb=args.cache_pecas_mb, patch_mb=args.cache_remendo_mb)
+				  ready_mb=args.cache_pecas_mb, patch_mb=args.cache_remendo_mb, previsoes=not args.sem_previsoes)
 	except (StateError, ValueError) as e:
 		log.error(f"erro: {e}")
 		return 1

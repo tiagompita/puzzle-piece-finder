@@ -6,6 +6,8 @@
  * 1. Números das sugestões: a peça (saco e nº, ou P####) ou o lugar (linha e coluna), a mesma entrada da lupa, ou vindo de
  *    «Ver números» no cartão e nos painéis; tabela Medida / Valor / Limite / Passa a partir de GET /api/pieces/{id},
  *    /api/cell/{l}/{c} e /api/holes/{l}/{c} (o que o servidor já devolve).
+ *    Mais «Previsões guardadas» (GET /api/previsoes, ronda 2026-12-01): o programa contra a mesa, por tipo de sugestão e
+ *    por sinal de «pensar à frente», com o estado do critério («ainda a juntar dados: N erros de 20»).
  * 2. Atividade: GET /api/atividade + SSE ``atividade``, filtro por tipo e nível, o ficheiro do registo e a fila de
  *    importação inteira (com ▲/▼).
  * 3. Problemas reportados: GET /api/reports (abertos / todos / eliminados), captura, nota, fechar / reabrir / eliminar /
@@ -164,14 +166,91 @@ function dgNumeros(box) {
     msg.hidden = true; D.alvo = { cell: [r.l, r.c] }; dgNumerosFill(out);
   });
   const sup = h("details", { class: "dg-razoes", id: "dg-suprimidas" }, h("summary", {}, "Sugestões não mostradas"));
-  box.append(h("div", { class: "dg-qs" }, fPeca, fPos), msg, out, sup);
+  const prev = h("details", { class: "dg-razoes", id: "dg-previsoes" }, h("summary", {}, "Previsões guardadas: o programa contra a mesa"));
+  box.append(h("div", { class: "dg-qs" }, fPeca, fPos), msg, out, sup, prev);
   dgNumerosFill(out);
+  prev.addEventListener("toggle", () => { if (prev.open && !prev.dataset.feito) { prev.dataset.feito = "1"; dgPrevisoes(prev); } });
+  api("/api/previsoes").then((r) => {
+    const est = Object.values(r.estado || {});
+    const sec = (r.modos || {}).prospetivo || {};
+    const err = Math.max(0, ...((sec.sinais || []).map((c) => c.erros || 0)));
+    const min = ((sec.sinais || [])[0] || {}).min_erros || 20;
+    prev.querySelector("summary").textContent = "Previsões guardadas: " + (est.includes("pronto") ? "um sinal está pronto para decidir"
+      : (est.includes("a_juntar") ? `ainda a juntar dados (${err} erros de ${min})` : `nenhum sinal passa (${err} erros)`));
+  }).catch(() => {});
   api("/api/fetch").then((f) => {
     const xs = f.suprimidas || [];
     sup.querySelector("summary").textContent = `Sugestões não mostradas (${xs.length}): candidata única, por política`;
     sup.append(xs.length ? h("ul", { class: "small" }, xs.map((x) => h("li", {}, `${x.piece || "—"} (${dgSaco(x)}) → ${dgCell(x.cell)}: ${x.reason || x.motivo || ""}`)))
       : h("p", { class: "small muted" }, "Nenhuma."));
   }).catch(() => {});
+}
+// Registo de previsões (2026-12-01): GET /api/previsoes. O programa grava o que previa para cada buraco ANTES de a peça
+// ser posta; aqui compara-se com o que ficou na mesa. Nada disto muda as sugestões: um sinal que passe o critério só
+// aparece como «Pronto para decidir» (a decisão é do Tiago).
+const DG_PREV_ESTADO = { a_juntar: "ainda a juntar dados", pronto: "pronto para decidir", nao_passa: "não passa", so_informacao: "só informação" };
+const DG_PREV_REGRA = { alta: "alta", uma_vizinha: "1 vizinha", sem: "sem sugestão", testar_2a: "a testar 2a", testar_2b: "a testar 2b",
+  testar_2c: "a testar 2c", testar_1a: "a testar 1a", testar_1b: "a testar 1b", testar_3: "a testar 3" };
+const DG_PREV_ORIGEM = { buraco: "cartão pelo encaixe", gemea: "gémea", mao: "posta à mão", teste: "testar encaixes", grupo: "grupo fixado", rejeicao: "«Não encaixa»" };
+function dgPrevTab(tab, nomes, id) {
+  const t = h("table", { class: "dg-tab", id },
+    h("thead", {}, h("tr", {}, h("th", {}, ""), h("th", {}, "Rotuladas"), h("th", {}, "Certas"), h("th", {}, "Erradas"),
+      h("th", {}, "Peça por digitalizar"), h("th", {}, "Rotação errada"))));
+  const tb = h("tbody");
+  const ks = Object.keys(tab || {});
+  if (!ks.length) tb.append(h("tr", {}, h("td", { colspan: 6, class: "muted" }, "Nenhuma ainda.")));
+  for (const k of ks) {
+    const x = tab[k];
+    tb.append(h("tr", {}, h("td", {}, nomes[k] || k), h("td", {}, String(x.n)),
+      h("td", {}, `${x.certas}` + (x.precisao !== null ? ` (${Math.round(100 * x.precisao)} %)` : "")), h("td", {}, String(x.erros)),
+      h("td", {}, String(x.fora_da_pool)), h("td", {}, x.rot_n ? `${x.rot_erradas} em ${x.rot_n}` : "—")));
+  }
+  t.append(tb);
+  return t;
+}
+function dgPrevSinais(sinais, id) {
+  const t = h("table", { class: "dg-tab", id },
+    h("thead", {}, h("tr", {}, h("th", {}, "Sinal"), h("th", {}, "Amostras"), h("th", {}, "Erros"), h("th", {}, "AUC do sinal"),
+      h("th", {}, "AUC da margem"), h("th", {}, "Diferença (IC 95 %)"), h("th", {}, "Estado"))));
+  const tb = h("tbody");
+  for (const c of sinais || []) {
+    const ic = c.ic95_dif ? ` [${fmt(c.ic95_dif[0], 3)}; ${fmt(c.ic95_dif[1], 3)}]` : "";
+    const est = c.estado === "a_juntar" ? `ainda a juntar dados: ${c.erros} erros de ${c.min_erros}` : (DG_PREV_ESTADO[c.estado] || c.estado);
+    tb.append(h("tr", { "data-sinal": c.sinal, "data-estado": c.estado }, h("td", {}, c.rotulo || c.sinal), h("td", {}, String(c.n)),
+      h("td", {}, String(c.erros)), h("td", {}, fmt(c.auc, 3)), h("td", {}, fmt(c.auc_margem, 3)),
+      h("td", {}, c.dif !== undefined && c.dif !== null ? fmt(c.dif, 3) + ic : "—"), h("td", {}, est)));
+  }
+  t.append(tb);
+  return t;
+}
+async function dgPrevisoes(box) {
+  const wait = h("p", { class: "small muted" }, "A ler as previsões guardadas…");
+  box.append(wait);
+  let r;
+  try { r = await api("/api/previsoes"); } catch (e) { wait.textContent = "Não foi possível ler as previsões: " + e.message; return; }
+  wait.remove();
+  const c = r.contagens || {};
+  const pro = (r.modos || {}).prospetivo || {};
+  const ret = (r.modos || {}).retrospetivo || {};
+  box.append(
+    h("p", { class: "small" }, "O programa guarda o que previa para cada lugar antes de a peça ser posta e compara depois com a mesa. "
+      + "Nenhum número daqui muda as sugestões: quando um sinal passa o critério aparece «pronto para decidir» e a decisão é tua."),
+    h("p", { class: "note small", id: "dg-prev-vies" }, r.vies || ""),
+    h("p", { class: "small muted", id: "dg-prev-ficheiro" }, r.ligado === false ? "O registo está desligado neste servidor."
+      : `${(r.ficheiro || {}).linhas || 0} estados guardados; ${c.decisoes || 0} decisões no registo, `
+      + `${c.sem_previsao_atual || 0} sem previsão do momento (antes do registo ou enquanto o servidor estava fechado), `
+      + `${c.provisorias || 0} ainda provisórias.`),
+    h("h4", {}, `Desde que o registo existe (${pro.n || 0} rotuladas, ${pro.erros || 0} erradas)`),
+    dgPrevSinais(pro.sinais, "dg-prev-sinais"),
+    h("h5", {}, "Por tipo de sugestão no momento"), dgPrevTab(pro.por_regra, DG_PREV_REGRA, "dg-prev-regra"),
+    h("h5", {}, "Por maneira como o lugar foi preenchido"), dgPrevTab(pro.por_origem, DG_PREV_ORIGEM, "dg-prev-origem"));
+  if (ret.n) {
+    box.append(h("details", { class: "dg-razoes", id: "dg-prev-retro" },
+      h("summary", {}, `Recalculadas depois, sobre o registo antigo (${ret.n} rotuladas): só informação`),
+      h("p", { class: "small muted" }, "Feitas com o código e as formas de hoje, não com o que estava no ecrã: não contam para decidir."),
+      dgPrevSinais(ret.sinais, "dg-prev-sinais-retro"), dgPrevTab(ret.por_regra, DG_PREV_REGRA, "dg-prev-regra-retro"),
+      dgPrevTab(ret.por_origem, DG_PREV_ORIGEM, "dg-prev-origem-retro")));
+  }
 }
 function dgTabela(rows, id) {
   const t = h("table", { class: "dg-tab", id: id || null },

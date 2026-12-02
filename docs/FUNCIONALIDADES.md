@@ -41,12 +41,14 @@ Atualizado no fim de cada ronda (regra de 2026-11-28 no `CLAUDE.md`, «Sessões�
 - Grupos que montaste com peças soltas (interface nova, «Grupos soltos»): o programa mostra os grupos que já montaste na mesa (os quadrados que testaste em novembro, juntos quando partilham peças), cada um com a imagem e o saco · nº de cada peça, e pergunta «Tenho assim», «Está diferente» (escolhes as peças que estão juntas) ou «Não tenho / desmanchei»; cada resposta tem «Desfazer». Um grupo confirmado passa a grupo solto como os outros (pré-visualizar, mover, rodar, fixar, e aparece em Peças › Em grupos soltos), e uma peça dele nunca aparece sozinha no Montar: quando o programa tem lugar para ela, o cartão propõe o grupo inteiro, já rodado, e «Encaixa» fixa-o todo. Uma peça que já puseste à mão continua no lugar e o resto do grupo vai à volta dela.
 - Ordenar a lista «Grupos soltos» pelo número de peças (botão ao lado do título: o 1.º toque põe do mais pequeno para o maior, o seguinte ao contrário); a escolha fica guardada neste aparelho.
 - O cartão seguinte do «Montar» aparece logo depois de «Encaixa» ou «Não encaixa» nas sugestões pelo encaixe: o programa prepara-o enquanto vais buscar a peça.
+- O programa guarda, sem atrasar nada, o que previa para cada lugar antes de a peça lá ser posta (por qualquer via: cartão, à mão, gémea, grupo) e compara depois com a mesa; em Diagnóstico › Números das sugestões › «Previsões guardadas» vês quantas acertou por tipo de sugestão e se a ideia de «pensar à frente» já tem dados para decidir («ainda a juntar dados: N erros de 20»). Nada disto muda as sugestões sozinho.
 
 ## Em curso
 
 - Interface nova como a única: todos os ecrãs feitos e a nova já abre no endereço normal; falta o teu teste pelo guião `docs/TESTE_GUI_NOVA.md` e, depois do teu OK, apagar a antiga (F6, passo 2).
 
 - Mais sugestões no céu: «1 vizinha» testada na mesa (17 de 18 certas); o nível «a testar» está feito e falta o teu teste na mesa das primeiras 20 sugestões dele.
+- «Pensar à frente» (ver se as peças à volta também encaixam): a juntar dados com o registo de previsões; quando houver 20 sugestões erradas registadas, o Diagnóstico diz se ajuda e a decisão de o ligar é tua.
 - Lugar provável dos grupos soltos: hoje nenhum grupo tem lugar; há propostas para usar também a forma.
 
 ## Planeado

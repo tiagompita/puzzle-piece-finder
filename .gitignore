@@ -118,6 +118,9 @@ projects/*/overlays/
 projects/*/render/
 # Server activity log (one file per day; src/activity.py) — already covered by logs/ above, listed for clarity
 projects/*/logs/
+# Prediction log (src/previsoes.py, 2026-12-01): written in the background after every write, ~1-2 MB per day of
+# assembly; volatile like the logs, so outside git (docs/decisoes.md 2026-12-01 «registo de previsões»)
+projects/*/previsoes.jsonl
 
 
 graphify-out/

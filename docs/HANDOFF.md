@@ -1,8 +1,10 @@
-# HANDOFF — 2026-12-01 (Montar no telemóvel; rotação ambígua a 1,30 e o recorte de P0955; defeitos da tarde: rotação no lugar certo, (5,33), saco; ajustes da GUI nova; F4b: grupos montados pelo Tiago entre peças soltas; antes: céu regra (a), diagnóstico do céu, F6 passo 1)
+# HANDOFF — 2026-12-01 (registo de previsões; Montar no telemóvel; rotação ambígua a 1,30 e o recorte de P0955; defeitos da tarde: rotação no lugar certo, (5,33), saco; ajustes da GUI nova; F4b: grupos montados pelo Tiago entre peças soltas; antes: céu regra (a), diagnóstico do céu, F6 passo 1)
 
 Lê isto primeiro numa sessão nova; no fim, atualiza-o e fecha o ficheiro do prompt em `docs/prompts/`.
 
 ## Para o Tiago testar / decidir
+
+00000000. **Previsões guardadas** (2026-12-01, `docs/prompts/2026-12-01-registo-previsoes.md`). Nada para testar na mesa: monta como de costume. Fecha o servidor (Ctrl+C) e arranca-o de novo; a partir daí o programa guarda o que previa antes de cada peça ser posta. De vez em quando abre menu › Diagnóstico › Números das sugestões › «Previsões guardadas»: diz «ainda a juntar dados: N erros de 20» até haver erros suficientes. Quando aparecer «pronto para decidir» numa linha, diz ao Claude: é a altura de decidir se «pensar à frente» passa a ajudar as sugestões.
 
 0000000. **Montar no telemóvel** (2026-12-01, `docs/prompts/2026-12-01-telemovel-montar.md`). Fecha o servidor (Ctrl+C), arranca-o de novo e abre a interface no telemóvel (recarrega a página). Passo a passo:
    1. **O ecrã.** Sem mexer em nada deves ver, ao mesmo tempo: em cima o menu (três barras), no meio o tabuleiro (muito maior do que antes) e em baixo uma faixa com a imagem da peça, o saco e o nº, e «Encaixa» / «Não encaixa». O que observar: nada fica por baixo da barra do browser, nem quando ela aparece ou desaparece ao mexer no tabuleiro.
@@ -74,6 +76,11 @@ Lê isto primeiro numa sessão nova; no fim, atualiza-o e fecha o ficheiro do pr
    4. O que observar: quantas das 20 encaixam à primeira; se alguma das que não encaixam parece da zona errada; se a rotação proposta está certa. Se 3 das últimas 20 falharem, essas sugestões param sozinhas (Diagnóstico › Rejeições e acertos mostra o contador e «Reativar»).
    5. Diz ao Claude o resultado: se as 20 baterem certo, passa-se à regra (b) (um pouco menos exigente, mais lugares).
 3. **Ainda de antes:** confirmar na mesa se P0980 é a mesma peça que P1113. (O modo «Testar encaixes» fica para a fase do céu, com os conjuntos refeitos depois do lote 10.)
+
+## Sessão de 2026-12-01 (7, noite): `docs/prompts/2026-12-01-registo-previsoes.md` (fechado)
+- **Feito [V]:** `src/previsoes.py` + fio `previsoes` no servidor: em cada estado publicado do ranking dos buracos grava em fundo `projects/<id>/previsoes.jsonl` (fora do git) com top-3, regra/nível, margem e os sinais de lookahead; rotulador derivado do log (qualquer via, `piece_rotated`, desfazer); relatório e critério do ponto 4 em Diagnóstico › Números das sugestões › «Previsões guardadas». Nada se liga sozinho. Backfill retrospetivo numa cópia: `docs/diagnostico/previsoes/backfill.json`.
+- **O ficheiro real nasce no próximo arranque do servidor** com o código novo (nada foi escrito em `projects/alpes`). `--sem-previsoes` desliga.
+- **Para decidir (técnico):** lista no fim do ficheiro da ronda.
 
 ## Sessão de 2026-12-01 (6, noite): `docs/prompts/2026-12-01-rotacao-recorte.md` (fechado)
 - **Feito [V]:** `MROT_AMBIGUA` 1,30 (decisão do Tiago); nos cartões de rotação ambígua a imagem põe à frente a orientação mais parecida com a arte (ΔE ≥ 1,0 mais baixo; as duas continuam no cartão). Hipótese do Tiago sobre P0955 confirmada em parte: o contorno das peças claras inclui a sombra do scanner nos lados S/O do scan (≈ 1,0–1,3 mm) e é justo nos N/E; com a erosão isotrópica do molde o lado errado de P0955 encaixava melhor. Protótipo de erosão anisotrópica piorou o LOO [F], não ligado. Correção: as ambíguas eram 14/32 em 828 (não 217/235). Pormenor em `docs/decisoes.md` 2026-12-01 (noite).
