@@ -1,0 +1,1061 @@
+{
+ "inventario": {
+  "folhas": {
+   "S0001": {
+    "kind": "gt",
+    "lote": null,
+    "parte": "afinacao",
+    "pecas": 20,
+    "colocadas": 20,
+    "colocadas_por_zona": {
+     "ceu": 20
+    },
+    "claras_L75": 0,
+    "claras_L70": 0,
+    "escuras_L60": 19,
+    "com_pontos_validos": 0,
+    "contacto": 0,
+    "faixa_ou_bordo": 0,
+    "manual": []
+   },
+   "S0002": {
+    "kind": "gt",
+    "lote": null,
+    "parte": "validacao",
+    "pecas": 20,
+    "colocadas": 20,
+    "colocadas_por_zona": {
+     "relva": 20
+    },
+    "claras_L75": 0,
+    "claras_L70": 0,
+    "escuras_L60": 19,
+    "com_pontos_validos": 4,
+    "contacto": 0,
+    "faixa_ou_bordo": 0,
+    "manual": []
+   },
+   "S0003": {
+    "kind": "gt",
+    "lote": null,
+    "parte": "afinacao",
+    "pecas": 25,
+    "colocadas": 20,
+    "colocadas_por_zona": {
+     "relva": 20
+    },
+    "claras_L75": 0,
+    "claras_L70": 0,
+    "escuras_L60": 21,
+    "com_pontos_validos": 8,
+    "contacto": 6,
+    "faixa_ou_bordo": 0,
+    "manual": [
+     "P0045"
+    ]
+   },
+   "S0004": {
+    "kind": "gt",
+    "lote": null,
+    "parte": "validacao",
+    "pecas": 28,
+    "colocadas": 28,
+    "colocadas_por_zona": {
+     "relva": 28
+    },
+    "claras_L75": 0,
+    "claras_L70": 0,
+    "escuras_L60": 28,
+    "com_pontos_validos": 3,
+    "contacto": 0,
+    "faixa_ou_bordo": 0,
+    "manual": [
+     "P0071"
+    ]
+   },
+   "S0005": {
+    "kind": "soltas",
+    "lote": 1,
+    "parte": "afinacao",
+    "pecas": 35,
+    "colocadas": 32,
+    "colocadas_por_zona": {
+     "ceu": 32
+    },
+    "claras_L75": 14,
+    "claras_L70": 21,
+    "escuras_L60": 4,
+    "com_pontos_validos": 26,
+    "contacto": 0,
+    "faixa_ou_bordo": 0,
+    "manual": []
+   },
+   "S0006": {
+    "kind": "soltas",
+    "lote": 1,
+    "parte": "afinacao",
+    "pecas": 15,
+    "colocadas": 12,
+    "colocadas_por_zona": {
+     "ceu": 12
+    },
+    "claras_L75": 4,
+    "claras_L70": 7,
+    "escuras_L60": 2,
+    "com_pontos_validos": 10,
+    "contacto": 0,
+    "faixa_ou_bordo": 0,
+    "manual": [
+     "P0139"
+    ]
+   },
+   "S0007": {
+    "kind": "soltas",
+    "lote": 2,
+    "parte": "validacao",
+    "pecas": 42,
+    "colocadas": 27,
+    "colocadas_por_zona": {
+     "ceu": 27
+    },
+    "claras_L75": 29,
+    "claras_L70": 33,
+    "escuras_L60": 1,
+    "com_pontos_validos": 35,
+    "contacto": 0,
+    "faixa_ou_bordo": 2,
+    "manual": []
+   },
+   "S0008": {
+    "kind": "soltas",
+    "lote": 2,
+    "parte": "validacao",
+    "pecas": 8,
+    "colocadas": 6,
+    "colocadas_por_zona": {
+     "ceu": 6
+    },
+    "claras_L75": 5,
+    "claras_L70": 6,
+    "escuras_L60": 1,
+    "com_pontos_validos": 6,
+    "contacto": 0,
+    "faixa_ou_bordo": 0,
+    "manual": []
+   },
+   "S0009": {
+    "kind": "montado",
+    "lote": null,
+    "parte": "afinacao",
+    "pecas": 43,
+    "colocadas": 43,
+    "colocadas_por_zona": {
+     "ceu": 16,
+     "montanha": 13,
+     "vale": 13,
+     "relva": 1
+    },
+    "claras_L75": 13,
+    "claras_L70": 13,
+    "escuras_L60": 27,
+    "com_pontos_validos": 14,
+    "contacto": 0,
+    "faixa_ou_bordo": 0,
+    "manual": [
+     "P0198"
+    ]
+   },
+   "S0010": {
+    "kind": "montado",
+    "lote": null,
+    "parte": "validacao",
+    "pecas": 46,
+    "colocadas": 45,
+    "colocadas_por_zona": {
+     "ceu": 45
+    },
+    "claras_L75": 10,
+    "claras_L70": 27,
+    "escuras_L60": 5,
+    "com_pontos_validos": 30,
+    "contacto": 2,
+    "faixa_ou_bordo": 0,
+    "manual": []
+   },
+   "S0011": {
+    "kind": "montado",
+    "lote": null,
+    "parte": "afinacao",
+    "pecas": 18,
+    "colocadas": 18,
+    "colocadas_por_zona": {
+     "ceu": 18
+    },
+    "claras_L75": 0,
+    "claras_L70": 0,
+    "escuras_L60": 9,
+    "com_pontos_validos": 2,
+    "contacto": 0,
+    "faixa_ou_bordo": 0,
+    "manual": []
+   },
+   "S0012": {
+    "kind": "montado",
+    "lote": null,
+    "parte": "validacao",
+    "pecas": 44,
+    "colocadas": 39,
+    "colocadas_por_zona": {
+     "ceu": 39
+    },
+    "claras_L75": 1,
+    "claras_L70": 2,
+    "escuras_L60": 23,
+    "com_pontos_validos": 5,
+    "contacto": 0,
+    "faixa_ou_bordo": 0,
+    "manual": [
+     "P0315"
+    ]
+   },
+   "S0013": {
+    "kind": "montado",
+    "lote": null,
+    "parte": "afinacao",
+    "pecas": 51,
+    "colocadas": 18,
+    "colocadas_por_zona": {
+     "relva": 18
+    },
+    "claras_L75": 0,
+    "claras_L70": 0,
+    "escuras_L60": 51,
+    "com_pontos_validos": 5,
+    "contacto": 4,
+    "faixa_ou_bordo": 1,
+    "manual": [
+     "P0395"
+    ]
+   },
+   "S0014": {
+    "kind": "montado",
+    "lote": null,
+    "parte": "validacao",
+    "pecas": 48,
+    "colocadas": 39,
+    "colocadas_por_zona": {
+     "relva": 39
+    },
+    "claras_L75": 0,
+    "claras_L70": 0,
+    "escuras_L60": 48,
+    "com_pontos_validos": 3,
+    "contacto": 5,
+    "faixa_ou_bordo": 0,
+    "manual": [
+     "P0407"
+    ]
+   },
+   "S0015": {
+    "kind": "montado",
+    "lote": null,
+    "parte": "afinacao",
+    "pecas": 36,
+    "colocadas": 30,
+    "colocadas_por_zona": {
+     "relva": 30
+    },
+    "claras_L75": 0,
+    "claras_L70": 1,
+    "escuras_L60": 31,
+    "com_pontos_validos": 9,
+    "contacto": 0,
+    "faixa_ou_bordo": 0,
+    "manual": []
+   },
+   "S0016": {
+    "kind": "montado",
+    "lote": null,
+    "parte": "validacao",
+    "pecas": 37,
+    "colocadas": 37,
+    "colocadas_por_zona": {
+     "relva": 37
+    },
+    "claras_L75": 0,
+    "claras_L70": 0,
+    "escuras_L60": 32,
+    "com_pontos_validos": 9,
+    "contacto": 0,
+    "faixa_ou_bordo": 0,
+    "manual": []
+   },
+   "S0017": {
+    "kind": "montado",
+    "lote": null,
+    "parte": "afinacao",
+    "pecas": 34,
+    "colocadas": 34,
+    "colocadas_por_zona": {
+     "relva": 34
+    },
+    "claras_L75": 0,
+    "claras_L70": 0,
+    "escuras_L60": 29,
+    "com_pontos_validos": 4,
+    "contacto": 0,
+    "faixa_ou_bordo": 0,
+    "manual": []
+   },
+   "S0018": {
+    "kind": "montado",
+    "lote": null,
+    "parte": "validacao",
+    "pecas": 39,
+    "colocadas": 38,
+    "colocadas_por_zona": {
+     "relva": 38
+    },
+    "claras_L75": 0,
+    "claras_L70": 0,
+    "escuras_L60": 31,
+    "com_pontos_validos": 10,
+    "contacto": 0,
+    "faixa_ou_bordo": 0,
+    "manual": []
+   },
+   "S0019": {
+    "kind": "montado",
+    "lote": null,
+    "parte": "afinacao",
+    "pecas": 38,
+    "colocadas": 18,
+    "colocadas_por_zona": {
+     "relva": 18
+    },
+    "claras_L75": 0,
+    "claras_L70": 0,
+    "escuras_L60": 32,
+    "com_pontos_validos": 12,
+    "contacto": 2,
+    "faixa_ou_bordo": 0,
+    "manual": [
+     "P0620"
+    ]
+   },
+   "S0020": {
+    "kind": "montado",
+    "lote": null,
+    "parte": "validacao",
+    "pecas": 48,
+    "colocadas": 48,
+    "colocadas_por_zona": {
+     "ceu": 15,
+     "montanha": 13,
+     "vale": 13,
+     "relva": 7
+    },
+    "claras_L75": 2,
+    "claras_L70": 4,
+    "escuras_L60": 41,
+    "com_pontos_validos": 9,
+    "contacto": 2,
+    "faixa_ou_bordo": 1,
+    "manual": []
+   },
+   "S0021": {
+    "kind": "montado",
+    "lote": null,
+    "parte": "afinacao",
+    "pecas": 44,
+    "colocadas": 0,
+    "colocadas_por_zona": {},
+    "claras_L75": 1,
+    "claras_L70": 2,
+    "escuras_L60": 24,
+    "com_pontos_validos": 3,
+    "contacto": 0,
+    "faixa_ou_bordo": 0,
+    "manual": []
+   },
+   "S0022": {
+    "kind": "montado",
+    "lote": null,
+    "parte": "validacao",
+    "pecas": 55,
+    "colocadas": 46,
+    "colocadas_por_zona": {
+     "ceu": 46
+    },
+    "claras_L75": 2,
+    "claras_L70": 4,
+    "escuras_L60": 38,
+    "com_pontos_validos": 8,
+    "contacto": 0,
+    "faixa_ou_bordo": 1,
+    "manual": [
+     "P0754"
+    ]
+   },
+   "S0023": {
+    "kind": "montado",
+    "lote": null,
+    "parte": "afinacao",
+    "pecas": 59,
+    "colocadas": 53,
+    "colocadas_por_zona": {
+     "ceu": 53
+    },
+    "claras_L75": 3,
+    "claras_L70": 3,
+    "escuras_L60": 54,
+    "com_pontos_validos": 5,
+    "contacto": 12,
+    "faixa_ou_bordo": 2,
+    "manual": []
+   },
+   "S0024": {
+    "kind": "blocos",
+    "lote": null,
+    "parte": "afinacao",
+    "pecas": 28,
+    "colocadas": 7,
+    "colocadas_por_zona": {
+     "montanha": 4,
+     "ceu": 3
+    },
+    "claras_L75": 18,
+    "claras_L70": 18,
+    "escuras_L60": 10,
+    "com_pontos_validos": 27,
+    "contacto": 0,
+    "faixa_ou_bordo": 1,
+    "manual": [
+     "P0844"
+    ]
+   },
+   "S0025": {
+    "kind": "blocos",
+    "lote": null,
+    "parte": "validacao",
+    "pecas": 36,
+    "colocadas": 7,
+    "colocadas_por_zona": {
+     "montanha": 7
+    },
+    "claras_L75": 21,
+    "claras_L70": 22,
+    "escuras_L60": 12,
+    "com_pontos_validos": 35,
+    "contacto": 0,
+    "faixa_ou_bordo": 0,
+    "manual": []
+   },
+   "S0026": {
+    "kind": "blocos",
+    "lote": null,
+    "parte": "afinacao",
+    "pecas": 11,
+    "colocadas": 0,
+    "colocadas_por_zona": {},
+    "claras_L75": 3,
+    "claras_L70": 7,
+    "escuras_L60": 2,
+    "com_pontos_validos": 11,
+    "contacto": 0,
+    "faixa_ou_bordo": 0,
+    "manual": []
+   },
+   "S0027": {
+    "kind": "soltas",
+    "lote": 3,
+    "parte": "afinacao",
+    "pecas": 50,
+    "colocadas": 22,
+    "colocadas_por_zona": {
+     "ceu": 22
+    },
+    "claras_L75": 49,
+    "claras_L70": 50,
+    "escuras_L60": 0,
+    "com_pontos_validos": 50,
+    "contacto": 12,
+    "faixa_ou_bordo": 0,
+    "manual": []
+   },
+   "S0028": {
+    "kind": "soltas",
+    "lote": 4,
+    "parte": "validacao",
+    "pecas": 62,
+    "colocadas": 19,
+    "colocadas_por_zona": {
+     "ceu": 18,
+     "montanha": 1
+    },
+    "claras_L75": 55,
+    "claras_L70": 58,
+    "escuras_L60": 3,
+    "com_pontos_validos": 61,
+    "contacto": 15,
+    "faixa_ou_bordo": 2,
+    "manual": []
+   },
+   "S0029": {
+    "kind": "soltas",
+    "lote": 4,
+    "parte": "validacao",
+    "pecas": 13,
+    "colocadas": 5,
+    "colocadas_por_zona": {
+     "ceu": 5
+    },
+    "claras_L75": 11,
+    "claras_L70": 11,
+    "escuras_L60": 1,
+    "com_pontos_validos": 12,
+    "contacto": 2,
+    "faixa_ou_bordo": 0,
+    "manual": []
+   },
+   "S0030": {
+    "kind": "soltas",
+    "lote": 5,
+    "parte": "afinacao",
+    "pecas": 63,
+    "colocadas": 23,
+    "colocadas_por_zona": {
+     "ceu": 22,
+     "montanha": 1
+    },
+    "claras_L75": 46,
+    "claras_L70": 47,
+    "escuras_L60": 12,
+    "com_pontos_validos": 49,
+    "contacto": 20,
+    "faixa_ou_bordo": 5,
+    "manual": [
+     "P1064"
+    ]
+   },
+   "S0031": {
+    "kind": "soltas",
+    "lote": 5,
+    "parte": "afinacao",
+    "pecas": 12,
+    "colocadas": 6,
+    "colocadas_por_zona": {
+     "ceu": 6
+    },
+    "claras_L75": 10,
+    "claras_L70": 10,
+    "escuras_L60": 0,
+    "com_pontos_validos": 12,
+    "contacto": 0,
+    "faixa_ou_bordo": 0,
+    "manual": []
+   },
+   "S0032": {
+    "kind": "soltas",
+    "lote": 6,
+    "parte": "validacao",
+    "pecas": 64,
+    "colocadas": 31,
+    "colocadas_por_zona": {
+     "ceu": 31
+    },
+    "claras_L75": 61,
+    "claras_L70": 62,
+    "escuras_L60": 0,
+    "com_pontos_validos": 63,
+    "contacto": 18,
+    "faixa_ou_bordo": 0,
+    "manual": []
+   },
+   "S0033": {
+    "kind": "soltas",
+    "lote": 6,
+    "parte": "validacao",
+    "pecas": 11,
+    "colocadas": 6,
+    "colocadas_por_zona": {
+     "ceu": 6
+    },
+    "claras_L75": 9,
+    "claras_L70": 9,
+    "escuras_L60": 0,
+    "com_pontos_validos": 11,
+    "contacto": 2,
+    "faixa_ou_bordo": 0,
+    "manual": []
+   },
+   "S0034": {
+    "kind": "soltas",
+    "lote": 7,
+    "parte": "afinacao",
+    "pecas": 65,
+    "colocadas": 29,
+    "colocadas_por_zona": {
+     "ceu": 29
+    },
+    "claras_L75": 53,
+    "claras_L70": 56,
+    "escuras_L60": 1,
+    "com_pontos_validos": 58,
+    "contacto": 20,
+    "faixa_ou_bordo": 3,
+    "manual": []
+   },
+   "S0035": {
+    "kind": "soltas",
+    "lote": 7,
+    "parte": "afinacao",
+    "pecas": 10,
+    "colocadas": 2,
+    "colocadas_por_zona": {
+     "ceu": 2
+    },
+    "claras_L75": 9,
+    "claras_L70": 10,
+    "escuras_L60": 0,
+    "com_pontos_validos": 10,
+    "contacto": 0,
+    "faixa_ou_bordo": 0,
+    "manual": []
+   },
+   "S0036": {
+    "kind": "soltas",
+    "lote": 8,
+    "parte": "validacao",
+    "pecas": 57,
+    "colocadas": 23,
+    "colocadas_por_zona": {
+     "ceu": 23
+    },
+    "claras_L75": 51,
+    "claras_L70": 52,
+    "escuras_L60": 1,
+    "com_pontos_validos": 53,
+    "contacto": 8,
+    "faixa_ou_bordo": 0,
+    "manual": []
+   },
+   "S0037": {
+    "kind": "soltas",
+    "lote": 8,
+    "parte": "validacao",
+    "pecas": 18,
+    "colocadas": 8,
+    "colocadas_por_zona": {
+     "ceu": 8
+    },
+    "claras_L75": 17,
+    "claras_L70": 18,
+    "escuras_L60": 0,
+    "com_pontos_validos": 18,
+    "contacto": 4,
+    "faixa_ou_bordo": 0,
+    "manual": []
+   },
+   "S0038": {
+    "kind": "soltas",
+    "lote": 9,
+    "parte": "afinacao",
+    "pecas": 65,
+    "colocadas": 26,
+    "colocadas_por_zona": {
+     "ceu": 26
+    },
+    "claras_L75": 57,
+    "claras_L70": 59,
+    "escuras_L60": 3,
+    "com_pontos_validos": 62,
+    "contacto": 31,
+    "faixa_ou_bordo": 3,
+    "manual": []
+   },
+   "S0039": {
+    "kind": "soltas",
+    "lote": 9,
+    "parte": "afinacao",
+    "pecas": 35,
+    "colocadas": 16,
+    "colocadas_por_zona": {
+     "ceu": 15,
+     "montanha": 1
+    },
+    "claras_L75": 27,
+    "claras_L70": 27,
+    "escuras_L60": 2,
+    "com_pontos_validos": 27,
+    "contacto": 13,
+    "faixa_ou_bordo": 0,
+    "manual": []
+   },
+   "S0040": {
+    "kind": "soltas",
+    "lote": 10,
+    "parte": "validacao",
+    "pecas": 59,
+    "colocadas": 39,
+    "colocadas_por_zona": {
+     "ceu": 39
+    },
+    "claras_L75": 32,
+    "claras_L70": 34,
+    "escuras_L60": 13,
+    "com_pontos_validos": 37,
+    "contacto": 11,
+    "faixa_ou_bordo": 2,
+    "manual": []
+   }
+  },
+  "totais": {
+   "afinacao": {
+    "pecas": 757,
+    "colocadas": 429,
+    "claras_L75": 307,
+    "claras_L70": 331,
+    "escuras_L60": 333,
+    "com_pontos_validos": 404,
+    "contacto": 120,
+    "faixa_ou_bordo": 15,
+    "colocadas_por_zona": {
+     "ceu": 276,
+     "relva": 121,
+     "montanha": 19,
+     "vale": 13
+    },
+    "folhas": 21
+   },
+   "validacao": {
+    "pecas": 735,
+    "colocadas": 511,
+    "claras_L75": 306,
+    "claras_L70": 342,
+    "escuras_L60": 297,
+    "com_pontos_validos": 412,
+    "contacto": 69,
+    "faixa_ou_bordo": 8,
+    "colocadas_por_zona": {
+     "relva": 169,
+     "ceu": 308,
+     "montanha": 21,
+     "vale": 13
+    },
+    "folhas": 19
+   }
+  },
+  "manuais_em_vigor": {
+   "P0045": {
+    "convencao": "aresta+indice",
+    "scan": "S0003",
+    "parte": "afinacao",
+    "estado": "colocada",
+    "L_med": 11.4
+   },
+   "P0071": {
+    "convencao": "aresta+indice",
+    "scan": "S0004",
+    "parte": "validacao",
+    "estado": "colocada",
+    "L_med": 55.3
+   },
+   "P0139": {
+    "convencao": "aresta+indice",
+    "scan": "S0006",
+    "parte": "afinacao",
+    "estado": "colocada",
+    "L_med": 69.9
+   },
+   "P0198": {
+    "convencao": "aresta+indice",
+    "scan": "S0009",
+    "parte": "afinacao",
+    "estado": "colocada",
+    "L_med": 25.4
+   },
+   "P0315": {
+    "convencao": "aresta+indice",
+    "scan": "S0012",
+    "parte": "validacao",
+    "estado": "colocada",
+    "L_med": 68.0
+   },
+   "P0395": {
+    "convencao": "aresta+indice",
+    "scan": "S0013",
+    "parte": "afinacao",
+    "estado": "em_seccao",
+    "L_med": 46.0
+   },
+   "P0407": {
+    "convencao": "aresta+indice",
+    "scan": "S0014",
+    "parte": "validacao",
+    "estado": "colocada",
+    "L_med": 41.7
+   },
+   "P0620": {
+    "convencao": "aresta+indice",
+    "scan": "S0019",
+    "parte": "afinacao",
+    "estado": "colocada",
+    "L_med": 57.1
+   },
+   "P0754": {
+    "convencao": "aresta+indice",
+    "scan": "S0022",
+    "parte": "validacao",
+    "estado": "colocada",
+    "L_med": 58.8
+   },
+   "P0844": {
+    "convencao": "aresta+indice",
+    "scan": "S0024",
+    "parte": "afinacao",
+    "estado": "em_seccao",
+    "L_med": 59.3
+   },
+   "P1064": {
+    "convencao": "aresta+indice",
+    "scan": "S0030",
+    "parte": "afinacao",
+    "estado": "colocada",
+    "L_med": 68.7
+   }
+  },
+  "n_overrides_registos": 83
+ },
+ "calib_atual": {
+  "erosion_mm": 0.6,
+  "chord_cut": 2.0,
+  "t_abs": 2.6656,
+  "margin_min": 1.5,
+  "chord_normal_mm": 1.0,
+  "chord_f_adj_mm": 2.0,
+  "soft_slope": 1.0,
+  "f_rule": true,
+  "calibrated": true,
+  "margin_one": 1.5,
+  "testar_cuts": [
+   1.3,
+   1.15
+  ],
+  "testar_off": [
+   "testar_2b",
+   "testar_2c",
+   "testar_1b"
+  ],
+  "fit_version": "m11-1"
+ },
+ "RMS_SCALE_atual": 1.1,
+ "loo_afinacao_antes": {
+  "todas": {
+   "m=1": {
+    "n": 1483,
+    "top1": 1344,
+    "rot_errada": 30,
+    "sugestoes": {
+     "uma_vizinha": {
+      "certas": 575,
+      "erradas": 0
+     },
+     "testar_1a": {
+      "certas": 67,
+      "erradas": 2
+     }
+    },
+    "alta_erradas": 0,
+    "mostradas_certas": 642,
+    "mostradas_erradas": 2
+   },
+   "m>=2": {
+    "n": 426,
+    "top1": 425,
+    "rot_errada": 2,
+    "sugestoes": {
+     "alta": {
+      "certas": 298,
+      "erradas": 0
+     },
+     "testar_2a": {
+      "certas": 7,
+      "erradas": 0
+     },
+     "testar_3": {
+      "certas": 1,
+      "erradas": 0
+     }
+    },
+    "alta_erradas": 0,
+    "mostradas_certas": 306,
+    "mostradas_erradas": 0
+   }
+  },
+  "sem_manual": {
+   "m=1": {
+    "n": 1469,
+    "top1": 1330,
+    "rot_errada": 30,
+    "sugestoes": {
+     "uma_vizinha": {
+      "certas": 568,
+      "erradas": 0
+     },
+     "testar_1a": {
+      "certas": 67,
+      "erradas": 2
+     }
+    },
+    "alta_erradas": 0,
+    "mostradas_certas": 635,
+    "mostradas_erradas": 2
+   },
+   "m>=2": {
+    "n": 421,
+    "top1": 420,
+    "rot_errada": 2,
+    "sugestoes": {
+     "alta": {
+      "certas": 294,
+      "erradas": 0
+     },
+     "testar_2a": {
+      "certas": 7,
+      "erradas": 0
+     },
+     "testar_3": {
+      "certas": 1,
+      "erradas": 0
+     }
+    },
+    "alta_erradas": 0,
+    "mostradas_certas": 302,
+    "mostradas_erradas": 0
+   }
+  },
+  "zona=céu": {
+   "m=1": {
+    "n": 1009,
+    "top1": 917,
+    "rot_errada": 11,
+    "sugestoes": {
+     "uma_vizinha": {
+      "certas": 575,
+      "erradas": 0
+     },
+     "testar_1a": {
+      "certas": 67,
+      "erradas": 2
+     }
+    },
+    "alta_erradas": 0,
+    "mostradas_certas": 642,
+    "mostradas_erradas": 2
+   },
+   "m>=2": {
+    "n": 274,
+    "top1": 274,
+    "rot_errada": 1,
+    "sugestoes": {
+     "alta": {
+      "certas": 221,
+      "erradas": 0
+     },
+     "testar_2a": {
+      "certas": 7,
+      "erradas": 0
+     },
+     "testar_3": {
+      "certas": 1,
+      "erradas": 0
+     }
+    },
+    "alta_erradas": 0,
+    "mostradas_certas": 229,
+    "mostradas_erradas": 0
+   }
+  },
+  "zona=montanha/floresta": {
+   "m=1": {
+    "n": 42,
+    "top1": 40,
+    "rot_errada": 0,
+    "sugestoes": {},
+    "alta_erradas": 0,
+    "mostradas_certas": 0,
+    "mostradas_erradas": 0
+   },
+   "m>=2": {
+    "n": 18,
+    "top1": 18,
+    "rot_errada": 0,
+    "sugestoes": {
+     "alta": {
+      "certas": 5,
+      "erradas": 0
+     }
+    },
+    "alta_erradas": 0,
+    "mostradas_certas": 5,
+    "mostradas_erradas": 0
+   }
+  },
+  "zona=relva": {
+   "m=1": {
+    "n": 406,
+    "top1": 361,
+    "rot_errada": 19,
+    "sugestoes": {},
+    "alta_erradas": 0,
+    "mostradas_certas": 0,
+    "mostradas_erradas": 0
+   },
+   "m>=2": {
+    "n": 121,
+    "top1": 120,
+    "rot_errada": 1,
+    "sugestoes": {
+     "alta": {
+      "certas": 72,
+      "erradas": 0
+     }
+    },
+    "alta_erradas": 0,
+    "mostradas_certas": 72,
+    "mostradas_erradas": 0
+   }
+  },
+  "zona=vale/aldeia": {
+   "m=1": {
+    "n": 26,
+    "top1": 26,
+    "rot_errada": 0,
+    "sugestoes": {},
+    "alta_erradas": 0,
+    "mostradas_certas": 0,
+    "mostradas_erradas": 0
+   },
+   "m>=2": {
+    "n": 13,
+    "top1": 13,
+    "rot_errada": 0,
+    "sugestoes": {},
+    "alta_erradas": 0,
+    "mostradas_certas": 0,
+    "mostradas_erradas": 0
+   }
+  }
+ },
+ "n_X_afinacao": 429,
+ "n_linhas": 1909,
+ "RMS_SCALE_definicao_hoje_afinacao": {
+  "mediana": 0.5774,
+  "n": 1469
+ },
+ "segundos": {
+  "loo": 121.0,
+  "total": 121.3
+ }
+}
