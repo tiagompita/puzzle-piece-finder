@@ -376,7 +376,7 @@ body.cor-tabuleiro #raster, body.cor-tabuleiro #detail { filter: brightness(var(
   .menu-tabs button { display: flex; align-items: center; gap: 10px; min-height: var(--tap); padding: 0 12px; border-radius: 8px; background: none;
     border: 0; color: var(--text); cursor: pointer; text-align: left; font-weight: 600; }
   .menu-tabs button[aria-current="page"] { background: var(--bg3); box-shadow: inset 3px 0 0 var(--amber); }
-  #m-testar { display: none; }             /* «Testar» já está nos separadores do menu */
+  #menu #m-testar { display: none; }       /* «Testar» já está nos separadores do menu (só o botão do menu: a linha «A testar» do cartão tem o mesmo id, 2026-12-02) */
   /* lupa: só o ícone; ao tocar, «Peça | Lugar» e o campo por baixo do topo (longe do teclado virtual, que sobe de baixo) */
   #search { order: 0; flex: 0 0 auto; position: static; }
   #search .lupa-botoes { display: none; }

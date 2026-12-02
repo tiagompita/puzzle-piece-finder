@@ -541,7 +541,8 @@ function renderMontar1() {
   if (cur.tipo === "buraco" && cur.decision === "uma_vizinha") card.append(h("p", { class: "small muted", id: "m-uma" },
     "Pelo encaixe, com só uma peça ao lado: experimenta na mesa antes de a deixar."));
   // nível «a testar» (2026-12-01): abaixo das sugestões atuais, a faixa em palavras simples, sempre a confirmar
-  if (cur.tipo === "buraco" && String(cur.decision || "").startsWith("testar_")) card.append(h("p", { class: "small muted", id: "m-testar" },
+  // (2026-12-02: também o «fim da zona», decisão ``fim_zona``, que é uma faixa do mesmo nível: ``a_testar`` do src/montar.py)
+  if (cur.tipo === "buraco" && (cur.a_testar || String(cur.decision || "").startsWith("testar_"))) card.append(h("p", { class: "small muted", id: "m-testar" },
     `A testar: ${cur.faixa_txt || "a peça destaca-se pouco das outras"}. Experimenta na mesa antes de a deixar.`));
   // 2026-12-01 tarde (D, R0038): 1 vizinha e a 2.ª rotação da mesma peça quase tão boa: as duas orientações lado a lado
   const ambig = !g && cur.tipo === "buraco" && cur.rot_ambigua && cur.theta_alt !== null && cur.theta_alt !== undefined && cur.encaixa_alt;
