@@ -33,7 +33,10 @@ entry of piece A carries X and the entry of piece B carries ``twin(X)``.
 
 A twin query whose only surviving candidate is a lone one (``find_twin`` ->
 ``single_candidate``, decision ``sem`` since 2026-11-01) is not listed; it is kept for
-review in ``fetch.json`` -> ``suprimidas`` and counted in the footer of ``fetch.md``.
+review in ``fetch.json`` -> ``suprimidas`` and counted in the footer of ``fetch.md``. So is an ``ambigua`` twin / border
+proposal whose cell lies in a zone without a calibrated ``dE_p90`` and whose first candidate's image dE on that cell is
+above :data:`IMAGE_CONTRADICTS_DE` (:func:`_image_contradiction`, ronda 2026-12-02 «o céu parou»: sky pieces proposed for
+valley cells, dE 54–77; the 278 placed true twin pairs in those zones never pass 22.6).
 
 Every entry with a piece also carries what the GUI / the printed sheet need to fetch it and
 put it down (:func:`_enrich`): ``theta_deg`` (board pose of the loose piece, complex
@@ -81,6 +84,7 @@ MAX_MISSING_BORDER = 8        # step 0 runs only when few border cells are missi
 MAX_BORDER_CANDIDATES = 12    # listed candidates per missing border cell without a twin silhouette
 MODALITY = "silhueta_silhueta"
 TOPK = 3
+IMAGE_CONTRADICTS_DE = 30.0   # dE above which the image contradicts a twin in a zone without dE_p90 (2x the largest positive p90, R7)
 THUMB = 210                   # px, main image of a tile of fetch_<lote>.jpg (the twin beside it at half size)
 TILE_CELLS = 1.8              # cells across THUMB (a piece with its tabs spans <= ~1.6 cells)
 GHOST_MAX_PTS = 120           # points of the twin ghost contour in a fetch entry
@@ -212,6 +216,39 @@ def _suppressed(pr, origin: str, res: dict, cell, query_id: Optional[str]) -> Op
 			"cand_ids": [sc["id"]]}
 
 
+def _image_contradiction(pr, origin: str, res: dict, cell, query_id: Optional[str]) -> Optional[dict]:
+	"""Review record of an ``ambigua`` twin / border proposal the image clearly contradicts (None otherwise): the cell is in
+	a zone of the profile without a calibrated ``dE_p90`` (there the image never decides, so a sky piece on a valley cell was
+	still «ambígua»), and the first candidate's image dE on that cell (``find_twin``'s 1-against-1 test) is above
+	:data:`IMAGE_CONTRADICTS_DE`. Criterion fixed before measuring (docs/prompts/2026-12-02-ceu-parou.md): 0 of the 278
+	placed true twin pairs in those zones above it (max 22.6); the 5 rejections of 2026-12-02 02:12-02:13 had 54-77."""
+	if res.get("decision") != "ambigua" or cell is None:
+		return None
+	cands = res.get("candidates") or []
+	if not cands:
+		return None
+	c0 = cands[0]
+	de = (c0.get("image") or {}).get("dE")
+	if de is None or not np.isfinite(de) or de <= IMAGE_CONTRADICTS_DE:
+		return None
+	prof = pr.profile
+	try:
+		z = prof.zone_of(*cell)
+	except (AttributeError, ValueError, TypeError):
+		return None
+	zones = prof.zones() if hasattr(prof, "zones") else {}
+	if z is None or (zones.get(z) or {}).get("dE_p90") is not None:
+		return None
+	p = pr.piece(c0["id"]) if c0["id"] in pr.pieces else None
+	label = prof.zone_label(z) if hasattr(prof, "zone_label") else z
+	reason = (f"a imagem contradiz: ΔE {float(de):.1f} > {IMAGE_CONTRADICTS_DE:.0f} na célula {tuple(cell)} "
+			  f"(zona {label} sem p90: a imagem não confirma, mas aqui a cor é claramente outra)").replace(".", ",", 1)
+	return {"origin": origin, "query": query_id, "piece": c0["id"], "lote": p.lote if p else None,
+			"n_no_lote": p.n_no_lote if p else None, "cell": list(cell), "candidate": dict(c0), "d1_mm": c0.get("d1_mm"),
+			"decision_shape": res.get("decision_shape"), "reason": reason, "motivo": "imagem_contradiz", "dE": float(de),
+			"cand_ids": _cand_ids(res)}
+
+
 def _cand_ids(res: dict) -> list:
 	"""Ids of the top candidates of a twin query: the result changes if one of them leaves the pool."""
 	return [c["id"] for c in res.get("candidates") or [] if c.get("id")]
@@ -257,6 +294,10 @@ def _step_border(ctx, loose, only_cells, proposed, rej) -> list:
 			s_ = _suppressed(pr, "borda", res, m, q.id)
 			if s_:
 				ctx.suppressed.append(s_)
+			x_ = _image_contradiction(pr, "borda", res, m, q.id)
+			if x_:
+				ctx.suppressed.append(x_)
+				continue
 			e = _from_candidate(pr, "borda", res, m, q.id)
 			if e:
 				out.append(e)
@@ -290,6 +331,10 @@ def _step_twins(ctx, loose, only_cells, only_pieces, proposed, rej) -> list:
 		s_ = _suppressed(pr, "gemeo", res, tw, q.id)
 		if s_:
 			ctx.suppressed.append(s_)
+		x_ = _image_contradiction(pr, "gemeo", res, tw, q.id)
+		if x_:
+			ctx.suppressed.append(x_)
+			continue
 		e = _from_candidate(pr, "gemeo", res, tw, q.id)
 		if e:
 			out.append(e)
@@ -1004,7 +1049,9 @@ def render_fetch_md(project, entries: list, rest: list, notes: list, suppressed:
 	for n in notes:
 		L.append(f"- nota: {n}")
 	if suppressed:
-		L.append(f"- nota: {len(suppressed)} propostas suprimidas por candidata única (ver fetch.json → suprimidas)")
+		n_img = sum(1 for x in suppressed if x.get("motivo") == "imagem_contradiz")
+		L.append(f"- nota: {len(suppressed)} propostas suprimidas ({len(suppressed) - n_img} por candidata única, {n_img} porque a imagem "
+				 "contradiz; ver fetch.json → suprimidas)")
 	return "\n".join(L) + "\n"
 
 

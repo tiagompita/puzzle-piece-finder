@@ -13,7 +13,7 @@ Para as células das K com m >= 1 e d1 <= ``t_abs``, rótulo «a peça proposta 
 O ranking completo de cada buraco (que o ``rank_all`` deita fora no fim) é apanhado embrulhando ``fit.assign``.
 Também se guarda, para o ponto 3, cada buraco medido (m, d1, margem, regra de hoje, V0/V1/V2) em ``<saída>_buracos.json``.
 
-uso (raiz do repo, PYTHONPATH=.): python tools/diagnostico/ceu/d1202_conjunta.py <cópia> <saída.json> [R] [K]
+uso (raiz do repo, PYTHONPATH=.): python tools/diagnostico/ceu/d1202_conjunta.py <cópia> <saída.json> [R] [K] [semente]
 """
 import collections
 import json
@@ -26,7 +26,7 @@ from src import fit
 from src.especular import SpecProject, cache_view
 from src.state import Project
 
-SEED = 20261202
+SEED = 20261202          # B; B2 passes its own seed (5th argument)
 BOOT = 2000
 BANDS = ((0.0, 1.15), (1.15, 1.30), (1.30, 1.50), (1.50, float("inf")))
 
@@ -66,6 +66,7 @@ def main(argv=None):
 	argv = argv or sys.argv[1:]
 	R = int(argv[2]) if len(argv) > 2 else 12
 	K = int(argv[3]) if len(argv) > 3 else 30
+	seed = int(argv[4]) if len(argv) > 4 else SEED
 	t0 = time.time()
 	base = Project.open(argv[0])
 	prof = base.profile
@@ -73,7 +74,7 @@ def main(argv=None):
 	cache = fit._Cache(base, calib)
 	evs = base.events()
 	front = frontier(base)
-	rng = np.random.default_rng(SEED)
+	rng = np.random.default_rng(seed)
 	captured = {}
 	orig_assign = fit.assign
 
@@ -118,13 +119,13 @@ def main(argv=None):
 			print(f"ensaio {t}: {len(pick)} tiradas, {sum(1 for r in rows if r['ensaio'] == t)} buracos medidos, {round(time.time() - t0)} s", flush=True)
 	finally:
 		fit.assign = orig_assign
-	out = {"R": R, "K": K, "n_fronteira": len(front), "n_buracos": len(rows), "t_abs": calib.t_abs, "total": {}, "c2b": {},
+	out = {"R": R, "K": K, "semente": seed, "n_fronteira": len(front), "n_buracos": len(rows), "t_abs": calib.t_abs, "total": {}, "c2b": {},
 		   "celulas": {}}
 	for v in ("v0", "v1", "v2"):
 		p, n = prec(rows, v)
 		out["total"][v] = {"precisao": (round(p, 3) if p is not None else None), "n_cartoes": n, "certas": sum(1 for r in rows if r[v])}
 	trials = sorted({r["ensaio"] for r in rows})
-	brng = np.random.default_rng(SEED + 1)
+	brng = np.random.default_rng(seed + 1)
 	for v in ("v1", "v2"):
 		diffs = []
 		for _ in range(BOOT):
