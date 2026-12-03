@@ -43,7 +43,7 @@ from src.state import section_cell
 __all__ = [
 	"footprint", "effective_position", "valid", "initial_position", "likely_place", "rotate", "sobreposto",
 	"count_loose", "place_calibrated", "auto_positions", "AUTO_ORIGEM", "margin_min", "rotation_check", "verdict", "confidence", "VIZINHAS", "NAO_CABE_RODADO",
-	"AVISO_DISCORDAM", "aviso_discordam", "MARGIN_ROUND", "group_theta", "group_frame", "group_placements", "group_rgba", "PNG_MARGIN_CELLS", "PNG_REGRA",
+	"AVISO_DISCORDAM", "aviso_discordam", "MARGIN_ROUND", "group_theta", "group_frame", "group_placements", "group_rgba", "PNG_MARGIN_CELLS", "PNG_REGRA", "png_rule",
 	"lying_rotation", "LYING_TURN", "LYING_MIN_MM",
 	"is_tiago", "tiago_member", "group_candidates", "member_anchor", "implied_anchor", "ORIGEM_GRUPO", "IMPLIED_TOL_DEG",
 ]
@@ -66,6 +66,14 @@ LYING_TURN = 90                 # lying_rotation: the quarter turn that lays a g
 LYING_MIN_MM = 0.2              # lying_rotation: the aspect the wrong way round by this much (mean chords) to turn; under
 								# it the old rule, rotation 0 (≈ 1 px of the group image at 96 px per cell)
 PNG_MARGIN_CELLS = 0.5          # transparent margin of the group image around its cells (the tabs stick out ≈ 0.3)
+
+
+def png_rule(project) -> str:
+	"""The rule tag of a group image for ``project`` (cache keys and the image URL): :data:`PNG_REGRA`, plus the face
+	drawing rule when it is on (2026-12-03, :func:`src.render.draw_params`: the group is drawn as the board)."""
+	from src import render
+	dp = render.draw_params(project)
+	return PNG_REGRA if not dp[1] else f"{PNG_REGRA}+{dp[0]}"
 
 
 def margin_min(profile) -> float:

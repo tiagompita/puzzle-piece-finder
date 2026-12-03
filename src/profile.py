@@ -18,17 +18,60 @@ from __future__ import annotations
 
 import copy
 import json
+import re
 from dataclasses import dataclass, field
 from typing import Optional
 
 import numpy as np
 
-__all__ = ["PuzzleProfile", "SCHEMA_VERSION", "SYMMETRY_TYPES"]
+__all__ = ["PuzzleProfile", "SCHEMA_VERSION", "SYMMETRY_TYPES", "without_drawing", "with_face_switch"]
 
 SCHEMA_VERSION = 1
 SYMMETRY_TYPES = ("rot180", "none", "translate")
 _KEY_ORDER = ("id", "name", "schema_version", "grid", "cell_mm", "symmetry", "background_lab", "dpi", "art",
 			  "calibration", "image_zones", "modalities")
+
+
+# ``calibration.desenho`` (2026-12-03): the drawing rule of the board (``{"face": bool}``, :mod:`src.face`). Display only:
+# it must not reach the fit caches keyed by the sha1 of ``puzzle.json`` (``src.fit._profile_sha``), so that key is taken
+# on the bytes WITHOUT the block. The block is written as one line, first in ``calibration`` (:func:`with_face_switch`),
+# so removing it gives back the very bytes of before.
+_DESENHO_LINE = re.compile(rb'\n[ \t]*"desenho"[ \t]*:[ \t]*\{[^{}\n]*\},')
+_CALIB_OPEN = re.compile(rb'("calibration"[ \t]*:[ \t]*\{)')
+
+
+def without_drawing(raw: bytes) -> bytes:
+	"""The bytes of a ``puzzle.json`` without the ``calibration.desenho`` block (pure). Unchanged when there is none.
+	A block in another layout than :func:`with_face_switch` writes is removed by re-serialising (sorted keys): the
+	result still has no ``desenho``, only the bytes differ from the file's."""
+	if b'"desenho"' not in raw:
+		return raw
+	out = _DESENHO_LINE.sub(b"", raw, count=1)
+	try:
+		d = json.loads(raw.decode("utf-8"))
+		cal = d.get("calibration") or {}
+		cal.pop("desenho", None)
+		if b'"desenho"' not in out and json.loads(out.decode("utf-8")) == d:
+			return out
+		return json.dumps(d, ensure_ascii=False, sort_keys=True).encode("utf-8")
+	except (ValueError, UnicodeDecodeError, AttributeError):
+		return out
+
+
+def with_face_switch(raw: bytes, on: bool) -> bytes:
+	"""The bytes of a ``puzzle.json`` with ``calibration.desenho.face`` set (pure): the block is removed and, when ``on``,
+	written again as the first line of ``calibration`` (``"desenho": {"face": true},``). Off = no block (the default)."""
+	base = without_drawing(raw)
+	if not on:
+		return base
+	m = _CALIB_OPEN.search(base)
+	if m is None:
+		raise ValueError("puzzle.json sem bloco calibration")
+	out = base[:m.end()] + b'\n    "desenho": {"face": true},' + base[m.end():]
+	d = json.loads(out.decode("utf-8"))
+	if (d.get("calibration") or {}).get("desenho") != {"face": True} or without_drawing(out) != base:
+		raise ValueError("puzzle.json: o bloco desenho não ficou como esperado")
+	return out
 
 
 def _default_calibration() -> dict:

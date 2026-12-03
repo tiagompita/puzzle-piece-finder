@@ -1054,7 +1054,8 @@ def piece_strips(project, pid: str) -> np.ndarray:
 
 def _profile_sha(project) -> str:
 	"""sha1 of the project's ``puzzle.json`` (calibration, background, grid: part of every fit cache key), cached by
-	the file's size and mtime."""
+	the file's size and mtime; without the ``calibration.desenho`` block (2026-12-03: drawing only,
+	:func:`src.profile.without_drawing`), so today's file has the same sha1 as before and the switch keeps the strips."""
 	fp = project.p(project.meta.get("puzzle", "puzzle.json"))
 	try:
 		st = os.stat(fp)
@@ -1064,8 +1065,10 @@ def _profile_sha(project) -> str:
 	v = _PROFILE_SHA.get(k[0])
 	if v is None or v[0] != k:
 		import hashlib
+		from src.profile import without_drawing
 		with open(fp, "rb") as f:
-			v = (k, hashlib.sha1(f.read()).hexdigest())
+			# the drawing rule (calibration.desenho, display only) is not part of the fit key: the file without it
+			v = (k, hashlib.sha1(without_drawing(f.read())).hexdigest())
 		_PROFILE_SHA[k[0]] = v
 	return v[1]
 

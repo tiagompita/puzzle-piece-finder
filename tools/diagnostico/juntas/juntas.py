@@ -11,7 +11,9 @@ Numa CÓPIA do projeto (nunca no real). Passos:
   interior das duas células − 20 na composição da GUI), fração de buraco (fundo à vista numa composição sem arte com fundo
   magenta) e fração escura desenhada (escura e não buraco). Variantes (H2): ``gui`` (omissão), ``semsombra``
   (``BOARD_SHADOW`` desligado), ``banda07`` (banda das peças claras a 0,7 mm, limpeza feita na hora), ``corrigida``
-  (desenho da GUI com a translação corrigida pela sombra, :func:`corrected`: a correção proposta, simulada).
+  (desenho da GUI com a translação corrigida pela sombra, :func:`corrected`: a correção proposta, simulada), ``face``
+  (2026-12-03: a regra de desenho de ``src/face.py`` ligada, ``piece_ready(face=True)``: a face sem a faixa de sombra,
+  posta pelo centro da face; as outras variantes desenham com ``face=False``).
 * ``rebuild`` (H3): pose de ``register_piece`` feita agora contra a entrada da ``placements.json`` (incremental).
 
 uso (raiz do worktree, PYTHONPATH=.):
@@ -259,9 +261,9 @@ def cmd_render(a):
 		cache = {}
 		plv = corrected(pl) if var == "corrigida" else pl
 		with _Variant(var):
-			def ready(pid, _c=cache):
+			def ready(pid, _c=cache, _f=(var == "face")):
 				if pid not in _c:
-					_c[pid] = R.piece_ready(pr, pid)
+					_c[pid] = R.piece_ready(pr, pid, face=_f)
 				return _c[pid]
 			for r0 in range(l0, l1 + 1, TR):
 				for q0 in range(1, prof.cols + 1, TC):

@@ -37,7 +37,9 @@ function poseBuildLayer() {
   }
   lay.append(neigh);
   const g = s("g", { id: "pose-piece" });
-  g.append(s("image", { id: "pose-img", href: `/api/pieces/${P.pid}.png?pose=scan&size=600&v=${S.ver}`, x: -0.9, y: -0.9, width: 1.8, height: 1.8,
+  // desenho=1: com a regra da face ligada (src/face.py), a peça como o tabuleiro a desenha (sem a sombra do scanner);
+  // desligada, o servidor devolve a mesma imagem de sempre
+  g.append(s("image", { id: "pose-img", href: `/api/pieces/${P.pid}.png?pose=scan&size=600&desenho=1&v=${S.ver}`, x: -0.9, y: -0.9, width: 1.8, height: 1.8,
     opacity: 0.85, "pointer-events": "none" }));
   g.append(s("path", { id: "pose-hit", class: "pose-contour", d: poseDraw(d.contorno) }));
   g.append(s("line", { class: "pose-arm", x1: 0, y1: 0, x2: 0, y2: -POSE_ROT_R }));

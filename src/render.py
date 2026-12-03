@@ -86,7 +86,7 @@ __all__ = [
 	"warp_rgba", "resize_rgba", "piece_rgba_for_display", "aresta_rgba", "has_aresta", "shadow_paper_mask", "DISPLAY_SHADOW", "BOARD_SHADOW",
 	"paper_pocket_mask", "PAPER_POCKETS", "PAPER_POCKET_DIST_MAX",
 	"DISPLAY_SHADOW_BAND_MM", "DISPLAY_SHADOW_A_MAX", "DISPLAY_SHADOW_DIST_MAX", "DISPLAY_SHADOW_L_MAX",
-	"display_params", "piece_asset_sig", "piece_ready", "ready_nbytes", "compose_patch", "PATCH_PAD_PX",
+	"display_params", "draw_params", "piece_asset_sig", "piece_ready", "ready_nbytes", "compose_patch", "PATCH_PAD_PX",
 	"REGISTER_IMAGE", "register_rule", "missing_placements", "register_missing", "commit_placements", "entry_token",
 ]
 
@@ -499,6 +499,15 @@ def display_params() -> tuple:
 	return (BAND_MM, LIGHT_BAND_MM, LIGHT_BAND_MAX_MM, BG_DIST_MAX, DECONT_T_MIN, BG_LUMA_WEIGHT, SHADOW_DEFAULT,
 			DISPLAY_SHADOW, BOARD_SHADOW, PAPER_POCKETS, PAPER_POCKET_DIST_MAX, PAPER_POCKET_MAX_FRAC,
 			DISPLAY_SHADOW_BAND_MM, DISPLAY_SHADOW_A_MAX, DISPLAY_SHADOW_DIST_MAX, DISPLAY_SHADOW_L_MAX, BLEED_MM)
+
+
+def draw_params(project) -> tuple:
+	"""The drawing rule of the board for cache keys (2026-12-03): ``(FACE_VERSION, switch)`` of :mod:`src.face`
+	(``calibration.desenho.face``: the piece drawn as its face, without the scanner's shadow band, and placed by its
+	face centre). Kept apart from :func:`display_params`, which also keys the fit strips (``fit.strip_key``): the
+	drawing rule never reaches the fit."""
+	from src import face as FACE
+	return FACE.draw_token(project)
 
 
 def piece_asset_sig(project, pid: str) -> tuple:
@@ -1667,7 +1676,8 @@ def _drop_shadow_paper(project, pid: str, rgba: np.ndarray) -> np.ndarray:
 
 
 def piece_rgba_for_display(project, pid: str, *, theta_deg: Optional[float] = None, pivot_mm=None,
-						   size: Optional[int] = None, px_per_mm: Optional[float] = None) -> Optional[np.ndarray]:
+						   size: Optional[int] = None, px_per_mm: Optional[float] = None,
+						   face: bool = False) -> Optional[np.ndarray]:
 	"""The piece as every thumbnail shows it (cards, fetch sheets, Mesa): straight RGBA uint8 (RGB order).
 
 	Cleaned crop (``render/clean/`` or :func:`clean_crop` on the fly, the same as the board) with the
@@ -1677,7 +1687,8 @@ def piece_rgba_for_display(project, pid: str, *, theta_deg: Optional[float] = No
 	at scan resolution. With ``size`` (``px_per_mm`` default: the scan resolution) it is turned by
 	``theta_deg`` (default 0) about ``pivot_mm`` (scan mm; default the crop centre), the pivot at the
 	centre of a ``size`` x ``size`` canvas, resampled with premultiplied alpha (:func:`warp_rgba`).
-	None when the crop is missing.
+	None when the crop is missing. ``face`` (the pose editor, 2026-12-03): alpha = the face of :mod:`src.face` as the
+	board draws it (the thumbnails keep the piece as scanned).
 	"""
 	rgba = _clean_or_crop(project, pid)
 	if rgba is None:
@@ -1686,6 +1697,12 @@ def piece_rgba_for_display(project, pid: str, *, theta_deg: Optional[float] = No
 	mmpp = _scan_mmpp(project, p.scan_id)
 	if DISPLAY_SHADOW and not has_aresta(project, pid):        # a painted edge already leaves the shadow out
 		rgba = _drop_shadow_paper(project, pid, rgba)
+	if face and not has_aresta(project, pid):
+		from src import face as FACE
+		m = FACE.face_mask(FACE.piece_face(project, pid), rgba.shape[:2])
+		if m is not None and (m & (rgba[..., 3] > 0)).any():
+			rgba = np.array(rgba, np.uint8, copy=True)
+			rgba[..., 3] = np.where(m, rgba[..., 3], 0).astype(np.uint8)
 	rgba = _fill_transparent(rgba, BAND_MM / mmpp)
 	if size is None:
 		return rgba
@@ -1717,16 +1734,25 @@ def _bleed_rgba(rgba: np.ndarray, r_px: int, deep_px: float = 0.0):
 
 
 def piece_ready(project, pid: str, *, clean: bool = True, board_shadow: Optional[bool] = None,
-				bleed_mm: float = BLEED_MM) -> Optional[tuple]:
+				bleed_mm: float = BLEED_MM, face: Optional[bool] = None) -> Optional[tuple]:
 	"""The part of drawing ``pid`` on the board that does not depend on its pose or on the output (2026-11-15, part E
 	of the performance phase): ``(rgba, ext, pad, mmpp, origin_px)`` = the crop :func:`compose_board` warps (cleaned,
 	the shadow rim and paper pockets dropped when ``board_shadow``), the bleed crop (:func:`_bleed_rgba` of it, ``None``
 	without bleed) and its pad, the scan mm per px and the crop's top-left in the scan. uint8 (≈ 0.7 MB per piece);
 	the premultiplication and the depth map are made at use, with the same arithmetic as before. None when the crop is
 	missing. :func:`compose_board` always goes through this function (with or without a cache), so a cached value and
-	a fresh one draw the same bytes."""
+	a fresh one draw the same bytes.
+
+	A 6th field ``s`` (2026-12-03): None, or with ``face`` (default: the profile switch, :func:`src.face.enabled`) the
+	scan-mm shift of the face centre from the silhouette centre (:func:`src.face.face_shift`); the crop's alpha is
+	then the face (alpha of the crop AND the face polygon of :func:`src.face.piece_face`; a painted edge is already the
+	face and keeps its alpha) and the bleed starts from it, so the scanner's shadow band is neither drawn nor bled.
+	:func:`_job_geom` draws the scan point ``pivot + s`` at the cell centre. Drawing only."""
 	if board_shadow is None:
 		board_shadow = BOARD_SHADOW
+	if face is None:
+		from src import face as FACE
+		face = FACE.enabled(project)
 	p = project.piece(pid)
 	if not p.bbox:
 		return None
@@ -1747,10 +1773,22 @@ def piece_ready(project, pid: str, *, clean: bool = True, board_shadow: Optional
 			# a blank must stay open, not be painted with the piece colour
 			rb[..., 3] = np.where(pk, 0, rgba[..., 3])
 			rgba = dropped
+	s = None
+	if face:
+		from src import face as FACE
+		e = FACE.piece_face(project, pid)
+		s = np.zeros(2) if e is None else np.asarray(e["s"], float).reshape(2)
+		m = None if (e is None or has_aresta(project, pid)) else FACE.face_mask(e, rgba.shape[:2])
+		if m is not None:
+			fa = np.array(rgba, np.uint8, copy=True)
+			fa[..., 3] = np.where(m, fa[..., 3], 0).astype(np.uint8)
+			if fa[..., 3].any():
+				rgba = fa
+				rb = _fill_transparent(fa, BAND_MM / mmpp)     # the bleed starts from the face
 	ext, pad = None, 0
 	if bleed_mm and bleed_mm > 0:
 		ext, pad = _bleed_rgba(rb, max(1, int(round(bleed_mm / mmpp))), BAND_MM / mmpp)
-	return rgba, ext, pad, mmpp, np.asarray(p.bbox[:2], float)
+	return rgba, ext, pad, mmpp, np.asarray(p.bbox[:2], float), s
 
 
 def ready_nbytes(rd) -> int:
@@ -1829,11 +1867,15 @@ def _job_geom(prof, pl: dict, rd: tuple, pas: str, ppm: float, ox: float, oy: fl
 	"""``(rgba, mmpp, A, bx0, by0, bx1, by1)`` of one pass (``bleed`` | ``pieces``) of a job: the crop drawn, the 2x3
 	crop px -> output px affine and its box (the warped crop corners, −1 / +2 px, cut to the output), or None when the
 	box is empty."""
-	rgba, ext, pad, mmpp, origin = rd
+	rgba, ext, pad, mmpp, origin = rd[:5]
+	s = rd[5] if len(rd) > 5 else None
 	if pas == "bleed":
 		rgba = ext
 		origin = origin - pad
-	A = _crop_to_out(pl["theta_deg"], pl["pivot_mm"], cell_centre_mm(prof, *pl["cell"]), (pl["dx_mm"], pl["dy_mm"]),
+	# the face shift (src.face, scan mm) is added to the pivot, which is in scan mm: the warp turns it by theta with the
+	# crop, so the face centre (not the silhouette's) lands on the cell centre + d; equivalent to d -= R(theta) s
+	piv = pl["pivot_mm"] if s is None else np.asarray(pl["pivot_mm"], float) + np.asarray(s, float)
+	A = _crop_to_out(pl["theta_deg"], piv, cell_centre_mm(prof, *pl["cell"]), (pl["dx_mm"], pl["dy_mm"]),
 					 origin, mmpp, (ppm, ppm), (ox, oy))
 	h0, w0 = rgba.shape[:2]
 	box = _apply(A, [[0, 0], [w0, 0], [w0, h0], [0, h0]])

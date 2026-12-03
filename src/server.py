@@ -513,7 +513,8 @@ class ReadyCache:
 	performance phase): a cold board region spent ≈ 2/3 of its time preparing each piece's crop (clean, shadow rim,
 	bleed) again. The dictionary is under a lock; the computation is outside it, one per piece in flight (a second
 	thread asking for the same piece waits for it). Key = piece id + :func:`src.render.piece_asset_sig` (bbox, crop
-	file, painted edge, scan mm/px, background) + :func:`src.render.display_params` + sha1 of ``puzzle.json`` (the calibration): a corrected crop gets a new key by
+	file, painted edge, scan mm/px, background) + :func:`src.render.display_params` + sha1 of ``puzzle.json`` (the calibration)
+	+ :func:`src.render.draw_params` (the drawing rule, 2026-12-03; with the face on, the face key of the sheet): a corrected crop gets a new key by
 	itself (one ``os.stat`` per use); :meth:`forget` frees an entry at once. The arrays are read-only (shared)."""
 
 	def __init__(self, budget_mb: float):
@@ -527,7 +528,13 @@ class ReadyCache:
 	@staticmethod
 	def key(project, pid: str) -> tuple:
 		from src import fit, render
-		return (render.piece_asset_sig(project, pid), render.display_params(), fit._profile_sha(project))
+		k = (render.piece_asset_sig(project, pid), render.display_params(), fit._profile_sha(project))
+		dp = render.draw_params(project)
+		if not dp[1]:
+			return k + (dp,)
+		# drawn as its face (2026-12-03, src.face): the face of the sheet (computed now when missing) is in the key
+		from src import face as FACE
+		return k + (dp, FACE.piece_sig(project, pid))
 
 	def get(self, project, pid: str):
 		from src import render
@@ -1127,6 +1134,11 @@ class Gui:
 			self._prep_now("formas", "A preparar as formas esperadas…")
 			self.ghosts()
 			activity.get("arranque").info(f"fantasmas prontos ({time.time() - t1:.1f} s)")
+			# 2026-12-03 (src.face): with the face drawing rule on, the faces of every sheet read / computed in the
+			# background, yielding to the GUI (a region asked first computes its own sheets on the spot)
+			from src import face as FACE
+			if FACE.enabled(self.pr):
+				threading.Thread(target=self._faces_bg, name="faces", daemon=True).start()
 			# P-b: the placed pieces without a registration entry are registered in the background, after the board (its
 			# disk cache is kept: the fill rewrites only its pl_mtime when no drawn pose changes) and after the ghosts
 			# (measured: started before them, the two shared the GIL and «pronto» went 4.7 -> 21.9 s; DETALHE.md §13.9)
@@ -1341,6 +1353,23 @@ class Gui:
 		self.det_waits["n"] += 1
 		self.det_waits["s"] += dt
 		return dt
+
+	def _faces_bg(self) -> None:
+		"""The faces (:mod:`src.face`) of every sheet loaded or computed, one sheet at a time, yielding to the GUI.
+		Never fails (a sheet that fails is computed again when a region asks for it)."""
+		from src import face as FACE
+		t0 = time.time()
+		n = 0
+		for sid in sorted(self.pr.model.scans):
+			if self.closing:
+				return
+			self.yield_to_gui()
+			try:
+				self.read(lambda: FACE.load_sheet(self.pr, sid))
+				n += 1
+			except Exception as e:  # noqa: BLE001 - only a warm-up
+				self.log(f"[servidor] face da folha {sid} não calculada: {e}")
+		activity.get("cache").info(f"faces das peças (desenho sem a sombra): {n} folhas em {time.time() - t0:.1f} s")
 
 	def _prewarm(self) -> None:
 		"""E (2026-11-15): after the start-up hole ranking, make every placed piece ready to draw (:class:`ReadyCache`),
@@ -1961,6 +1990,10 @@ class Gui:
 		plm = self._pl_mtime()
 		snap = self._raster_snapshot()
 		b = self._board
+		from src import render as _render
+		draw = list(_render.draw_params(self.pr))
+		if b is not None and b.get("desenho") != draw:
+			b = None                                   # another drawing rule (src.face switch): compose anew
 		if b is not None and b["ver"] == ver:
 			return b
 		jp, mp = self._disk_cache(BOARD_PPC)
@@ -1970,7 +2003,8 @@ class Gui:
 				with open(mp, encoding="utf-8") as f:
 					meta = json.load(f)
 				img = cv2.imdecode(np.fromfile(jp, np.uint8), cv2.IMREAD_COLOR)
-				if img is not None and meta.get("snap") is not None and meta.get("pl_mtime") == plm:
+				same_rule = meta.get("desenho", [_render.draw_params(self.pr)[0], False]) == draw
+				if img is not None and meta.get("snap") is not None and meta.get("pl_mtime") == plm and same_rule:
 					b = {"ver": meta.get("ver"), "img": img, "snap": [tuple(x) for x in meta["snap"]], "jpg": None}
 					from_disk = True
 			except (OSError, ValueError):
@@ -1998,7 +2032,7 @@ class Gui:
 				b = None
 		if b is None:
 			b = {"img": self._compose(BOARD_PPC)}
-		b.update(ver=ver, snap=snap, jpg=_jpeg(b["img"]))
+		b.update(ver=ver, snap=snap, jpg=_jpeg(b["img"]), desenho=draw)
 		self._board = b
 		self._small = {}
 		try:
@@ -2006,7 +2040,7 @@ class Gui:
 			with open(jp, "wb") as f:
 				f.write(b["jpg"])
 			with open(mp, "w", encoding="utf-8") as f:
-				json.dump({"ver": ver, "ppc": BOARD_PPC, "pl_mtime": self._pl_mtime(), "snap": snap}, f)
+				json.dump({"ver": ver, "ppc": BOARD_PPC, "pl_mtime": self._pl_mtime(), "snap": snap, "desenho": draw}, f)
 		except OSError as e:
 			self.log(f"[servidor] cache do tabuleiro não gravada: {e}")
 		trig, self._trigger = self._trigger, "pedido"
@@ -2242,12 +2276,16 @@ class Gui:
 		return None
 
 	# ------------------------------------------------------------ images of pieces / sheets / sections
-	def piece_png(self, pid: str, pose: str = "board", size: int = 220, theta: Optional[float] = None) -> tuple:
+	def piece_png(self, pid: str, pose: str = "board", size: int = 220, theta: Optional[float] = None,
+				  desenho: bool = False) -> tuple:
 		"""PNG (RGBA) of the cleaned crop: ``pose='board'`` turned as it sits / will sit on the board
 		(placed: its registration; proposed: ``theta_deg`` of the list), else as scanned. The canvas
 		spans ``SPAN_CELLS`` cell widths with the body centre in the middle. Returns
-		``(bytes, pose_used, why, theta_deg | None)``."""
+		``(bytes, pose_used, why, theta_deg | None)``. ``desenho`` (the pose editor, 2026-12-03): with the face drawing
+		rule on (:mod:`src.face`), the piece as the board draws it: its face, centred on body centre + ``s``."""
 		from src.query import _body_center, _piece_image
+		from src import face as FACE
+		desenho = bool(desenho) and FACE.enabled(self.pr)
 		size = int(min(max(size, 32), PIECE_PX_MAX))
 		why = "scan"
 		if theta is not None:
@@ -2255,12 +2293,17 @@ class Gui:
 		elif pose == "board":
 			theta, why = self.read(lambda: self.board_pose(pid))
 		key = (pid, round(theta, 2) if theta is not None else None, size, self.render_version() if pose == "board" else 0)
+		if desenho:
+			key = key + ("face", FACE.FACE_VERSION)
 		c = self._pieces.get(key)
 		if c is not None:
 			self._pieces.move_to_end(key)
 			return c
 		ppm = size / (SPAN_CELLS * float(self.pr.profile.cell_mm["w"]))
-		im = self.read(lambda: _piece_image(self.pr, pid, theta or 0.0, _body_center(self.pr.shape(pid)), size, ppm))
+		if desenho:
+			im = self.read(lambda: self._piece_image_face(pid, theta or 0.0, size, ppm))
+		else:
+			im = self.read(lambda: _piece_image(self.pr, pid, theta or 0.0, _body_center(self.pr.shape(pid)), size, ppm))
 		if im is None:
 			raise FileNotFoundError(f"{pid}: recorte em falta")
 		bgr, al = im
@@ -2271,6 +2314,20 @@ class Gui:
 		while len(self._pieces) > PIECE_LRU:
 			self._pieces.popitem(last=False)
 		return out
+
+	def _piece_image_face(self, pid: str, theta: float, size: int, ppm: float):
+		""":func:`src.query._piece_image` drawn as the board with the face rule: the face, turned about body centre + s."""
+		from src import face as FACE
+		from src import render
+		from src.query import _body_center
+		bc = _body_center(self.pr.shape(pid))
+		e = FACE.piece_face(self.pr, pid)
+		piv = None if bc is None else np.asarray(bc, float) + (np.zeros(2) if e is None else np.asarray(e["s"], float))
+		out = render.piece_rgba_for_display(self.pr, pid, theta_deg=float(theta), pivot_mm=piv, size=int(size),
+											px_per_mm=float(ppm), face=True)
+		if out is None:
+			return None
+		return out[..., 2::-1].astype(float), out[..., 3:4].astype(float) / 255.0
 
 	def sheet_jpg(self, scan_id: str, highlight: Optional[str] = None, max_px: int = SHEET_MAX_PX) -> bytes:
 		"""Numbered scan sheet (:func:`src.ingest.sheet_overlay`), the piece ``highlight`` in amber; cached
@@ -2759,7 +2816,7 @@ class Gui:
 		return {"origin": "grupo", "gid": gid, "piece": pid, "cell": [l, c], "decision": regra, "anchor": a,
 				"footprint": [list(x) for x in fp], "pecas": pecas, "n_pecas": len(pecas), "proposta": s.proposta,
 				"vizinhas": viz, "hole": hole, "margin": margin, "lote": None, "n_no_lote": None, "theta_deg": None,
-				"png": f"/api/grupos/{gid}.png?rot={a['rot']}&r={GR.PNG_REGRA}",
+				"png": f"/api/grupos/{gid}.png?rot={a['rot']}&r={GR.png_rule(self.pr)}",
 				"origem_txt": "Grupo que montaste", "razoes_txt": txt}
 
 	def cell_json(self, l: int, c: int) -> dict:
@@ -3114,7 +3171,7 @@ class Gui:
 							   if sob else None),
 				"rodado": bool(pos.get("rodado")) if pos is not None else False,
 				"lugar_provavel": lp,
-				"imagem": {"url": f"/api/grupos/{gid}.png?rot={rot}&r={GR.PNG_REGRA}", "ppc": GRUPO_PPC, "margem": fr["margem"],
+				"imagem": {"url": f"/api/grupos/{gid}.png?rot={rot}&r={GR.png_rule(self.pr)}", "ppc": GRUPO_PPC, "margem": fr["margem"],
 						   "rot": rot, "origem_local": list(fr["origem_local"]), "celulas_n": list(fr["celulas_n"])}}
 
 	def grupos_json(self) -> dict:
@@ -3403,7 +3460,7 @@ class Gui:
 				rows.append({"id": p["id"], "quadrados": p.get("quadrados"), "margem": p.get("margem"), "estado": e["estado"],
 							 "grupo": e["grupo"], "pecas_grupo": e["pecas_grupo"], "colocadas": e["colocadas"],
 							 "n": len(p["pecas"]), "pecas": pcs,
-							 "png": f"/api/grupos/propostas/{p['id']}.png?r={GR.PNG_REGRA}"})
+							 "png": f"/api/grupos/propostas/{p['id']}.png?r={GR.png_rule(self.pr)}"})
 			return {"versao": self.version(), "propostas": rows,
 					"n_por_responder": sum(1 for r in rows if r["estado"] == "por_responder")}
 		return self.read(run)
@@ -3423,7 +3480,7 @@ class Gui:
 		sec = PRO.secao_hipotetica(prop)
 		sig = (tuple(sorted((pid, tuple(rc), sec.rot_local[pid]) for pid, rc in sec.cells_local.items())),
 			   tuple((pid, render.piece_asset_sig(pr, pid), tuple(pr.piece(pid).chords_mm or ())) for pid in sorted(sec.cells_local)),
-			   render.display_params(), GR.PNG_REGRA)
+			   render.display_params(), GR.png_rule(pr))
 		key = ("proposta", prop_id, ppc, sig)
 		c = self._grupo_pngs.get(key)
 		if c is not None:
@@ -3458,7 +3515,7 @@ class Gui:
 			   tuple((pid, render.piece_asset_sig(pr, pid), tuple(pr.piece(pid).chords_mm or ()),
 					  None if pm[pid] is None else (float(pm[pid]["theta_deg"]), float(pm[pid]["dx_mm"]),
 													 float(pm[pid]["dy_mm"])))
-					 for pid in sorted(s.cells_local)), render.display_params(), GR.PNG_REGRA,
+					 for pid in sorted(s.cells_local)), render.display_params(), GR.png_rule(pr),
 			   (float(pr.profile.cell_mm["w"]), float(pr.profile.cell_mm["h"]), render._grow(pr.profile)),
 			   s.anchor.get("rot") if pr.sections[gid].anchor.get("anchored") else None)
 		key = (gid, rot, ppc, sig)
@@ -4498,11 +4555,22 @@ class Gui:
 				"transform": f"translate({tx:.5f} {ty:.5f}) rotate({th:.4f})"}
 
 	def _pose_contour(self, pid: str, pivot_mm) -> list:
-		"""``Shape.c`` (scan mm) relative to ``pivot_mm``, not rotated, divided by the cell width, <= ``POSE_CONTOUR_PTS``."""
+		"""``Shape.c`` (scan mm) relative to ``pivot_mm``, not rotated, divided by the cell width, <= ``POSE_CONTOUR_PTS``.
+		With the face drawing rule on (2026-12-03, :mod:`src.face`): the face outline relative to ``pivot_mm + s``, as the
+		board draws the piece."""
+		from src import face as FACE
+		from src import render
 		sh = self.pr.shape(pid)
 		if sh is None:
 			return []
 		c = np.asarray(sh.c, float).reshape(-1, 2)
+		if FACE.enabled(self.pr):
+			e = FACE.piece_face(self.pr, pid)
+			if e is not None:
+				pivot_mm = np.asarray(pivot_mm, float) + np.asarray(e["s"], float)
+				p = self.pr.piece(pid)
+				if e.get("poly") is not None and p.bbox:
+					c = (np.asarray(e["poly"], float) + np.asarray(p.bbox[:2], float)) * render._scan_mmpp(self.pr, p.scan_id)
 		idx = np.unique(np.linspace(0, len(c), min(POSE_CONTOUR_PTS, len(c)), endpoint=False).astype(int))
 		g = (c[idx] - np.asarray(pivot_mm, float)) / float(self.pr.profile.cell_mm["w"])
 		return [[round(float(x), 4), round(float(y), 4)] for x, y in g]
@@ -5908,11 +5976,12 @@ def create_app(gui: Gui):
 		return JSON(r, status_code=400 if "error" in r else 200)
 
 	@app.get("/api/pieces/{pid}.png")
-	def piece_png(pid: str, pose: str = "board", size: int = 220, v: Optional[str] = None, theta: Optional[float] = None):
+	def piece_png(pid: str, pose: str = "board", size: int = 220, v: Optional[str] = None, theta: Optional[float] = None,
+				  desenho: int = 0):
 		ready()
 		if pid not in gui.pr.pieces:
 			raise HTTPException(404, detail=f"peça desconhecida {pid}")
-		data, used, why, theta = guard(lambda: gui.piece_png(pid, pose, size, theta=theta))
+		data, used, why, theta = guard(lambda: gui.piece_png(pid, pose, size, theta=theta, desenho=bool(desenho)))
 		r = img(data, "image/png", cache=v is not None)
 		r.headers["X-Pose"] = used
 		if theta is not None:
