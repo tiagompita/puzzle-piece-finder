@@ -544,6 +544,9 @@ function renderMontar1() {
   // (2026-12-02: também o «fim da zona», decisão ``fim_zona``, que é uma faixa do mesmo nível: ``a_testar`` do src/montar.py)
   if (cur.tipo === "buraco" && (cur.a_testar || String(cur.decision || "").startsWith("testar_"))) card.append(h("p", { class: "small muted", id: "m-testar" },
     `A testar: ${cur.faixa_txt || "a peça destaca-se pouco das outras"}. Experimenta na mesa antes de a deixar.`));
+  // 2026-12-03 (D): a peça já foi recusada aqui com menos peças à volta; volta uma só vez
+  if (cur.tipo === "buraco" && cur.recusa_expirada) card.append(h("p", { class: "small aviso-recusa", id: "m-recusa" },
+    `Atenção: ${cur.aviso_txt || "já recusaste esta peça aqui; agora tem mais peças à volta"}.`));
   // 2026-12-01 tarde (D, R0038): 1 vizinha e a 2.ª rotação da mesma peça quase tão boa: as duas orientações lado a lado
   const ambig = !g && cur.tipo === "buraco" && cur.rot_ambigua && cur.theta_alt !== null && cur.theta_alt !== undefined && cur.encaixa_alt;
   if (ambig) {
@@ -1315,11 +1318,12 @@ function painelPeca(box, d, kind) {
   // F5 parte 2: «Mudar de saco» (saco.js), na peça no lugar e na peça por confirmar; não nas peças do legado
   const P0 = S.painel;
   const saco = sacoBloco(pc, P0, renderMontar, actPainel);
+  const redig = P0 ? redigBloco(pc, P0, renderMontar, actPainel) : null;   // 2026-12-03: «Digitalizei esta peça de novo»
   // F6: copiar / guardar a imagem da peça (para o toque; no rato também pelo botão direito na miniatura)
-  box.append(h("details", { class: "mais", id: "p-mais", open: (P0 && (P0.mais || P0.saco)) ? true : null,
+  box.append(h("details", { class: "mais", id: "p-mais", open: (P0 && (P0.mais || P0.saco || P0.redig)) ? true : null,
     ontoggle: (ev) => { if (S.painel) S.painel.mais = ev.currentTarget.open; } }, h("summary", {}, "Mais opções"),
     kind === "peca" ? h("button", { class: "btn", type: "button", id: "p-ajustar", onclick: () => abrirPosicao(pc.id) }, ico("rotate-cw"), "Ajustar posição") : null,
-    ...pngBotoes(pc.id, "board", "p"), saco));
+    ...pngBotoes(pc.id, "board", "p"), saco, redig));
 }
 /** «Está no lugar certo, mas rodada» (R0038): as 3 rotações com a peça já rodada (pré-visualização) e «Rodar assim». */
 const RODAR_OPCOES = [[90, "90° para a direita"], [180, "Meia volta (180°)"], [270, "90° para a esquerda"]];
@@ -1428,6 +1432,9 @@ function painelVazio(box, d, kind) {
   } else sug.append(h("p", { class: "muted" }, "Sem sugestão por agora."));
   // ronda 2026-12-01 (A3): nenhuma peça digitalizada encaixa bem aqui; com a peça certa no índice isto quase nunca acontece
   if (d.ausente_provavel) sug.append(h("p", { id: "p-ausente" }, "A peça deste lugar provavelmente ainda não foi digitalizada."));
+  // 2026-12-03 (C): lugar em pausa (recusas repetidas sem peça nova ao lado): só este lugar deixa de dar cartão
+  if (d.lugar_em_pausa) sug.append(h("p", { id: "p-pausa-lugar", class: "small muted" },
+    `Lugar em pausa: ${d.lugar_em_pausa.recusas} recusas desde a última peça ao lado. Volta a dar sugestões quando ganhar uma peça ao lado ou quando houver peças novas.`));
   box.append(sug);
   if (kind !== "marcado") box.append(encaixeBloco(d.cell));           // F6: as candidatas do molde, com «Ver encaixe»
   const col = h("div", { class: "btn-col" });

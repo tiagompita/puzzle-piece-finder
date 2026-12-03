@@ -33,6 +33,7 @@ module) takes arrays and dataclasses; the project glue (``hole_queries``, ``pool
 from __future__ import annotations
 
 import argparse
+import bisect
 import collections
 import json
 import math
@@ -41,7 +42,7 @@ import sys
 import threading
 import time
 import zipfile
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace as dc_replace
 from typing import Optional
 
 import cv2
@@ -63,6 +64,8 @@ __all__ = [
 	"TESTAR_RULES", "TESTAR_LABELS", "RULE_LABELS", "testar_band", "absent_hint", "AUSENTE_MIN_M",
 	"MROT_AMBIGUA", "ROT_IMG_DELTA", "REGRAS_UMA", "rotation_alt", "rot_ambiguous", "orient_by_image", "chain_open",
 	"REGRA_FIM", "FIM_FAIXAS", "FIM_MAX_FALHAS", "RULE_MAX_FALHAS", "fim_band", "fim_zone_ok",
+	"FIM_FAIXA_IDS", "REGRA_RESGATE", "RESGATE_MIN_M", "RESGATE_MARGEM", "PAUSA_LUGAR_MIN", "RECUSA_EXPIRA_TXT",
+	"rule_enabled", "rejection_history", "place_pause", "expirable", "previsoes_top3",
 ]
 
 FIT_VERSION = "m11-1"
@@ -120,8 +123,27 @@ REGRA_UMA_VIZINHA = "uma_vizinha"
 # k with P(Bin(20, 1 - 0.768) >= k) <= 0.05). Same tier as the holes shown nowhere in :func:`assign` (as measured).
 REGRA_FIM = "fim_zona"
 FIM_FAIXAS = ((2, 0.0, 1.30, 1.0), (1, 1.15, 1.30, 0.862), (1, 0.0, 1.15, 0.768))
+# names of the FIM_FAIXAS bands for ``calibration.buraco.fim_faixas_off`` (ronda 2026-12-03: Tiago turned «m = 1, margin
+# < 1.15» off after the table measured 11/31 = 0.35 there, docs/diagnostico/registo/RESULTADOS.md §3)
+FIM_FAIXA_IDS = ("m2_lt130", "m1_115_130", "m1_lt115")
 FIM_MAX_FALHAS = 9
-TESTAR_RULES = ("testar_2a", "testar_2b", "testar_2c", "testar_1a", "testar_1b", "testar_3", REGRA_FIM)
+# «Resgate das cordas» (ronda 2026-12-03, A = the R2a measured in docs/diagnostico/registo/RESULTADOS.md §2b, criterion C2a
+# of docs/prompts/2026-12-03-registo.md, switch ``calibration.buraco.resgate_cordas``): a hole with m >= RESGATE_MIN_M in a
+# zone with ``dE_p90`` that the normal ranking leaves without a rule because d1 > t_abs or no candidate is finite is ranked
+# again with ``chord_cut = None`` (only the soft chord penalty); a rank-1 with d1 <= t_abs and margin >= RESGATE_MARGEM
+# gets the card «a testar» ``resgate_cordas`` (P1029 / P1013: one side measured 2.1 mm off the neighbour's, the other three
+# fitting). Its own counter and pause; a tier of :func:`assign` after the measured bands.
+REGRA_RESGATE = "resgate_cordas"
+RESGATE_MIN_M = 3
+RESGATE_MARGEM = 1.30
+# «Pausa por lugar» (ronda 2026-12-03, C = R4 with «pool mudou», criterion C4b of docs/prompts/2026-12-03-regras-redigitalizar.md,
+# switch ``calibration.buraco.pausa_por_lugar``): a hole with >= PAUSA_LUGAR_MIN standing rejections since its last new
+# neighbour shows no card, until it gains a neighbour or the pool changes after the last rejection (:func:`place_pause`).
+PAUSA_LUGAR_MIN = 2
+# «Recusa que expira» (ronda 2026-12-03, D = R5 of docs/prompts/2026-12-03-registo.md, switch
+# ``calibration.buraco.recusa_expira``; on by Tiago's choice with C5 [F], 1 hit and 0 nuisances: too few cases)
+RECUSA_EXPIRA_TXT = "já recusaste esta peça aqui; agora tem mais peças à volta"
+TESTAR_RULES = ("testar_2a", "testar_2b", "testar_2c", "testar_1a", "testar_1b", "testar_3", REGRA_RESGATE, REGRA_FIM)
 SUGGESTION_RULES = (REGRA_ALTA, REGRA_UMA_VIZINHA) + TESTAR_RULES
 # words of each rule for the GUI and the reports (the band of the level «a testar» in plain words)
 TESTAR_LABELS = {
@@ -131,6 +153,7 @@ TESTAR_LABELS = {
 	"testar_1a": "só uma peça ao lado, e há outra quase tão boa",
 	"testar_1b": "só uma peça ao lado, e há outras parecidas: pode não ser esta",
 	"testar_3": "encaixa nas peças à volta, mas há outras perto: se não encaixar, a peça certa pode ainda não ter sido digitalizada",
+	REGRA_RESGATE: "um lado não mede o que devia: a peça pode estar mal lida",
 	REGRA_FIM: "todas as peças desta zona estão digitalizadas: é a que melhor encaixa aqui; se não encaixar, «Não encaixa» e vem a seguinte",
 }
 RULE_MAX_FALHAS = {REGRA_FIM: FIM_MAX_FALHAS}   # pause limit per rule (others: ALTA_MAX_FALHAS)
@@ -215,7 +238,10 @@ class FitCalibration:
 	level «a testar» (:func:`testar_band`); testar_off: its bands turned off. From the profile: ``calibration.buraco.testar
 	= {cortes: [hi, lo], desligadas: [...]}`` (``testar: false`` turns the whole level off), else the defaults (bands of
 	docs/prompts/2026-12-01-nivel-a-testar.md). fim_zonas: zone keys of ``calibration.buraco.fim_de_zona`` (the zones the user
-	declared fully scanned, ronda 2026-12-02); empty = the rule ``fim_zona`` is off (default).
+	declared fully scanned, ronda 2026-12-02); empty = the rule ``fim_zona`` is off (default). Switches of ronda 2026-12-03,
+	all off by default (:meth:`switches`): ``resgate_cordas`` (A, :data:`REGRA_RESGATE`), ``pausa_por_lugar`` (C,
+	:func:`place_pause`), ``pausa_regra_off`` (rules without the window pause of :func:`rule_counter`), ``recusa_expira``
+	(D, :func:`expirable`), ``fim_faixas_off`` (:data:`FIM_FAIXA_IDS` dropped by :func:`fim_band`).
 	"""
 
 	erosion_mm: float = 0.0
@@ -231,6 +257,23 @@ class FitCalibration:
 	testar_cuts: tuple = (1.30, 1.15)
 	testar_off: tuple = ("testar_2b", "testar_2c", "testar_1b")   # leave-one-out 2026-12-01: precision < 0.70 at pi 0.78
 	fim_zonas: tuple = ()          # zones the user declared fully scanned (calibration.buraco.fim_de_zona); () = «fim da zona» off
+	# switches of ronda 2026-12-03 (all off by default; off = the ranking of before, byte for byte)
+	resgate_cordas: bool = False   # A: REGRA_RESGATE
+	pausa_por_lugar: bool = False  # C: place_pause
+	pausa_regra_off: tuple = ()    # C: rules whose window pause is off (rule_counter); the place pause covers them
+	recusa_expira: bool = False    # D: expirable
+	fim_faixas_off: tuple = ()     # FIM_FAIXA_IDS turned off in fim_band
+
+	def switches(self) -> dict:
+		"""The switches of ronda 2026-12-03 that are on (only those: an empty dict with every one off)."""
+		out = {}
+		for k in ("resgate_cordas", "pausa_por_lugar", "recusa_expira"):
+			if getattr(self, k):
+				out[k] = True
+		for k in ("pausa_regra_off", "fim_faixas_off"):
+			if getattr(self, k):
+				out[k] = list(getattr(self, k))
+		return out
 
 	def to_dict(self) -> dict:
 		return {"erosion_mm": self.erosion_mm, "chord_cut": self.chord_cut, "t_abs": self.t_abs,
@@ -238,7 +281,7 @@ class FitCalibration:
 				"chord_f_adj_mm": self.chord_f_adj_mm, "soft_slope": self.soft_slope, "f_rule": self.f_rule,
 				"calibrated": self.calibrated, "margin_one": self.margin_one, "testar_cuts": list(self.testar_cuts),
 				"testar_off": list(self.testar_off), "fit_version": FIT_VERSION,
-				**({"fim_zonas": list(self.fim_zonas)} if self.fim_zonas else {})}
+				**({"fim_zonas": list(self.fim_zonas)} if self.fim_zonas else {}), **self.switches()}
 
 	@classmethod
 	def from_profile(cls, profile) -> "FitCalibration":
@@ -265,7 +308,11 @@ class FitCalibration:
 				   margin_min=mmin, margin_one=one,
 				   chord_normal_mm=float(ch.get("normal_mm", 1.0)), chord_f_adj_mm=float(ch.get("f_adj_mm", 2.0)),
 				   f_rule=bool(b.get("f_rule", True)), calibrated=bool(b), testar_cuts=cuts, testar_off=off,
-				   fim_zonas=tuple(str(z) for z in (b.get("fim_de_zona") or ())))
+				   fim_zonas=tuple(str(z) for z in (b.get("fim_de_zona") or ())),
+				   resgate_cordas=bool(b.get("resgate_cordas", False)), pausa_por_lugar=bool(b.get("pausa_por_lugar", False)),
+				   pausa_regra_off=tuple(str(x) for x in (b.get("pausa_regra_off") or ())),
+				   recusa_expira=bool(b.get("recusa_expira", False)),
+				   fim_faixas_off=tuple(str(x) for x in (b.get("fim_faixas_off") or ())))
 
 
 def _fmt(x, nd: int = 2) -> str:
@@ -614,9 +661,9 @@ def fim_band(m: int, d1, d2, calib: FitCalibration) -> Optional[float]:
 	if calib.t_abs is None or d1 is None or not np.isfinite(d1) or d1 > calib.t_abs or d2 is None or not np.isfinite(d2):
 		return None
 	mg = d2 / max(d1, MIN_D1)
-	for fm, lo, hi, prec in FIM_FAIXAS:
+	for fid, (fm, lo, hi, prec) in zip(FIM_FAIXA_IDS, FIM_FAIXAS):
 		if m == fm and lo <= mg < hi:
-			return prec
+			return None if fid in calib.fim_faixas_off else prec
 	return None
 
 
@@ -632,6 +679,147 @@ def fim_zone_ok(profile, cell, calib: FitCalibration) -> bool:
 	except (ValueError, TypeError):
 		return False
 	return z in calib.fim_zonas and uma_zone_ok(profile, cell)
+
+
+def rule_enabled(calib: FitCalibration, regra: str) -> bool:
+	"""A rule of :data:`TESTAR_RULES` that exists only with its switch: ``fim_zona`` with a zone in ``fim_de_zona``,
+	``resgate_cordas`` with ``resgate_cordas``; every other rule always (its bands are turned off by ``testar_off``)."""
+	if regra == REGRA_FIM:
+		return bool(calib.fim_zonas)
+	if regra == REGRA_RESGATE:
+		return bool(calib.resgate_cordas)
+	return True
+
+
+_PLACE_ACTIONS = ("placed", "section_anchored")
+_STEPS4 = ((-1, 0), (1, 0), (0, -1), (0, 1))
+
+
+def _placed_cells(ev: dict) -> list:
+	"""``[(piece, cell)]`` a placing event puts on the board (``placed``, ``section_anchored``)."""
+	if ev.get("action") == "placed":
+		return [(ev.get("piece"), tuple(ev["cell"]))] if ev.get("cell") is not None else []
+	return [(pl.get("piece"), tuple(pl["cell"])) for pl in ev.get("placements") or [] if pl.get("cell") is not None]
+
+
+def rejection_history(events: list) -> dict:
+	"""One pass over the log (pure) for the place pause (C) and the expiring rejection (D), ronda 2026-12-03:
+
+	* ``rej``: ``{cell: [{i, piece, origin, m0, top3}]}`` the standing ``hole_rejected`` (any origin; a
+	  ``rejection_undone`` of the same piece, cell and origin takes back the last one, as :func:`src.state.undone_decisions`),
+	  ``m0`` = the placed 4-neighbours of the cell right before the rejection (board occupancy from the placing / removing
+	  events), ``top3`` = the event's field (None on the events before 2026-12-03);
+	* ``gain``: ``{cell: i}`` the last event that put a piece on a 4-neighbour of the cell (its last new neighbour);
+	* ``added``: indices of ``piece_added`` (a new piece in the pool); ``placed``: ``{piece: [(i, cell)]}``;
+	* ``occ``: the occupied cells at the end; ``m``: ``{cell: placed 4-neighbours at the end}`` is :func:`_occ_m`."""
+	stacks: dict = {}
+	gain: dict = {}
+	added: list = []
+	placed: dict = {}
+	occ: set = set()
+	for i, ev in enumerate(events):
+		a = ev.get("action")
+		if a in _PLACE_ACTIONS:
+			for pid, cell in _placed_cells(ev):
+				occ.add(cell)
+				placed.setdefault(pid, []).append((i, cell))
+				for dl, dc in _STEPS4:
+					gain[(cell[0] + dl, cell[1] + dc)] = i
+		elif a == "unplaced" and ev.get("cell") is not None:
+			occ.discard(tuple(ev["cell"]))
+		elif a == "section_unanchored":
+			for pl in ev.get("placements") or []:
+				if pl.get("cell") is not None:
+					occ.discard(tuple(pl["cell"]))
+		elif a == "piece_added":
+			added.append(i)
+		elif a == "hole_rejected" and ev.get("cell") is not None:
+			cell = tuple(ev["cell"])
+			m0 = sum(1 for dl, dc in _STEPS4 if (cell[0] + dl, cell[1] + dc) in occ)
+			top = ev.get("top3")
+			stacks.setdefault((ev.get("piece"), cell, ev.get("origin")), []).append(
+				{"i": i, "piece": ev.get("piece"), "origin": ev.get("origin"), "m0": m0, "top3": (list(top) if top else None)})
+		elif a == "rejection_undone":
+			ks = stacks.get((ev.get("piece"), tuple(ev["cell"]) if ev.get("cell") is not None else None, ev.get("origin")))
+			if ks:
+				ks.pop()
+	rej: dict = {}
+	for (_pid, cell, _o), ks in stacks.items():
+		for r in ks:
+			rej.setdefault(cell, []).append(r)
+	for v in rej.values():
+		v.sort(key=lambda r: r["i"])
+	return {"rej": rej, "gain": gain, "added": added, "placed": placed, "occ": occ}
+
+
+def _occ_m(hist: dict, cell) -> int:
+	return sum(1 for dl, dc in _STEPS4 if (cell[0] + dl, cell[1] + dc) in hist["occ"])
+
+
+def place_pause(hist: dict, cell, top3_of=None) -> Optional[dict]:
+	"""C (R4 with «pool mudou», criterion C4b): the hole ``cell`` is paused when it has >= :data:`PAUSA_LUGAR_MIN`
+	standing rejections (``hist`` of :func:`rejection_history`) after its last new neighbour, unless after the last of
+	them a piece entered the pool (``piece_added``) or one of the 3 first candidates of the hole at that rejection was
+	placed in another cell (the event's ``top3``, else ``top3_of(i, cell)``, e.g. :func:`previsoes_top3`; without either
+	only the first exit). Returns ``{recusas, ultima_recusa_i, vizinha_i}`` or None."""
+	cell = tuple(cell)
+	g = hist["gain"].get(cell, -1)
+	rs = [r for r in hist["rej"].get(cell, []) if r["i"] > g]
+	if len(rs) < PAUSA_LUGAR_MIN:
+		return None
+	last = rs[-1]
+	i = last["i"]
+	if hist["added"] and hist["added"][-1] > i:
+		return None
+	top = last["top3"]
+	if top is None and top3_of is not None:
+		top = top3_of(i, cell)
+	for pid in top or ():
+		if any(j > i and c != cell for j, c in hist["placed"].get(pid, ())):
+			return None
+	return {"recusas": len(rs), "ultima_recusa_i": i, "vizinha_i": (g if g >= 0 else None)}
+
+
+def expirable(hist: dict, cell) -> list:
+	"""D (R5): the pieces whose rejection at ``cell`` may expire now: exactly one standing rejection of that piece there
+	(a second one means «never again»), made with ``m0`` placed neighbours, and the cell has more now. The caller ranks
+	the hole with that piece back in and shows it only if it is the rank-1 with rule ``alta`` / ``uma_vizinha``."""
+	cell = tuple(cell)
+	by: dict = {}
+	for r in hist["rej"].get(cell, []):
+		by.setdefault(r["piece"], []).append(r)
+	m_now = _occ_m(hist, cell)
+	return sorted(pid for pid, rs in by.items() if len(rs) == 1 and m_now > rs[0]["m0"])
+
+
+_PREV_TOP3: dict = {}
+
+
+def previsoes_top3(project):
+	"""``top3_of(i, cell)`` for :func:`place_pause` on the rejections logged before the ``top3`` field (2026-12-03): the 3
+	first candidates of ``cell`` in the last state of the predictions log (``previsoes.jsonl``, :mod:`src.previsoes`) with
+	``log_n <= i``, or None. Read once per process and file on the first question (past states never change)."""
+	from src import previsoes as PV
+	fp = PV.prev_path(project)
+
+	def top3_of(i, cell):
+		key = os.path.abspath(fp)
+		st = _PREV_TOP3.get(key)
+		if st is None:
+			st = []
+			try:
+				for s in PV.read_states(fp):
+					st.append((int(s["log_n"]), {tuple(c): [x.get("id") for x in (r.get("top") or [])[:3]] for c, r in s["buracos"].items()}))
+			except OSError:
+				st = []
+			st.sort(key=lambda x: x[0])
+			_PREV_TOP3[key] = st
+		ks = [n for n, _b in st]
+		k = bisect.bisect_right(ks, int(i)) - 1
+		if k < 0:
+			return None
+		return st[k][1].get(tuple(cell))
+	return top3_of
 
 
 def absent_hint(m: int, d1, calib: FitCalibration, zone_ok: bool = True) -> bool:
@@ -1323,6 +1511,55 @@ def _rejected_for(project) -> dict:
 	return out
 
 
+def _expired_rejection(r: dict, h: HoleQuery, pa, calib: FitCalibration, sigma: int, top: int, ex, hist: dict, pool_set: set,
+					   zok: bool) -> dict:
+	"""D (R5): for each piece whose single rejection at this hole may expire (:func:`expirable`, still in the pool), the
+	hole ranked with that piece back in (the other rejections still out); the first such ranking whose rank-1 is that
+	piece with rule ``alta`` or ``uma_vizinha`` (this one only where the image decides, ``zok``) replaces ``r``, marked
+	``recusa_expirada`` = the piece. Else ``r`` unchanged."""
+	for pid in expirable(hist, h.cell):
+		if pid not in pool_set or pid not in set(ex):
+			continue
+		r2 = rank_hole(h, pa, calib=calib, sigma=sigma, top=top, exclude=set(ex) - {pid})
+		if "error" in r2 or not r2.get("candidates") or r2["candidates"][0]["id"] != pid:
+			continue
+		rg = r2.get("sugestao")
+		if rg == REGRA_UMA_VIZINHA and not zok:
+			rg = None
+		if rg not in (REGRA_ALTA, REGRA_UMA_VIZINHA):
+			continue
+		r2["recusa_expirada"] = pid
+		r2["reasons"].append(f"recusa que expira: {pid} foi recusada aqui com menos peças à volta; agora é a 1.ª ({rg}); "
+							 f"{RECUSA_EXPIRA_TXT} (uma só vez)")
+		return r2
+	return r
+
+
+def _chord_rescue(r: dict, h: HoleQuery, pa, calib: FitCalibration, sigma: int, top: int, ex, zok: bool) -> dict:
+	"""A (R2a, «resgate das cordas»): a hole with m >= :data:`RESGATE_MIN_M` where the image decides (``zok``) and the
+	normal ranking ``r`` gives no rule because d1 > t_abs or no candidate is finite, ranked again with ``chord_cut = None``
+	(the rejections still out); a rank-1 with d1 <= t_abs and margin >= :data:`RESGATE_MARGEM` makes that ranking the
+	hole's with rule :data:`REGRA_RESGATE` (``confidence`` stays the normal one: it is never ``alta``; ``resgate`` keeps the
+	normal d1). Else ``r`` unchanged."""
+	if calib.t_abs is None or not zok or r.get("m", 0) < RESGATE_MIN_M:
+		return r
+	d1 = r.get("d1")
+	if d1 is not None and d1 <= calib.t_abs:
+		return r
+	r3 = rank_hole(h, pa, calib=dc_replace(calib, chord_cut=None), sigma=sigma, top=top, exclude=ex)
+	if "error" in r3 or r3.get("d1") is None or r3["d1"] > calib.t_abs or r3.get("margin") is None or r3["margin"] < RESGATE_MARGEM:
+		return r
+	r3["sugestao"] = REGRA_RESGATE
+	r3["confidence"] = r["confidence"]
+	r3["calib"] = r["calib"]
+	r3["resgate"] = {"d1_normal": d1, "n_finite_normal": r.get("n_finite")}
+	r3["reasons"] = list(r["reasons"])
+	r3["reasons"].append(f"resgate das cordas: com o corte duro das cordas {('nenhuma candidata é finita' if d1 is None else 'a melhor fica a ' + _fmt(d1))}; "
+						 f"sem ele a 1.ª fica a {_fmt(r3['d1'])} (≤ {_fmt(calib.t_abs)}) com margem {_fmt(r3['margin'])} "
+						 f"(≥ {_fmt(RESGATE_MARGEM)}): nível «a testar» ({TESTAR_LABELS[REGRA_RESGATE]})")
+	return r3
+
+
 _CONF_ORDER = {"alta": 0, "media": 1, "sem": 2}
 
 
@@ -1393,12 +1630,18 @@ def rank_all(project, *, calib: Optional[FitCalibration] = None, lote: Optional[
 	pa = pool_arrays(items)
 	rej = _rejected_for(project)
 	pby = _placed_by(project)
+	sw = calib.pausa_por_lugar or calib.recusa_expira
+	hist = rejection_history(project.events()) if sw else None
+	top3_of = previsoes_top3(project) if calib.pausa_por_lugar else None
+	pool_set = set(pa.ids) if calib.recusa_expira else set()
 	res = []
 	for h in holes:
 		if pause is not None:
 			pause()
 		r = rank_hole(h, pa, calib=calib, sigma=sg["sigma"], top=top, exclude=rej.get(tuple(h.cell), ()))
 		zok = uma_zone_ok(project.profile, h.cell)
+		if calib.recusa_expira and "error" not in r:
+			r = _expired_rejection(r, h, pa, calib, sg["sigma"], top, rej.get(tuple(h.cell), ()), hist, pool_set, zok)
 		if r.get("sugestao") not in (None, REGRA_ALTA) and not zok:
 			r["reasons"].append(("1 vizinha" if r["sugestao"] == REGRA_UMA_VIZINHA else "a testar")
 								+ ": nesta zona a imagem ainda não decide (sem dE_p90 calibrado): não é sugerida")
@@ -1420,7 +1663,19 @@ def rank_all(project, *, calib: Optional[FitCalibration] = None, lote: Optional[
 				r["sugestao"], r["fim_prec"] = REGRA_FIM, prec
 				r["reasons"].append(f"fim da zona: todas as peças desta zona estão digitalizadas; precisão medida nesta faixa "
 									f"{round(100 * prec)} % (simulação, teto)")
+		if calib.resgate_cordas and "error" not in r and r.get("sugestao") is None:
+			r = _chord_rescue(r, h, pa, calib, sg["sigma"], top, rej.get(tuple(h.cell), ()), zok)
 		r["ausente_provavel"] = absent_hint(r.get("m", 0), r.get("d1"), calib, zok) if "error" not in r else False
+		if calib.pausa_por_lugar and "error" not in r:
+			pp = place_pause(hist, h.cell, top3_of)
+			if pp is not None:
+				r["lugar_em_pausa"] = pp
+				r["reasons"].append(f"lugar em pausa: {pp['recusas']} recusas desde a última peça ao lado"
+									+ (f" (a sugestão {r['sugestao']} não é mostrada)" if r.get("sugestao") else "")
+									+ "; volta quando ganhar uma vizinha nova ou quando o pool mudar (peça nova, ou uma das 3 primeiras posta noutro lugar)")
+				r["sugestao"] = None
+				r.pop("fim_prec", None)
+				r.pop("recusa_expirada", None)
 		res.append(r)
 	try:
 		orient_by_image(project, [r for r in res if "error" not in r])
@@ -1480,7 +1735,7 @@ def _resume_rule(e: dict) -> str:
 	return e.get("regra") or REGRA_ALTA
 
 
-def rule_counter(project, regra: str = REGRA_ALTA, events: Optional[list] = None) -> dict:
+def rule_counter(project, regra: str = REGRA_ALTA, events: Optional[list] = None, calib: Optional[FitCalibration] = None) -> dict:
 	"""Counter and pause state of the suggestions of rule ``regra`` (:func:`alta_counter` for ``alta``): the same window
 	(:data:`ALTA_JANELA`) and limit (:data:`ALTA_MAX_FALHAS`), independent per rule (a ``holes_alta_resumed`` with
 	``regra`` restarts only that rule's window). Same return as :func:`alta_counter` plus ``regra``.
@@ -1488,9 +1743,16 @@ def rule_counter(project, regra: str = REGRA_ALTA, events: Optional[list] = None
 	«Lugar certo, rotação errada» (ronda 2026-12-01 tarde, C): a confirmation whose placement was later corrected by a
 	standing ``piece_rotated`` (:func:`src.state.rotation_failures`) is a hit of the PLACE (``acertos`` / ``lugar``) and a
 	miss of the ROTATION (``rotacao.erradas``); the window counts both misses (``janela.falhas`` = ``falhas_lugar`` +
-	``falhas_rotacao``) and the pause uses that sum."""
+	``falhas_rotacao``) and the pause uses that sum.
+
+	A rule in ``calibration.buraco.pausa_regra_off`` (ronda 2026-12-03, C: the place pause covers it) is never paused: the
+	window is still counted, ``em_pausa`` stays False and ``pausa_desligada`` is True (absent otherwise). ``calib``: default
+	the project's (none without a project)."""
 	if regra not in SUGGESTION_RULES:
 		raise ValueError(f"regra desconhecida {regra!r}")
+	if calib is None and project is not None and getattr(project, "profile", None) is not None:
+		calib = calibration(project)
+	off = bool(calib is not None and regra in calib.pausa_regra_off)
 	from src.state import rotation_failures, undone_decisions
 	evs = project.events() if events is None else events
 	gone = undone_decisions(evs)
@@ -1513,14 +1775,17 @@ def rule_counter(project, regra: str = REGRA_ALTA, events: Optional[list] = None
 	wbad_r = sum(1 for _e, r in win if r)
 	wbad = wbad_l + wbad_r
 	max_bad = RULE_MAX_FALHAS.get(regra, ALTA_MAX_FALHAS)
-	paused = wbad >= max_bad
-	return {"regra": regra, "acertos": ok, "falhas": bad, "total": len(dec), "precisao": (ok / len(dec) if dec else None),
-			"ic95": ([lo, hi] if dec else None),
-			"lugar": {"acertos": ok, "falhas": bad},
-			"rotacao": {"certas": ok - rbad, "erradas": rbad, "total": ok},
-			"janela": {"n": len(win), "falhas": wbad, "falhas_lugar": wbad_l, "falhas_rotacao": wbad_r,
-					   "acertos": len(win) - wbad, "tamanho": ALTA_JANELA, "max_falhas": max_bad, "em_pausa": paused},
-			"em_pausa": paused, "reativado_em": resumed, "ultima_decisao": (dec[-1][0].get("t") if dec else None)}
+	paused = wbad >= max_bad and not off
+	out = {"regra": regra, "acertos": ok, "falhas": bad, "total": len(dec), "precisao": (ok / len(dec) if dec else None),
+		   "ic95": ([lo, hi] if dec else None),
+		   "lugar": {"acertos": ok, "falhas": bad},
+		   "rotacao": {"certas": ok - rbad, "erradas": rbad, "total": ok},
+		   "janela": {"n": len(win), "falhas": wbad, "falhas_lugar": wbad_l, "falhas_rotacao": wbad_r,
+					  "acertos": len(win) - wbad, "tamanho": ALTA_JANELA, "max_falhas": max_bad, "em_pausa": paused},
+		   "em_pausa": paused, "reativado_em": resumed, "ultima_decisao": (dec[-1][0].get("t") if dec else None)}
+	if off:
+		out["pausa_desligada"] = True
+	return out
 
 
 def alta_counter(project, events: Optional[list] = None) -> dict:
@@ -1586,7 +1851,7 @@ def report(project) -> dict:
 							"atingido": len(conf) >= 60 and n_m2 >= 40 and n_fora_ceu > 0},
 			"versoes": sorted({str(e.get("fit_version")) for e in evs}),
 			"alta": alta_counter(project), "uma_vizinha": rule_counter(project, REGRA_UMA_VIZINHA),
-			"testar": {r: rule_counter(project, r) for r in TESTAR_RULES if r != REGRA_FIM or calibration(project).fim_zonas}}
+			"testar": {r: rule_counter(project, r) for r in TESTAR_RULES if rule_enabled(calibration(project), r)}}
 
 
 def _motives(project, rej: list) -> dict:

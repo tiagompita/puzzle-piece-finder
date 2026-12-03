@@ -533,8 +533,8 @@ async function dgSuspeitas(box) {
 
 // ------------------------------------------------------------ 5. Rejeições e acertos
 async function dgRejeicoes(box) {
-  const [r, alta, uma, testar] = await Promise.all([api("/api/rejeicoes"), api("/api/holes/alta").catch(() => null),
-    api("/api/holes/uma_vizinha").catch(() => null), api("/api/holes/testar").catch(() => null)]);
+  const [r, alta, uma, testar, buracos] = await Promise.all([api("/api/rejeicoes"), api("/api/holes/alta").catch(() => null),
+    api("/api/holes/uma_vizinha").catch(() => null), api("/api/holes/testar").catch(() => null), api("/api/holes").catch(() => null)]);
   if (!box.isConnected) return;
   box.replaceChildren();
   // um cartão por regra (2026-11-30): «alta» e «1 vizinha» têm contador e pausa independentes
@@ -549,6 +549,9 @@ async function dgRejeicoes(box) {
       ["Precisão", altaPct(c) + altaIc(c)],
       ["Falhas nas últimas decisões", c.janela ? `${c.janela.falhas} em ${c.janela.n}` : "—", "< 3 em 20", c.janela ? c.janela.falhas < 3 : null],
     ]));
+    // 2026-12-03 (C): regra sem pausa por regra (a pausa por lugar cobre-a)
+    if (c.pausa_desligada) ct.append(h("p", { class: "small muted", id: "dg-sem-pausa" + sufixo },
+      "Sem pausa por regra: um lugar com recusas repetidas para sozinho (pausa por lugar)."));
     if (d.em_pausa) {
       ct.append(h("p", { class: "note", id: "dg-pausa" + sufixo }, `Em pausa: as sugestões ${nome} saíram do Montar até as reativares.`),
         h("div", { class: "actions" }, h("button", { class: "btn primary", type: "button", id: "dg-reativar" + sufixo, onclick: () =>
@@ -561,6 +564,14 @@ async function dgRejeicoes(box) {
   for (const regra of (testar && testar.ordem) || []) {
     const d = testar.faixas[regra];
     box.append(regraCard(d, "dg-" + regra, `«a testar» (${d.rotulo || regra})`, regra, "-" + regra));
+  }
+  // 2026-12-03 (C): os lugares em pausa (só com a pausa por lugar ligada)
+  const lp = ((buracos && buracos.buracos) || []).filter((x) => x.lugar_em_pausa);
+  if (lp.length) {
+    const ulp = h("ul", { class: "dg-lista", id: "dg-lugares-pausa" });
+    for (const x of lp) ulp.append(h("li", { class: "dg-card", "data-cell": x.cell.join(",") },
+      h("strong", {}, dgCell(x.cell)), h("div", { class: "small muted" }, `lugar em pausa: ${x.lugar_em_pausa.recusas} recusas desde a última peça ao lado`)));
+    box.append(h("h4", {}, `Lugares em pausa (${lp.length})`), ulp);
   }
   const rs = r.rejeicoes || [];
   box.append(h("h4", {}, `Rejeições em vigor (${rs.length})`),

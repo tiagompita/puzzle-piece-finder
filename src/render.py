@@ -2253,8 +2253,12 @@ def rebuild_assets(project, *, progress=print, scans=None, clean: bool = True, r
 				continue
 			mmpp = float(res.get("mm_per_px") or 25.4 / dpi)
 			kept = [p for p in res["pieces"] if float(p["area_px"]) * mmpp * mmpp >= MIN_PIECE_MM2]
-			if len(kept) != len(pcs):
-				_err(f"{sid}: a contagem mudou ({len(kept)} peças na nova segmentação, {len(pcs)} no projeto); nada escrito")
+			# slots of the sheet not held by its pieces: pieces rescanned to another sheet, and the other pieces of a
+			# «Digitalizei esta peça de novo» sheet that were not used (piece_rescanned, 2026-12-03)
+			fora = set(project.model.away.get(sid, {})) | {int(i) for i in (scan.get("meta") or {}).get("indices_ignorados") or ()}
+			if len(kept) != len(pcs) + len(fora - {int(q.index_in_scan) for q in pcs}):
+				_err(f"{sid}: a contagem mudou ({len(kept)} peças na nova segmentação, {len(pcs)} no projeto"
+					 + (f" + {len(fora)} fora da folha" if fora else "") + "); nada escrito")
 				continue
 			raw = {int(p["index"]): p for p in kept}
 			bad = []

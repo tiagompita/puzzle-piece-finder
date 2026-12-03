@@ -1464,10 +1464,12 @@ class Gui:
 		from src import fit as F
 		cal = F.calibration(self.pr)
 		off = set(cal.testar_off)
-		rules = [r for r in F.TESTAR_RULES if r != F.REGRA_FIM or cal.fim_zonas]   # «fim da zona» only with its switch on (2026-12-02)
+		# «fim da zona» (2026-12-02) and «resgate das cordas» (2026-12-03) only with their switch on
+		rules = [r for r in F.TESTAR_RULES if F.rule_enabled(cal, r)]
 		on = [r for r in rules if r not in off]
 		return {"ordem": on, "desligadas": [r for r in rules if r in off],
-				"rotulos": dict(F.TESTAR_LABELS), "faixas": {r: dict(self.alta_json(regra=r), rotulo=F.TESTAR_LABELS[r]) for r in on}}
+				"rotulos": {r: t for r, t in F.TESTAR_LABELS.items() if F.rule_enabled(cal, r)},
+				"faixas": {r: dict(self.alta_json(regra=r), rotulo=F.TESTAR_LABELS[r]) for r in on}}
 
 	def alta_json(self, regra: str = "alta") -> dict:
 		"""The ``alta`` hole suggestions for «Vai buscar» (M11_CRITERIOS §8): ``{a_calcular, em_pausa, contador,
@@ -1541,7 +1543,8 @@ class Gui:
 						  "d2": h.get("d2"), "zona": h.get("zona"), "vizinhas": h["vizinhas"], "confianca": h["confianca"],
 						  "regra": regra, "fit_version": F.FIT_VERSION, "candidatas": h["candidatas"],
 						  **({"fim_prec": h["fim_prec"]} if h.get("fim_prec") is not None else {})},
-				 "fundida_com_gemea": bool(same), "gemea_decision": (same[0].get("decision") if same else None),
+				 "fundida_com_gemea": bool(same),
+				 **({"recusa_expirada": True, "aviso_txt": F.RECUSA_EXPIRA_TXT} if h.get("recusa_expirada") == pid else {}), "gemea_decision": (same[0].get("decision") if same else None),
 				 "twin_id": (same[0].get("twin_id") if same else None), "twin_cell": (same[0].get("twin_cell") if same else None),
 				 "conflito_gemea": (list(other[0]) if other else None), "desenho": self._hole_drawing(h)}
 			if stale:
@@ -1713,7 +1716,11 @@ class Gui:
 							   for c in h["candidates"]],
 				"cadeia_sem_fecho": h.get("cadeia_sem_fecho"),
 				# 2026-12-02 «fim da zona»: the measured precision of the hole's band (orders those cards); absent otherwise
-				**({"fim_prec": h["fim_prec"]} if h.get("fim_prec") is not None else {})}
+				**({"fim_prec": h["fim_prec"]} if h.get("fim_prec") is not None else {}),
+				# 2026-12-03 (A, C, D): only when the switch made them (absent otherwise: the rows of before, byte for byte)
+				**({"lugar_em_pausa": h["lugar_em_pausa"]} if h.get("lugar_em_pausa") else {}),
+				**({"recusa_expirada": h["recusa_expirada"]} if h.get("recusa_expirada") else {}),
+				**({"resgate": h["resgate"]} if h.get("resgate") else {})}
 
 	def _holes_payload(self, r: dict, key, secs: float) -> dict:
 		from src import fit as F
@@ -1727,7 +1734,10 @@ class Gui:
 				  "alta_m2": sum(1 for h in holes if h["confianca"] == "alta" and h["m"] >= 2),
 				  "uma_vizinha": sum(1 for h in holes if h.get("sugestao") == F.REGRA_UMA_VIZINHA),
 				  "testar": {x: sum(1 for h in holes if h.get("sugestao") == x) for x in F.TESTAR_RULES
-							 if x != F.REGRA_FIM or (r.get("calib") or {}).get("fim_zonas")},
+							 if (x != F.REGRA_FIM or (r.get("calib") or {}).get("fim_zonas"))
+							 and (x != F.REGRA_RESGATE or (r.get("calib") or {}).get("resgate_cordas"))},
+				  **({"lugares_em_pausa": sum(1 for h in holes if h.get("lugar_em_pausa"))}
+					 if (r.get("calib") or {}).get("pausa_por_lugar") else {}),
 				  "ausente_provavel": sum(1 for h in holes if h.get("ausente_provavel")),
 				  "calibrado": bool(r["calib"].get("calibrated")), "versao_fit": F.FIT_VERSION, "segundos": round(secs, 1)}
 		return {"versao": key[0], "a_calcular": False, "buracos": holes, "resumo": resumo, "calib": r["calib"]}
@@ -1863,6 +1873,11 @@ class Gui:
 			meta["orientacao"] = "primeira"
 		if cd is None:
 			meta["nota"] = (meta.get("nota", "") + " fora do top-3 mostrado").strip()
+		if not confirm_it:
+			# 2026-12-03 (C): the 3 first candidates at this rejection; the place pause ends when one is placed elsewhere
+			meta["top3"] = [x["piece"] for x in (h.get("candidatas") or [])[:3]]
+		if h.get("recusa_expirada") == pid:
+			meta["recusa_expirada"] = True     # 2026-12-03 (D): the card of an expired rejection (a 2nd «Não encaixa»: never again)
 		r = confirm(pr, pid, hole=((l, c), meta) if confirm_it else None, hole_reject=None if confirm_it else ((l, c), meta),
 					gemea=gemea, use_image=self.use_image)
 		return r, meta
@@ -2798,17 +2813,24 @@ class Gui:
 			"ausente_provavel": (self._absent_hint(l, c) if cell["estado"] == "vazia" else False),
 			"zoom": {"region": list(reg), "render": f"/api/cell/{l}/{c}/zoom.jpg?side=render",
 					 "arte": f"/api/cell/{l}/{c}/zoom.jpg?side=art"},
+			# 2026-12-03 (C): «lugar em pausa: N recusas desde a última peça ao lado» (only when the place pause is on and holds)
+			**({"lugar_em_pausa": lp} if (lp := (self._cached_hole(l, c) or {}).get("lugar_em_pausa")) and cell["estado"] == "vazia" else {}),
 		}
 
 	def _absent_hint(self, l: int, c: int) -> bool:
 		"""Ronda 2026-12-01, A(3): the hole's best candidate is above ``t_abs`` (or there is none) in a zone where the image
 		decides (:func:`src.fit.absent_hint`): «A peça deste lugar provavelmente ainda não foi digitalizada». Read from the
 		hole ranking already computed for the current log version (never computes nor waits for it: otherwise False)."""
+		h = self._cached_hole(l, c)
+		return bool(h and h.get("ausente_provavel"))
+
+	def _cached_hole(self, l: int, c: int) -> Optional[dict]:
+		"""The row of hole ``(l, c)`` in the hole ranking already computed for the current log version (never computes nor
+		waits for it), or None."""
 		cached = getattr(self, "_holes", None)
 		if cached is None or cached[0] != (self.version(), id(self.pr)):
-			return False
-		h = next((x for x in cached[1].get("buracos", []) if x["cell"] == [l, c]), None)
-		return bool(h and h.get("ausente_provavel"))
+			return None
+		return next((x for x in cached[1].get("buracos", []) if x["cell"] == [l, c]), None)
 
 	def placed_neighbours_with_shape(self, l: int, c: int) -> int:
 		"""Orthogonal neighbours of ``(l, c)`` that hold a placed piece with a shape in the index: with one, a piece put
@@ -5045,7 +5067,7 @@ class Gui:
 		``POST /api/pieces/{pid}/contorno/repor``. ``{para: "automatico"}`` when the piece has no line or its last line
 		is a *reposição*; else ``{para: "registo", n}`` = re-append the piece's n-th line (0-based, in file order).
 		``linhas`` = the piece's line count right after the write (the undo is refused if another write came between)."""
-		lines = [o for o in OV.read_overrides(self.pr) if o.get("piece") == pid]
+		lines = OV.lines_of_sheet(self.pr, pid)
 		last = lines[-1] if lines else None
 		if last is None or last.get("metodo") == OV.REPOSICAO:
 			return {"para": "automatico", "linhas": len(lines) + 1}
@@ -5059,7 +5081,7 @@ class Gui:
 		contour of Tiago is ground truth: the same points, edge, strokes and index), marked ``motivo: "desfazer"``,
 		``derivado_de`` = its ``t``. ``linhas`` (optional) must equal the piece's current line count."""
 		pr = self.pr
-		lines = [o for o in OV.read_overrides(pr) if o.get("piece") == pid]
+		lines = OV.lines_of_sheet(pr, pid)
 		want = body.get("linhas")
 		if want is not None and (isinstance(want, bool) or not isinstance(want, int) or want != len(lines)):
 			raise ValueError("o recorte desta peça mudou entretanto: não há nada para desfazer")
@@ -5199,6 +5221,143 @@ class Gui:
 			slim = {k: v for k, v in rec.items() if k not in ("tracos", "mascara_rle", "auto_contour_px", "aresta_px")}
 			return {"ok": True, "piece": new, "antes": old, "mensagens": [msg], "invariantes": bad, "override": slim,
 					"n_propostas": n_prop, "desfazer": desfazer, "segundos": round(time.time() - t0, 2), **extra}
+		finally:
+			self.wlock.release()
+
+	# ------------------------------------------------------------ «Digitalizei esta peça de novo» (2026-12-03)
+	RESCAN_KEEP = 4        # previews kept in memory (the segmented sheet of each, until «Usar a nova»)
+
+	def rescan_preview(self, pid: str, path: str) -> dict:
+		"""``POST /api/pieces/{pid}/redigitalizar/previsao``: :func:`src.rescan.prepare` of the uploaded sheet (outside
+		every lock, nothing written in the project): ``{token, piece, avisos, manual, comparacao, n_pecas_folha, igual,
+		reusar, img_antes, img_nova}`` or ``{error}``."""
+		from src import rescan as RS
+		pr = self.pr
+		prev = RS.prepare(pr, pid, path)
+		if prev.get("error"):
+			return {"error": prev["error"]}
+		import uuid
+		tok = uuid.uuid4().hex[:12]
+		with self.region_lock:
+			store = self.__dict__.setdefault("_rescans", collections.OrderedDict())
+			store[tok] = prev
+			while len(store) > self.RESCAN_KEEP:
+				store.popitem(last=False)
+		cmp_ = prev.get("comparacao") or {}
+		return {"token": tok, "piece": pid, "avisos": prev.get("avisos") or [], "manual": bool(prev.get("manual")),
+				"comparacao": {k: v for k, v in cmp_.items() if k != "avisos"}, "n_pecas_folha": prev.get("n_pecas_folha"),
+				"igual": bool(prev.get("igual")), "reusar": prev.get("reusar"),
+				"img_antes": f"/api/pieces/{pid}.png?pose=scan&v={self.version()}",
+				"img_nova": f"/api/redigitalizar/{tok}.png"}
+
+	def rescan_png(self, tok: str) -> Optional[bytes]:
+		"""``GET /api/redigitalizar/{token}.png``: the new crop of a preview (RGBA PNG), or None."""
+		import cv2
+		prev = (self.__dict__.get("_rescans") or {}).get(tok)
+		if prev is None:
+			return None
+		if prev.get("res") is not None:
+			rgba = prev["res"].pieces[prev["escolhida"]]["rgba"]
+		else:
+			sid = prev.get("reusar") or prev["antes"]["scan_id"]
+			ev = next((e for e in reversed(self.pr.events()) if e.get("action") == "piece_rescanned"
+					   and e.get("piece") == prev["piece"] and e["antes"]["scan_id"] == sid), None)
+			fp = self.pr.p(ev["antes"]["crop_path"]) if ev is not None else None
+			if fp is None or not os.path.exists(fp):
+				return None
+			from PIL import Image
+			with Image.open(fp) as im:
+				rgba = np.asarray(im.convert("RGBA"))
+		ok, buf = cv2.imencode(".png", cv2.cvtColor(np.ascontiguousarray(rgba), cv2.COLOR_RGBA2BGRA))
+		return buf.tobytes() if ok else None
+
+	def rescan_apply(self, pid: str, body: dict) -> dict:
+		"""``POST /api/pieces/{pid}/redigitalizar`` ``{token}`` («Usar a nova») and ``…/redigitalizar/desfazer`` |
+		``…/refazer`` (``{}``): one ``piece_rescanned`` (:mod:`src.rescan`), the caches of the piece, the re-query of
+		what its shape feeds (as :meth:`save_contour`), SSE. Returns ``{ok, piece, antes, mensagens, avisos, inversa,
+		escritos, …}`` or ``{error}``."""
+		from src import rescan as RS
+		from src.confirm import _around
+		from src.query import run_query
+		from src.state import LOOSE_STATES
+		modo = body.get("_modo") or "aplicar"
+		if not self.wlock.acquire(timeout=WRITE_WAIT_S):
+			raise Busy(self.job or "ocupado")
+		try:
+			if self._exclusive():
+				raise Busy(self.job)
+			self.sync_locked()
+			pr = self.pr
+			if pid not in pr.pieces:
+				return {"error": f"peça desconhecida {pid}"}
+			before = board_snapshot(pr.board, pr.pieces, OV.latest_arestas(pr))
+			old = self.piece_summary(pid)
+			off = self._log_size()
+			t0 = time.time()
+			if modo == "aplicar":
+				prev = (self.__dict__.get("_rescans") or {}).get(str(body.get("token") or ""))
+				if prev is None or prev.get("piece") != pid:
+					return {"error": "a pré-visualização expirou: escolhe o ficheiro outra vez"}
+				r = RS.commit(pr, prev)
+			else:
+				ult = RS.last_rescan(pr, pid)
+				if ult is None:
+					return {"error": f"{pid} nunca foi digitalizada de novo"}
+				if bool(ult.get("desfaz")) != (modo == "refazer"):
+					return {"error": "não há nada para " + ("refazer" if modo == "refazer" else "desfazer")}
+				r = RS.flip(pr, pid)
+			self._known_stat = self._log_stat()
+			if r.get("error"):
+				return {"error": r["error"]}
+			if r.get("igual"):
+				return {"ok": True, "igual": True, "piece": old, "antes": old, "mensagens": ["esta folha já é a desta peça"],
+						"avisos": r.get("avisos") or [], "escritos": []}
+			bad = pr.check_invariants(disk=True)
+			self.ready.forget(pid)
+			self._pieces.clear()
+			self._sections.clear()
+			self._sheets.clear()
+			self._ghosts = None
+			memo = getattr(self, "_susp_pl", None)
+			if memo:
+				memo.pop(pid, None)
+			p = pr.piece(pid)
+			cells = []
+			if p.estado == "colocada" and p.celula is not None:
+				cells = [list(p.celula)]
+				b = self._board
+				if b is not None and b.get("snap") is not None:     # force a re-composition of the cell
+					k = (p.celula[0] - 1) * pr.profile.cols + p.celula[1] - 1
+					b["snap"] = list(b["snap"])
+					b["snap"][k] = ("__redigitalizada__", None)
+			n_prop = None
+			if not bad:
+				if p.estado == "colocada" and p.celula is not None:
+					entries = run_query(pr, only_cells=_around(pr, p.celula), only_pieces=set(), use_image=self.use_image)
+				elif p.estado in LOOSE_STATES or p.estado == "posicao_conhecida":
+					entries = run_query(pr, only_cells=set(), only_pieces={pid}, use_image=self.use_image)
+				else:
+					entries = None
+				if entries is not None:
+					n_prop = len([e for e in entries if e.get("piece")])
+			extra = self._after_write(before, [pid] if p.estado == "colocada" else [])
+			for c in cells:
+				if c not in extra["celulas_mudadas"]:
+					extra["celulas_mudadas"].append(c)
+			if cells:
+				self.emit("board_changed", {"versao": self.version(), "celulas": cells})
+			new = self.piece_summary(pid)
+			self.emit("piece_changed", {"piece": pid})
+			desfeita = modo == "desfazer"
+			base = f"/api/pieces/{pid}/redigitalizar/"
+			inversa = {"url": base + ("refazer" if desfeita else "desfazer"), "body": {}}
+			msg = (f"{pid}: voltou à folha antiga" if desfeita else
+				   f"{pid}: agora usa a folha nova ({r['scan_id']})")
+			if r.get("erros"):
+				activity.get("erro").error(f"redigitalização de {pid}: {'; '.join(r['erros'])}")
+			return {"ok": True, "piece": new, "antes": old, "mensagens": [msg], "avisos": r.get("avisos") or [],
+					"invariantes": bad, "n_propostas": n_prop, "inversa": inversa, "scan_id": r.get("scan_id"),
+					"segundos": round(time.time() - t0, 2), "escritos": self._written_since(off), **extra}
 		finally:
 			self.wlock.release()
 
@@ -5907,6 +6066,73 @@ def create_app(gui: Gui):
 		if "error" in r:
 			return JSON(r, status_code=400)
 		return JSON(r)
+
+	@app.post("/api/pieces/{pid}/redigitalizar/previsao")
+	async def piece_rescan_preview(pid: str, file: Optional[UploadFile] = File(None)):
+		"""«Digitalizei esta peça de novo»: the new sheet (one image or a one-page PDF), segmented here; nothing
+		is written in the project (the file is kept in the uploads folder, as an import)."""
+		ready()
+		if pid not in gui.pr.pieces:
+			raise HTTPException(404, detail=f"peça desconhecida {pid}")
+		if file is None or not (file.filename or ""):
+			raise HTTPException(400, detail="nenhum ficheiro")
+		p = gui.pr.piece(pid)
+		os.makedirs(gui.uploads, exist_ok=True)
+		stamp = _dt.datetime.now().strftime("%Y%m%d_%H%M%S")
+		name = re.sub(r"[^A-Za-z0-9._-]+", "_", os.path.basename(file.filename or "scan.jpg"))
+		pre = f"lote{int(p.lote):02d}_" if p.lote is not None else ""
+		dst = os.path.join(gui.uploads, f"{pre}{stamp}_redigitalizar_{pid}_{name}")
+		with open(dst, "wb") as f:
+			while True:
+				chunk = await file.read(1 << 20)
+				if not chunk:
+					break
+				f.write(chunk)
+		r = await asyncio.to_thread(lambda: gui.rescan_preview(pid, dst))
+		if "error" in r or r.get("igual") or r.get("reusar"):
+			# a sheet already in the project (or refused): the copy just written is not needed
+			try:
+				from src.state import file_sha256
+				if r.get("error") or gui.pr.scan_by_sha256(file_sha256(dst)) is not None:
+					os.remove(dst)
+			except OSError:
+				pass
+		if "error" in r:
+			return JSON(r, status_code=400)
+		return JSON(r)
+
+	@app.get("/api/redigitalizar/{tok}.png")
+	def rescan_png(tok: str):
+		ready()
+		b = gui.rescan_png(tok)
+		if b is None:
+			raise HTTPException(404, detail="pré-visualização desconhecida")
+		return Response(b, media_type="image/png", headers={"Cache-Control": "no-store"})
+
+	@app.post("/api/pieces/{pid}/redigitalizar")
+	async def piece_rescan_apply(pid: str, request: Request):
+		ready()
+		if pid not in gui.pr.pieces:
+			raise HTTPException(404, detail=f"peça desconhecida {pid}")
+		try:
+			body = await request.json()
+		except ValueError:
+			raise HTTPException(400, detail="corpo JSON inválido")
+		if not isinstance(body, dict):
+			return JSON({"error": "o corpo deve ser um objeto JSON"}, status_code=400)
+		body = {k: v for k, v in body.items() if k != "_modo"}
+		r = await asyncio.to_thread(lambda: guard(lambda: gui.rescan_apply(pid, body)))
+		return JSON(r, status_code=400 if "error" in r else 200)
+
+	@app.post("/api/pieces/{pid}/redigitalizar/{modo}")
+	async def piece_rescan_flip(pid: str, modo: str):
+		ready()
+		if pid not in gui.pr.pieces:
+			raise HTTPException(404, detail=f"peça desconhecida {pid}")
+		if modo not in ("desfazer", "refazer"):
+			raise HTTPException(404, detail=f"modo desconhecido {modo}")
+		r = await asyncio.to_thread(lambda: guard(lambda: gui.rescan_apply(pid, {"_modo": modo})))
+		return JSON(r, status_code=400 if "error" in r else 200)
 
 	@app.get("/api/fetch")
 	def fetch():

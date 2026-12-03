@@ -317,6 +317,10 @@ def _item(e: dict, tipo: str) -> dict:
 			"origem_txt", "rot_ambigua", "theta_alt")
 	it = {k: e.get(k) for k in keep}
 	it["tipo"] = tipo
+	if e.get("recusa_expirada"):
+		# 2026-12-03 (D): a piece the user refused here with fewer neighbours, back once («já recusaste esta peça aqui...»)
+		it["recusa_expirada"] = True
+		it["aviso_txt"] = e.get("aviso_txt")
 	return it
 
 

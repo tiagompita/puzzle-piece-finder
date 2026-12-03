@@ -58,7 +58,7 @@ from src.profile import PuzzleProfile
 __all__ = [
 	"HOLE_META",
 	"SCHEMA_VERSION", "PIECE_STATES", "PAIR_STATES", "SECTION_KINDS", "CELL_STATES", "CELL_SOURCES", "ACTIONS",
-	"PHOTO_SOURCE", "USER_SOURCE", "RESEGMENT_FIELDS", "SUSPECT_GRAUS", "POSE_MAX_FRAC",
+	"PHOTO_SOURCE", "USER_SOURCE", "RESEGMENT_FIELDS", "RESCAN_KIND", "RESCAN_FIELDS", "SUSPECT_GRAUS", "POSE_MAX_FRAC",
 	"StateError", "Piece", "Pair", "Section", "Photo", "Board", "Model", "apply", "replay", "read_log",
 	"Project", "file_sha256", "section_cell", "undone_decisions", "REJECTION_MOTIVES", "ROTATION_STEPS", "rotation_failures",
 	"replace_file", "write_atomic", "remove_file", "read_retry",
@@ -155,11 +155,14 @@ ACTIONS = (
 	"piece_resegmented", "suspect_dismissed", "suspect_restored", "pose_set", "pose_cleared", "holes_alta_resumed",
 	"rejection_undone", "pair_unrejected", "rejection_noted", "position_cleared", "pair_unconfirmed",
 	"same_as_cleared", "piece_undiscarded", "section_dissolved", "group_proposal_declined", "group_proposal_restored",
-	"piece_rotated",
+	"piece_rotated", "piece_rescanned",
 )
 REJECTION_MOTIVES = ("forma", "imagem", "nao_sei")   # rejection_noted: «Porquê?» after «Não encaixa» (ESPEC §4.2)
 RESEGMENT_FIELDS = ("bbox", "cls", "n_flat", "chords_mm", "area_mm2", "shape_ok", "flags", "mean_lab")  # piece_resegmented
 SUSPECT_GRAUS = ("impossivel", "melhor_rotacao", "recorte")   # grades of src.consistency (suspect_dismissed)
+RESCAN_KIND = "substituicao"   # scan kind of a «Digitalizei esta peça de novo» sheet (piece_rescanned, 2026-12-03)
+RESCAN_FIELDS = ("scan_id", "index_in_scan", "bbox", "cls", "n_flat", "chords_mm", "area_mm2", "shape_ok", "flags",
+				 "mean_lab", "crop_path", "theta_deg", "pose_manual")   # piece_rescanned: antes / depois
 ROTATION_STEPS = (90, 180, 270)   # piece_rotated: «Está no lugar certo, mas rodada» (ronda 2026-12-01 tarde, R0038)
 POSE_MAX_FRAC = 0.5           # pose_set: |dx| <= POSE_MAX_FRAC * cell width, |dy| <= POSE_MAX_FRAC * cell height
 ID_PREFIXES = ("S", "P", "T", "G", "F")
@@ -183,7 +186,9 @@ HOLE_META = ("rank", "custo", "margem", "confianca", "m", "fit_version", "nota",
 			 "conjunto", "zona", "fonte_viz", "nenhuma",      # + the «Testar encaixes» answers (origin teste, 2026-11-28)
 			 "regra",      # the suggestion rule of the hole at decision time (src.fit.SUGGESTION_RULES, 2026-11-30)
 			 "grupo", "ancora",   # origin grupo (F4b): the group and its anchor «l0,c0,rot» of the refused card
-			 "orientacao")   # 2026-12-01 tarde (D): «alternativa» = the user said the 2nd orientation of an ambiguous card
+			 "orientacao",   # 2026-12-01 tarde (D): «alternativa» = the user said the 2nd orientation of an ambiguous card
+			 "top3",         # 2026-12-03 (C): hole_rejected: the 3 first candidates of the hole (the place pause ends when one is placed elsewhere)
+			 "recusa_expirada")   # 2026-12-03 (D): the decision was on the card of an expired rejection
 HOLE_ORIGINS = ("buraco", "teste", "grupo")   # teste: «Testar encaixes» (GUI nova); no counter of the suggestions takes it;
                                               # grupo: «Não encaixa» of a group card of the Montar (F4b; piece = a member)
 _HOLE_STR = ("confianca", "fit_version", "nota", "conjunto", "zona", "fonte_viz", "regra", "grupo", "ancora", "orientacao")
@@ -216,7 +221,8 @@ def _hole_meta(meta: dict) -> dict:
 	for k in HOLE_META:
 		if k in meta and meta[k] is not None:
 			v = meta[k]
-			out[k] = (int(v) if k in ("rank", "m") else bool(v) if k == "nenhuma"
+			out[k] = (int(v) if k in ("rank", "m") else bool(v) if k in ("nenhuma", "recusa_expirada")
+					  else [str(x) for x in v] if k == "top3"
 					  else str(v) if k in _HOLE_STR else float(v))
 	return out
 
@@ -495,6 +501,7 @@ class Model:
 		self.propostas_recusadas: dict = {}   # proposal id -> [piece ids] («Não tenho / desmanchei», F4b)
 		self.falsos_alarmes: dict = {}     # (piece_id, grau) -> {assinatura, cell, nota, t} (suspect_dismissed)
 		self.max_ids = {p: 0 for p in ID_PREFIXES}
+		self.away: dict = {}               # scan id -> {index_in_scan: piece id} of pieces rescanned to another sheet
 
 	def _seen(self, ident: str) -> None:
 		if ident and ident[0] in self.max_ids and ident[1:].isdigit():
@@ -666,6 +673,17 @@ def apply(m: Model, ev: dict) -> None:
 						 "autor": ev.get("autor") or "manual", "t": ev.get("t"), "nota": ev.get("nota") or ""}
 	elif a == "pose_cleared":
 		_piece(m, ev["piece"]).pose_manual = None
+	elif a == "piece_rescanned":
+		# «Digitalizei esta peça de novo» (2026-12-03): the piece's silhouette, crop and scan come from another sheet;
+		# id, bag, number, state and cell stay. The undo is another piece_rescanned (``desfaz``) whose ``depois`` is the
+		# first one's ``antes``. ``away`` keeps the slot each piece left (the rebuild of a sheet still counts it).
+		p = _piece(m, ev["piece"])
+		an, de = ev["antes"], ev["depois"]
+		for k in RESCAN_FIELDS:
+			if k in de:
+				setattr(p, k, copy.deepcopy(de[k]))
+		m.away.setdefault(an["scan_id"], {})[int(an["index_in_scan"])] = p.id
+		m.away.get(de["scan_id"], {}).pop(int(de["index_in_scan"]), None)
 	elif a == "piece_rotated":
 		# «Está no lugar certo, mas rodada» (R0038): the same placement with another board pose; the undo is another
 		# piece_rotated with ``desfaz`` that puts back ``theta_deg`` (None = the section pose) and the manual pose
@@ -1189,7 +1207,16 @@ class Project:
 				raise StateError(f"scan desconhecido {sid}")
 		lote = None if lote is None else int(lote)
 		inf = float("inf")
-		by_scan = {sid: sorted((p for p in self.pieces.values() if p.scan_id == sid),
+		# a «Digitalizei esta peça de novo» sheet (piece_rescanned) goes with the sheet its piece came from, and the
+		# piece keeps its place in that sheet's numbering
+		subs = [s for s, sc in sorted(self.model.scans.items()) if s not in sids and sc.get("kind") == RESCAN_KIND
+				and (sc.get("meta") or {}).get("folha_original") in sids]
+
+		def home(p):
+			sc = self.model.scans.get(p.scan_id) or {}
+			return (sc.get("meta") or {}).get("folha_original") if sc.get("kind") == RESCAN_KIND else p.scan_id
+		allsids = set(sids) | set(subs)
+		by_scan = {sid: sorted((p for p in self.pieces.values() if p.scan_id in allsids and home(p) == sid),
 							   key=lambda q: (q.n_no_lote if q.n_no_lote is not None else inf, q.index_in_scan, q.id))
 				   for sid in sids}
 		nums = {}
@@ -1204,14 +1231,14 @@ class Project:
 			used = set()
 			if lote is not None:
 				used = {q.n_no_lote for q in self.pieces.values()
-						if q.lote == lote and q.scan_id not in sids and q.n_no_lote is not None}
+						if q.lote == lote and q.scan_id not in allsids and q.n_no_lote is not None}
 			clash = sorted((used & set(vals)) | {n for n in vals if vals.count(n) > 1})
 			if clash or any(n < 1 for n in vals):
 				raise StateError(f"set_lote com números: números {clash or vals} inválidos ou repetidos no lote {lote}")
 		elif renumber:
 			n0 = 0
 			if lote is not None:
-				n0 = max([q.n_no_lote or 0 for q in self.pieces.values() if q.lote == lote and q.scan_id not in sids]
+				n0 = max([q.n_no_lote or 0 for q in self.pieces.values() if q.lote == lote and q.scan_id not in allsids]
 						 or [0])
 			for sid in sids:
 				if lote is None:
@@ -1223,12 +1250,12 @@ class Project:
 			nums = {q.id: q.n_no_lote for sid in sids for q in by_scan[sid]}
 			if lote is not None:
 				used = {q.n_no_lote for q in self.pieces.values()
-						if q.lote == lote and q.scan_id not in sids and q.n_no_lote is not None}
+						if q.lote == lote and q.scan_id not in allsids and q.n_no_lote is not None}
 				mine = [n for n in nums.values() if n is not None]
 				clash = sorted((used & set(mine)) | {n for n in mine if mine.count(n) > 1})
 				if clash:
 					raise StateError(f"set_lote sem renumerar: números {clash} repetidos no lote {lote}")
-		return sids, lote, nums
+		return sids + subs, lote, nums
 
 	def place(self, piece_id: str, cell, *, origin: str = "manual", rank=None, score=None, fonte: str = "log",
 			  theta_deg: Optional[float] = None, reposicao: bool = False) -> dict:
@@ -1636,6 +1663,37 @@ class Project:
 		return self._emit("piece_resegmented", piece=piece_id, scan_id=p.scan_id, index_in_scan=p.index_in_scan,
 						  motivo=motivo, **extra, **static)
 
+	def rescan_piece(self, piece_id: str, antes: dict, depois: dict, *, desfaz: bool = False, **info) -> dict:
+		"""Log ``piece_rescanned`` («Digitalizei esta peça de novo», 2026-12-03): the static fields of
+		:data:`RESCAN_FIELDS` of ``piece_id`` go from ``antes`` (must be the current ones for ``scan_id`` and
+		``index_in_scan``) to ``depois`` (the new sheet ``depois["scan_id"]``, which must be a registered scan of the
+		piece's bag); id, bag, number, state and cell are kept. The caller (:mod:`src.rescan`) writes the arrays and the
+		crop first. ``desfaz``: the undo (the same action, ``depois`` = the ``antes`` of the one undone). ``info``: extra
+		informative keys (``rot_deg``, ``avisos``, ``scan_novo`` …). Same log-compatibility note as :meth:`set_pose` (a
+		new action: an old checkout no longer reads a log that has it)."""
+		p = self.piece(piece_id)
+		for d, nome in ((antes, "antes"), (depois, "depois")):
+			bad = sorted(set(d) - set(RESCAN_FIELDS))
+			if bad or "scan_id" not in d or "index_in_scan" not in d:
+				raise StateError(f"piece_rescanned: {nome} inválido ({bad or 'falta scan_id/index_in_scan'})")
+		if (antes["scan_id"], int(antes["index_in_scan"])) != (p.scan_id, int(p.index_in_scan)):
+			raise StateError(f"{piece_id}: antes {antes['scan_id']}#{antes['index_in_scan']} não é a folha atual "
+							 f"{p.scan_id}#{p.index_in_scan}")
+		sc = self.model.scans.get(depois["scan_id"])
+		if sc is None:
+			raise StateError(f"scan desconhecido {depois['scan_id']}")
+		if sc.get("lote") != p.lote:
+			raise StateError(f"{depois['scan_id']} é do saco {sc.get('lote')}, a peça é do saco {p.lote}")
+		if depois["scan_id"] == p.scan_id:
+			raise StateError(f"{piece_id} já está na folha {p.scan_id}")
+		if depois.get("pose_manual") is not None and (p.estado != "colocada" or _cell(depois["pose_manual"].get("cell")) != p.celula):
+			raise StateError(f"{piece_id}: pose manual de outra célula")
+		self.forget_shape(piece_id)
+		extra = {"desfaz": True} if desfaz else {}
+		return self._emit("piece_rescanned", piece=piece_id, scan_novo=depois["scan_id"],
+						  index_in_scan=int(depois["index_in_scan"]), antes=copy.deepcopy(antes), depois=copy.deepcopy(depois),
+						  **info, **extra)
+
 	def set_pose(self, piece_id: str, theta_deg: float, dx_mm: float, dy_mm: float, *, nota: str = "",
 				 antes: Optional[dict] = None, pivot_mm=None) -> dict:
 		"""Log ``pose_set``: the board pose of a ``colocada`` piece set by hand (``Piece.pose_manual``), in its
@@ -1949,6 +2007,10 @@ class Project:
 			errs.append("falsos alarmes != replay(log)")
 		if rm.propostas_recusadas != self.model.propostas_recusadas:
 			errs.append("propostas recusadas != replay(log)")
+		for pid, q in rm.pieces.items():
+			p = self.model.pieces.get(pid)
+			if p is not None and (p.scan_id, p.index_in_scan) != (q.scan_id, q.index_in_scan):
+				errs.append(f"{pid}: folha {p.scan_id}#{p.index_in_scan} != replay(log) {q.scan_id}#{q.index_in_scan}")
 		owner = {}
 		for gid, sec in self.sections.items():
 			for pid in sec.cells_local:

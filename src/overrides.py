@@ -55,7 +55,7 @@ __all__ = [
 	"editor_indices", "editor_polygon", "expand_polygon", "rasterize_polygon",
 	"polygon_record",
 	"validate_polygon", "manual_flags", "is_manual",
-	"overrides_path", "read_overrides", "latest_overrides", "REPOSICAO", "has_override", "scan_file", "scan_size",
+	"overrides_path", "read_overrides", "latest_overrides", "lines_of_sheet", "REPOSICAO", "has_override", "scan_file", "scan_size",
 	"load_scan_rgb", "reference_area_px", "check_override", "append_override", "crop_window",
 	"EXTRA_KEYS", "pair_metrics", "manual_pairs", "pose_pairs", "pose_summary", "mean_ci", "direction_of", "main",
 	"SUGESTAO_RMS_MAX", "twin_of", "twin_suggestion",
@@ -372,10 +372,38 @@ def latest_overrides(project, incluir_reposicao: bool = False) -> dict:
 	"automatico"``) is left out, so :func:`has_override` is False, the editor starts from the segmentation and
 	:func:`src.render.rebuild_assets` re-segments it (``force_scans``) without ``manual_override``;
 	``incluir_reposicao=True`` returns those lines too (audit, ``--pares``, the editor's strokes)."""
-	last = {o["piece"]: o for o in read_overrides(project) if o.get("piece")}
+	last = _last_of_sheet(project, read_overrides(project))
 	if incluir_reposicao:
 		return last
 	return {k: v for k, v in last.items() if not index_inactive(v)}
+
+
+def _last_of_sheet(project, lines) -> dict:
+	"""``{piece: line}``: the last line of each piece drawn on the piece's CURRENT sheet (2026-12-03, «Digitalizei
+	esta peça de novo»: a manual contour is the ground truth of the sheet it was drawn on; after ``piece_rescanned``
+	the piece lives on another sheet and the lines of the old one stop counting, the undo puts them back). A line
+	without ``scan_id``, or of a piece the project does not know, counts as before (the last line of the piece). On a
+	project without ``piece_rescanned`` every line's ``scan_id`` is its piece's sheet, so the result is the old one."""
+	pieces = getattr(project, "pieces", None) or {}
+	last = {}
+	for o in lines:
+		pid = o.get("piece")
+		if not pid:
+			continue
+		p = pieces.get(pid)
+		sid = o.get("scan_id")
+		if p is not None and sid is not None and sid != p.scan_id:
+			continue
+		last[pid] = o
+	return last
+
+
+def lines_of_sheet(project, piece: str) -> list:
+	"""The lines of ``piece`` drawn on its current sheet, in file order (:func:`_last_of_sheet`; the contour
+	editor's undo must not bring back a line of a sheet the piece left)."""
+	p = (getattr(project, "pieces", None) or {}).get(piece)
+	return [o for o in read_overrides(project) if o.get("piece") == piece
+			and (p is None or o.get("scan_id") is None or o.get("scan_id") == p.scan_id)]
 
 
 _ARESTA_CACHE = {}
@@ -390,11 +418,17 @@ def latest_arestas(project) -> dict:
 	except OSError:
 		return {}
 	key = (st.st_size, st.st_mtime_ns)
-	c = _ARESTA_CACHE.get(os.path.abspath(fp))
-	if c is not None and c[0] == key:
-		return c[1]
-	out = {k: v for k, v in latest_overrides(project, incluir_reposicao=True).items() if v.get("aresta_px")}
-	_ARESTA_CACHE[os.path.abspath(fp)] = (key, out)
+	ap = os.path.abspath(fp)
+	pieces = getattr(project, "pieces", None) or {}
+	c = _ARESTA_CACHE.get(ap)
+	# the sheets of the pieces with lines are part of the key: a piece_rescanned (or its undo) changes which lines
+	# count (:func:`_last_of_sheet`); ~90 lookups per call, the board drawing asks per piece
+	if c is not None and c[0] == key and c[2] == tuple(getattr(pieces.get(k), "scan_id", None) for k in c[1]):
+		return c[3]
+	lines = read_overrides(project)
+	com = tuple(sorted({o["piece"] for o in lines if o.get("piece")}))
+	out = {k: v for k, v in _last_of_sheet(project, lines).items() if v.get("aresta_px")}
+	_ARESTA_CACHE[ap] = (key, com, tuple(getattr(pieces.get(k), "scan_id", None) for k in com), out)
 	return out
 
 

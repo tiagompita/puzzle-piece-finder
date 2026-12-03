@@ -378,7 +378,7 @@ function soltaEl(P) {
   const saco = volta ? null : sacoBloco(pc, P, soltaRender, actSolta);       // F5 parte 2: «Mudar de saco» (saco.js)
   {                                                                    // F6: «Copiar / Guardar imagem» está sempre
     const det = h("details", { class: "mais", id: "ps-mais" }, h("summary", {}, "Mais opções"));
-    if (P.confirmar || P.saco || P.mais) det.open = true;
+    if (P.confirmar || P.saco || P.mais || P.redig) det.open = true;
     det.addEventListener("toggle", () => { P.mais = det.open; });
     if (!P.confirmar) det.append(...pngBotoes(pc.id, pose, "ps").filter(Boolean));
     if (pode && !P.confirmar) det.append(h("button", { class: "btn", type: "button", id: "ps-descartar", onclick: () => { P.confirmar = true; soltaRender(); } },
@@ -390,6 +390,8 @@ function soltaEl(P) {
         h("button", { class: "btn", type: "button", id: "ps-descartar-nao", onclick: () => { P.confirmar = false; soltaRender(); } }, "Cancelar"))));
     if (volta) det.append(h("button", { class: "btn", type: "button", id: "ps-repor", onclick: () => doRepor(pc) }, ico("undo-2"), "Afinal é uma peça: voltar a pô-la nas peças"));
     if (saco && !P.confirmar) det.append(saco);
+    const redig = volta || P.confirmar ? null : redigBloco(pc, P, soltaRender, actSolta);   // 2026-12-03
+    if (redig) det.append(redig);
     box.append(det);
   }
   return box;
