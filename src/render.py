@@ -86,7 +86,7 @@ __all__ = [
 	"warp_rgba", "resize_rgba", "piece_rgba_for_display", "aresta_rgba", "has_aresta", "shadow_paper_mask", "DISPLAY_SHADOW", "BOARD_SHADOW",
 	"paper_pocket_mask", "PAPER_POCKETS", "PAPER_POCKET_DIST_MAX",
 	"DISPLAY_SHADOW_BAND_MM", "DISPLAY_SHADOW_A_MAX", "DISPLAY_SHADOW_DIST_MAX", "DISPLAY_SHADOW_L_MAX",
-	"display_params", "draw_params", "piece_asset_sig", "piece_ready", "ready_nbytes", "compose_patch", "PATCH_PAD_PX",
+	"display_params", "draw_params", "draw_pose", "piece_asset_sig", "piece_ready", "ready_nbytes", "compose_patch", "PATCH_PAD_PX",
 	"REGISTER_IMAGE", "register_rule", "missing_placements", "register_missing", "commit_placements", "entry_token",
 ]
 
@@ -1744,10 +1744,12 @@ def piece_ready(project, pid: str, *, clean: bool = True, board_shadow: Optional
 	a fresh one draw the same bytes.
 
 	A 6th field ``s`` (2026-12-03): None, or with ``face`` (default: the profile switch, :func:`src.face.enabled`) the
-	scan-mm shift of the face centre from the silhouette centre (:func:`src.face.face_shift`); the crop's alpha is
+	scan-mm shift of the face centre from the silhouette centre (:func:`src.face.face_corners`); the crop's alpha is
 	then the face (alpha of the crop AND the face polygon of :func:`src.face.piece_face`; a painted edge is already the
-	face and keeps its alpha) and the bleed starts from it, so the scanner's shadow band is neither drawn nor bled.
-	:func:`_job_geom` draws the scan point ``pivot + s`` at the cell centre. Drawing only."""
+	face and keeps its alpha). A 7th field (face-2, 2026-12-03 «juntas-posicao»): None, or ``(P4, F4)`` the corners of
+	the silhouette and of the face (scan mm), from which :func:`draw_pose` places the face. With the face, the bleed
+	covers the same extent as without it (the cleaned silhouette + ``bleed_mm``) but in the colour of the face's interior
+	(the rule of the shadow rim above): no shadow is drawn and no gap opens where the silhouettes touched. Drawing only."""
 	if board_shadow is None:
 		board_shadow = BOARD_SHADOW
 	if face is None:
@@ -1774,21 +1776,29 @@ def piece_ready(project, pid: str, *, clean: bool = True, board_shadow: Optional
 			rb[..., 3] = np.where(pk, 0, rgba[..., 3])
 			rgba = dropped
 	s = None
+	geo = None
 	if face:
 		from src import face as FACE
 		e = FACE.piece_face(project, pid)
 		s = np.zeros(2) if e is None else np.asarray(e["s"], float).reshape(2)
+		if e is not None and e.get("p4") is not None and e.get("f4") is not None:
+			geo = (np.asarray(e["p4"], float).reshape(4, 2), np.asarray(e["f4"], float).reshape(4, 2))
 		m = None if (e is None or has_aresta(project, pid)) else FACE.face_mask(e, rgba.shape[:2])
 		if m is not None:
 			fa = np.array(rgba, np.uint8, copy=True)
 			fa[..., 3] = np.where(m, fa[..., 3], 0).astype(np.uint8)
 			if fa[..., 3].any():
 				rgba = fa
-				rb = _fill_transparent(fa, BAND_MM / mmpp)     # the bleed starts from the face
+				# the bleed: the silhouette's extent (as without the face), in the colour of the face's interior
+				ext_a = rb[..., 3].copy()
+				rb = _fill_transparent(fa, BAND_MM / mmpp)
+				rb[..., 3] = np.maximum(ext_a, fa[..., 3])
 	ext, pad = None, 0
 	if bleed_mm and bleed_mm > 0:
 		ext, pad = _bleed_rgba(rb, max(1, int(round(bleed_mm / mmpp))), BAND_MM / mmpp)
-	return rgba, ext, pad, mmpp, np.asarray(p.bbox[:2], float), s
+	if not face:
+		return rgba, ext, pad, mmpp, np.asarray(p.bbox[:2], float), s
+	return rgba, ext, pad, mmpp, np.asarray(p.bbox[:2], float), s, geo
 
 
 def ready_nbytes(rd) -> int:
@@ -1863,19 +1873,44 @@ def _piece_jobs(project, reg: tuple, placements: dict, piece_ids, ready, use_rea
 	return jobs
 
 
+def draw_pose(prof, pl: dict, s=None, geo=None) -> tuple:
+	"""``(theta_deg, pivot_mm)`` with which the board draws a placement entry ``pl`` (pure; 2026-12-03). Without the face
+	(``s`` None): the entry's own. With the face: the pivot moves to the centre of the face corners (``pivot + s`` with
+	``geo`` None; with ``geo = (P4, F4)``, the silhouette and face corners of :func:`src.face.face_corners`, ``pivot +
+	mean(F4) − mean(P4)``), so the face centre, not the silhouette's, lands on the cell centre + ``d``; and an entry posed
+	by its corners (``rotation`` and ``method`` ``corners``, not manual) turns by the Kabsch rotation of the face corners
+	onto the cell minus that of the silhouette corners (same assignment ``k``). Rotation by the F line(s), a manual pose
+	(Tiago's rotation rules; his ``d`` stays an offset over the face placement, ``docs/decisoes.md`` 2026-12-03) and the
+	others keep their rotation. Drawing only: ``render/placements.json`` is never changed."""
+	if s is None:
+		return pl["theta_deg"], pl["pivot_mm"]
+	th = float(pl["theta_deg"])
+	piv = np.asarray(pl["pivot_mm"], float)
+	if geo is None:
+		return th, piv + np.asarray(s, float)
+	P4, F4 = (np.asarray(a, float).reshape(4, 2) for a in geo)
+	piv = piv + (F4.mean(0) - P4.mean(0))
+	k = (pl.get("corner") or {}).get("k")
+	if (k is not None and pl.get("rotation") == "corners" and pl.get("method") == "corners" and not pl.get("manual")
+			and pl.get("cell") is not None):
+		T = np.roll(cell_corners_mm(prof, int(pl["cell"][0]), int(pl["cell"][1])), -int(k), axis=0)
+		th += float(wrap_deg(kabsch_2d(F4, T)[0] - kabsch_2d(P4, T)[0]))
+	return th, piv
+
+
 def _job_geom(prof, pl: dict, rd: tuple, pas: str, ppm: float, ox: float, oy: float, W: int, H: int):
 	"""``(rgba, mmpp, A, bx0, by0, bx1, by1)`` of one pass (``bleed`` | ``pieces``) of a job: the crop drawn, the 2x3
 	crop px -> output px affine and its box (the warped crop corners, −1 / +2 px, cut to the output), or None when the
 	box is empty."""
 	rgba, ext, pad, mmpp, origin = rd[:5]
 	s = rd[5] if len(rd) > 5 else None
+	geo = rd[6] if len(rd) > 6 else None
 	if pas == "bleed":
 		rgba = ext
 		origin = origin - pad
-	# the face shift (src.face, scan mm) is added to the pivot, which is in scan mm: the warp turns it by theta with the
-	# crop, so the face centre (not the silhouette's) lands on the cell centre + d; equivalent to d -= R(theta) s
-	piv = pl["pivot_mm"] if s is None else np.asarray(pl["pivot_mm"], float) + np.asarray(s, float)
-	A = _crop_to_out(pl["theta_deg"], piv, cell_centre_mm(prof, *pl["cell"]), (pl["dx_mm"], pl["dy_mm"]),
+	# the face (src.face): the face centre, not the silhouette's, lands on the cell centre + d (draw_pose)
+	th, piv = draw_pose(prof, pl, s, geo)
+	A = _crop_to_out(th, piv, cell_centre_mm(prof, *pl["cell"]), (pl["dx_mm"], pl["dy_mm"]),
 					 origin, mmpp, (ppm, ppm), (ox, oy))
 	h0, w0 = rgba.shape[:2]
 	box = _apply(A, [[0, 0], [w0, 0], [w0, h0], [0, h0]])

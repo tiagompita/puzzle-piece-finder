@@ -128,6 +128,13 @@ def main(argv=None):
 	if cont:
 		escolhas["contacto"] = cont[0]
 		save("contacto.jpg", pair(pr, around(pr, placed[cont[0]]), cache, a.escala, f"contacto {cont[0]}"))
+	# fronteira (2026-12-03 «juntas-posicao»: a sangria cobre a silhueta): uma peça do céu com um lugar vazio a S e a O
+	occ = set(placed.values())
+	fr = [pid for pid, (l, c) in sorted(placed.items(), key=lambda t: t[1])
+		  if l <= 14 and (l + 1, c) not in occ and (l, c - 1) not in occ and l + 1 <= 14 and c > 1]
+	if fr:
+		escolhas["fronteira"] = fr[0]
+		save("fronteira.jpg", pair(pr, around(pr, placed[fr[0]]), cache, a.escala, f"fronteira {fr[0]}"))
 	pm = [pid for pid in sorted(placed) if pr.piece(pid).pose_manual]
 	if pm:
 		escolhas["pose_manual"] = pm[0]

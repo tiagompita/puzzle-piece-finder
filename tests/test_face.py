@@ -138,9 +138,14 @@ def test_dark_piece_uses_the_prudent_width():
 
 
 def test_prudent_width_never_above_the_light_p10_minus_margin():
-	p10 = [0.05, 0.1, 0.525, 0.95, 1.2, 1.3, 1.4, 1.1, 0.8, 0.5, 0.15, 0.0, 0.0, 0.05, 0.05, 0.05]
+	"""C3(c): both prudent tables of face-2 at most the light pieces' p10 minus the margin (calibration 2026-12-03,
+	``face_calibrar2.py``), the encaixe table never above the straight one."""
+	p10 = [0.05, 0.05, 0.35, 0.815, 1.15, 1.2, 1.45, 1.1, 0.7, 0.35, 0.1, 0.0, 0.0, 0.05, 0.1, 0.05]
+	p10_enc = [0.05, 0.05, 0.4, 0.9, 1.2, 1.35, 1.4, 1.1, 0.75, 0.4, 0.1, 0.0, 0.0, 0.05, 0.05, 0.05]
 	for w, p in zip(F.FACE_W_PRUD, p10):
 		assert w <= max(0.0, p - F.FACE_MARGEM_MM) + 1e-9
+	for w, we, p in zip(F.FACE_W_PRUD, F.FACE_W_PRUD_ENC, p10_enc):
+		assert we <= max(0.0, p - F.FACE_MARGEM_MM) + 1e-9 and we <= w + 1e-9
 
 
 def _square_with_band(side_mm=16.0, band=BAND_MM, n_side=400):
@@ -280,3 +285,217 @@ def test_painted_edge_is_the_face(proj, monkeypatch):
 	origin = np.asarray(pr.piece(placed).bbox[:2], float)
 	assert np.allclose(e["poly"], edge - origin, atol=1e-3)        # never changed
 	assert np.linalg.norm(e["s"]) < 0.2                            # a uniform edge: almost no shift
+
+
+# ---------------------------------------------------------------- face-2 (ronda 2026-12-03 «juntas-posicao»)
+def _circle(cx, cy, r, n=90):
+	a = np.linspace(0, 2 * np.pi, n, endpoint=False)
+	return np.stack([cx + r * np.cos(a), cy + r * np.sin(a)], 1)
+
+
+def _piece_masks(phi_k: int, mmpp: float, shadow_mm: float = BAND_MM, size_mm: float = 30.0):
+	"""A synthetic piece (face frame: a 18.2 mm body, a tab on E, a blank on N) turned by ``phi_k`` x 90° in the scan,
+	rasterised at ``mmpp``; the silhouette = the face plus the scanner's shadow ``shadow_mm`` towards scan S and W
+	(Minkowski sum with the square [-w, 0] x [0, w]). Returns ``(face mask, silhouette mask, true body corners (scan mm,
+	TL TR BR BL of the face frame), true silhouette body corners (scan mm), rotation of the face in the scan (deg))``."""
+	n = int(round(size_mm / mmpp))
+	half = 9.1
+	body = np.array([[-half, -half], [half, -half], [half, half], [-half, half]])
+	R = render._R(90.0 * phi_k)
+	ctr = np.array([size_mm / 2, size_mm / 2])
+
+	def to_scan(P):
+		return np.asarray(P, float) @ R.T + ctr
+
+	def fill(m, P, v):
+		cv2.fillPoly(m, [np.round(to_scan(P) / mmpp * 16).astype(np.int32)], v, cv2.LINE_8, shift=4)
+	face = np.zeros((n, n), np.uint8)
+	fill(face, body, 1)
+	fill(face, _circle(half + 2.0, 0.0, 2.2), 1)
+	fill(face, [[half - 0.5, -1.2], [half + 1.0, -1.2], [half + 1.0, 1.2], [half - 0.5, 1.2]], 1)
+	fill(face, _circle(0.0, -half + 3.0, 2.0), 0)
+	fill(face, [[-1.1, -half - 0.5], [1.1, -half - 0.5], [1.1, -half + 1.5], [-1.1, -half + 1.5]], 0)
+	w = int(round(shadow_mm / mmpp))
+	sil = face.copy()
+	for dx in range(0, w + 1):
+		sh = np.zeros_like(face)
+		sh[:, : n - dx] = face[:, dx:]
+		for dy in range(0, w + 1, max(1, w // 12)):
+			sil |= np.roll(sh, dy, 0)
+		sil |= np.roll(sh, w, 0)
+	tc = to_scan(body)
+	# the silhouette's body corners: the face's moved by the shadow where it falls (scan W = -x, S = +y)
+	sc = tc.copy()
+	for i in range(4):
+		if tc[i, 0] <= ctr[0]:
+			sc[i, 0] -= shadow_mm
+		if tc[i, 1] >= ctr[1]:
+			sc[i, 1] += shadow_mm
+	return face, sil, tc, sc, 90.0 * phi_k
+
+
+def _outer(mask, mmpp):
+	"""Outer contour (mm), in the orientation of :class:`src.shape.Shape` (positive shoelace in image coordinates)."""
+	cs, _ = cv2.findContours(mask.astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+	c = max(cs, key=cv2.contourArea).reshape(-1, 2).astype(float) * mmpp
+	x, y = c[:, 0], c[:, 1]
+	if np.sum(x * np.roll(y, -1) - np.roll(x, -1) * y) < 0:
+		c = c[::-1]
+	return c
+
+
+@pytest.mark.parametrize("phi_k", [0, 1, 2, 3])
+def test_c7_face_position_in_the_four_rotations(phi_k):
+	"""C7 (fixed before measuring): the face corners' centroid on the cell centre <= 0.02 mm, the drawing rotation within
+	0.05° of the true one, the gaps to opposite cell lines equal within 0.04 mm; without the face rule the centroid is
+	off by >= 0.4 mm."""
+	mmpp = 0.02
+	prof = synth.profile(rows=3, cols=3)
+	face, sil, tc, sc, phi = _piece_masks(phi_k, mmpp)
+	c = _outer(sil, mmpp)
+	corners = [int(np.argmin(np.linalg.norm(c - q, axis=1))) for q in sc]
+	assert np.linalg.norm(c[corners] - sc, axis=1).max() <= 0.03
+	fpoly = _outer(face, mmpp)
+	P4, F4 = F.face_corners(c, corners, fpoly)
+	# the stored placement: the silhouette corners Kabsch'ed onto the cell (assignment k of the true rotation)
+	T0 = render.cell_corners_mm(prof, 2, 2)
+	theta_true = -phi
+	best = None
+	for k in range(4):
+		th, t, rms = render.kabsch_2d(P4, np.roll(T0, -k, axis=0))
+		d = abs(float(render.wrap_deg(th - theta_true)))
+		if best is None or d < best[0]:
+			best = (d, k, th)
+	_, k, th = best
+	pl = {"theta_deg": th, "pivot_mm": P4.mean(0).tolist(), "cell": [2, 2], "dx_mm": 0.0, "dy_mm": 0.0,
+		  "rotation": "corners", "method": "corners", "corner": {"k": k}}
+	s = F4.mean(0) - P4.mean(0)
+	thd, piv = render.draw_pose(prof, pl, s, (P4, F4))
+	ctr = render.cell_centre_mm(prof, 2, 2)
+
+	def board(theta, pivot, pts):
+		return (np.asarray(pts, float) - np.asarray(pivot, float)) @ render._R(theta).T + ctr
+	B = board(thd, piv, tc)                                   # the TRUE face body corners on the board
+	assert np.linalg.norm(B.mean(0) - ctr) <= 0.02
+	assert abs(float(render.wrap_deg(thd - theta_true))) <= 0.05
+	x0, y0 = T0.min(0)
+	x1, y1 = T0.max(0)
+	assert abs((B[:, 0].min() - x0) - (x1 - B[:, 0].max())) <= 0.04
+	assert abs((B[:, 1].min() - y0) - (y1 - B[:, 1].max())) <= 0.04
+	B0 = board(*render.draw_pose(prof, pl), tc)              # silhouette rule (switch off)
+	assert np.linalg.norm(B0.mean(0) - ctr) >= 0.4
+
+
+def _sheet_from_masks(face, sil, mmpp):
+	H, W = face.shape
+	lab = np.zeros((H, W, 3), np.float32) + np.array(PAPER, np.float32)
+	lab[sil > 0] = DARK
+	lab[face > 0] = LIGHT
+	D = np.sqrt(((lab - np.array(PAPER, np.float32)) ** 2).sum(-1)).astype(np.float32)
+	return {"lab": lab, "D": D, "strip": None, "shape": (H, W), "mmpp": mmpp}
+
+
+def _narrow_blank_piece(mmpp=MMPP, wide=BAND_MM, narrow=0.5):
+	"""A light piece in the scan (no rotation) with the blank on E: shadow ``wide`` on the straight S / W sides, only
+	``narrow`` inside the blank (its N wall faces S). Returns ``(sheet, index contour px, face mask, quad mm, pocket box
+	mm)``."""
+	n = int(round(36.0 / mmpp))
+	ctr = np.array([18.0, 18.0])
+	half = 9.1
+
+	def fill(m, P, v):
+		cv2.fillPoly(m, [np.round((np.asarray(P, float) + ctr) / mmpp * 16).astype(np.int32)], v, cv2.LINE_8, shift=4)
+	face = np.zeros((n, n), np.uint8)
+	fill(face, [[-half, -half], [half, -half], [half, half], [-half, half]], 1)
+	box = np.array([[half - 4.0, -2.5], [half + 0.5, -2.5], [half + 0.5, 2.5], [half - 4.0, 2.5]])
+	fill(face, box, 0)                                        # the blank: a pocket 4 mm deep, 5 mm tall, open to E
+
+	def dil(m, wmm):
+		w = int(round(wmm / mmpp))
+		k = np.zeros((2 * w + 1, 2 * w + 1), np.uint8)
+		k[0:w + 1, w:2 * w + 1] = 1                          # the output gets the face from up to w px N and E: shadow S and W
+		return cv2.dilate(m, k)
+	inbox = np.zeros_like(face)
+	fill(inbox, box + [[0.0, 0.0], [0.0, 0.0], [0.0, 0.0], [0.0, 0.0]], 1)
+	sil = np.where(inbox > 0, dil(face, narrow), dil(face, wide))
+	sil = np.maximum(sil, face)
+	sheet = _sheet_from_masks(face, sil, mmpp)
+	cs, _ = cv2.findContours(sil.astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+	c = max(cs, key=cv2.contourArea).reshape(-1, 2).astype(float)
+	quad = np.array([[-half - wide, -half], [half, -half], [half, half + wide], [-half - wide, half + wide]]) + ctr
+	return sheet, c, face, quad, box + ctr
+
+
+def _densify(poly, step):
+	p = np.asarray(poly, float).reshape(-1, 2)
+	q = np.roll(p, -1, 0)
+	out = []
+	for a, b in zip(p, q):
+		k = max(1, int(np.ceil(np.linalg.norm(b - a) / step)))
+		t = np.arange(k)[:, None] / k
+		out.append(a + (b - a) * t)
+	return np.vstack(out)
+
+
+def _signed_to_face(pts_mm, face, mmpp):
+	"""Signed distance (mm) of each point to the boundary of ``face``: > 0 inside, < 0 outside."""
+	cs, _ = cv2.findContours(face.astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+	cnt = max(cs, key=cv2.contourArea).astype(np.float32)
+	return np.array([cv2.pointPolygonTest(cnt, (float(x / mmpp), float(y / mmpp)), True) for x, y in pts_mm]) * mmpp
+
+
+def test_c8_width_point_by_point_in_the_blank():
+	"""C8 (fixed before measuring): the derived face never enters the true face by more than 0.05 mm anywhere (blank
+	included) and stays within FACE_MARGEM_MM + 0.15 mm of it outside the blank; the sector rule bites >= 0.3 mm in the
+	same blank."""
+	sheet, c, face, quad, box = _narrow_blank_piece()
+	labels = np.zeros(sheet["shape"], np.int32)
+	cv2.fillPoly(labels, [np.round(c).astype(np.int32)], 1)
+	q = F.piece_face_poly(sheet, c, 1, labels, True, quad)
+	assert q["enc"].any() and (q["level"] == 1).any()
+	pts = _densify(q["poly_mm"], 0.02)
+	d = _signed_to_face(pts, face, MMPP)
+	assert d.max() <= 0.05, d.max()
+	lo, hi = box.min(0) - 0.5, box.max(0) + 0.5
+	out_blank = ~((pts[:, 0] >= lo[0]) & (pts[:, 0] <= hi[0]) & (pts[:, 1] >= lo[1]) & (pts[:, 1] <= hi[1]))
+	assert (-d[out_blank]).max() <= F.FACE_MARGEM_MM + 0.15, (-d[out_blank]).max()
+	# the sector rule of face-1 on the same piece
+	r = q["r"]
+	w, meas, med = F.sector_widths(r["phi"], r["off"], r["valid"], True)
+	old = F.derive_contour(c * MMPP, r["n"], F.point_widths(r["phi"], w, q["ok_out"]))
+	d_old = _signed_to_face(_densify(old, 0.02), face, MMPP)
+	assert d_old.max() >= 0.3, d_old.max()
+
+
+def test_local_widths_never_above_the_own_measurement():
+	phi = np.full(40, 90.0)
+	off = np.r_[np.full(20, 1.2), np.full(20, 0.5)]
+	valid = np.ones(40, bool)
+	arc = np.arange(40) * 0.085
+	w, lvl = F.local_widths(phi, off, valid, True, np.zeros(40, bool), np.full(16, 1.1), np.ones(16, bool), arc)
+	assert (lvl == 1).all()
+	assert (w <= off - F.FACE_MARGEM_MM + 1e-9).all()
+	# a dark piece: the prudent width, inside the encaixes the encaixe table
+	w2, lvl2 = F.local_widths(phi, off, valid, False, np.r_[np.zeros(20, bool), np.ones(20, bool)], np.zeros(16),
+							  np.zeros(16, bool), arc)
+	assert (lvl2 == 3).all()
+	assert np.allclose(w2[:20], F.width_fn(F.FACE_W_PRUD)(phi[:20]))
+	assert np.allclose(w2[20:], F.width_fn(F.FACE_W_PRUD_ENC)(phi[20:]))
+
+
+def test_encaixe_mask_marks_tabs_and_blanks():
+	quad = np.array([[0, 0], [10, 0], [10, 10], [0, 10]], float)
+	pts = np.array([[5, 0.2], [5, -2.0], [5, 2.0], [9.5, 5.0], [12.5, 5.0]], float)
+	assert F.encaixe_mask(pts, quad).tolist() == [False, True, True, False, True]
+	assert not F.encaixe_mask(pts, None).any()
+
+
+def test_draw_pose_off_is_the_entry_and_manual_keeps_its_rotation():
+	prof = synth.profile(rows=3, cols=3)
+	pl = {"theta_deg": 3.0, "pivot_mm": [1.0, 2.0], "cell": [2, 2], "dx_mm": 0.3, "dy_mm": -0.2, "rotation": "manual",
+		  "method": "manual", "manual": True, "corner": {"k": 1}}
+	assert render.draw_pose(prof, pl) == (3.0, [1.0, 2.0])
+	P4 = np.array([[0, 0], [18.5, 0.0], [18.5, 18.5], [0, 18.5]], float)
+	F4 = P4 + [[1.0, 0], [0, 0], [0, -1.0], [1.0, -1.0]]
+	th, piv = render.draw_pose(prof, pl, F4.mean(0) - P4.mean(0), (P4, F4))
+	assert th == 3.0 and np.allclose(piv, np.array([1.0, 2.0]) + F4.mean(0) - P4.mean(0))
