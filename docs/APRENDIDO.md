@@ -117,6 +117,13 @@ noutros puzzles de 3000 peças é **[NT]**.
 - 3.ª ronda: testar a hipótese antes de escrever código poupou uma ronda inteira. A faixa escura não é sombra sobre o
   papel: é a borda da própria peça escurecida no scanner. A peça a sério tem o tamanho da silhueta; tirar a faixa
   encolhe-a. Lição: antes de «tirar» uma coisa de uma imagem, medir se ela está dentro ou fora do objeto.
+- **Correção de registo (2026-12-03, ronda `correcao-registo-relevo`):** o parágrafo acima está sobregeneralizado. O que a
+  medição mostra é válido só para peças claras (L* ≥ 75), na mediana, medido só em L*: não exclui sombra projetada no
+  papel numa fração das peças (a cauda, silhueta − passo p90 +0,56 mm, é compatível com isso; «vem dos cantos» não foi
+  verificado) nem diz nada sobre peças escuras ou verdes (o Tiago vê sombra real em muitas peças). A separação
+  sombra/borda faz-se pela cor (croma/matiz na direção do papel), que não foi medida; e a interpretação física já estava
+  marcada [NT]. Lição corrigida: antes de tirar uma coisa de uma imagem, medir se está dentro ou fora do objeto, em todas
+  as classes de peça e com o sinal que as separa (cor, não só brilho).
 
 ## 6. Secção técnica
 
