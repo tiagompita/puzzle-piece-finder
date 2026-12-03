@@ -104,3 +104,5 @@ Commits: `33e0e5b` critérios C1–C6 antes de medir; `9337990` código (`src/fa
 **Ligar no real: NÃO** (C1b, C2, C3a [F]); por isso não houve escrita em `projects/alpes` nem verificação de processos.
 
 **Decisões pendentes (técnicas):** posição pela face (centro + lados) para fechar as folgas; largura por ponto nas reentrâncias; C3a precisa de conjunto novo (este já foi visto); C2 desligado também falha (3,6 %), o limite pode precisar de revisão.
+
+**Fecho:** verify `--rapido` no início código 0 (53,6 s; vigilância 40/40/40); pre-commit do `9337990` verify completo código 0 (270,9 s); verify completo final código 0 (270,2 s) [V]. Suite completa uma vez: 1450 passed, 1 skipped (29 min) [V]. Prova da GUI código 0, 56 capturas [V]. Projeto real no fim: sha256 do índice `004616ef…`, log sha1 `53d9d1d1…` iguais aos do início, `render/face` não existe lá, pieces/overlays 40/40 [V].
