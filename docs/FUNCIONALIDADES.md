@@ -51,13 +51,17 @@ Atualizado no fim de cada ronda (regra de 2026-11-28 no `CLAUDE.md`, «Sessões�
 
 - Interface nova como a única: todos os ecrãs feitos e a nova já abre no endereço normal; falta o teu teste pelo guião `docs/TESTE_GUI_NOVA.md` e, depois do teu OK, apagar a antiga (F6, passo 2).
 
-- Mais sugestões no céu: «1 vizinha» testada na mesa (17 de 18 certas); o nível «a testar» está feito e falta o teu teste na mesa das primeiras 20 sugestões dele.
+- Mais sugestões no céu: testadas na mesa até 2026-12-02 («1 vizinha» 51 certas em 54, «a testar» 132 em 133, «fim do céu» 51 em 80); no céu de cima faltam 11 lugares.
 - Céu entre os picos (linhas 15 a 17): ainda sem estes cartões, à espera de dizeres que está todo digitalizado.
 - Juntas pretas entre peças no tabuleiro: causa encontrada (a sombra do scanner desenhada na peça); decidido corrigir a posição e o desenho de uma vez quando o céu estiver acabado.
 - «Pensar à frente» (ver se as peças à volta também encaixam): a juntar dados com o registo de previsões; quando houver 20 sugestões erradas registadas, o Diagnóstico diz se ajuda e a decisão de o ligar é tua.
 - Lugar provável dos grupos soltos: hoje nenhum grupo tem lugar; há propostas para usar também a forma.
 
 ## Planeado
+
+- À espera da tua escolha (2026-12-03, propostas tiradas da noite de 2026-12-02; nenhuma ligada): (A) tentar outra vez sem o filtro das medidas nos lugares com 3–4 peças à volta onde nada encaixa; (B) peças dos grupos antigos das folhas de blocos sugeridas como as dos grupos que montaste; (C) parar por um lugar (2 recusas) em vez de parar o tipo de sugestão inteiro; (D) uma peça recusada pode voltar uma vez quando o lugar ganha peças à volta e ela passa a ser claramente a melhor.
+- «Digitalizei esta peça de novo»: substituir a folha de uma peça (mesmo lugar, saco e número; recorte novo; com desfazer). Proposta para uma ronda própria (saco 7 · nº 1).
+- O que este puzzle ensinou e como ver depressa se outro puzzle usa o mesmo molde de corte: `docs/APRENDIDO.md`.
 
 
 - Fase do céu (a seguir aos ecrãs): a regra nova para os lugares com uma peça ao lado, e perceber porque é que a imagem das peças dos sacos encaixa pior do que a das folhas antigas; grupos novos propostos pelo programa (além dos que já montaste) e verificar as junções de um grupo ficam para essa fase.
