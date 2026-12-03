@@ -53,3 +53,21 @@ Nas outras zonas quase todas as juntas têm k = 1 (secções do legado, ou peça
 3. A métrica de juntas do RENDER (`seam_gaps`) passa a medir faces, ou ganha a fração de preto desta ronda; com as silhuetas não vê o defeito.
 
 **Depende da frente A** (`docs/prompts/2026-12-02-sombra-plano.md`): o passo 1 pode correr com um vetor global (as medianas usadas aqui), mas a largura certa por folha/família (legado vs lotes, posição na folha) e o `outside_ok` (contactos, faixa, bordo) são exatamente o modelo da F1 da frente A; o passo 2 precisa do contorno sem sombra (`shape.deshadow` da frente A). Recomendação: esperar pela F1 da frente A e usar o mesmo modelo nas poses e no desenho (a frente A decidiu não mexer em poses nem render; este diagnóstico pede que a mesma função sirva os dois). As peças com contorno manual (aresta pintada) já não desenham sombra e ficam como estão.
+
+## Resultado da correção (2026-12-03, ronda «juntas-desenho»): interruptor fica DESLIGADO
+
+Critérios fixados antes de medir em `docs/prompts/2026-12-03-juntas-desenho.md` (commit `33e0e5b`). Implementação: `src/face.py` (face por peça, largura medida onde a face se vê, prudente nas escuras, 0 sem papel fora; deslocamento `s` do centro da face) e `render.piece_ready(face=)` / `_job_geom` (pivô + `s`), atrás de `calibration.desenho.face`. Medido numa cópia (log sha1 `53d9d1d1…`, 1268 colocadas, 2309 juntas). Guiões: `face_calibrar.py`, `juntas.py render --variantes gui,face`, `face_criterios.py`, `face_c3.py`, `face_prova.py`; imagens em `face/`.
+
+| céu, preto (mediana / p90) | n | desligado | ligado |
+|---|---|---|---|
+| soltas k = 0 | 247 | 0,032 / 0,081 | 0,024 / **0,089** |
+| soltas k = 1 | 541 | 0,113 / 0,225 | 0,030 / 0,090 |
+| soltas k = 2 | 240 | 0,247 / 0,364 | 0,040 / 0,102 |
+| legado (mesma secção) k = 1 | 294 | 0,097 / 0,203 | 0,050 / 0,116 |
+| nuvens do «Encaixa» (filas 7–12) k = 0/1/2 | 129/289/134 | 0,030 / 0,126 / 0,242 | 0,023 / 0,029 / 0,040 |
+
+- **C1** (a) medianas ≤ 0,054 [V]; (b) p90 ligado ≤ desligado **[F]** só em soltas k = 0 (0,089 > 0,081); (c) nenhum grupo zona × grupo × k com n ≥ 20 piora > 0,01 [V]; (d) nuvens [V], 279 das 323 peças com largura medida, 44 prudente.
+- **C2 [F]:** fundo à vista em 15,6 % das juntas com buraco > 0,01 (desligado 3,6 %); p99 0,095 (0,042), máx. 0,268 (0,136). Tirar a sombra abre folgas reais entre faces: a posição por cantos da silhueta não chega.
+- **C3** (a) **[F]**: contra as 37 arestas pintadas, a face automática entra p95 0,291 mm (limite 0,15), máximo por peça até 1,12 mm (P1114); pior nas reentrâncias (encaixes fêmea: 19,5 % dos pontos > 0,15 mm) e nos sectores S/SE; (b) [V] claras do céu: 0,9 % de píxeis de face na faixa retirada (p95 3,1 %); (c) `w_prud` = p10 − 0,1 onde p10 ≥ 0,1, 0 nos 6 sectores N/E com p10 < 0,1 (não pode ser negativo), prova visual `face/escuras.jpg` sem mordidas visíveis a esta escala (juízo).
+- **C4 [V]** no preto (legado 0,097 → 0,050), mas o buraco segue o C2 [F].
+- O que se vê (`face/nuvens_encaixa.jpg`, `topo_ceu.jpg`, `k012.jpg`, `relva.jpg`, `contacto.jpg`, `contorno_manual.jpg`): ligado, os crescentes negros desaparecem e a junta fica uma linha clara fina (relevo do corte); aparecem barras cinzento-acastanhadas onde as faces não se tocam (fundo à vista, C2) e alguns píxeis arroxeados na orla de peças claras (há alguns também desligado; não medido).

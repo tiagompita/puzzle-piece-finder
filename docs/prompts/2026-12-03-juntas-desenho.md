@@ -64,8 +64,43 @@ Pedido original do Tiago (resumo fiel): ronda para tirar a linha preta entre as 
 
 ## Resultado para o Tiago
 
-(por preencher)
+**Consegui**
+- O programa já sabe desenhar as peças no tabuleiro sem a sombra do scanner e pô-las pela parte visível da peça. Numa cópia do teu projeto a linha preta entre peças quase desaparece, no céu do «Encaixa», no topo do céu e na relva.
+- Fica guardado mas desligado: o teu tabuleiro, as sugestões, as peças e o registo não mudaram em nada.
+
+**Não consegui / ficou por fazer**
+- Não liguei no teu projeto, porque falhou em duas das regras que combinámos antes de medir: entre algumas peças passa a ver-se o fundo (as peças continuam postas pela silhueta com a sombra, e sem ela deixam de se tocar), e nas peças cujo recorte corrigiste à mão a parte desenhada ficava um pouco mais pequena do que a peça, sobretudo nos encaixes fêmea.
+- Para resolver falta pôr cada peça no lugar pela parte visível dela e não pela silhueta, e medir a sombra ponto a ponto nos encaixes. Isso é outra ronda.
+
+**Onde verificar**
+- `docs/prompts/2026-12-03-juntas-desenho.md` (este ficheiro, «Resultado técnico»)
+- `docs/diagnostico/juntas/JUNTAS.md` (secção «Resultado da correção») e as imagens em `docs/diagnostico/juntas/face/`
+- `docs/diagnostico/render/RENDER.md` §10, `docs/decisoes.md` (2026-12-03, juntas)
+- `src/face.py`, `tests/test_face.py`, `tools/diagnostico/juntas/`
+
+**Precisa de ti**
+- Nada na mesa. Só dizer se queres uma ronda para pôr as peças pela parte visível (é o que falta para as juntas ficarem limpas sem se ver o fundo).
 
 ## Resultado técnico
 
-(por preencher)
+Commits: `33e0e5b` critérios C1–C6 antes de medir; `9337990` código (`src/face.py`, `render`, `server`, `grupos`, `profile`, `fit._profile_sha`, `pose_core.js`, `tests/test_face.py`, guiões em `tools/diagnostico/juntas/`); mais o commit dos documentos e imagens.
+
+**Cópia** (`guarda.copytree`, sem `logs`/`reports`): log real sha1 `53d9d1d11981687214fa4364e9078bf6156b1c6e` (5 118 783 bytes), sha256 do conjunto do índice (672 ficheiros) `004616ef3ca5a9c911b7ed57624be9ac2c005455bbed76fe53d546f0f5d43926`, iguais no real e na cópia no início.
+
+**Calibração antes de medir** (`face_calibracao.json`): 602 claras de 1492 peças, p10 por sector 0,05 0,10 0,525 0,95 1,20 1,30 1,40 1,10 0,80 0,50 0,15 0,00 0,00 0,05 0,05 0,05 → `FACE_W_PRUD` = p10 − 0,10, cortado a 0.
+
+**Testes** `tests/test_face.py` 14 [V]: faixa S/O sai (meio dos lados ±0,12 mm), sem papel fora não recua, sem laços, escura = prudente, aresta = face, `s` = ½ faixa, **4 rotações: centro da face no centro da célula ≤ 0,02 mm, e sem `s` erro ≈ ½ faixa × √2** [V]; desligado = mesmos bytes; `fit._profile_sha` igual com o bloco; chave do `ReadyCache` muda.
+
+**Critérios** (cópia, 1268 colocadas, 2309 juntas; `face_criterios.py`, `face_c3.py`):
+- C1 (a) [V]: céu soltas k0/k1/k2 0,032→0,024 / 0,113→0,030 / 0,247→0,040; legado k1 0,097→0,050 (≤ 0,054). (b) **[F]**: soltas k0 p90 0,081→0,089 (os outros descem: k1 0,225→0,090, k2 0,364→0,102, legado 0,203→0,116). (c) [V]: nenhum grupo n ≥ 20 piora > 0,01. (d) nuvens filas 7–12 [V]: k0 0,030→0,023, k1 0,126→0,029, k2 0,242→0,040, p90 todos descem; 323 peças, 279 com largura medida (claras), 44 prudente (maioria medida).
+- C2 **[F]**: buraco por junta mediana 0, p99 0,095 (limite 0,01), máx. 0,268 (0,05), 15,6 % das juntas > 0,01 (1 %); desligado 3,6 %, p99 0,042, máx. 0,136 (o desligado também não passaria o C2).
+- C3 (a) **[F]**: 37 peças com aresta, 241 233 pontos, p95 0,291 mm (0,15), máx. por peça até 1,119 (P1114; 0,30). Diagnóstico depois de falhar (não decide): fração > 0,15 mm 19,5 % em reentrâncias, 9,8 % convexo, 14,0 % reto; sectores S/SE (2–4) 0,26–0,27. (b) [V]: 518 claras do céu, mediana 0,9 %, p95 3,1 %. (c) w_prud = p10 − 0,1 onde p10 ≥ 0,1; 0 nos sectores 0, 11–15 (p10 < 0,1: largura não pode ser negativa); `face/escuras.jpg` (16 peças) sem mordidas visíveis a esta escala (juízo, linhas finas).
+- C4 [V] no preto (0,097 → 0,050); buraco segue C2 [F].
+- C5 [V]: desligado contra `95b066d` (worktree): `grupos_png_iguais.py` 1396 chaves, 0 diferentes (tabuleiro ppc 60, regiões, 83 caixas de grupos, remendo); `face_iguais.py` 12 itens, 0 diferentes (6 regiões a 300 dpi, grupo solto G0015, 3 peças, secção G0001); PNG de proposta [NT] (erro do guião). Ligado contra desligado (`face_ligado_iguais.py`): `fetch.json`, ranking (184 buracos) e `/api/montar` iguais [V]. `fit._profile_sha` igual com e sem o bloco (`036662ab…`) [V]. Índice: nada escrito no real (sha256 no fim abaixo).
+- C6: faces 84,8 s as 40 folhas, pior 3,0 s [V]; composição com peças prontas, 10 pares alternados: detalhe 300 dpi 0,271→0,270 s, tabuleiro ppc 60 7,22→7,20 s [V]; 1.º salto depois de arrancar [NT] (não medido: não se liga).
+
+**Imagens vistas** (`docs/diagnostico/juntas/face/`): `nuvens_encaixa.jpg` e `k012.jpg` — os crescentes negros desaparecem, a junta fica uma linha clara fina; barras cinzento-acastanhadas onde as faces não se tocam (C2); alguns píxeis arroxeados na orla de peças claras. `topo_ceu.jpg` — as linhas escuras finas do legado ficam mais claras. `relva.jpg`, `contacto.jpg` — linhas negras substituídas por linhas claras finas; uma barra de fundo visível. `contorno_manual.jpg` (P0045) — quase igual. `pose_manual.jpg` (P0133) — a fenda escura em cima de P0133 desaparece, mas abrem-se duas fendas de fundo à vista noutras juntas da zona (C2). `escuras.jpg` — índice magenta e face ciano coladas nas escuras.
+
+**Ligar no real: NÃO** (C1b, C2, C3a [F]); por isso não houve escrita em `projects/alpes` nem verificação de processos.
+
+**Decisões pendentes (técnicas):** posição pela face (centro + lados) para fechar as folgas; largura por ponto nas reentrâncias; C3a precisa de conjunto novo (este já foi visto); C2 desligado também falha (3,6 %), o limite pode precisar de revisão.

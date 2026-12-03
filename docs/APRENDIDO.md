@@ -97,6 +97,17 @@ noutros puzzles de 3000 peças é **[NT]**.
 - Antes de inventar sinais mais espertos, as maiores fontes de erro são de informação: lugares ainda sem vizinhas,
   peças por digitalizar e peças mal lidas.
 
+## 5b. Juntas pretas: tirar a sombra do desenho (2026-12-03, `docs/diagnostico/juntas/JUNTAS.md`)
+
+- A linha preta entre peças é a sombra do scanner, que fica sempre nos mesmos dois lados da folha e que o recorte inclui.
+  Medindo-a peça a peça onde a face se vê e desenhando só a face, o preto quase desaparece em todas as juntas.
+- Mas tirar a sombra só no desenho não chega: as peças continuam postas pela silhueta com sombra, por isso onde as faces
+  não se tocam aparece o fundo. Desenho e posição têm de usar a mesma medida da peça.
+- A largura da sombra medida por direção (um valor por lado da folha) morde a peça nas reentrâncias (encaixes fêmea):
+  contra os contornos desenhados à mão pelo Tiago, a face calculada entra ≈ 0,3 mm em 5 % dos pontos. Nas reentrâncias a
+  sombra deve ser mais estreita do que nos lados retos (hipótese, não medida).
+- Os contornos desenhados à mão serviram de verdade de terreno para medir isto; sem eles a imagem parecia boa.
+
 ## 6. Secção técnica
 
 - **Escala e sombra:** 1 px = 0,0847 mm. Contorno do índice com a sombra: lados S/O do scan +1,15–1,30 mm, N/E +0,40–0,55

@@ -57,7 +57,7 @@ Atualizado no fim de cada ronda (regra de 2026-11-28 no `CLAUDE.md`, «Sessões�
 
 - Mais sugestões no céu: testadas na mesa até 2026-12-02 («1 vizinha» 51 certas em 54, «a testar» 132 em 133, «fim do céu» 51 em 80); no céu de cima faltam 11 lugares.
 - Céu entre os picos (linhas 15 a 17): ainda sem estes cartões, à espera de dizeres que está todo digitalizado.
-- Juntas pretas entre peças no tabuleiro: causa encontrada (a sombra do scanner desenhada na peça); decidido corrigir a posição e o desenho de uma vez quando o céu estiver acabado.
+- Juntas pretas entre peças no tabuleiro: causa encontrada (a sombra do scanner desenhada na peça). Experimentado em 2026-12-03 desenhar as peças sem a sombra: a linha preta desaparece, mas entre algumas peças passa a ver-se o fundo e a peça desenhada fica um pouco mais pequena em peças com recorte corrigido à mão; não ligado. Falta pôr as peças no lugar pela parte visível da peça (não pela silhueta com sombra).
 - «Pensar à frente» (ver se as peças à volta também encaixam): a juntar dados com o registo de previsões; quando houver 20 sugestões erradas registadas, o Diagnóstico diz se ajuda e a decisão de o ligar é tua.
 - Lugar provável dos grupos soltos: hoje nenhum grupo tem lugar; há propostas para usar também a forma.
 
