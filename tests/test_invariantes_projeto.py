@@ -131,10 +131,17 @@ def test_grupos_apanha_dois_grupos_na_mesma_celula(pr, monkeypatch):
 	if len(gids) < 2:
 		pytest.skip("menos de 2 grupos soltos")
 	livre = next(lc for lc, c in pr.board.iter_cells() if c["estado"] == "vazia" and 10 < lc[0] < 30 and 10 < lc[1] < 50)
-	pos = {g: {"l0": livre[0], "c0": livre[1], "rot": 0} for g in gids}
+	# a mesma origem não basta: dois grupos de formas diferentes podem não partilhar a célula da origem
+	# (G0049 e G0070 em 2026-12-03); desloca-se o 2.º para que uma célula sua caia numa célula do 1.º
+	p1 = {"l0": livre[0], "c0": livre[1], "rot": 0}
+	a = min(mesa.footprint(pr.sections[gids[0]], p1))
+	b = min(mesa.footprint(pr.sections[gids[1]], p1))
+	p2 = {"l0": livre[0] + int(a[0]) - int(b[0]), "c0": livre[1] + int(a[1]) - int(b[1]), "rot": 0}
+	pos = {gids[0]: p1, gids[1]: p2}
 	monkeypatch.setattr(mesa, "effective_positions", lambda project, index=None: dict(pos))
 	r = INV.grupos_sobrepostos(pr)
-	assert any(v.get("motivo") == "dois grupos" for v in r["violacoes"]) or r["n"] > 0
+	assert any(v.get("motivo") == "dois grupos" and tuple(v["celula"]) == tuple(int(x) for x in a)
+			   for v in r["violacoes"])
 
 
 def test_manual_da_linha_apanha_contorno_guardado_mudado(manuais):
