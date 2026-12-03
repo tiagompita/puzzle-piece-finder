@@ -89,3 +89,11 @@ Commits: `f4f97d3` teste da hipótese e critérios C1–C9 antes de medir; mais 
 **Riscas nos blanks e barra de P0133 (passo 3, não feito por a hipótese ter caído):** causa não confirmada [NT]. A hipótese «quedas pontuais da largura mantidas pelo mínimo com o próprio ponto» não se confirmou no par P1243/P1400 (0 e 4 pontos com queda > 0,3 mm). Os fiapos e as riscas existem só com a regra da face ligada, que continua desligada, por isso não afetam o tabuleiro do Tiago.
 
 **Decisões pendentes:** (1) aceitar o desenho atual (recomendação), ou uma ronda «pintar a borda escura com a cor da face, mesma silhueta e mesma pose». Esta última, por construção, não muda o fundo à vista (mesma cobertura que hoje); o risco são riscas do preenchimento, que precisa de outro método de cor. (2) Se se aceitar o desenho atual, retirar `src/face.py` / `draw_pose` do código (desligados, sem efeito), ou deixá-los como estão.
+
+**Fecho:**
+- `verify --rapido` no início: código 0 (60,6 s) [V].
+- `verify` completo no fim: código 0 (326,0 s) [V].
+- Suite completa, corrida uma vez: 1458 passed, 1 skipped (31 min) [V].
+- Prova da GUI: não corrida, porque esta ronda não mudou a GUI nem `src/` (regra do `CLAUDE.md`). A do código igual passou na ronda anterior com código 0 e 56 capturas.
+- Projeto real no fim igual ao início: sha256 do índice `004616ef…`, log sha1 `53d9d1d1…`; `render/face` ausente; pieces/overlays 40/40 [V].
+- Não se ligou nada, por isso não houve escrita no real nem verificação de processos para ligar.
