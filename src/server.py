@@ -106,7 +106,7 @@ from src.state import Project, StateError
 __all__ = [
 	"LEGEND", "legend_for", "BOARD_PPC", "DEFAULT_PORT", "SPAN_CELLS", "missing_assets", "changed_cells", "patch_regions",
 	"plain_reasons", "cell_text", "undo_anchor_meta", "UNDO_ANCHOR_KEYS", "LEGACY_KINDS", "job_name", "Gui", "create_app", "main",
-	"cli_err_alheio", "Idempotent",
+	"cli_err_alheio", "Idempotent", "ClientClosed", "make_server",
 ]
 
 DEFAULT_PORT = 8765
@@ -6416,19 +6416,73 @@ def apply_gil_interval(seconds: float) -> float:
 GRACEFUL_SHUTDOWN_S = 3
 
 
-def serve(app, gui, host: str, port: int) -> int:
-	"""``uvicorn.run`` with a Ctrl+C that closes at once and quietly: the first signal ends the SSE streams
-	(:meth:`Gui.begin_shutdown`) before uvicorn waits for the connections, ``timeout_graceful_shutdown`` is the backstop
-	for any other request, and the signal is NOT re-raised after the graceful shutdown (uvicorn does, which ends a
-	terminal run with a ``KeyboardInterrupt`` traceback and a non-zero exit code). Prints one line, «Servidor parado.»
-	(F2c, item 6); returns 0."""
-	import contextlib
+CLIENT_CLOSE_LOG_EVERY_S = 60.0     # a calm line for a connection the client closed: the first at once, then at most this often
+_CLIENT_CLOSE_ERRORS = (ConnectionResetError, ConnectionAbortedError, BrokenPipeError)
+_ASYNCIO_DIR = os.path.dirname(os.path.abspath(asyncio.__file__))
+
+
+class ClientClosed:
+	"""Handler of the asyncio loop's uncaught callback exceptions (``loop.set_exception_handler``): a connection that
+	the CLIENT closed abruptly (the phone leaving the Wi-Fi, a tab closed with data in flight) makes the Windows
+	ProactorEventLoop raise ``ConnectionResetError: [WinError 10054]`` from ``socket.shutdown`` inside
+	``_ProactorBasePipeTransport._call_connection_lost``, and asyncio prints an «Exception in callback» traceback on the
+	terminal. Only that case is swallowed: ``ConnectionResetError`` / ``ConnectionAbortedError`` / ``BrokenPipeError``
+	raised from a frame of the asyncio package itself; it becomes one calm info line of the activity log (the first at
+	once, then at most one per ``every_s`` with the count). Everything else goes to the loop's default handler,
+	traceback included."""
+
+	def __init__(self, every_s: float = CLIENT_CLOSE_LOG_EVERY_S, clock=time.monotonic):
+		self.every_s, self.clock = every_s, clock
+		self.total = 0
+		self._pending = 0
+		self._last: Optional[float] = None
+
+	@staticmethod
+	def matches(context: dict) -> bool:
+		exc = context.get("exception")
+		if not isinstance(exc, _CLIENT_CLOSE_ERRORS):
+			return False
+		tb = exc.__traceback__
+		while tb is not None and tb.tb_next is not None:
+			tb = tb.tb_next
+		if tb is None:
+			return False
+		return os.path.abspath(tb.tb_frame.f_code.co_filename).startswith(_ASYNCIO_DIR)
+
+	def note(self) -> bool:
+		"""Counts one closed connection; writes the calm line when due. Returns whether a line was written."""
+		self.total += 1
+		self._pending += 1
+		now = self.clock()
+		if self._last is not None and now - self._last < self.every_s:
+			return False
+		n, self._pending, self._last = self._pending, 0, now
+		extra = f" ({n} desde a última linha)" if n > 1 else ""
+		activity.get("servidor").info(f"ligação fechada pelo telemóvel/browser{extra}")
+		return True
+
+	def __call__(self, loop, context: dict) -> None:
+		if self.matches(context):
+			self.note()
+		else:
+			loop.default_exception_handler(context)
+
+
+def make_server(app, gui, host: str, port: int):
+	"""The ``uvicorn.Server`` of :func:`serve` (not started): Ctrl+C that closes at once (the first signal ends the SSE
+	streams, :meth:`Gui.begin_shutdown`, before uvicorn waits for the connections; the signal is NOT re-raised after
+	the graceful shutdown) and the loop's :class:`ClientClosed` handler installed when the server starts."""
 	import uvicorn
 
 	class _Server(uvicorn.Server):
 		def handle_exit(self, sig, frame):
 			gui.begin_shutdown()
 			super().handle_exit(sig, frame)
+
+		async def serve(self, sockets=None):
+			self.client_closed = ClientClosed()
+			asyncio.get_running_loop().set_exception_handler(self.client_closed)
+			await super().serve(sockets=sockets)
 
 		@contextlib.contextmanager
 		def capture_signals(self):
@@ -6438,9 +6492,16 @@ def serve(app, gui, host: str, port: int) -> int:
 				finally:
 					getattr(self, "_captured_signals", []).clear()     # the stop was asked for: nothing to re-raise
 
+	return _Server(uvicorn.Config(app, host=host, port=port, log_level="warning", timeout_keep_alive=KEEP_ALIVE_S,
+								  timeout_graceful_shutdown=GRACEFUL_SHUTDOWN_S))
+
+
+def serve(app, gui, host: str, port: int) -> int:
+	"""``uvicorn`` run of :func:`make_server` with a quiet Ctrl+C: the stop is not re-raised after the graceful
+	shutdown (uvicorn does, which ends a terminal run with a ``KeyboardInterrupt`` traceback and a non-zero exit
+	code). Prints one line, «Servidor parado.» (F2c, item 6); returns 0."""
 	try:
-		_Server(uvicorn.Config(app, host=host, port=port, log_level="warning", timeout_keep_alive=KEEP_ALIVE_S,
-							   timeout_graceful_shutdown=GRACEFUL_SHUTDOWN_S)).run()
+		make_server(app, gui, host, port).run()
 	except KeyboardInterrupt:       # a second Ctrl+C before the first one finished
 		pass
 	print("Servidor parado.", flush=True)

@@ -1342,3 +1342,9 @@ Código `5bd56e5` (`src/grupos.py` `auto_positions`, `src/server.py` `_shown_all
 - **Pausas [V]:** 3 no log inteiro (testar_3 01:58, fim_zona 22:22 e 23:58), nenhuma «justa» (precisão depois da reativação 11/11 e 15/20); com p = 0,637 uma janela de 20 tem ≥ 9 falhas com probabilidade 0,28.
 - **Regras propostas, nenhuma ligada:** R2a «resgate das cordas», R2c «grupos do legado no pool», R4 «pausa pela causa» (C4 passa: (a) bloqueia 4 certas / 9 erradas, 0 pausas de regra contra 3), R5 «recusa que expira» (1 acerto, 0 incómodos em 94 recusas; C5 [F] por n < 3); R2a: 2 propostas, 2 certas (P1029 desde 2026-12-02 01:36, P1013 às 23:50), C2a passa com n = 2; R2c: 3 certas em 7 com verdade, C2c [F]. Todas ficam à escolha do Tiago (HANDOFF).
 - **P1184 (R0039) [V, visto]:** verde pintado sobre o encaixe esquerdo na folha original; a folha nova (não importada) dá o encaixe inteiro (+29,5 mm²). Proposta «substituir a digitalização de uma peça» (evento novo `piece_rescanned`, desfazível) para uma ronda com /plan.
+
+## 2026-12-03 — Terminal do servidor: ligação fechada pelo cliente sem traceback (`docs/diagnostico/terminal/FECHO.md`)
+- Uma ligação fechada à força pelo telemóvel/browser deixa de imprimir «Exception in callback … ConnectionResetError [WinError 10054]»: o handler de exceções do loop (`ClientClosed`, instalado por `make_server`) troca-a por uma linha info no registo de atividade, no máximo uma por minuto. Só os três erros de ligação fechada levantados de dentro do `asyncio`; o resto continua com traceback.
+- Causa confirmada no código e por injeção [V]; o gatilho natural no telemóvel não se reproduziu [NT]. Se voltar a aparecer um traceback, guardar o texto em `docs/diagnostico/terminal-AAAA-MM-DD.txt`.
+- Worktrees: o pre-commit recusa commits num worktree sem `projects/alpes/pieces` e `overlays` (vigilância, código 6); trabalho de código num worktree junta-se a main por patch e commit na árvore principal.
+
