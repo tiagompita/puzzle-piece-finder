@@ -1380,3 +1380,7 @@ Código `5bd56e5` (`src/grupos.py` `auto_positions`, `src/server.py` `_shown_all
 - Teste fixado antes (`f4f97d3`): H-a ρ = (passo − largura da face por cor)/2, mediana 0,535 mm (porta 0,15–0,45) [F]; H-b silhueta − face nos lados iluminados, mediana 0,05 mm (porta ≥ 0,15) [F]. Pela regra: sem código de produto, critérios não medidos, não ligado.
 - Leitura: a faixa escura S/O é sobretudo a borda da própria peça escurecida no scanner (silhueta ≈ passo + 0,09 mm por lado); a peça física ≈ silhueta. As tentativas face-1/face-2 encolhiam a peça, daí o fundo à vista.
 - Recomendação ao Tiago: aceitar o desenho atual; alternativa única coerente (não testada): recolorir a faixa com a cor da face mantendo silhueta e pose. `src/face.py` e `draw_pose` ficam em `main`, desligados, até decisão.
+
+## 2026-12-03 — Juntas: o Tiago aceita o desenho atual (assunto fechado)
+
+Depois das três rondas (`2026-12-03-juntas-desenho`, `-posicao`, `-relevo`), o Tiago aceitou o desenho do tabuleiro como está. `calibration.desenho.face` fica desligado; `src/face.py` e `render.draw_pose` ficam no código, desligados e sem efeito (desligado = bytes iguais a `d3f021c`), sem nova ronda. A via não testada (pintar a borda escura com a cor da peça, sem mudar tamanho nem posição) fica registada, não planeada. O pedido de ≈ 20 recortes corrigidos à mão para o C3a fica sem efeito.
