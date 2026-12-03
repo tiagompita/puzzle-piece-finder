@@ -107,6 +107,13 @@ noutros puzzles de 3000 peças é **[NT]**.
   contra os contornos desenhados à mão pelo Tiago, a face calculada entra ≈ 0,3 mm em 5 % dos pontos. Nas reentrâncias a
   sombra deve ser mais estreita do que nos lados retos (hipótese, não medida).
 - Os contornos desenhados à mão serviram de verdade de terreno para medir isto; sem eles a imagem parecia boa.
+- 2.ª tentativa (ronda «juntas-posicao»): medida ponto a ponto, a sombra dentro dos encaixes é igual à dos lados retos
+  (a hipótese acima estava errada; o defeito era a regra por direção). Com a medida por ponto e as peças postas pela
+  face, o preto sai em todos os casos, mas o fundo aparece onde os dois lados iluminados se tocam.
+- O que as duas falhas ensinam: a parte da peça reconhecida pela cor é ≈ 0,3 mm mais pequena do que a peça a sério de
+  cada lado (o relevo do corte). Quem desenha a peça tem de usar a peça física (cor + relevo), e só tirar a sombra
+  projetada; o Tiago, ao corrigir à mão, pinta a borda física.
+- Uma verdade de terreno vista numa ronda deixa de servir de validação limpa na seguinte; pedir contornos novos cedo.
 
 ## 6. Secção técnica
 

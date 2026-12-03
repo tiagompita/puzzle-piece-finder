@@ -82,8 +82,57 @@ Notação e métricas: as da ronda anterior (k, «preto», «buraco», grupos de
 
 ## Resultado para o Tiago
 
-(por preencher no fim da ronda)
+**Consegui**
+- O programa ficou melhor a desenhar as peças sem a sombra do scanner: mede a sombra ponto a ponto (também dentro dos encaixes) e põe cada peça pela parte visível. Numa cópia do teu projeto a linha preta entre as peças desaparece em todos os casos que combinámos, incluindo as nuvens do «Encaixa» e o legado.
+- Continua guardado mas desligado: o teu tabuleiro, as sugestões, as peças e o registo não mudaram em nada.
+
+**Não consegui / ficou por fazer**
+- Não liguei no teu projeto, porque falhou em duas regras que combinámos antes de medir: entre algumas peças continua a ver-se o fundo (agora menos do que na tentativa anterior, mas mais do que no desenho de hoje), e nas peças cujo recorte corrigiste à mão a parte desenhada continua um pouco mais pequena do que o que pintaste. Nas imagens também aparecem riscas escuras finas no fundo de alguns encaixes fêmea.
+- As duas falhas têm a mesma causa, que agora se percebe: a parte da peça que o programa reconhece pela cor é um pouco mais pequena do que a peça a sério (falta a borda em relevo, de cada lado). A próxima tentativa é desenhar a peça inteira (cor + essa borda) em vez de só a parte de cor.
+
+**Onde verificar**
+- `docs/prompts/2026-12-03-juntas-posicao.md` (este ficheiro, «Resultado técnico»)
+- `docs/diagnostico/juntas/JUNTAS.md` (secção «Resultado da 2.ª tentativa») e as imagens em `docs/diagnostico/juntas/face/v2/`
+- `docs/diagnostico/render/RENDER.md` §11, `docs/decisoes.md` (2026-12-03, juntas: posição pela face)
+- `src/face.py`, `src/render.py`, `tests/test_face.py`, `tools/diagnostico/juntas/`
+
+**Precisa de ti**
+- Para podermos confirmar se o desenho deixa de comer a peça, precisamos de peças com recorte corrigido por ti que o programa ainda não tenha visto: quando puderes, corrige à mão o recorte de umas 20 peças colocadas (metade claras do céu, metade da relva ou do vale), escolhidas ao acaso, mesmo que o recorte automático pareça bom. Não é urgente; diz se queres que a próxima ronda avance (desenhar a peça com a borda em relevo).
 
 ## Resultado técnico
 
-(por preencher no fim da ronda)
+Commits: `0acf2cf` critérios C1–C8 antes de medir; `6c182f2` código face-2 + constantes calibradas (antes de correr qualquer critério; pre-commit verify `--rapido` código 0); mais o commit dos resultados/docs e o do fecho.
+
+**Cópia** (`guarda.copytree`, sem `logs`/`reports`/`previsoes`): log sha1 `53d9d1d1…` (o mesmo estado da ronda anterior), sha256 do índice `004616ef…` (672 ficheiros), igual ao real no início.
+
+**Código (face-2, `FACE_VERSION = "face-2"`, atrás de `calibration.desenho.face`, desligado):** `face.local_widths` (largura por ponto: janela ±0,5 mm com ≥ 5 medidos, nunca acima do próprio ponto; sector só fora dos encaixes; senão prudente da direção, `FACE_W_PRUD` / `FACE_W_PRUD_ENC`, limitada pelos medidos a ±2 mm), `encaixe_mask` (> 1,0 mm do quadrilátero dos cantos), `side_normals` (troços retos recuam à normal da corda; sem isto ficava um bocado da faixa de sombra nos cantos: achado ao fazer o C8), `window_median`/`smooth_family` (janelas e suavização só entre normais a ≤ 30°), `derive_contour(cap, two_way, family_deg)`, `face_corners` (P4/F4 em `render/face/S####.npz`), `piece_face_poly` (pipeline puro por peça); `render.draw_pose` (pivô = centróide de F4 + `d` da entrada; Δθ Kabsch(F4) − Kabsch(P4) só nas entradas por cantos; F, manual e outras mantêm θ), `_job_geom` usa-a, `piece_ready` devolve 7.º campo `(P4, F4)` com a face ligada (6 campos desligada) e a sangria cobre a silhueta pintada com a cor de dentro da face. `render/placements.json`, índice, log, fit intactos.
+
+**Calibração** (`face_calibrar2.py`, `docs/diagnostico/juntas/face_calibracao2.json`; 602 claras sem contorno manual de 1492): p10 retos 0,05 0,05 0,35 0,815 1,15 1,2 1,45 1,1 0,7 0,35 0,1 0 0 0,05 0,1 0,05; encaixes 0,05 0,05 0,4 0,9 1,2 1,35 1,4 1,1 0,75 0,4 0,1 0 0 0,05 0,05 0,05 (≥ 542 peças por sector) → `FACE_W_PRUD` = (0 0 0,25 0,71 1,05 1,1 1,35 1,0 0,6 0,25 0 …), `FACE_W_PRUD_ENC` igual com 1,3 no sector 6 (arredondado para baixo a 0,01; o 0,72 do arredondamento normal ficava acima de p10 − 0,1 e o teste do C3c apanhou-o antes do commit). Dentro dos encaixes a sombra das claras mede o mesmo que nos retos.
+
+**Critérios** (1268 colocadas, 2309 juntas; `face_criterios.py`, `face_criterios2.py`, `face_c3.py`; JSON em `docs/diagnostico/juntas/face/v2/`):
+
+| critério | resultado |
+|---|---|
+| C1 (a) | [V] céu soltas k0/k1/k2 0,030→0,020 / 0,115→0,034 / 0,246→0,049; legado k1 0,097→0,053 (≤ 0,054) |
+| C1 (b) | [V] p90 0,081→0,079 / 0,225→0,088 / 0,364→0,107; legado 0,203→0,130 |
+| C1 (c) | [V] nenhum grupo n ≥ 20 piora (relva legado k1 0,216→0,168) |
+| C1 (d) nuvens 7–12 | [V] k0 0,030→0,019, k1 0,126→0,033, k2 0,242→0,048, p90 todos descem; 323 peças, 279 com largura medida, 44 prudente |
+| C2 | **[F]** mediana 0 [V]; juntas com buraco > 0,01: 3,64 % → 7,23 % (céu 4,6 → 9,1 %); p99 0,042 → 0,061; máx. 0,136 → 0,199. O desligado reproduz a ronda anterior. Por grupo: soltas k0 1,6 → 23,2 %, outras k0 0 → 26 %, legado×outra k0 1,3 → 15,8 %; k2 6,0 → 1,6 %; legado mesma secção 4,0 → 4,0 % |
+| C3 (a) «visto» | **[F]** 37 peças, p95 0,227 mm (limite 0,15; ronda anterior 0,291), máx. por peça 0,30–1,20 (todas as 37 acima de 0,30) |
+| C3 (b) | [V] 518 claras do céu, mediana 0,09 %, p95 1,1 % |
+| C3 (c) | [V] números: as duas tabelas ≤ p10 − 0,1 em todos os sectores (0 nos sectores 0, 1, 11, 12, 13, 15 com p10 < 0,1); juízo visual **[F] parcial**: sem mordidas, mas «pelos» (fiapos finos da faixa de sombra) no fundo de blanks em várias das 16 escuras (`escuras.jpg`) |
+| C4 | [V] legado k1 0,097 → 0,054; buraco segue o C2 [F] |
+| C5 | [V] desligado contra `d3f021c` (worktree): `grupos_png_iguais.py` 1396 chaves 0 diferentes; `face_iguais.py` 12 itens 0 diferentes (PNG de proposta [NT], erro do guião como na ronda anterior); ligado = desligado em `fetch.json`, ranking e `/api/montar` («IGUAIS») |
+| C6 | faces 96,6 s as 40 folhas, pior 3,9 s [V]; composição: ver abaixo |
+| C7 | [V] `test_c7_face_position_in_the_four_rotations` (4 rotações) |
+| C8 | [V] `test_c8_width_point_by_point_in_the_blank` (entra 0,045 mm, fora do blank ≤ 0,086 mm; regra por sector entra ≥ 0,3) |
+
+**Diagnóstico depois de falhar (não decide nada):**
+- C2: o fundo aparece nas juntas k = 0 (os dois lados virados para a junta são os iluminados). Pôr o centro da face no centro da célula afasta as duas peças da junta (cada uma desloca-se para o seu lado de sombra); a folga entre faces passa a ≈ a das k = 1 em todas as juntas (≈ 0,6 mm na previsão de JUNTAS.md), e nas k = 0 a silhueta iluminada + 0,3 mm de sangria já não a cobre. Leitura: a face por cor é ≈ 0,3 mm mais pequena do que a peça física de cada lado (o relevo/bisel do corte).
+- C3a (`face_c3_diag.py`, `c3_diag.json`): escuras (prudente) p95 0,135 mm, 4,5 % > 0,15; claras (medidas, nível 1) p95 0,32, 21,6 % > 0,15. Nos pontos medidos, a largura medida (silhueta − face por cor) excede a distância silhueta − aresta pintada em mediana 0,21 mm (p90 0,45): o Tiago pinta ≈ 0,2 mm fora da face por cor, dentro do relevo. Encaixe vs reto quase igual (p95 0,204 / 0,223): o defeito dos blanks da ronda anterior (regra por sector) saiu; fica o viés de definição «face por cor» vs «borda da peça».
+- As duas falhas apontam para o mesmo: desenhar a peça física (face + relevo, ≈ a largura medida nos lados iluminados) em vez da face por cor. Não testado.
+- Riscas escuras no fundo de alguns blanks (`estrias_blank.png`, P1243/P1400 em (10,23)): a sangria pinta a faixa de sombra da silhueta com a cor mais próxima da face, e os fiapos de sombra que ficam no polígono da face (os «pelos» do `escuras.jpg`) são replicados em riscas.
+
+**Imagens vistas** (`docs/diagnostico/juntas/face/v2/`, desligado | ligado, 300 dpi × 0,75): `nuvens_encaixa.jpg` e `k012.jpg` — crescentes negros desaparecem; junta = linha clara fina; na k = 0 e k = 1 riscas escuras curtas no fundo de blanks; a barra cinzento-acastanhada de (10,12) está nos dois; pontos arroxeados na orla de uma peça cinzenta (já existem desligado, mais visíveis ligado; não medidos). `topo_ceu.jpg` — linhas do legado mais claras, sem fundo. `relva.jpg`, `contacto.jpg` — linhas negras trocadas por linhas claras finas, sem barras visíveis a esta escala. `fronteira.jpg` (P1266) — na fronteira a faixa da silhueta aparece na cor da peça (a peça parece do mesmo tamanho de hoje), com riscas numa peça amarela vizinha. `pose_manual.jpg` (P0133) — a fenda escura de cima desaparece, mas aparece uma barra de fundo vertical por baixo (C2). `contorno_manual.jpg` (P0045) — igual. `escuras.jpg` — face (ciano) colada ao índice nos lados iluminados, sem mordidas; «pelos» no fundo de blanks.
+
+**Ligar no real: NÃO** (C2, C3a [F]; C3c visual com defeito). Nenhuma escrita em `projects/alpes`, por isso nem verificação de processos nem sha256 de antes/depois de ligar (o sha256 do fim está abaixo).
