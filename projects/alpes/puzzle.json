@@ -17,7 +17,9 @@
     "margin_min": 1.5,
     "buraco": {"erosion_mm": 0.6, "chord_cut": 2.0, "t_abs": 2.6656, "q": 0.9, "f_rule": true, "fit_version": "m11-1",
       "afinado_em": "2026-11-07", "fonte": "docs/diagnostico/fit/m11_afinacao.json (S_T: 144 buracos de 8 folhas, N = 32; M11_CRITERIOS.md §4)",
-      "fim_de_zona": ["ceu"]}
+      "fim_de_zona": ["ceu"],
+      "resgate_cordas": true, "pausa_por_lugar": true, "pausa_regra_off": ["fim_zona", "testar_3"], "recusa_expira": true,
+      "fim_faixas_off": ["m1_lt115"]}
   },
   "image_zones": {
     "ceu": {"rows": [1, 14], "dE_p90": 50.0, "rotulo": "céu"},
