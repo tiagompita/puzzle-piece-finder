@@ -123,7 +123,7 @@ Commits: `0acf2cf` critérios C1–C8 antes de medir; `6c182f2` código face-2 +
 | C3 (c) | [V] números: as duas tabelas ≤ p10 − 0,1 em todos os sectores (0 nos sectores 0, 1, 11, 12, 13, 15 com p10 < 0,1); juízo visual **[F] parcial**: sem mordidas, mas «pelos» (fiapos finos da faixa de sombra) no fundo de blanks em várias das 16 escuras (`escuras.jpg`) |
 | C4 | [V] legado k1 0,097 → 0,054; buraco segue o C2 [F] |
 | C5 | [V] desligado contra `d3f021c` (worktree): `grupos_png_iguais.py` 1396 chaves 0 diferentes; `face_iguais.py` 12 itens 0 diferentes (PNG de proposta [NT], erro do guião como na ronda anterior); ligado = desligado em `fetch.json`, ranking e `/api/montar` («IGUAIS») |
-| C6 | faces 96,6 s as 40 folhas, pior 3,9 s [V]; composição: ver abaixo |
+| C6 | [V] faces 96,6 s as 40 folhas, pior 3,9 s; 10 pares alternados com peças prontas: detalhe 300 dpi 0,325 → 0,297 s (0,92 ×), tabuleiro ppc 60 7,88 → 8,12 s (1,03 ×) |
 | C7 | [V] `test_c7_face_position_in_the_four_rotations` (4 rotações) |
 | C8 | [V] `test_c8_width_point_by_point_in_the_blank` (entra 0,045 mm, fora do blank ≤ 0,086 mm; regra por sector entra ≥ 0,3) |
 
