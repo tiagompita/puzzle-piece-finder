@@ -78,8 +78,8 @@ cartão pelo encaixe 295 / 0, **rejeições 34 / 34**, grupo 26 / 8, à mão 3 /
 programa, a semente fixada e o mesmo log (sha1 `53d9d1d1…`, o mesmo da ronda do registo), o limite inferior da
 combinação dá **+0,006**, não −0,001, e o critério do ponto 4 diz **«pronto para decidir»**, não «não passa». Corri com o
 `.venv` (numpy 2.2.6) e com o Python do sistema (numpy 1.26.4): o mesmo resultado [V]. Não sei de onde vêm os
-intervalos de 02:50 (os do ΔL e do ΔL2 também diferem: [−0,071; +0,097] e [−0,116; +0,085]); outra semente ou outro
-número de réplicas não explicam a diferença: com 20 sementes (ponto 3) o limite inferior vai de +0,002 a +0,007, sempre > 0.
+intervalos de 02:50 (os do ΔL e do ΔL2 também diferem: [−0,071; +0,097] e [−0,116; +0,085]); outra semente não as
+explica: com 20 sementes (ponto 3) o limite inferior vai de +0,002 a +0,007, sempre > 0.
 Leitura: a combinação passa o critério fixado, mas **mesmo no limite** (limite inferior +0,002 a +0,007).
 
 ### 1. Os erros prospetivos, um a um (`erros.py`, `erros.json`, figuras em `fig/`)
