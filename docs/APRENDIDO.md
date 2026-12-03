@@ -114,6 +114,9 @@ noutros puzzles de 3000 peças é **[NT]**.
   cada lado (o relevo do corte). Quem desenha a peça tem de usar a peça física (cor + relevo), e só tirar a sombra
   projetada; o Tiago, ao corrigir à mão, pinta a borda física.
 - Uma verdade de terreno vista numa ronda deixa de servir de validação limpa na seguinte; pedir contornos novos cedo.
+- 3.ª ronda: testar a hipótese antes de escrever código poupou uma ronda inteira. A faixa escura não é sombra sobre o
+  papel: é a borda da própria peça escurecida no scanner. A peça a sério tem o tamanho da silhueta; tirar a faixa
+  encolhe-a. Lição: antes de «tirar» uma coisa de uma imagem, medir se ela está dentro ou fora do objeto.
 
 ## 6. Secção técnica
 

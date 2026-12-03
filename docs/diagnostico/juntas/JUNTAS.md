@@ -81,3 +81,11 @@ Critérios fixados antes de medir em `docs/prompts/2026-12-03-juntas-posicao.md`
 - **C3a [F] («visto»)**: p95 0,227 mm (0,291 na 1.ª tentativa; limite 0,15). Os encaixes já não são o problema (encaixe 0,204, reto 0,223); nas claras medidas o Tiago pinta ≈ 0,2 mm fora da face por cor (mediana).
 - **Leitura:** a «face por cor» é ≈ 0,3 mm mais pequena do que a peça física de cada lado (o relevo do corte). Desenhá-la centrada deixa ≈ 0,6 mm entre faces; e a aresta do Tiago é a borda física. Próximo passo (não testado): desenhar face + relevo (largura medida nos lados iluminados), ou seja tirar só a sombra projetada.
 - Defeito visual novo: riscas escuras finas no fundo de alguns blanks (fiapos da faixa de sombra que ficam no polígono da face, replicados pela sangria): `face/v2/estrias_blank.png`, `face/v2/escuras.jpg`.
+
+## Teste do relevo (2026-12-03, ronda «juntas-relevo»): a hipótese cai, sem código
+
+Hipótese testada antes de mexer no código (`docs/prompts/2026-12-03-juntas-relevo.md`): «a face por cor é ≈ 0,3 mm menor do que a peça física de cada lado (relevo do corte)». `relevo_hipotese.py`, `relevo/hipotese.json`, `relevo/perfis.png`.
+- ρ = (passo − largura da face por cor)/2: mediana **0,535 mm** (porta 0,15–0,45) [F]; igual nos dois eixos.
+- Lados iluminados (N/E do scan): silhueta − face por cor, mediana **0,05 mm** (porta ≥ 0,15) [F]. Não há banda de relevo.
+- Silhueta − passo por lado: mediana **+0,09 mm**. Os perfis S/O escurecem ≈ 0,7–1,0 mm por dentro da silhueta.
+- **Leitura:** a faixa escura S/O está quase toda em cima da peça (a borda fica escura no scanner); a peça física ≈ a silhueta. Tirar a faixa encolhe a peça ≈ 1 mm num eixo, e foi isso que abriu o fundo nas duas tentativas. A única variante coerente com isto é recolorir a faixa mantendo a silhueta e a pose (não testada). Recomendação: aceitar o desenho atual.

@@ -1375,3 +1375,8 @@ Código `5bd56e5` (`src/grupos.py` `auto_positions`, `src/server.py` `_shown_all
 - **C2 com limite novo** (fixado antes, justificado só pelo desligado de referência 3,6 %): ligado ≤ desligado em fração, p99 e máximo, no todo e no céu.
 - Resultado: C1 [V] todo, C3b [V], C4 [V], C5 [V], C7/C8 [V]; **C2 [F]** (3,6 → 7,2 %, juntas k = 0), **C3a [F]** («visto», p95 0,227 mm). Não se liga.
 - Diagnóstico depois de falhar: a face por cor é ≈ 0,3 mm menor do que a peça física de cada lado (relevo); centrá-la deixa ≈ 0,6 mm entre faces e o Tiago pinta a borda física (≈ 0,2 mm fora da face por cor). Próximo, se o Tiago quiser: tirar só a sombra projetada (largura medida − relevo dos lados iluminados), e validar C3a em contornos manuais novos (pedidos ao Tiago).
+
+## 2026-12-03 — Juntas: hipótese do relevo testada e refutada; sem código, nada ligado (`docs/prompts/2026-12-03-juntas-relevo.md`)
+- Teste fixado antes (`f4f97d3`): H-a ρ = (passo − largura da face por cor)/2, mediana 0,535 mm (porta 0,15–0,45) [F]; H-b silhueta − face nos lados iluminados, mediana 0,05 mm (porta ≥ 0,15) [F]. Pela regra: sem código de produto, critérios não medidos, não ligado.
+- Leitura: a faixa escura S/O é sobretudo a borda da própria peça escurecida no scanner (silhueta ≈ passo + 0,09 mm por lado); a peça física ≈ silhueta. As tentativas face-1/face-2 encolhiam a peça, daí o fundo à vista.
+- Recomendação ao Tiago: aceitar o desenho atual; alternativa única coerente (não testada): recolorir a faixa com a cor da face mantendo silhueta e pose. `src/face.py` e `draw_pose` ficam em `main`, desligados, até decisão.
