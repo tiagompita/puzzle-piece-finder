@@ -86,7 +86,12 @@ de antes) e, se a peça tinha contorno manual, esse contorno volta a ser o lido.
 
 ## Análise: pensar à frente
 
-(o gestor preenche)
+Implementer em worktree próprio (`ronda/2026-12-03-lookahead`, junto a main pelo gestor); só leitura do projeto real, cópia congelada com o log sha1 `53d9d1d1…` e `previsoes.jsonl` `dae29e25…`. Pormenor em `docs/diagnostico/previsoes/LOOKAHEAD.md`.
+- **Números do relatório de `src/previsoes.py` [V]:** 358 amostras prospetivas, 45 erros (fim_zona 29; rejeições 34/34); na população do critério 353/40. Estimativas iguais às das 02:50 (ΔL +0,022, C −0,497, ΔL2 +0,005, margem+ciclo +0,059). **Os IC não batem [V]:** com o código, a semente 20261201 e o mesmo log, margem+ciclo dá IC [+0,006; +0,110] → «pronto para decidir» pelo critério do ponto 4 (20 sementes: limite inferior +0,002 a +0,007). Origem dos IC das 02:50 por explicar.
+- **Ponto 1 [V]:** dos 40 erros, 19 são peças cujo lugar certo ainda não tinha vizinhas (ou por pôr), 6 peça certa fora do pool (G0069, P0836), 4 peça certa mal lida (P1013), 4 peças das filas 15–17, 4 afetação, 1 quase-empate, 2 outros; 0 de rotação; 18 dos 40 em 7 lugares. No fim_zona o ΔL separa melhor (AUC 0,929 contra 0,784, só informação).
+- **Ponto 2 [V]:** propagação limitada (X 1,5, N 4) não vale a pena: mP não bate margem+ΔL (−0,051 [−0,099; +0,001]), ΔT pior do que a margem; 0,08–0,26 s por estado. Profundidade 3 não medida (a 2 já não acrescentava).
+- **Ponto 3 [V/NT]:** o critério já passa com os dados de hoje; potência simulada 69 % (efeito observado), 80 % com ≈ 57 erros, 88 % com ≈ 76; esperar pela próxima zona não ajuda (fora do fim_zona os erros são raros). Uso proposto, estreito: ΔL só no fim_zona, com contador próprio, medido na mesa (decisão pendente).
+- Desvio de regra: o agente usou uma vez um ciclo `until grep` (com timeout, acabou normalmente); as figuras correram com o Python do sistema (matplotlib).
 
 ## Resultado para o Tiago
 

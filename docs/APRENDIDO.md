@@ -83,6 +83,20 @@ noutros puzzles de 3000 peças é **[NT]**.
 5. Com o mesmo molde, as peças deste puzzle dizem logo o lugar de cada peça nova (o lugar é o mesmo na grelha; rodado ou
    espelhado se o molde estava rodado ou do avesso). Isto não está feito no programa [NT].
 
+## 5a. Pensar à frente (2026-12-03, `docs/diagnostico/previsoes/LOOKAHEAD.md`)
+
+- Quase metade dos erros da noite não eram «a peça errada no lugar certo»: eram peças de lugares que ainda não tinham
+  peças ao lado, e noutros a peça certa ainda não estava digitalizada ou estava mal lida. Olhar mais longe à volta do
+  lugar não apanha nada disto.
+- Olhar uma casa à frente (se as peças à volta ainda encaixariam com esta peça posta) ajuda, sobretudo no «fim do céu»,
+  onde as sugestões são todas parecidas e a diferença para a 2.ª peça já não diz muito.
+- Olhar mais longe (preencher em memória várias peças à volta e somar) não ajudou e às vezes piorou: o que se acrescenta
+  é sobretudo ruído de peças que não dependem da escolha.
+- Os erros chegam em cachos (várias recusas no mesmo lugar, numa só noite), por isso as contas parecem mais seguras do
+  que são: decidir sobre um uso concreto e medi-lo na mesa, não sobre uma média de tudo.
+- Antes de inventar sinais mais espertos, as maiores fontes de erro são de informação: lugares ainda sem vizinhas,
+  peças por digitalizar e peças mal lidas.
+
 ## 6. Secção técnica
 
 - **Escala e sombra:** 1 px = 0,0847 mm. Contorno do índice com a sombra: lados S/O do scan +1,15–1,30 mm, N/E +0,40–0,55
