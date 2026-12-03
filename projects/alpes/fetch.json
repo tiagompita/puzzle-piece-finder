@@ -1,5 +1,5 @@
 {
- "t": "2026-12-02T13:08:15",
+ "t": "2026-12-03T00:09:12",
  "entries": [
   {
    "origin": "seccao",
@@ -2278,75 +2278,6 @@
    "lote": null,
    "n_no_lote": null,
    "cell": [
-    14,
-    16
-   ],
-   "decision": "por_ancorar",
-   "margin": 1.134,
-   "dE": null,
-   "d1_mm": null,
-   "reasons": [
-    "7 peças; top-3 [([14, 16], 0), ([14, 15], 0), ([14, 17], 90)]"
-   ],
-   "query": null,
-   "pair": null,
-   "rank": null,
-   "score": null,
-   "phi_deg": null,
-   "section": "G0101",
-   "candidates": [
-    {
-     "cell0": [
-      14,
-      16
-     ],
-     "rot": 0,
-     "mirror": false,
-     "score": 9.859,
-     "margin": 1.134
-    },
-    {
-     "cell0": [
-      14,
-      15
-     ],
-     "rot": 0,
-     "mirror": false,
-     "score": 11.184,
-     "margin": 1.134
-    },
-    {
-     "cell0": [
-      14,
-      17
-     ],
-     "rot": 90,
-     "mirror": false,
-     "score": 12.698,
-     "margin": 1.134
-    }
-   ],
-   "ordem": 13,
-   "scan_id": null,
-   "crop_path": null,
-   "clean_path": null,
-   "twin_id": null,
-   "twin_cell": [
-    34,
-    49
-   ],
-   "sheet": null,
-   "ghost": null,
-   "theta_deg": null,
-   "pose_known": false,
-   "pose_reason": "sem peça"
-  },
-  {
-   "origin": "seccao",
-   "piece": null,
-   "lote": null,
-   "n_no_lote": null,
-   "cell": [
     16,
     48
    ],
@@ -2395,7 +2326,7 @@
      "margin": 1.08
     }
    ],
-   "ordem": 14,
+   "ordem": 13,
    "scan_id": null,
    "crop_path": null,
    "clean_path": null,
@@ -2464,7 +2395,7 @@
      "margin": 1.076
     }
    ],
-   "ordem": 15,
+   "ordem": 14,
    "scan_id": null,
    "crop_path": null,
    "clean_path": null,
@@ -3014,7 +2945,7 @@
      "margin": 1.074
     }
    ],
-   "ordem": 16,
+   "ordem": 15,
    "scan_id": null,
    "crop_path": null,
    "clean_path": null,
@@ -3022,75 +2953,6 @@
    "twin_cell": [
     29,
     31
-   ],
-   "sheet": null,
-   "ghost": null,
-   "theta_deg": null,
-   "pose_known": false,
-   "pose_reason": "sem peça"
-  },
-  {
-   "origin": "seccao",
-   "piece": null,
-   "lote": null,
-   "n_no_lote": null,
-   "cell": [
-    10,
-    8
-   ],
-   "decision": "por_ancorar",
-   "margin": 1.073,
-   "dE": null,
-   "d1_mm": null,
-   "reasons": [
-    "2 peças; top-3 [([10, 8], 0), ([11, 5], 0), ([2, 63], 180)]"
-   ],
-   "query": null,
-   "pair": null,
-   "rank": null,
-   "score": null,
-   "phi_deg": null,
-   "section": "G0074",
-   "candidates": [
-    {
-     "cell0": [
-      10,
-      8
-     ],
-     "rot": 0,
-     "mirror": false,
-     "score": 13.733,
-     "margin": 1.073
-    },
-    {
-     "cell0": [
-      11,
-      5
-     ],
-     "rot": 0,
-     "mirror": false,
-     "score": 14.735,
-     "margin": 1.073
-    },
-    {
-     "cell0": [
-      2,
-      63
-     ],
-     "rot": 180,
-     "mirror": false,
-     "score": 15.048,
-     "margin": 1.073
-    }
-   ],
-   "ordem": 17,
-   "scan_id": null,
-   "crop_path": null,
-   "clean_path": null,
-   "twin_id": null,
-   "twin_cell": [
-    38,
-    57
    ],
    "sheet": null,
    "ghost": null,
@@ -3152,7 +3014,7 @@
      "margin": 1.067
     }
    ],
-   "ordem": 18,
+   "ordem": 16,
    "scan_id": null,
    "crop_path": null,
    "clean_path": null,
@@ -3221,7 +3083,7 @@
      "margin": 1.059
     }
    ],
-   "ordem": 19,
+   "ordem": 17,
    "scan_id": null,
    "crop_path": null,
    "clean_path": null,
@@ -3290,7 +3152,7 @@
      "margin": 1.057
     }
    ],
-   "ordem": 20,
+   "ordem": 18,
    "scan_id": null,
    "crop_path": null,
    "clean_path": null,
@@ -3359,7 +3221,7 @@
      "margin": 1.055
     }
    ],
-   "ordem": 21,
+   "ordem": 19,
    "scan_id": null,
    "crop_path": null,
    "clean_path": null,
@@ -3428,7 +3290,7 @@
      "margin": 1.045
     }
    ],
-   "ordem": 22,
+   "ordem": 20,
    "scan_id": null,
    "crop_path": null,
    "clean_path": null,
@@ -3978,7 +3840,7 @@
      "margin": 1.039
     }
    ],
-   "ordem": 23,
+   "ordem": 21,
    "scan_id": null,
    "crop_path": null,
    "clean_path": null,
@@ -4480,144 +4342,6 @@
    "lote": null,
    "n_no_lote": null,
    "cell": [
-    29,
-    54
-   ],
-   "decision": "por_ancorar",
-   "margin": 1.036,
-   "dE": null,
-   "d1_mm": null,
-   "reasons": [
-    "4 peças; top-3 [([29, 54], 0), ([29, 53], 270), ([29, 54], 180)]"
-   ],
-   "query": null,
-   "pair": null,
-   "rank": null,
-   "score": null,
-   "phi_deg": null,
-   "section": "G0103",
-   "candidates": [
-    {
-     "cell0": [
-      29,
-      54
-     ],
-     "rot": 0,
-     "mirror": false,
-     "score": 16.967,
-     "margin": 1.036
-    },
-    {
-     "cell0": [
-      29,
-      53
-     ],
-     "rot": 270,
-     "mirror": false,
-     "score": 17.573,
-     "margin": 1.036
-    },
-    {
-     "cell0": [
-      29,
-      54
-     ],
-     "rot": 180,
-     "mirror": false,
-     "score": 17.876,
-     "margin": 1.036
-    }
-   ],
-   "ordem": 24,
-   "scan_id": null,
-   "crop_path": null,
-   "clean_path": null,
-   "twin_id": null,
-   "twin_cell": [
-    19,
-    11
-   ],
-   "sheet": null,
-   "ghost": null,
-   "theta_deg": null,
-   "pose_known": false,
-   "pose_reason": "sem peça"
-  },
-  {
-   "origin": "seccao",
-   "piece": null,
-   "lote": null,
-   "n_no_lote": null,
-   "cell": [
-    11,
-    12
-   ],
-   "decision": "por_ancorar",
-   "margin": 1.034,
-   "dE": null,
-   "d1_mm": null,
-   "reasons": [
-    "4 peças; top-3 [([11, 12], 0), ([11, 11], 0), ([11, 10], 0)]"
-   ],
-   "query": null,
-   "pair": null,
-   "rank": null,
-   "score": null,
-   "phi_deg": null,
-   "section": "G0102",
-   "candidates": [
-    {
-     "cell0": [
-      11,
-      12
-     ],
-     "rot": 0,
-     "mirror": false,
-     "score": 7.333,
-     "margin": 1.034
-    },
-    {
-     "cell0": [
-      11,
-      11
-     ],
-     "rot": 0,
-     "mirror": false,
-     "score": 7.582,
-     "margin": 1.034
-    },
-    {
-     "cell0": [
-      11,
-      10
-     ],
-     "rot": 0,
-     "mirror": false,
-     "score": 7.976,
-     "margin": 1.034
-    }
-   ],
-   "ordem": 25,
-   "scan_id": null,
-   "crop_path": null,
-   "clean_path": null,
-   "twin_id": null,
-   "twin_cell": [
-    37,
-    53
-   ],
-   "sheet": null,
-   "ghost": null,
-   "theta_deg": null,
-   "pose_known": false,
-   "pose_reason": "sem peça"
-  },
-  {
-   "origin": "seccao",
-   "piece": null,
-   "lote": null,
-   "n_no_lote": null,
-   "cell": [
     16,
     57
    ],
@@ -4666,7 +4390,7 @@
      "margin": 1.031
     }
    ],
-   "ordem": 26,
+   "ordem": 22,
    "scan_id": null,
    "crop_path": null,
    "clean_path": null,
@@ -4674,282 +4398,6 @@
    "twin_cell": [
     32,
     8
-   ],
-   "sheet": null,
-   "ghost": null,
-   "theta_deg": null,
-   "pose_known": false,
-   "pose_reason": "sem peça"
-  },
-  {
-   "origin": "seccao",
-   "piece": null,
-   "lote": null,
-   "n_no_lote": null,
-   "cell": [
-    13,
-    20
-   ],
-   "decision": "por_ancorar",
-   "margin": 1.03,
-   "dE": null,
-   "d1_mm": null,
-   "reasons": [
-    "5 peças; top-3 [([13, 20], 180), ([13, 18], 180), ([8, 23], 180)]"
-   ],
-   "query": null,
-   "pair": null,
-   "rank": null,
-   "score": null,
-   "phi_deg": null,
-   "section": "G0069",
-   "candidates": [
-    {
-     "cell0": [
-      13,
-      20
-     ],
-     "rot": 180,
-     "mirror": false,
-     "score": 19.457,
-     "margin": 1.03
-    },
-    {
-     "cell0": [
-      13,
-      18
-     ],
-     "rot": 180,
-     "mirror": false,
-     "score": 20.044,
-     "margin": 1.03
-    },
-    {
-     "cell0": [
-      8,
-      23
-     ],
-     "rot": 180,
-     "mirror": false,
-     "score": 20.607,
-     "margin": 1.03
-    }
-   ],
-   "ordem": 27,
-   "scan_id": null,
-   "crop_path": null,
-   "clean_path": null,
-   "twin_id": null,
-   "twin_cell": [
-    35,
-    45
-   ],
-   "sheet": null,
-   "ghost": null,
-   "theta_deg": null,
-   "pose_known": false,
-   "pose_reason": "sem peça"
-  },
-  {
-   "origin": "seccao",
-   "piece": null,
-   "lote": null,
-   "n_no_lote": null,
-   "cell": [
-    14,
-    17
-   ],
-   "decision": "por_ancorar",
-   "margin": 1.026,
-   "dE": null,
-   "d1_mm": null,
-   "reasons": [
-    "4 peças; top-3 [([14, 17], 180), ([14, 18], 180), ([14, 16], 180)]"
-   ],
-   "query": null,
-   "pair": null,
-   "rank": null,
-   "score": null,
-   "phi_deg": null,
-   "section": "G0114",
-   "candidates": [
-    {
-     "cell0": [
-      14,
-      17
-     ],
-     "rot": 180,
-     "mirror": false,
-     "score": 9.708,
-     "margin": 1.026
-    },
-    {
-     "cell0": [
-      14,
-      18
-     ],
-     "rot": 180,
-     "mirror": false,
-     "score": 9.961,
-     "margin": 1.026
-    },
-    {
-     "cell0": [
-      14,
-      16
-     ],
-     "rot": 180,
-     "mirror": false,
-     "score": 10.834,
-     "margin": 1.026
-    }
-   ],
-   "ordem": 28,
-   "scan_id": null,
-   "crop_path": null,
-   "clean_path": null,
-   "twin_id": null,
-   "twin_cell": [
-    34,
-    48
-   ],
-   "sheet": null,
-   "ghost": null,
-   "theta_deg": null,
-   "pose_known": false,
-   "pose_reason": "sem peça"
-  },
-  {
-   "origin": "seccao",
-   "piece": null,
-   "lote": null,
-   "n_no_lote": null,
-   "cell": [
-    8,
-    41
-   ],
-   "decision": "por_ancorar",
-   "margin": 1.025,
-   "dE": null,
-   "d1_mm": null,
-   "reasons": [
-    "4 peças; top-3 [([8, 41], 0), ([10, 26], 270), ([9, 26], 0)]"
-   ],
-   "query": null,
-   "pair": null,
-   "rank": null,
-   "score": null,
-   "phi_deg": null,
-   "section": "G0106",
-   "candidates": [
-    {
-     "cell0": [
-      8,
-      41
-     ],
-     "rot": 0,
-     "mirror": false,
-     "score": 15.057,
-     "margin": 1.025
-    },
-    {
-     "cell0": [
-      10,
-      26
-     ],
-     "rot": 270,
-     "mirror": false,
-     "score": 15.439,
-     "margin": 1.025
-    },
-    {
-     "cell0": [
-      9,
-      26
-     ],
-     "rot": 0,
-     "mirror": false,
-     "score": 15.494,
-     "margin": 1.025
-    }
-   ],
-   "ordem": 29,
-   "scan_id": null,
-   "crop_path": null,
-   "clean_path": null,
-   "twin_id": null,
-   "twin_cell": [
-    40,
-    24
-   ],
-   "sheet": null,
-   "ghost": null,
-   "theta_deg": null,
-   "pose_known": false,
-   "pose_reason": "sem peça"
-  },
-  {
-   "origin": "seccao",
-   "piece": null,
-   "lote": null,
-   "n_no_lote": null,
-   "cell": [
-    11,
-    53
-   ],
-   "decision": "por_ancorar",
-   "margin": 1.025,
-   "dE": null,
-   "d1_mm": null,
-   "reasons": [
-    "4 peças; top-3 [([11, 53], 270), ([13, 53], 180), ([13, 59], 270)]"
-   ],
-   "query": null,
-   "pair": null,
-   "rank": null,
-   "score": null,
-   "phi_deg": null,
-   "section": "G0108",
-   "candidates": [
-    {
-     "cell0": [
-      11,
-      53
-     ],
-     "rot": 270,
-     "mirror": false,
-     "score": 13.709,
-     "margin": 1.025
-    },
-    {
-     "cell0": [
-      13,
-      53
-     ],
-     "rot": 180,
-     "mirror": false,
-     "score": 14.054,
-     "margin": 1.025
-    },
-    {
-     "cell0": [
-      13,
-      59
-     ],
-     "rot": 270,
-     "mirror": false,
-     "score": 14.814,
-     "margin": 1.025
-    }
-   ],
-   "ordem": 30,
-   "scan_id": null,
-   "crop_path": null,
-   "clean_path": null,
-   "twin_id": null,
-   "twin_cell": [
-    37,
-    12
    ],
    "sheet": null,
    "ghost": null,
@@ -5011,7 +4459,7 @@
      "margin": 1.011
     }
    ],
-   "ordem": 31,
+   "ordem": 23,
    "scan_id": null,
    "crop_path": null,
    "clean_path": null,
@@ -5080,7 +4528,7 @@
      "margin": 1.003
     }
    ],
-   "ordem": 32,
+   "ordem": 24,
    "scan_id": null,
    "crop_path": null,
    "clean_path": null,
@@ -5582,75 +5030,6 @@
    "lote": null,
    "n_no_lote": null,
    "cell": [
-    11,
-    13
-   ],
-   "decision": "por_ancorar",
-   "margin": 1.002,
-   "dE": null,
-   "d1_mm": null,
-   "reasons": [
-    "4 peças; top-3 [([11, 13], 90), ([11, 12], 90), ([11, 11], 90)]"
-   ],
-   "query": null,
-   "pair": null,
-   "rank": null,
-   "score": null,
-   "phi_deg": null,
-   "section": "G0113",
-   "candidates": [
-    {
-     "cell0": [
-      11,
-      13
-     ],
-     "rot": 90,
-     "mirror": false,
-     "score": 8.756,
-     "margin": 1.002
-    },
-    {
-     "cell0": [
-      11,
-      12
-     ],
-     "rot": 90,
-     "mirror": false,
-     "score": 8.769,
-     "margin": 1.002
-    },
-    {
-     "cell0": [
-      11,
-      11
-     ],
-     "rot": 90,
-     "mirror": false,
-     "score": 9.055,
-     "margin": 1.002
-    }
-   ],
-   "ordem": 33,
-   "scan_id": null,
-   "crop_path": null,
-   "clean_path": null,
-   "twin_id": null,
-   "twin_cell": [
-    37,
-    52
-   ],
-   "sheet": null,
-   "ghost": null,
-   "theta_deg": null,
-   "pose_known": false,
-   "pose_reason": "sem peça"
-  },
-  {
-   "origin": "seccao",
-   "piece": null,
-   "lote": null,
-   "n_no_lote": null,
-   "cell": [
     29,
     55
    ],
@@ -5699,7 +5078,7 @@
      "margin": 1.001
     }
    ],
-   "ordem": 34,
+   "ordem": 25,
    "scan_id": null,
    "crop_path": null,
    "clean_path": null,
@@ -5768,7 +5147,7 @@
      "margin": 1.001
     }
    ],
-   "ordem": 35,
+   "ordem": 26,
    "scan_id": null,
    "crop_path": null,
    "clean_path": null,
@@ -5837,7 +5216,7 @@
      "margin": 0.874
     }
    ],
-   "ordem": 36,
+   "ordem": 27,
    "scan_id": null,
    "crop_path": null,
    "clean_path": null,
@@ -6335,477 +5714,38 @@
   }
  ],
  "rest": [
-  "P0097",
-  "P0121",
-  "P0124",
-  "P0130",
-  "P0138",
-  "P0141",
-  "P0145",
-  "P0146",
-  "P0156",
-  "P0158",
-  "P0159",
-  "P0166",
-  "P0171",
-  "P0173",
-  "P0178",
-  "P0183",
-  "P0184",
-  "P0185",
-  "P0188",
-  "P0193",
-  "P0910",
-  "P0911",
   "P0913",
-  "P0914",
-  "P0915",
-  "P0917",
-  "P0918",
   "P0919",
-  "P0922",
-  "P0924",
-  "P0925",
-  "P0928",
   "P0929",
-  "P0930",
-  "P0931",
-  "P0934",
-  "P0940",
-  "P0942",
-  "P0943",
-  "P0947",
-  "P0948",
-  "P0949",
-  "P0952",
-  "P0956",
-  "P0957",
-  "P0958",
-  "P0960",
   "P0961",
-  "P0962",
-  "P0967",
-  "P0968",
   "P0969",
-  "P0971",
   "P0972",
-  "P0973",
-  "P0974",
-  "P0975",
-  "P0976",
-  "P0977",
-  "P0978",
   "P0979",
-  "P0980",
-  "P0986",
-  "P0989",
-  "P0990",
-  "P0991",
-  "P0992",
-  "P0995",
-  "P0996",
-  "P0998",
-  "P1000",
-  "P1001",
-  "P1002",
-  "P1006",
-  "P1007",
-  "P1008",
-  "P1009",
-  "P1010",
   "P1012",
-  "P1013",
-  "P1014",
-  "P1015",
-  "P1017",
-  "P1018",
-  "P1019",
-  "P1022",
-  "P1027",
-  "P1028",
-  "P1029",
-  "P1030",
-  "P1031",
-  "P1034",
-  "P1035",
-  "P1037",
-  "P1038",
-  "P1040",
   "P1041",
-  "P1042",
-  "P1043",
   "P1045",
-  "P1046",
   "P1049",
-  "P1050",
-  "P1052",
-  "P1053",
-  "P1054",
-  "P1055",
   "P1056",
-  "P1060",
   "P1062",
-  "P1066",
-  "P1072",
-  "P1073",
-  "P1074",
   "P1076",
   "P1077",
-  "P1080",
-  "P1081",
-  "P1084",
-  "P1085",
-  "P1086",
-  "P1087",
-  "P1090",
-  "P1091",
   "P1094",
-  "P1095",
-  "P1096",
-  "P1097",
-  "P1098",
-  "P1099",
-  "P1100",
-  "P1107",
-  "P1108",
-  "P1110",
-  "P1111",
-  "P1112",
-  "P1117",
-  "P1118",
-  "P1119",
-  "P1121",
-  "P1122",
-  "P1124",
-  "P1126",
-  "P1127",
-  "P1130",
-  "P1131",
-  "P1134",
-  "P1137",
-  "P1143",
-  "P1144",
-  "P1148",
-  "P1149",
-  "P1151",
-  "P1153",
-  "P1154",
-  "P1155",
-  "P1160",
-  "P1161",
-  "P1164",
-  "P1166",
-  "P1174",
-  "P1175",
   "P1177",
-  "P1180",
-  "P1183",
-  "P1184",
-  "P1186",
-  "P1188",
-  "P1190",
   "P1191",
-  "P1194",
-  "P1197",
-  "P1198",
-  "P1199",
-  "P1201",
-  "P1207",
-  "P1212",
-  "P1214",
   "P1220",
-  "P1223",
-  "P1224",
-  "P1226",
-  "P1227",
-  "P1228",
-  "P1231",
-  "P1233",
-  "P1234",
-  "P1236",
-  "P1237",
-  "P1238",
-  "P1239",
   "P1240",
-  "P1243",
-  "P1246",
-  "P1248",
-  "P1249",
-  "P1250",
-  "P1251",
-  "P1252",
-  "P1253",
-  "P1257",
-  "P1258",
-  "P1260",
-  "P1264",
-  "P1265",
-  "P1273",
-  "P1277",
-  "P1279",
-  "P1285",
   "P1286",
-  "P1287",
   "P1288",
-  "P1289",
-  "P1291",
-  "P1293",
-  "P1294",
-  "P1298",
-  "P1299",
-  "P1300",
   "P1301",
-  "P1302",
-  "P1303",
-  "P1304",
-  "P1305",
-  "P1310",
-  "P1311",
-  "P1312",
-  "P1313",
-  "P1315",
-  "P1317",
-  "P1319",
-  "P1320",
-  "P1321",
-  "P1322",
-  "P1323",
-  "P1324",
-  "P1325",
-  "P1328",
   "P1331",
-  "P1334",
-  "P1335",
-  "P1337",
-  "P1338",
-  "P1339",
   "P1341",
-  "P1344",
-  "P1345",
-  "P1346",
-  "P1354",
-  "P1355",
-  "P1356",
-  "P1357",
-  "P1358",
-  "P1359",
   "P1364",
-  "P1369",
-  "P1373",
-  "P1375",
-  "P1379",
-  "P1381",
-  "P1382",
-  "P1383",
-  "P1384",
-  "P1385",
-  "P1388",
-  "P1389",
-  "P1390",
-  "P1391",
   "P1392",
-  "P1393",
   "P1394",
-  "P1395",
-  "P1397",
-  "P1399",
-  "P1400",
-  "P1401",
-  "P1403",
-  "P1404",
-  "P1406",
-  "P1408",
-  "P1410",
-  "P1411",
-  "P1412",
-  "P1413",
-  "P1416",
-  "P1417",
-  "P1426",
-  "P1427",
-  "P1428",
-  "P1429",
   "P1432",
-  "P1433",
-  "P1440",
-  "P1442",
-  "P1443",
-  "P1444",
   "P1447",
-  "P1449",
-  "P1453",
-  "P1455",
-  "P1463",
-  "P1464",
-  "P1466",
-  "P1468",
-  "P1469",
-  "P1470",
-  "P1474",
-  "P1475",
-  "P1479",
-  "P1481",
-  "P1487"
+  "P1481"
  ],
  "notes": [],
- "suprimidas": [
-  {
-   "origin": "gemeo",
-   "query": "P0660",
-   "piece": "P1111",
-   "lote": 6,
-   "n_no_lote": 3,
-   "cell": [
-    37,
-    63
-   ],
-   "candidate": {
-    "id": "P1111",
-    "d1_mm": 0.3201562120349307,
-    "phi_deg": -8.426013280962776,
-    "chord_ok": true,
-    "image": null
-   },
-   "d1_mm": 0.3201562120349307,
-   "decision_shape": "aceite",
-   "reason": "candidata única P1111: d1 0,320 mm, não proposta (decisão 2026-11-01)",
-   "cand_ids": [
-    "P1111"
-   ]
-  },
-  {
-   "origin": "gemeo",
-   "query": "P1456",
-   "piece": "P0917",
-   "lote": 3,
-   "n_no_lote": 9,
-   "cell": [
-    39,
-    62
-   ],
-   "candidate": {
-    "id": "P0917",
-    "d1_mm": 0.5437089112784168,
-    "phi_deg": 162.99374001552076,
-    "chord_ok": true,
-    "image": null
-   },
-   "d1_mm": 0.5437089112784168,
-   "decision_shape": "ambigua",
-   "reason": "candidata única P0917: d1 0,544 mm, não proposta (decisão 2026-11-01)",
-   "cand_ids": [
-    "P0917"
-   ]
-  },
-  {
-   "origin": "gemeo",
-   "query": "P0993",
-   "piece": "P0097",
-   "lote": 1,
-   "n_no_lote": 4,
-   "cell": [
-    37,
-    3
-   ],
-   "candidate": {
-    "id": "P0097",
-    "d1_mm": 0.4674208052257145,
-    "phi_deg": -79.40839217013264,
-    "chord_ok": true,
-    "image": null
-   },
-   "d1_mm": 0.4674208052257145,
-   "decision_shape": "aceite",
-   "reason": "candidata única P0097: d1 0,467 mm, não proposta (decisão 2026-11-01)",
-   "cand_ids": [
-    "P0097"
-   ]
-  },
-  {
-   "origin": "gemeo",
-   "query": "P0987",
-   "piece": "P1110",
-   "lote": 6,
-   "n_no_lote": 2,
-   "cell": [
-    39,
-    4
-   ],
-   "candidate": {
-    "id": "P1110",
-    "d1_mm": 0.3981092674432997,
-    "phi_deg": 83.12051416273324,
-    "chord_ok": true,
-    "image": {
-     "dE": 64.43118222319838,
-     "ncc": -0.08775031890134947,
-     "pctl": null,
-     "theta_deg": 1.7722199920268182,
-     "off": [
-      2,
-      2
-     ],
-     "resid_deg": 0.2857370266592625,
-     "p90": null
-    },
-    "twin_cell": [
-     39,
-     4
-    ]
-   },
-   "d1_mm": 0.3981092674432997,
-   "decision_shape": "aceite",
-   "reason": "a imagem contradiz: ΔE 64,4 > 30 na célula (39, 4) (zona vale/aldeia sem p90: a imagem não confirma, mas aqui a cor é claramente outra)",
-   "motivo": "imagem_contradiz",
-   "dE": 64.43118222319838,
-   "cand_ids": [
-    "P1110",
-    "P1161",
-    "P1315"
-   ]
-  },
-  {
-   "origin": "gemeo",
-   "query": "P1387",
-   "piece": "P1231",
-   "lote": 7,
-   "n_no_lote": 48,
-   "cell": [
-    36,
-    9
-   ],
-   "candidate": {
-    "id": "P1231",
-    "d1_mm": 0.6299726663228773,
-    "phi_deg": -7.471774585058542,
-    "chord_ok": true,
-    "image": {
-     "dE": 40.882273888870934,
-     "ncc": 0.05515594008019539,
-     "pctl": null,
-     "theta_deg": 263.65417333999534,
-     "off": [
-      2,
-      -1
-     ],
-     "resid_deg": -0.2810124259249278,
-     "p90": null
-    },
-    "twin_cell": [
-     36,
-     9
-    ]
-   },
-   "d1_mm": 0.6299726663228773,
-   "decision_shape": "ambigua",
-   "reason": "a imagem contradiz: ΔE 40,9 > 30 na célula (36, 9) (zona vale/aldeia sem p90: a imagem não confirma, mas aqui a cor é claramente outra)",
-   "motivo": "imagem_contradiz",
-   "dE": 40.882273888870934,
-   "cand_ids": [
-    "P1231",
-    "P1090",
-    "P0961"
-   ]
-  }
- ]
+ "suprimidas": []
 }

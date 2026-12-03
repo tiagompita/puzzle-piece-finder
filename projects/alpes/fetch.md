@@ -1,7 +1,7 @@
-# Lista «ir buscar» — 2026-12-02T13:08:15
+# Lista «ir buscar» — 2026-12-03T00:09:12
 
-Projeto `alpes`; 1492 peças; por estado {'solta': 309, 'emparelhada': 2, 'posicao_conhecida': 0, 'colocada': 950, 'em_seccao': 226, 'descartada': 5}; tabuleiro 950 ocupadas / 3008.
-p_twin_placed = 0.148 (len(pending_twins) / n_por_colocar = 304 / 2058).
+Projeto `alpes`; 1492 peças; por estado {'solta': 31, 'emparelhada': 0, 'posicao_conhecida': 0, 'colocada': 1268, 'em_seccao': 188, 'descartada': 5}; tabuleiro 1268 ocupadas / 3008.
+p_twin_placed = 0.357 (len(pending_twins) / n_por_colocar = 622 / 1740).
 
 | ordem | lote | nº no lote | id | célula | pose | origem | decisão | margem | ΔE | razões | encaixe |
 |---:|---:|---:|---|---|---:|---|---|---:|---:|---|---|
@@ -17,34 +17,24 @@ p_twin_placed = 0.148 (len(pending_twins) / n_por_colocar = 304 / 2058).
 | 10 | — | — | G0084 | (14,61) | — | seccao | por_ancorar | 1.20 | — | 2 peças; top-3 [([14, 61], 90), ([14, 62], 90), ([15, 44], 90)] | — |
 | 11 | — | — | G0079 | (24,1) | — | seccao | por_ancorar | 1.15 | — | 1 peças; top-3 [([24, 1], 270), ([33, 1], 270), ([32, 1], 270)] | — |
 | 12 | — | — | G0099 | (10,10) | — | seccao | por_ancorar | 1.14 | — | 1 peças; top-3 [([10, 10], 90), ([10, 10], 0), ([8, 23], 0)] | — |
-| 13 | — | — | G0101 | (14,16) | — | seccao | por_ancorar | 1.13 | — | 7 peças; top-3 [([14, 16], 0), ([14, 15], 0), ([14, 17], 90)] | — |
-| 14 | — | — | G0091 | (16,48) | — | seccao | por_ancorar | 1.08 | — | 1 peças; top-3 [([16, 48], 270), ([16, 49], 270), ([16, 49], 180)] | — |
-| 15 | — | — | G0090 | (3,64) | — | seccao | por_ancorar | 1.08 | — | 1 peças; top-3 [([3, 64], 90), ([14, 64], 90), ([28, 1], 270)] | — |
-| 16 | — | — | G0092 | (19,34) | — | seccao | por_ancorar | 1.07 | — | 2 peças; top-3 [([19, 34], 270), ([16, 50], 180), ([16, 59], 270)] | — |
-| 17 | — | — | G0074 | (10,8) | — | seccao | por_ancorar | 1.07 | — | 2 peças; top-3 [([10, 8], 0), ([11, 5], 0), ([2, 63], 180)] | — |
-| 18 | — | — | G0100 | (8,23) | — | seccao | por_ancorar | 1.07 | — | 1 peças; top-3 [([8, 23], 0), ([8, 23], 270), ([9, 15], 0)] | — |
-| 19 | — | — | G0076 | (15,45) | — | seccao | por_ancorar | 1.06 | — | 2 peças; top-3 [([15, 45], 90), ([15, 46], 90), ([15, 44], 90)] | — |
-| 20 | — | — | G0087 | (19,24) | — | seccao | por_ancorar | 1.06 | — | 2 peças; top-3 [([19, 24], 270), ([18, 34], 90), ([15, 61], 0)] | — |
-| 21 | — | — | G0093 | (15,63) | — | seccao | por_ancorar | 1.05 | — | 2 peças; top-3 [([15, 63], 180), ([15, 61], 90), ([15, 59], 270)] | — |
-| 22 | — | — | G0078 | (35,58) | — | seccao | por_ancorar | 1.04 | — | 1 peças; top-3 [([35, 58], 180), ([46, 39], 0), ([35, 58], 0)] | — |
-| 23 | — | — | G0094 | (42,59) | — | seccao | por_ancorar | 1.04 | — | 1 peças; top-3 [([42, 59], 0), ([42, 58], 90), ([42, 59], 270)] | — |
-| 24 | — | — | G0103 | (29,54) | — | seccao | por_ancorar | 1.04 | — | 4 peças; top-3 [([29, 54], 0), ([29, 53], 270), ([29, 54], 180)] | — |
-| 25 | — | — | G0102 | (11,12) | — | seccao | por_ancorar | 1.03 | — | 4 peças; top-3 [([11, 12], 0), ([11, 11], 0), ([11, 10], 0)] | — |
-| 26 | — | — | G0097 | (16,57) | — | seccao | por_ancorar | 1.03 | — | 1 peças; top-3 [([16, 57], 0), ([16, 56], 0), ([16, 58], 0)] | — |
-| 27 | — | — | G0069 | (13,20) | — | seccao | por_ancorar | 1.03 | — | 5 peças; top-3 [([13, 20], 180), ([13, 18], 180), ([8, 23], 180)] | — |
-| 28 | — | — | G0114 | (14,17) | — | seccao | por_ancorar | 1.03 | — | 4 peças; top-3 [([14, 17], 180), ([14, 18], 180), ([14, 16], 180)] | — |
-| 29 | — | — | G0106 | (8,41) | — | seccao | por_ancorar | 1.02 | — | 4 peças; top-3 [([8, 41], 0), ([10, 26], 270), ([9, 26], 0)] | — |
-| 30 | — | — | G0108 | (11,53) | — | seccao | por_ancorar | 1.02 | — | 4 peças; top-3 [([11, 53], 270), ([13, 53], 180), ([13, 59], 270)] | — |
-| 31 | — | — | G0070 | (8,14) | — | seccao | por_ancorar | 1.01 | — | 4 peças; top-3 [([8, 14], 0), ([8, 12], 0), ([8, 13], 0)] | — |
-| 32 | — | — | G0098 | (42,59) | — | seccao | por_ancorar | 1.00 | — | 1 peças; top-3 [([42, 59], 180), ([42, 57], 180), ([42, 57], 90)] | — |
-| 33 | — | — | G0113 | (11,13) | — | seccao | por_ancorar | 1.00 | — | 4 peças; top-3 [([11, 13], 90), ([11, 12], 90), ([11, 11], 90)] | — |
-| 34 | — | — | G0082 | (29,55) | — | seccao | por_ancorar | 1.00 | — | 4 peças; top-3 [([29, 55], 0), ([33, 57], 0), ([36, 57], 0)] | — |
-| 35 | — | — | G0083 | (16,56) | — | seccao | por_ancorar | 1.00 | — | 3 peças; top-3 [([16, 56], 270), ([16, 59], 270), ([20, 30], 270)] | — |
-| 36 | — | — | G0049 | (44,37) | — | seccao | por_ancorar | 0.87 | — | 1 peças; top-3 [([44, 37], 180), ([45, 47], 180), ([28, 13], 0)] | — |
+| 13 | — | — | G0091 | (16,48) | — | seccao | por_ancorar | 1.08 | — | 1 peças; top-3 [([16, 48], 270), ([16, 49], 270), ([16, 49], 180)] | — |
+| 14 | — | — | G0090 | (3,64) | — | seccao | por_ancorar | 1.08 | — | 1 peças; top-3 [([3, 64], 90), ([14, 64], 90), ([28, 1], 270)] | — |
+| 15 | — | — | G0092 | (19,34) | — | seccao | por_ancorar | 1.07 | — | 2 peças; top-3 [([19, 34], 270), ([16, 50], 180), ([16, 59], 270)] | — |
+| 16 | — | — | G0100 | (8,23) | — | seccao | por_ancorar | 1.07 | — | 1 peças; top-3 [([8, 23], 0), ([8, 23], 270), ([9, 15], 0)] | — |
+| 17 | — | — | G0076 | (15,45) | — | seccao | por_ancorar | 1.06 | — | 2 peças; top-3 [([15, 45], 90), ([15, 46], 90), ([15, 44], 90)] | — |
+| 18 | — | — | G0087 | (19,24) | — | seccao | por_ancorar | 1.06 | — | 2 peças; top-3 [([19, 24], 270), ([18, 34], 90), ([15, 61], 0)] | — |
+| 19 | — | — | G0093 | (15,63) | — | seccao | por_ancorar | 1.05 | — | 2 peças; top-3 [([15, 63], 180), ([15, 61], 90), ([15, 59], 270)] | — |
+| 20 | — | — | G0078 | (35,58) | — | seccao | por_ancorar | 1.04 | — | 1 peças; top-3 [([35, 58], 180), ([46, 39], 0), ([35, 58], 0)] | — |
+| 21 | — | — | G0094 | (42,59) | — | seccao | por_ancorar | 1.04 | — | 1 peças; top-3 [([42, 59], 0), ([42, 58], 90), ([42, 59], 270)] | — |
+| 22 | — | — | G0097 | (16,57) | — | seccao | por_ancorar | 1.03 | — | 1 peças; top-3 [([16, 57], 0), ([16, 56], 0), ([16, 58], 0)] | — |
+| 23 | — | — | G0070 | (8,14) | — | seccao | por_ancorar | 1.01 | — | 4 peças; top-3 [([8, 14], 0), ([8, 12], 0), ([8, 13], 0)] | — |
+| 24 | — | — | G0098 | (42,59) | — | seccao | por_ancorar | 1.00 | — | 1 peças; top-3 [([42, 59], 180), ([42, 57], 180), ([42, 57], 90)] | — |
+| 25 | — | — | G0082 | (29,55) | — | seccao | por_ancorar | 1.00 | — | 4 peças; top-3 [([29, 55], 0), ([33, 57], 0), ([36, 57], 0)] | — |
+| 26 | — | — | G0083 | (16,56) | — | seccao | por_ancorar | 1.00 | — | 3 peças; top-3 [([16, 56], 270), ([16, 59], 270), ([20, 30], 270)] | — |
+| 27 | — | — | G0049 | (44,37) | — | seccao | por_ancorar | 0.87 | — | 1 peças; top-3 [([44, 37], 180), ([45, 47], 180), ([28, 13], 0)] | — |
 
 pose = rotação (graus, positiva no sentido dos ponteiros do relógio) que leva a peça, tal como está na folha do scan, à sua posição no tabuleiro; «?» = desconhecida (ver pose_reason em fetch.json).
 
 encaixe = custo conjunto contra as vizinhas montadas (molde do buraco, pose prevista ou melhor das 4 rotações): «ok» <= T_abs, «incomp.» = lado impossível ou custo > T_abs (a decisão desce para ambígua); «—» = não testado (sem vizinha montada).
 
-Ficam na memória: 311 soltas sem proposta.
-- nota: 5 propostas suprimidas (3 por candidata única, 2 porque a imagem contradiz; ver fetch.json → suprimidas)
+Ficam na memória: 31 soltas sem proposta.
