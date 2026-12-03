@@ -1,0 +1,76 @@
+{
+ "scan_original": "images/pieces/lotes/lote07_20261108_162123_lote7.jpg",
+ "npz_chave": "P1184__contour_px",
+ "nova": "images\\pieces\\saco 7 n1 corrigida.jpg",
+ "nova_erro": null,
+ "nova_n_pecas": 1,
+ "nova_escala": {
+  "n_lados": 4,
+  "lados": "não-F",
+  "corda_mediana_mm": 18.05,
+  "nominal_mm": 18.2,
+  "razao": 0.992,
+  "dpi_compativel": 298,
+  "area_mediana_mm2": 411.0,
+  "area_nominal_mm2": 370.9,
+  "razao_area": 1.108,
+  "aviso": null
+ },
+ "nova_fundo": {
+  "lab": [
+   78.0,
+   -53.0,
+   50.0
+  ],
+  "dE": 4.4,
+  "aviso": null
+ },
+ "avisos": [],
+ "antiga": {
+  "cls": "BTTT",
+  "cordas": [
+   17.67,
+   17.99,
+   17.07,
+   18.32
+  ],
+  "ok": true,
+  "area_mm2": 386.06,
+  "celula": [
+   11,
+   49
+  ],
+  "theta": 4.039372104981339
+ },
+ "nova_pecas": [
+  {
+   "k": 0,
+   "cls": "BTTT",
+   "ok": true,
+   "cordas": [
+    18.44,
+    17.92,
+    18.18,
+    17.09
+   ],
+   "area_mm2": 415.59,
+   "flags": {
+    "touches_frame": false,
+    "touches_strip": false,
+    "is_cluster": false,
+    "objeto_duplo": false
+   },
+   "free_dist_mm": 1.821,
+   "registo": {
+    "rms_mm": 0.928,
+    "ok": true,
+    "rms_cantos_mm": 0.342
+   },
+   "dist_nova_a_antiga_mm": {
+    "mediana": 0.392,
+    "p95": 2.281,
+    "max": 4.125
+   }
+  }
+ ]
+}

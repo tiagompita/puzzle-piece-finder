@@ -1,0 +1,10966 @@
+{
+ "i0": 4010,
+ "periodo_t0": "2026-12-02T21:58:24",
+ "n": 306,
+ "resumo": {
+  "m": {
+   "1": {
+    "espera_min": {
+     "n": 81,
+     "mediana": 4.35,
+     "p90": 46.05,
+     "max": 97.66666666666667
+    },
+    "pecas_entretanto": {
+     "n": 81,
+     "mediana": 10,
+     "p90": 137,
+     "max": 224
+    },
+    "desde_rank1_min": {
+     "n": 75,
+     "mediana": 2.7666666666666666,
+     "p90": 41.75,
+     "max": 97.66666666666667
+    },
+    "desde_cartao_min": {
+     "n": 72,
+     "mediana": 2.1333333333333333,
+     "p90": 23.7,
+     "max": 97.66666666666667
+    },
+    "sem_cartao_antes": 9
+   },
+   "2": {
+    "espera_min": {
+     "n": 151,
+     "mediana": 1.8166666666666667,
+     "p90": 24.616666666666667,
+     "max": 127.96666666666667
+    },
+    "pecas_entretanto": {
+     "n": 151,
+     "mediana": 3,
+     "p90": 70,
+     "max": 326
+    },
+    "desde_rank1_min": {
+     "n": 138,
+     "mediana": 1.8833333333333333,
+     "p90": 20.983333333333334,
+     "max": 102.9
+    },
+    "desde_cartao_min": {
+     "n": 137,
+     "mediana": 1.5333333333333334,
+     "p90": 15.983333333333333,
+     "max": 99.23333333333333
+    },
+    "sem_cartao_antes": 14
+   },
+   "3": {
+    "espera_min": {
+     "n": 62,
+     "mediana": 0.9,
+     "p90": 8.2,
+     "max": 26.666666666666668
+    },
+    "pecas_entretanto": {
+     "n": 62,
+     "mediana": 2,
+     "p90": 27,
+     "max": 46
+    },
+    "desde_rank1_min": {
+     "n": 58,
+     "mediana": 1.15,
+     "p90": 9.85,
+     "max": 26.666666666666668
+    },
+    "desde_cartao_min": {
+     "n": 58,
+     "mediana": 1.15,
+     "p90": 9.85,
+     "max": 26.666666666666668
+    },
+    "sem_cartao_antes": 4
+   },
+   "4": {
+    "espera_min": {
+     "n": 12,
+     "mediana": 8.133333333333333,
+     "p90": 117.81666666666666,
+     "max": 126.05
+    },
+    "pecas_entretanto": {
+     "n": 12,
+     "mediana": 27,
+     "p90": 299,
+     "max": 305
+    },
+    "desde_rank1_min": {
+     "n": 9,
+     "mediana": 4.266666666666667,
+     "p90": 17.516666666666666,
+     "max": 17.516666666666666
+    },
+    "desde_cartao_min": {
+     "n": 9,
+     "mediana": 4.266666666666667,
+     "p90": 17.516666666666666,
+     "max": 17.516666666666666
+    },
+    "sem_cartao_antes": 3
+   }
+  },
+  "zona": {
+   "ceu": {
+    "espera_min": {
+     "n": 284,
+     "mediana": 2.1666666666666665,
+     "p90": 36.21666666666667,
+     "max": 127.96666666666667
+    },
+    "pecas_entretanto": {
+     "n": 284,
+     "mediana": 4,
+     "p90": 97,
+     "max": 326
+    },
+    "desde_rank1_min": {
+     "n": 267,
+     "mediana": 2.15,
+     "p90": 20.35,
+     "max": 102.9
+    },
+    "desde_cartao_min": {
+     "n": 263,
+     "mediana": 1.8166666666666667,
+     "p90": 17.366666666666667,
+     "max": 99.23333333333333
+    },
+    "sem_cartao_antes": 21
+   },
+   "montanha 15–17": {
+    "espera_min": {
+     "n": 22,
+     "mediana": 0.43333333333333335,
+     "p90": 17.55,
+     "max": 64.13333333333334
+    },
+    "pecas_entretanto": {
+     "n": 22,
+     "mediana": 0,
+     "p90": 46,
+     "max": 158
+    },
+    "desde_rank1_min": {
+     "n": 13,
+     "mediana": 0.4,
+     "p90": 3.5,
+     "max": 4.266666666666667
+    },
+    "desde_cartao_min": {
+     "n": 13,
+     "mediana": 0.4,
+     "p90": 3.5,
+     "max": 4.266666666666667
+    },
+    "sem_cartao_antes": 9
+   }
+  },
+  "regra": {
+   "alta": {
+    "espera_min": {
+     "n": 117,
+     "mediana": 0.9,
+     "p90": 8.883333333333333,
+     "max": 17.716666666666665
+    },
+    "pecas_entretanto": {
+     "n": 117,
+     "mediana": 1,
+     "p90": 21,
+     "max": 55
+    },
+    "desde_rank1_min": {
+     "n": 106,
+     "mediana": 0.9833333333333333,
+     "p90": 9.466666666666667,
+     "max": 17.716666666666665
+    },
+    "desde_cartao_min": {
+     "n": 106,
+     "mediana": 0.9666666666666667,
+     "p90": 9.466666666666667,
+     "max": 17.716666666666665
+    },
+    "sem_cartao_antes": 11
+   },
+   "fim_zona": {
+    "espera_min": {
+     "n": 51,
+     "mediana": 15.55,
+     "p90": 52.71666666666667,
+     "max": 88.88333333333334
+    },
+    "pecas_entretanto": {
+     "n": 51,
+     "mediana": 43,
+     "p90": 137,
+     "max": 309
+    },
+    "desde_rank1_min": {
+     "n": 50,
+     "mediana": 12.783333333333333,
+     "p90": 46.016666666666666,
+     "max": 76.73333333333333
+    },
+    "desde_cartao_min": {
+     "n": 50,
+     "mediana": 6.066666666666666,
+     "p90": 23.9,
+     "max": 76.73333333333333
+    },
+    "sem_cartao_antes": 1
+   },
+   "grupo_cartao": {
+    "espera_min": {
+     "n": 19,
+     "mediana": 11.0,
+     "p90": 97.66666666666667,
+     "max": 102.9
+    },
+    "pecas_entretanto": {
+     "n": 19,
+     "mediana": 28,
+     "p90": 224,
+     "max": 276
+    },
+    "desde_rank1_min": {
+     "n": 18,
+     "mediana": 9.316666666666666,
+     "p90": 97.66666666666667,
+     "max": 102.9
+    },
+    "desde_cartao_min": {
+     "n": 17,
+     "mediana": 7.683333333333334,
+     "p90": 97.66666666666667,
+     "max": 99.23333333333333
+    },
+    "sem_cartao_antes": 2
+   },
+   "grupo_mao": {
+    "espera_min": {
+     "n": 7,
+     "mediana": 28.033333333333335,
+     "p90": 127.96666666666667,
+     "max": 127.96666666666667
+    },
+    "pecas_entretanto": {
+     "n": 7,
+     "mediana": 88,
+     "p90": 326,
+     "max": 326
+    },
+    "desde_rank1_min": {
+     "n": 0
+    },
+    "desde_cartao_min": {
+     "n": 0
+    },
+    "sem_cartao_antes": 7
+   },
+   "manual": {
+    "espera_min": {
+     "n": 3,
+     "mediana": 117.81666666666666,
+     "p90": 126.05,
+     "max": 126.05
+    },
+    "pecas_entretanto": {
+     "n": 3,
+     "mediana": 299,
+     "p90": 305,
+     "max": 305
+    },
+    "desde_rank1_min": {
+     "n": 0
+    },
+    "desde_cartao_min": {
+     "n": 0
+    },
+    "sem_cartao_antes": 3
+   },
+   "testar_1a": {
+    "espera_min": {
+     "n": 25,
+     "mediana": 1.35,
+     "p90": 40.983333333333334,
+     "max": 64.15
+    },
+    "pecas_entretanto": {
+     "n": 25,
+     "mediana": 2,
+     "p90": 104,
+     "max": 167
+    },
+    "desde_rank1_min": {
+     "n": 24,
+     "mediana": 1.3166666666666667,
+     "p90": 11.566666666666666,
+     "max": 64.15
+    },
+    "desde_cartao_min": {
+     "n": 23,
+     "mediana": 1.0166666666666666,
+     "p90": 3.7,
+     "max": 35.71666666666667
+    },
+    "sem_cartao_antes": 2
+   },
+   "testar_2a": {
+    "espera_min": {
+     "n": 57,
+     "mediana": 2.4833333333333334,
+     "p90": 17.383333333333333,
+     "max": 43.46666666666667
+    },
+    "pecas_entretanto": {
+     "n": 57,
+     "mediana": 6,
+     "p90": 46,
+     "max": 95
+    },
+    "desde_rank1_min": {
+     "n": 56,
+     "mediana": 2.433333333333333,
+     "p90": 17.366666666666667,
+     "max": 43.43333333333333
+    },
+    "desde_cartao_min": {
+     "n": 56,
+     "mediana": 2.433333333333333,
+     "p90": 17.366666666666667,
+     "max": 35.266666666666666
+    },
+    "sem_cartao_antes": 1
+   },
+   "testar_3": {
+    "espera_min": {
+     "n": 7,
+     "mediana": 1.45,
+     "p90": 13.266666666666667,
+     "max": 13.266666666666667
+    },
+    "pecas_entretanto": {
+     "n": 7,
+     "mediana": 3,
+     "p90": 13,
+     "max": 13
+    },
+    "desde_rank1_min": {
+     "n": 6,
+     "mediana": 1.45,
+     "p90": 13.266666666666667,
+     "max": 13.266666666666667
+    },
+    "desde_cartao_min": {
+     "n": 6,
+     "mediana": 1.45,
+     "p90": 13.266666666666667,
+     "max": 13.266666666666667
+    },
+    "sem_cartao_antes": 1
+   },
+   "uma_vizinha": {
+    "espera_min": {
+     "n": 20,
+     "mediana": 1.1333333333333333,
+     "p90": 6.05,
+     "max": 7.866666666666666
+    },
+    "pecas_entretanto": {
+     "n": 20,
+     "mediana": 2,
+     "p90": 16,
+     "max": 23
+    },
+    "desde_rank1_min": {
+     "n": 20,
+     "mediana": 1.1166666666666667,
+     "p90": 6.033333333333333,
+     "max": 7.866666666666666
+    },
+    "desde_cartao_min": {
+     "n": 18,
+     "mediana": 1.1166666666666667,
+     "p90": 6.033333333333333,
+     "max": 6.166666666666667
+    },
+    "sem_cartao_antes": 2
+   }
+  }
+ },
+ "piores": [
+  {
+   "cell": [
+    14,
+    8
+   ],
+   "piece": "P0836",
+   "origem": "grupo_mao",
+   "regra": "grupo_mao",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 3937,
+   "i_fill": 4952,
+   "t_fill": "2026-12-03T00:06:22",
+   "antes_do_arranque": true,
+   "espera_s": 7678.0,
+   "pecas_entretanto": 326,
+   "rank1_s": null,
+   "cartao_s": null,
+   "n_estados": 306,
+   "motivos": {
+    "fora_pool": 306
+   },
+   "motivos_s": {
+    "fora_pool": 7678
+   },
+   "ultimo": {
+    "regra": null,
+    "d1": 3.1915,
+    "margem": 1.1156,
+    "atrib": null,
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    14,
+    56
+   ],
+   "piece": "P1013",
+   "origem": "manual",
+   "regra": "manual",
+   "zona": "ceu",
+   "m": 4,
+   "i_reach": 4008,
+   "i_fill": 4950,
+   "t_fill": "2026-12-03T00:04:27",
+   "antes_do_arranque": true,
+   "espera_s": 7563.0,
+   "pecas_entretanto": 305,
+   "rank1_s": null,
+   "cartao_s": null,
+   "n_estados": 282,
+   "motivos": {
+    "rank>3": 282
+   },
+   "motivos_s": {
+    "rank>3": 7563
+   },
+   "ultimo": {
+    "regra": null,
+    "d1": 3.1727,
+    "margem": 1.6213,
+    "atrib": null,
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    8,
+    17
+   ],
+   "piece": "P1029",
+   "origem": "manual",
+   "regra": "manual",
+   "zona": "ceu",
+   "m": 4,
+   "i_reach": 4023,
+   "i_fill": 4946,
+   "t_fill": "2026-12-03T00:02:17",
+   "antes_do_arranque": false,
+   "espera_s": 7069.0,
+   "pecas_entretanto": 299,
+   "rank1_s": null,
+   "cartao_s": null,
+   "n_estados": 275,
+   "motivos": {
+    "rank>3": 275
+   },
+   "motivos_s": {
+    "rank>3": 7069
+   },
+   "ultimo": {
+    "regra": null,
+    "d1": 3.9699,
+    "margem": 1.074,
+    "atrib": null,
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    11,
+    13
+   ],
+   "piece": "P0170",
+   "origem": "grupo_cartao",
+   "regra": "grupo_cartao",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 3838,
+   "i_fill": 4742,
+   "t_fill": "2026-12-02T23:41:18",
+   "antes_do_arranque": true,
+   "espera_s": 6174.0,
+   "pecas_entretanto": 276,
+   "rank1_s": 6174.0,
+   "cartao_s": 5954.0,
+   "n_estados": 274,
+   "motivos": {
+    "sem_regra": 52,
+    "noutro_cartao": 1,
+    "cartao": 213,
+    "pausa": 8
+   },
+   "motivos_s": {
+    "sem_regra": 0,
+    "noutro_cartao": 220,
+    "cartao": 5791,
+    "pausa": 163
+   },
+   "ultimo": {
+    "regra": "testar_2a",
+    "d1": 1.3001,
+    "margem": 1.4692,
+    "atrib": "P0170",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    8,
+    25
+   ],
+   "piece": "P1323",
+   "origem": "buraco",
+   "regra": "fim_zona",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 3631,
+   "i_fill": 4601,
+   "t_fill": "2026-12-02T23:27:17",
+   "antes_do_arranque": true,
+   "espera_s": 5333.0,
+   "pecas_entretanto": 309,
+   "rank1_s": 1969.0,
+   "cartao_s": 1380.0,
+   "n_estados": 245,
+   "motivos": {
+    "rank2": 187,
+    "pausa": 21,
+    "cartao": 37
+   },
+   "motivos_s": {
+    "rank2": 3364,
+    "pausa": 589,
+    "cartao": 1380
+   },
+   "ultimo": {
+    "regra": "fim_zona",
+    "d1": 1.7808,
+    "margem": 1.1652,
+    "atrib": "P1323",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    14,
+    7
+   ],
+   "piece": "P0837",
+   "origem": "grupo_mao",
+   "regra": "grupo_mao",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4277,
+   "i_fill": 4952,
+   "t_fill": "2026-12-03T00:06:22",
+   "antes_do_arranque": false,
+   "espera_s": 5219.0,
+   "pecas_entretanto": 229,
+   "rank1_s": null,
+   "cartao_s": null,
+   "n_estados": 196,
+   "motivos": {
+    "fora_pool": 196
+   },
+   "motivos_s": {
+    "fora_pool": 5218
+   },
+   "ultimo": {
+    "regra": null,
+    "d1": 3.6115,
+    "margem": 1.1023,
+    "atrib": null,
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    7,
+    27
+   ],
+   "piece": "P1227",
+   "origem": "buraco",
+   "regra": "fim_zona",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 3594,
+   "i_fill": 4561,
+   "t_fill": "2026-12-02T23:15:08",
+   "antes_do_arranque": true,
+   "espera_s": 4604.0,
+   "pecas_entretanto": 306,
+   "rank1_s": 4604.0,
+   "cartao_s": 4604.0,
+   "n_estados": 231,
+   "motivos": {
+    "sem_regra": 64,
+    "cartao": 65,
+    "pausa": 102
+   },
+   "motivos_s": {
+    "sem_regra": 0,
+    "cartao": 2116,
+    "pausa": 2488
+   },
+   "ultimo": {
+    "regra": "fim_zona",
+    "d1": 1.2712,
+    "margem": 1.2566,
+    "atrib": "P1227",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    11,
+    14
+   ],
+   "piece": "P1063",
+   "origem": "grupo_cartao",
+   "regra": "grupo_cartao",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4158,
+   "i_fill": 4742,
+   "t_fill": "2026-12-02T23:41:18",
+   "antes_do_arranque": false,
+   "espera_s": 4571.0,
+   "pecas_entretanto": 192,
+   "rank1_s": 4571.0,
+   "cartao_s": 4571.0,
+   "n_estados": 173,
+   "motivos": {
+    "cartao": 173
+   },
+   "motivos_s": {
+    "cartao": 4571
+   },
+   "ultimo": {
+    "regra": "alta",
+    "d1": 1.0567,
+    "margem": 1.7403,
+    "atrib": "P1063",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    8,
+    31
+   ],
+   "piece": "P1359",
+   "origem": "buraco",
+   "regra": "fim_zona",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4253,
+   "i_fill": 4631,
+   "t_fill": "2026-12-02T23:29:42",
+   "antes_do_arranque": false,
+   "espera_s": 3163.0,
+   "pecas_entretanto": 121,
+   "rank1_s": 1163.0,
+   "cartao_s": 1163.0,
+   "n_estados": 108,
+   "motivos": {
+    "rank2": 76,
+    "cartao": 32
+   },
+   "motivos_s": {
+    "rank2": 1999,
+    "cartao": 1163
+   },
+   "ultimo": {
+    "regra": "fim_zona",
+    "d1": 1.5939,
+    "margem": 1.033,
+    "atrib": "P1359",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    8,
+    43
+   ],
+   "piece": "P1005",
+   "origem": "grupo_cartao",
+   "regra": "grupo_cartao",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4379,
+   "i_fill": 4713,
+   "t_fill": "2026-12-02T23:38:39",
+   "antes_do_arranque": false,
+   "espera_s": 2882.0,
+   "pecas_entretanto": 103,
+   "rank1_s": 2881.0,
+   "cartao_s": 563.0,
+   "n_estados": 97,
+   "motivos": {
+    "afetacao": 66,
+    "noutro_cartao": 6,
+    "cartao": 25
+   },
+   "motivos_s": {
+    "afetacao": 2200,
+    "noutro_cartao": 118,
+    "cartao": 563
+   },
+   "ultimo": {
+    "regra": "fim_zona",
+    "d1": 1.2367,
+    "margem": 1.2401,
+    "atrib": "P1005",
+    "cadeia": null
+   }
+  }
+ ],
+ "linhas": [
+  {
+   "cell": [
+    12,
+    11
+   ],
+   "piece": "P1464",
+   "origem": "buraco",
+   "regra": "fim_zona",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 3898,
+   "i_fill": 4011,
+   "t_fill": "2026-12-02T22:02:03",
+   "antes_do_arranque": true,
+   "espera_s": 219.0,
+   "pecas_entretanto": 33,
+   "rank1_s": 219.0,
+   "cartao_s": 219.0,
+   "n_estados": 35,
+   "motivos": {
+    "sem_regra": 34,
+    "cartao": 1
+   },
+   "motivos_s": {
+    "sem_regra": 0,
+    "cartao": 219
+   },
+   "ultimo": {
+    "regra": "fim_zona",
+    "d1": 1.0744,
+    "margem": 1.2131,
+    "atrib": "P1464",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    12,
+    12
+   ],
+   "piece": "P1100",
+   "origem": "buraco",
+   "regra": "alta",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4011,
+   "i_fill": 4017,
+   "t_fill": "2026-12-02T22:03:38",
+   "antes_do_arranque": false,
+   "espera_s": 95.0,
+   "pecas_entretanto": 0,
+   "rank1_s": 94.0,
+   "cartao_s": 94.0,
+   "n_estados": 2,
+   "motivos": {
+    "cartao": 2
+   },
+   "motivos_s": {
+    "cartao": 94
+   },
+   "ultimo": {
+    "regra": "alta",
+    "d1": 0.9953,
+    "margem": 2.2537,
+    "atrib": "P1100",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    13,
+    50
+   ],
+   "piece": "P1097",
+   "origem": "buraco",
+   "regra": "fim_zona",
+   "zona": "ceu",
+   "m": 1,
+   "i_reach": 3775,
+   "i_fill": 4020,
+   "t_fill": "2026-12-02T22:03:54",
+   "antes_do_arranque": true,
+   "espera_s": 330.0,
+   "pecas_entretanto": 72,
+   "rank1_s": 330.0,
+   "cartao_s": 330.0,
+   "n_estados": 68,
+   "motivos": {
+    "sem_regra": 64,
+    "cartao": 4
+   },
+   "motivos_s": {
+    "sem_regra": 0,
+    "cartao": 330
+   },
+   "ultimo": {
+    "regra": "fim_zona",
+    "d1": 1.0599,
+    "margem": 1.1876,
+    "atrib": "P1097",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    9,
+    17
+   ],
+   "piece": "P1080",
+   "origem": "buraco",
+   "regra": "fim_zona",
+   "zona": "ceu",
+   "m": 1,
+   "i_reach": 3946,
+   "i_fill": 4023,
+   "t_fill": "2026-12-02T22:04:28",
+   "antes_do_arranque": true,
+   "espera_s": 364.0,
+   "pecas_entretanto": 20,
+   "rank1_s": 364.0,
+   "cartao_s": 364.0,
+   "n_estados": 26,
+   "motivos": {
+    "sem_regra": 21,
+    "cartao": 5
+   },
+   "motivos_s": {
+    "sem_regra": 0,
+    "cartao": 364
+   },
+   "ultimo": {
+    "regra": "fim_zona",
+    "d1": 1.0088,
+    "margem": 1.1748,
+    "atrib": "P1080",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    9,
+    18
+   ],
+   "piece": "P1108",
+   "origem": "buraco",
+   "regra": "fim_zona",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4023,
+   "i_fill": 4026,
+   "t_fill": "2026-12-02T22:04:54",
+   "antes_do_arranque": false,
+   "espera_s": 26.0,
+   "pecas_entretanto": 0,
+   "rank1_s": 26.0,
+   "cartao_s": 26.0,
+   "n_estados": 1,
+   "motivos": {
+    "cartao": 1
+   },
+   "motivos_s": {
+    "cartao": 26
+   },
+   "ultimo": {
+    "regra": "fim_zona",
+    "d1": 1.3778,
+    "margem": 1.2494,
+    "atrib": "P1108",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    14,
+    11
+   ],
+   "piece": "P1072",
+   "origem": "buraco",
+   "regra": "fim_zona",
+   "zona": "ceu",
+   "m": 1,
+   "i_reach": 3928,
+   "i_fill": 4029,
+   "t_fill": "2026-12-02T22:05:09",
+   "antes_do_arranque": true,
+   "espera_s": 405.0,
+   "pecas_entretanto": 28,
+   "rank1_s": 405.0,
+   "cartao_s": 405.0,
+   "n_estados": 32,
+   "motivos": {
+    "sem_regra": 25,
+    "cartao": 7
+   },
+   "motivos_s": {
+    "sem_regra": 0,
+    "cartao": 405
+   },
+   "ultimo": {
+    "regra": "fim_zona",
+    "d1": 0.8293,
+    "margem": 1.134,
+    "atrib": "P1072",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    13,
+    12
+   ],
+   "piece": "P1479",
+   "origem": "buraco",
+   "regra": "fim_zona",
+   "zona": "ceu",
+   "m": 1,
+   "i_reach": 4017,
+   "i_fill": 4041,
+   "t_fill": "2026-12-02T22:07:59",
+   "antes_do_arranque": false,
+   "espera_s": 261.0,
+   "pecas_entretanto": 4,
+   "rank1_s": 261.0,
+   "cartao_s": 261.0,
+   "n_estados": 9,
+   "motivos": {
+    "cartao": 9
+   },
+   "motivos_s": {
+    "cartao": 261
+   },
+   "ultimo": {
+    "regra": "fim_zona",
+    "d1": 0.8436,
+    "margem": 1.201,
+    "atrib": "P1479",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    14,
+    12
+   ],
+   "piece": "P0976",
+   "origem": "buraco",
+   "regra": "alta",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4041,
+   "i_fill": 4044,
+   "t_fill": "2026-12-02T22:08:16",
+   "antes_do_arranque": false,
+   "espera_s": 17.0,
+   "pecas_entretanto": 0,
+   "rank1_s": 16.0,
+   "cartao_s": 16.0,
+   "n_estados": 1,
+   "motivos": {
+    "cartao": 1
+   },
+   "motivos_s": {
+    "cartao": 16
+   },
+   "ultimo": {
+    "regra": "alta",
+    "d1": 1.1707,
+    "margem": 1.5418,
+    "atrib": "P0976",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    10,
+    14
+   ],
+   "piece": "P1031",
+   "origem": "buraco",
+   "regra": "fim_zona",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 3718,
+   "i_fill": 4047,
+   "t_fill": "2026-12-02T22:08:40",
+   "antes_do_arranque": true,
+   "espera_s": 616.0,
+   "pecas_entretanto": 97,
+   "rank1_s": 616.0,
+   "cartao_s": 616.0,
+   "n_estados": 78,
+   "motivos": {
+    "sem_regra": 64,
+    "cartao": 14
+   },
+   "motivos_s": {
+    "sem_regra": 0,
+    "cartao": 616
+   },
+   "ultimo": {
+    "regra": "fim_zona",
+    "d1": 1.1926,
+    "margem": 1.0389,
+    "atrib": "P1031",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    9,
+    19
+   ],
+   "piece": "P1017",
+   "origem": "buraco",
+   "regra": "fim_zona",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4026,
+   "i_fill": 4050,
+   "t_fill": "2026-12-02T22:09:01",
+   "antes_do_arranque": false,
+   "espera_s": 247.0,
+   "pecas_entretanto": 4,
+   "rank1_s": 246.0,
+   "cartao_s": 246.0,
+   "n_estados": 9,
+   "motivos": {
+    "cartao": 9
+   },
+   "motivos_s": {
+    "cartao": 246
+   },
+   "ultimo": {
+    "regra": "fim_zona",
+    "d1": 1.1253,
+    "margem": 1.0161,
+    "atrib": "P1017",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    12,
+    53
+   ],
+   "piece": "P1002",
+   "origem": "buraco",
+   "regra": "fim_zona",
+   "zona": "ceu",
+   "m": 1,
+   "i_reach": 3772,
+   "i_fill": 4053,
+   "t_fill": "2026-12-02T22:09:27",
+   "antes_do_arranque": true,
+   "espera_s": 663.0,
+   "pecas_entretanto": 81,
+   "rank1_s": 663.0,
+   "cartao_s": 663.0,
+   "n_estados": 80,
+   "motivos": {
+    "sem_regra": 64,
+    "cartao": 16
+   },
+   "motivos_s": {
+    "sem_regra": 0,
+    "cartao": 663
+   },
+   "ultimo": {
+    "regra": "fim_zona",
+    "d1": 1.0703,
+    "margem": 1.253,
+    "atrib": "P1002",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    9,
+    50
+   ],
+   "piece": "P1006",
+   "origem": "buraco",
+   "regra": "fim_zona",
+   "zona": "ceu",
+   "m": 1,
+   "i_reach": 3637,
+   "i_fill": 4062,
+   "t_fill": "2026-12-02T22:11:11",
+   "antes_do_arranque": true,
+   "espera_s": 767.0,
+   "pecas_entretanto": 137,
+   "rank1_s": 767.0,
+   "cartao_s": 767.0,
+   "n_estados": 83,
+   "motivos": {
+    "sem_regra": 64,
+    "cartao": 19
+   },
+   "motivos_s": {
+    "sem_regra": 0,
+    "cartao": 767
+   },
+   "ultimo": {
+    "regra": "fim_zona",
+    "d1": 0.9419,
+    "margem": 1.0603,
+    "atrib": "P1006",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    8,
+    52
+   ],
+   "piece": "P0986",
+   "origem": "buraco",
+   "regra": "fim_zona",
+   "zona": "ceu",
+   "m": 1,
+   "i_reach": 3742,
+   "i_fill": 4065,
+   "t_fill": "2026-12-02T22:12:18",
+   "antes_do_arranque": true,
+   "espera_s": 834.0,
+   "pecas_entretanto": 93,
+   "rank1_s": 834.0,
+   "cartao_s": 834.0,
+   "n_estados": 84,
+   "motivos": {
+    "sem_regra": 64,
+    "cartao": 20
+   },
+   "motivos_s": {
+    "sem_regra": 0,
+    "cartao": 834
+   },
+   "ultimo": {
+    "regra": "fim_zona",
+    "d1": 0.7483,
+    "margem": 1.0418,
+    "atrib": "P0986",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    12,
+    54
+   ],
+   "piece": "P1344",
+   "origem": "buraco",
+   "regra": "alta",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4053,
+   "i_fill": 4068,
+   "t_fill": "2026-12-02T22:13:05",
+   "antes_do_arranque": false,
+   "espera_s": 218.0,
+   "pecas_entretanto": 2,
+   "rank1_s": 218.0,
+   "cartao_s": 218.0,
+   "n_estados": 5,
+   "motivos": {
+    "cartao": 5
+   },
+   "motivos_s": {
+    "cartao": 218
+   },
+   "ultimo": {
+    "regra": "alta",
+    "d1": 1.1207,
+    "margem": 1.6919,
+    "atrib": "P1344",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    9,
+    49
+   ],
+   "piece": "P1335",
+   "origem": "buraco",
+   "regra": "testar_2a",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4062,
+   "i_fill": 4071,
+   "t_fill": "2026-12-02T22:13:17",
+   "antes_do_arranque": false,
+   "espera_s": 126.0,
+   "pecas_entretanto": 2,
+   "rank1_s": 126.0,
+   "cartao_s": 126.0,
+   "n_estados": 3,
+   "motivos": {
+    "cartao": 3
+   },
+   "motivos_s": {
+    "cartao": 126
+   },
+   "ultimo": {
+    "regra": "testar_2a",
+    "d1": 0.9499,
+    "margem": 1.4855,
+    "atrib": "P1335",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    8,
+    53
+   ],
+   "piece": "P1345",
+   "origem": "buraco",
+   "regra": "testar_2a",
+   "zona": "ceu",
+   "m": 3,
+   "i_reach": 4065,
+   "i_fill": 4074,
+   "t_fill": "2026-12-02T22:13:27",
+   "antes_do_arranque": false,
+   "espera_s": 69.0,
+   "pecas_entretanto": 2,
+   "rank1_s": 69.0,
+   "cartao_s": 69.0,
+   "n_estados": 3,
+   "motivos": {
+    "cartao": 3
+   },
+   "motivos_s": {
+    "cartao": 69
+   },
+   "ultimo": {
+    "regra": "testar_2a",
+    "d1": 1.2208,
+    "margem": 1.4348,
+    "atrib": "P1345",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    8,
+    51
+   ],
+   "piece": "P1382",
+   "origem": "buraco",
+   "regra": "testar_3",
+   "zona": "ceu",
+   "m": 3,
+   "i_reach": 4065,
+   "i_fill": 4077,
+   "t_fill": "2026-12-02T22:13:45",
+   "antes_do_arranque": false,
+   "espera_s": 87.0,
+   "pecas_entretanto": 3,
+   "rank1_s": 87.0,
+   "cartao_s": 87.0,
+   "n_estados": 4,
+   "motivos": {
+    "cartao": 4
+   },
+   "motivos_s": {
+    "cartao": 87
+   },
+   "ultimo": {
+    "regra": "testar_3",
+    "d1": 1.19,
+    "margem": 1.2135,
+    "atrib": "P1382",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    7,
+    31
+   ],
+   "piece": "P1433",
+   "origem": "buraco",
+   "regra": "fim_zona",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 3964,
+   "i_fill": 4080,
+   "t_fill": "2026-12-02T22:13:57",
+   "antes_do_arranque": true,
+   "espera_s": 933.0,
+   "pecas_entretanto": 28,
+   "rank1_s": 933.0,
+   "cartao_s": 933.0,
+   "n_estados": 41,
+   "motivos": {
+    "sem_regra": 16,
+    "cartao": 25
+   },
+   "motivos_s": {
+    "sem_regra": 0,
+    "cartao": 933
+   },
+   "ultimo": {
+    "regra": "fim_zona",
+    "d1": 1.1112,
+    "margem": 1.2673,
+    "atrib": "P1433",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    10,
+    55
+   ],
+   "piece": "P1384",
+   "origem": "buraco",
+   "regra": "fim_zona",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4002,
+   "i_fill": 4083,
+   "t_fill": "2026-12-02T22:14:23",
+   "antes_do_arranque": true,
+   "espera_s": 959.0,
+   "pecas_entretanto": 20,
+   "rank1_s": 959.0,
+   "cartao_s": 959.0,
+   "n_estados": 28,
+   "motivos": {
+    "sem_regra": 2,
+    "cartao": 26
+   },
+   "motivos_s": {
+    "sem_regra": 0,
+    "cartao": 959
+   },
+   "ultimo": {
+    "regra": "fim_zona",
+    "d1": 0.9542,
+    "margem": 1.262,
+    "atrib": "P1384",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    7,
+    40
+   ],
+   "piece": "P1390",
+   "origem": "buraco",
+   "regra": "fim_zona",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 3841,
+   "i_fill": 4089,
+   "t_fill": "2026-12-02T22:15:59",
+   "antes_do_arranque": true,
+   "espera_s": 1055.0,
+   "pecas_entretanto": 68,
+   "rank1_s": 1055.0,
+   "cartao_s": 26.0,
+   "n_estados": 79,
+   "motivos": {
+    "sem_regra": 51,
+    "noutro_cartao": 27,
+    "cartao": 1
+   },
+   "motivos_s": {
+    "sem_regra": 0,
+    "noutro_cartao": 1029,
+    "cartao": 26
+   },
+   "ultimo": {
+    "regra": "fim_zona",
+    "d1": 1.0378,
+    "margem": 1.2418,
+    "atrib": "P1390",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    7,
+    37
+   ],
+   "piece": "P1404",
+   "origem": "buraco",
+   "regra": "fim_zona",
+   "zona": "ceu",
+   "m": 1,
+   "i_reach": 3880,
+   "i_fill": 4092,
+   "t_fill": "2026-12-02T22:16:15",
+   "antes_do_arranque": true,
+   "espera_s": 1071.0,
+   "pecas_entretanto": 58,
+   "rank1_s": 1071.0,
+   "cartao_s": 1071.0,
+   "n_estados": 68,
+   "motivos": {
+    "sem_regra": 39,
+    "cartao": 29
+   },
+   "motivos_s": {
+    "sem_regra": 0,
+    "cartao": 1071
+   },
+   "ultimo": {
+    "regra": "fim_zona",
+    "d1": 0.9423,
+    "margem": 1.2507,
+    "atrib": "P1404",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    7,
+    38
+   ],
+   "piece": "P1412",
+   "origem": "buraco",
+   "regra": "fim_zona",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4092,
+   "i_fill": 4095,
+   "t_fill": "2026-12-02T22:16:25",
+   "antes_do_arranque": false,
+   "espera_s": 10.0,
+   "pecas_entretanto": 0,
+   "rank1_s": 10.0,
+   "cartao_s": 10.0,
+   "n_estados": 1,
+   "motivos": {
+    "cartao": 1
+   },
+   "motivos_s": {
+    "cartao": 10
+   },
+   "ultimo": {
+    "regra": "fim_zona",
+    "d1": 1.1045,
+    "margem": 1.27,
+    "atrib": "P1412",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    7,
+    36
+   ],
+   "piece": "P1410",
+   "origem": "buraco",
+   "regra": "fim_zona",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4092,
+   "i_fill": 4098,
+   "t_fill": "2026-12-02T22:16:40",
+   "antes_do_arranque": false,
+   "espera_s": 25.0,
+   "pecas_entretanto": 1,
+   "rank1_s": 25.0,
+   "cartao_s": 25.0,
+   "n_estados": 2,
+   "motivos": {
+    "cartao": 2
+   },
+   "motivos_s": {
+    "cartao": 25
+   },
+   "ultimo": {
+    "regra": "fim_zona",
+    "d1": 0.9928,
+    "margem": 1.2007,
+    "atrib": "P1410",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    9,
+    22
+   ],
+   "piece": "P1401",
+   "origem": "buraco",
+   "regra": "fim_zona",
+   "zona": "ceu",
+   "m": 1,
+   "i_reach": 3715,
+   "i_fill": 4101,
+   "t_fill": "2026-12-02T22:16:57",
+   "antes_do_arranque": true,
+   "espera_s": 1113.0,
+   "pecas_entretanto": 113,
+   "rank1_s": 1113.0,
+   "cartao_s": 1113.0,
+   "n_estados": 96,
+   "motivos": {
+    "sem_regra": 64,
+    "cartao": 32
+   },
+   "motivos_s": {
+    "sem_regra": 0,
+    "cartao": 1113
+   },
+   "ultimo": {
+    "regra": "fim_zona",
+    "d1": 1.2906,
+    "margem": 1.1958,
+    "atrib": "P1401",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    9,
+    23
+   ],
+   "piece": "P1400",
+   "origem": "buraco",
+   "regra": "testar_2a",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4101,
+   "i_fill": 4104,
+   "t_fill": "2026-12-02T22:17:14",
+   "antes_do_arranque": false,
+   "espera_s": 17.0,
+   "pecas_entretanto": 0,
+   "rank1_s": 16.0,
+   "cartao_s": 16.0,
+   "n_estados": 1,
+   "motivos": {
+    "cartao": 1
+   },
+   "motivos_s": {
+    "cartao": 16
+   },
+   "ultimo": {
+    "regra": "testar_2a",
+    "d1": 1.3113,
+    "margem": 1.3394,
+    "atrib": "P1400",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    9,
+    24
+   ],
+   "piece": "P1357",
+   "origem": "buraco",
+   "regra": "fim_zona",
+   "zona": "ceu",
+   "m": 1,
+   "i_reach": 4104,
+   "i_fill": 4123,
+   "t_fill": "2026-12-02T22:20:02",
+   "antes_do_arranque": false,
+   "espera_s": 168.0,
+   "pecas_entretanto": 0,
+   "rank1_s": 168.0,
+   "cartao_s": 168.0,
+   "n_estados": 5,
+   "motivos": {
+    "cartao": 5
+   },
+   "motivos_s": {
+    "cartao": 168
+   },
+   "ultimo": {
+    "regra": "fim_zona",
+    "d1": 0.9846,
+    "margem": 1.0582,
+    "atrib": "P1357",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    10,
+    16
+   ],
+   "piece": "P1379",
+   "origem": "buraco",
+   "regra": "fim_zona",
+   "zona": "ceu",
+   "m": 1,
+   "i_reach": 3946,
+   "i_fill": 4129,
+   "t_fill": "2026-12-02T22:21:28",
+   "antes_do_arranque": true,
+   "espera_s": 1384.0,
+   "pecas_entretanto": 43,
+   "rank1_s": 254.0,
+   "cartao_s": 254.0,
+   "n_estados": 61,
+   "motivos": {
+    "rank3": 38,
+    "rank2": 16,
+    "cartao": 7
+   },
+   "motivos_s": {
+    "rank3": 702,
+    "rank2": 428,
+    "cartao": 254
+   },
+   "ultimo": {
+    "regra": "fim_zona",
+    "d1": 1.0881,
+    "margem": 1.0312,
+    "atrib": "P1379",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    9,
+    51
+   ],
+   "piece": "P1440",
+   "origem": "buraco",
+   "regra": "alta",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4077,
+   "i_fill": 4140,
+   "t_fill": "2026-12-02T22:23:13",
+   "antes_do_arranque": false,
+   "espera_s": 568.0,
+   "pecas_entretanto": 10,
+   "rank1_s": 568.0,
+   "cartao_s": 568.0,
+   "n_estados": 19,
+   "motivos": {
+    "cartao": 19
+   },
+   "motivos_s": {
+    "cartao": 568
+   },
+   "ultimo": {
+    "regra": "alta",
+    "d1": 0.8358,
+    "margem": 2.0292,
+    "atrib": "P1440",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    9,
+    48
+   ],
+   "piece": "P1443",
+   "origem": "buraco",
+   "regra": "testar_2a",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4071,
+   "i_fill": 4143,
+   "t_fill": "2026-12-02T22:23:32",
+   "antes_do_arranque": false,
+   "espera_s": 615.0,
+   "pecas_entretanto": 13,
+   "rank1_s": 615.0,
+   "cartao_s": 615.0,
+   "n_estados": 22,
+   "motivos": {
+    "cartao": 22
+   },
+   "motivos_s": {
+    "cartao": 615
+   },
+   "ultimo": {
+    "regra": "testar_2a",
+    "d1": 0.9498,
+    "margem": 1.4447,
+    "atrib": "P1443",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    10,
+    17
+   ],
+   "piece": "P0184",
+   "origem": "buraco",
+   "regra": "alta",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4129,
+   "i_fill": 4146,
+   "t_fill": "2026-12-02T22:23:49",
+   "antes_do_arranque": false,
+   "espera_s": 141.0,
+   "pecas_entretanto": 2,
+   "rank1_s": 140.0,
+   "cartao_s": 140.0,
+   "n_estados": 5,
+   "motivos": {
+    "cartao": 5
+   },
+   "motivos_s": {
+    "cartao": 140
+   },
+   "ultimo": {
+    "regra": "alta",
+    "d1": 1.1181,
+    "margem": 1.5654,
+    "atrib": "P0184",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    10,
+    15
+   ],
+   "piece": "P0185",
+   "origem": "buraco",
+   "regra": "testar_2a",
+   "zona": "ceu",
+   "m": 3,
+   "i_reach": 4129,
+   "i_fill": 4149,
+   "t_fill": "2026-12-02T22:23:59",
+   "antes_do_arranque": false,
+   "espera_s": 151.0,
+   "pecas_entretanto": 3,
+   "rank1_s": 150.0,
+   "cartao_s": 150.0,
+   "n_estados": 6,
+   "motivos": {
+    "cartao": 6
+   },
+   "motivos_s": {
+    "cartao": 150
+   },
+   "ultimo": {
+    "regra": "testar_2a",
+    "d1": 1.3939,
+    "margem": 1.3389,
+    "atrib": "P0185",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    8,
+    37
+   ],
+   "piece": "P0159",
+   "origem": "buraco",
+   "regra": "testar_1a",
+   "zona": "ceu",
+   "m": 1,
+   "i_reach": 4092,
+   "i_fill": 4152,
+   "t_fill": "2026-12-02T22:24:23",
+   "antes_do_arranque": false,
+   "espera_s": 488.0,
+   "pecas_entretanto": 10,
+   "rank1_s": 488.0,
+   "cartao_s": 477.0,
+   "n_estados": 18,
+   "motivos": {
+    "cadeia": 1,
+    "cartao": 17
+   },
+   "motivos_s": {
+    "cadeia": 11,
+    "cartao": 477
+   },
+   "ultimo": {
+    "regra": "testar_1a",
+    "d1": 1.0562,
+    "margem": 1.3858,
+    "atrib": "P0159",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    10,
+    18
+   ],
+   "piece": "P1453",
+   "origem": "buraco",
+   "regra": "alta",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4146,
+   "i_fill": 4155,
+   "t_fill": "2026-12-02T22:24:35",
+   "antes_do_arranque": false,
+   "espera_s": 46.0,
+   "pecas_entretanto": 2,
+   "rank1_s": 46.0,
+   "cartao_s": 46.0,
+   "n_estados": 3,
+   "motivos": {
+    "cartao": 3
+   },
+   "motivos_s": {
+    "cartao": 46
+   },
+   "ultimo": {
+    "regra": "alta",
+    "d1": 0.8744,
+    "margem": 1.8751,
+    "atrib": "P1453",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    11,
+    15
+   ],
+   "piece": "P1463",
+   "origem": "buraco",
+   "regra": "uma_vizinha",
+   "zona": "ceu",
+   "m": 1,
+   "i_reach": 4149,
+   "i_fill": 4158,
+   "t_fill": "2026-12-02T22:25:07",
+   "antes_do_arranque": false,
+   "espera_s": 68.0,
+   "pecas_entretanto": 2,
+   "rank1_s": 67.0,
+   "cartao_s": 67.0,
+   "n_estados": 3,
+   "motivos": {
+    "cartao": 3
+   },
+   "motivos_s": {
+    "cartao": 67
+   },
+   "ultimo": {
+    "regra": "uma_vizinha",
+    "d1": 0.578,
+    "margem": 1.5572,
+    "atrib": "P1463",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    13,
+    11
+   ],
+   "piece": "P1186",
+   "origem": "buraco",
+   "regra": "alta",
+   "zona": "ceu",
+   "m": 4,
+   "i_reach": 4041,
+   "i_fill": 4161,
+   "t_fill": "2026-12-02T22:25:31",
+   "antes_do_arranque": false,
+   "espera_s": 1052.0,
+   "pecas_entretanto": 27,
+   "rank1_s": 1051.0,
+   "cartao_s": 1051.0,
+   "n_estados": 38,
+   "motivos": {
+    "cartao": 38
+   },
+   "motivos_s": {
+    "cartao": 1051
+   },
+   "ultimo": {
+    "regra": "alta",
+    "d1": 0.9226,
+    "margem": 1.7851,
+    "atrib": "P1186",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    9,
+    47
+   ],
+   "piece": "P1190",
+   "origem": "buraco",
+   "regra": "testar_2a",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4143,
+   "i_fill": 4164,
+   "t_fill": "2026-12-02T22:25:51",
+   "antes_do_arranque": false,
+   "espera_s": 139.0,
+   "pecas_entretanto": 6,
+   "rank1_s": 139.0,
+   "cartao_s": 139.0,
+   "n_estados": 7,
+   "motivos": {
+    "cartao": 7
+   },
+   "motivos_s": {
+    "cartao": 139
+   },
+   "ultimo": {
+    "regra": "testar_2a",
+    "d1": 0.9955,
+    "margem": 1.3821,
+    "atrib": "P1190",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    9,
+    52
+   ],
+   "piece": "P1197",
+   "origem": "buraco",
+   "regra": "testar_2a",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4140,
+   "i_fill": 4167,
+   "t_fill": "2026-12-02T22:26:17",
+   "antes_do_arranque": false,
+   "espera_s": 184.0,
+   "pecas_entretanto": 8,
+   "rank1_s": 183.0,
+   "cartao_s": 183.0,
+   "n_estados": 9,
+   "motivos": {
+    "cartao": 9
+   },
+   "motivos_s": {
+    "cartao": 183
+   },
+   "ultimo": {
+    "regra": "testar_2a",
+    "d1": 0.9382,
+    "margem": 1.316,
+    "atrib": "P1197",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    7,
+    39
+   ],
+   "piece": "P1174",
+   "origem": "buraco",
+   "regra": "alta",
+   "zona": "ceu",
+   "m": 3,
+   "i_reach": 4095,
+   "i_fill": 4170,
+   "t_fill": "2026-12-02T22:26:35",
+   "antes_do_arranque": false,
+   "espera_s": 610.0,
+   "pecas_entretanto": 15,
+   "rank1_s": 609.0,
+   "cartao_s": 609.0,
+   "n_estados": 23,
+   "motivos": {
+    "cartao": 23
+   },
+   "motivos_s": {
+    "cartao": 609
+   },
+   "ultimo": {
+    "regra": "alta",
+    "d1": 0.9909,
+    "margem": 1.6624,
+    "atrib": "P1174",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    8,
+    36
+   ],
+   "piece": "P1112",
+   "origem": "buraco",
+   "regra": "testar_2a",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4152,
+   "i_fill": 4173,
+   "t_fill": "2026-12-02T22:26:49",
+   "antes_do_arranque": false,
+   "espera_s": 146.0,
+   "pecas_entretanto": 6,
+   "rank1_s": 146.0,
+   "cartao_s": 146.0,
+   "n_estados": 7,
+   "motivos": {
+    "cartao": 7
+   },
+   "motivos_s": {
+    "cartao": 146
+   },
+   "ultimo": {
+    "regra": "testar_2a",
+    "d1": 0.9911,
+    "margem": 1.4852,
+    "atrib": "P1112",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    12,
+    52
+   ],
+   "piece": "P1300",
+   "origem": "buraco",
+   "regra": "alta",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4053,
+   "i_fill": 4176,
+   "t_fill": "2026-12-02T22:27:10",
+   "antes_do_arranque": false,
+   "espera_s": 1063.0,
+   "pecas_entretanto": 28,
+   "rank1_s": 1063.0,
+   "cartao_s": 1063.0,
+   "n_estados": 39,
+   "motivos": {
+    "cartao": 39
+   },
+   "motivos_s": {
+    "cartao": 1063
+   },
+   "ultimo": {
+    "regra": "alta",
+    "d1": 1.0588,
+    "margem": 1.9542,
+    "atrib": "P1300",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    11,
+    17
+   ],
+   "piece": "P1265",
+   "origem": "buraco",
+   "regra": "testar_1a",
+   "zona": "ceu",
+   "m": 1,
+   "i_reach": 4146,
+   "i_fill": 4179,
+   "t_fill": "2026-12-02T22:27:31",
+   "antes_do_arranque": false,
+   "espera_s": 222.0,
+   "pecas_entretanto": 10,
+   "rank1_s": 222.0,
+   "cartao_s": 222.0,
+   "n_estados": 11,
+   "motivos": {
+    "cartao": 11
+   },
+   "motivos_s": {
+    "cartao": 222
+   },
+   "ultimo": {
+    "regra": "testar_1a",
+    "d1": 0.9056,
+    "margem": 1.4553,
+    "atrib": "P1265",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    11,
+    16
+   ],
+   "piece": "P0173",
+   "origem": "buraco",
+   "regra": "alta",
+   "zona": "ceu",
+   "m": 3,
+   "i_reach": 4179,
+   "i_fill": 4182,
+   "t_fill": "2026-12-02T22:27:48",
+   "antes_do_arranque": false,
+   "espera_s": 17.0,
+   "pecas_entretanto": 0,
+   "rank1_s": 16.0,
+   "cartao_s": 16.0,
+   "n_estados": 1,
+   "motivos": {
+    "cartao": 1
+   },
+   "motivos_s": {
+    "cartao": 16
+   },
+   "ultimo": {
+    "regra": "alta",
+    "d1": 1.0428,
+    "margem": 1.8333,
+    "atrib": "P0173",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    12,
+    51
+   ],
+   "piece": "P0183",
+   "origem": "buraco",
+   "regra": "testar_2a",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4176,
+   "i_fill": 4185,
+   "t_fill": "2026-12-02T22:28:04",
+   "antes_do_arranque": false,
+   "espera_s": 54.0,
+   "pecas_entretanto": 2,
+   "rank1_s": 54.0,
+   "cartao_s": 54.0,
+   "n_estados": 3,
+   "motivos": {
+    "cartao": 3
+   },
+   "motivos_s": {
+    "cartao": 54
+   },
+   "ultimo": {
+    "regra": "testar_2a",
+    "d1": 1.0246,
+    "margem": 1.3781,
+    "atrib": "P0183",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    11,
+    18
+   ],
+   "piece": "P1154",
+   "origem": "buraco",
+   "regra": "alta",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4179,
+   "i_fill": 4188,
+   "t_fill": "2026-12-02T22:28:30",
+   "antes_do_arranque": false,
+   "espera_s": 59.0,
+   "pecas_entretanto": 2,
+   "rank1_s": 58.0,
+   "cartao_s": 58.0,
+   "n_estados": 3,
+   "motivos": {
+    "cartao": 3
+   },
+   "motivos_s": {
+    "cartao": 58
+   },
+   "ultimo": {
+    "regra": "alta",
+    "d1": 0.9517,
+    "margem": 1.5609,
+    "atrib": "P1154",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    11,
+    19
+   ],
+   "piece": "P1468",
+   "origem": "buraco",
+   "regra": "testar_1a",
+   "zona": "ceu",
+   "m": 1,
+   "i_reach": 4188,
+   "i_fill": 4191,
+   "t_fill": "2026-12-02T22:29:11",
+   "antes_do_arranque": false,
+   "espera_s": 41.0,
+   "pecas_entretanto": 0,
+   "rank1_s": 40.0,
+   "cartao_s": 40.0,
+   "n_estados": 1,
+   "motivos": {
+    "cartao": 1
+   },
+   "motivos_s": {
+    "cartao": 40
+   },
+   "ultimo": {
+    "regra": "testar_1a",
+    "d1": 0.6803,
+    "margem": 1.407,
+    "atrib": "P1468",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    10,
+    19
+   ],
+   "piece": "P0948",
+   "origem": "buraco",
+   "regra": "alta",
+   "zona": "ceu",
+   "m": 3,
+   "i_reach": 4191,
+   "i_fill": 4194,
+   "t_fill": "2026-12-02T22:29:26",
+   "antes_do_arranque": false,
+   "espera_s": 15.0,
+   "pecas_entretanto": 0,
+   "rank1_s": 14.0,
+   "cartao_s": 14.0,
+   "n_estados": 1,
+   "motivos": {
+    "cartao": 1
+   },
+   "motivos_s": {
+    "cartao": 14
+   },
+   "ultimo": {
+    "regra": "alta",
+    "d1": 1.2387,
+    "margem": 1.59,
+    "atrib": "P0948",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    12,
+    17
+   ],
+   "piece": "P0925",
+   "origem": "buraco",
+   "regra": "uma_vizinha",
+   "zona": "ceu",
+   "m": 1,
+   "i_reach": 4179,
+   "i_fill": 4197,
+   "t_fill": "2026-12-02T22:29:45",
+   "antes_do_arranque": false,
+   "espera_s": 134.0,
+   "pecas_entretanto": 5,
+   "rank1_s": 133.0,
+   "cartao_s": 116.0,
+   "n_estados": 6,
+   "motivos": {
+    "cadeia": 1,
+    "cartao": 5
+   },
+   "motivos_s": {
+    "cadeia": 17,
+    "cartao": 116
+   },
+   "ultimo": {
+    "regra": "uma_vizinha",
+    "d1": 0.8051,
+    "margem": 1.5435,
+    "atrib": "P0925",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    12,
+    55
+   ],
+   "piece": "P0924",
+   "origem": "buraco",
+   "regra": "testar_2a",
+   "zona": "ceu",
+   "m": 3,
+   "i_reach": 4068,
+   "i_fill": 4200,
+   "t_fill": "2026-12-02T22:30:00",
+   "antes_do_arranque": false,
+   "espera_s": 1015.0,
+   "pecas_entretanto": 33,
+   "rank1_s": 1015.0,
+   "cartao_s": 1015.0,
+   "n_estados": 42,
+   "motivos": {
+    "cartao": 42
+   },
+   "motivos_s": {
+    "cartao": 1015
+   },
+   "ultimo": {
+    "regra": "testar_2a",
+    "d1": 1.072,
+    "margem": 1.3418,
+    "atrib": "P0924",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    8,
+    38
+   ],
+   "piece": "P0949",
+   "origem": "buraco",
+   "regra": "testar_2a",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4152,
+   "i_fill": 4203,
+   "t_fill": "2026-12-02T22:30:15",
+   "antes_do_arranque": false,
+   "espera_s": 352.0,
+   "pecas_entretanto": 16,
+   "rank1_s": 352.0,
+   "cartao_s": 352.0,
+   "n_estados": 17,
+   "motivos": {
+    "cartao": 17
+   },
+   "motivos_s": {
+    "cartao": 352
+   },
+   "ultimo": {
+    "regra": "testar_2a",
+    "d1": 1.0316,
+    "margem": 1.3164,
+    "atrib": "P0949",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    14,
+    50
+   ],
+   "piece": "P0918",
+   "origem": "buraco",
+   "regra": "testar_2a",
+   "zona": "ceu",
+   "m": 3,
+   "i_reach": 4020,
+   "i_fill": 4206,
+   "t_fill": "2026-12-02T22:30:34",
+   "antes_do_arranque": false,
+   "espera_s": 1600.0,
+   "pecas_entretanto": 46,
+   "rank1_s": 1600.0,
+   "cartao_s": 1600.0,
+   "n_estados": 61,
+   "motivos": {
+    "cartao": 61
+   },
+   "motivos_s": {
+    "cartao": 1600
+   },
+   "ultimo": {
+    "regra": "testar_2a",
+    "d1": 1.0768,
+    "margem": 1.3107,
+    "atrib": "P0918",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    11,
+    55
+   ],
+   "piece": "P1320",
+   "origem": "buraco",
+   "regra": "alta",
+   "zona": "ceu",
+   "m": 3,
+   "i_reach": 4200,
+   "i_fill": 4209,
+   "t_fill": "2026-12-02T22:30:55",
+   "antes_do_arranque": false,
+   "espera_s": 55.0,
+   "pecas_entretanto": 2,
+   "rank1_s": 55.0,
+   "cartao_s": 55.0,
+   "n_estados": 3,
+   "motivos": {
+    "cartao": 3
+   },
+   "motivos_s": {
+    "cartao": 55
+   },
+   "ultimo": {
+    "regra": "alta",
+    "d1": 1.0086,
+    "margem": 1.5716,
+    "atrib": "P1320",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    9,
+    38
+   ],
+   "piece": "P1324",
+   "origem": "buraco",
+   "regra": "uma_vizinha",
+   "zona": "ceu",
+   "m": 1,
+   "i_reach": 4203,
+   "i_fill": 4212,
+   "t_fill": "2026-12-02T22:31:23",
+   "antes_do_arranque": false,
+   "espera_s": 68.0,
+   "pecas_entretanto": 2,
+   "rank1_s": 67.0,
+   "cartao_s": 67.0,
+   "n_estados": 3,
+   "motivos": {
+    "cartao": 3
+   },
+   "motivos_s": {
+    "cartao": 67
+   },
+   "ultimo": {
+    "regra": "uma_vizinha",
+    "d1": 0.7558,
+    "margem": 1.6612,
+    "atrib": "P1324",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    12,
+    50
+   ],
+   "piece": "P1328",
+   "origem": "buraco",
+   "regra": "testar_2a",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4185,
+   "i_fill": 4215,
+   "t_fill": "2026-12-02T22:31:51",
+   "antes_do_arranque": false,
+   "espera_s": 227.0,
+   "pecas_entretanto": 9,
+   "rank1_s": 227.0,
+   "cartao_s": 227.0,
+   "n_estados": 10,
+   "motivos": {
+    "cartao": 10
+   },
+   "motivos_s": {
+    "cartao": 227
+   },
+   "ultimo": {
+    "regra": "testar_2a",
+    "d1": 1.1443,
+    "margem": 1.3539,
+    "atrib": "P1328",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    12,
+    16
+   ],
+   "piece": "P1153",
+   "origem": "buraco",
+   "regra": "alta",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4197,
+   "i_fill": 4218,
+   "t_fill": "2026-12-02T22:32:16",
+   "antes_do_arranque": false,
+   "espera_s": 151.0,
+   "pecas_entretanto": 6,
+   "rank1_s": 150.0,
+   "cartao_s": 150.0,
+   "n_estados": 7,
+   "motivos": {
+    "cartao": 7
+   },
+   "motivos_s": {
+    "cartao": 150
+   },
+   "ultimo": {
+    "regra": "alta",
+    "d1": 0.895,
+    "margem": 1.6187,
+    "atrib": "P1153",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    9,
+    36
+   ],
+   "piece": "P1030",
+   "origem": "buraco",
+   "regra": "uma_vizinha",
+   "zona": "ceu",
+   "m": 1,
+   "i_reach": 4173,
+   "i_fill": 4221,
+   "t_fill": "2026-12-02T22:32:52",
+   "antes_do_arranque": false,
+   "espera_s": 363.0,
+   "pecas_entretanto": 15,
+   "rank1_s": 362.0,
+   "cartao_s": 362.0,
+   "n_estados": 16,
+   "motivos": {
+    "cartao": 16
+   },
+   "motivos_s": {
+    "cartao": 362
+   },
+   "ultimo": {
+    "regra": "uma_vizinha",
+    "d1": 0.8729,
+    "margem": 1.8332,
+    "atrib": "P1030",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    8,
+    35
+   ],
+   "piece": "P1389",
+   "origem": "buraco",
+   "regra": "uma_vizinha",
+   "zona": "ceu",
+   "m": 1,
+   "i_reach": 4173,
+   "i_fill": 4224,
+   "t_fill": "2026-12-02T22:33:00",
+   "antes_do_arranque": false,
+   "espera_s": 371.0,
+   "pecas_entretanto": 16,
+   "rank1_s": 370.0,
+   "cartao_s": 370.0,
+   "n_estados": 16,
+   "motivos": {
+    "cartao": 16
+   },
+   "motivos_s": {
+    "cartao": 370
+   },
+   "ultimo": {
+    "regra": "uma_vizinha",
+    "d1": 0.7841,
+    "margem": 1.7464,
+    "atrib": "P1389",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    13,
+    16
+   ],
+   "piece": "P0121",
+   "origem": "buraco",
+   "regra": "testar_1a",
+   "zona": "ceu",
+   "m": 1,
+   "i_reach": 4218,
+   "i_fill": 4227,
+   "t_fill": "2026-12-02T22:33:18",
+   "antes_do_arranque": false,
+   "espera_s": 62.0,
+   "pecas_entretanto": 2,
+   "rank1_s": 61.0,
+   "cartao_s": 61.0,
+   "n_estados": 2,
+   "motivos": {
+    "cartao": 2
+   },
+   "motivos_s": {
+    "cartao": 61
+   },
+   "ultimo": {
+    "regra": "testar_1a",
+    "d1": 0.7711,
+    "margem": 1.3092,
+    "atrib": "P0121",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    7,
+    35
+   ],
+   "piece": "P1038",
+   "origem": "buraco",
+   "regra": "alta",
+   "zona": "ceu",
+   "m": 3,
+   "i_reach": 4224,
+   "i_fill": 4230,
+   "t_fill": "2026-12-02T22:33:38",
+   "antes_do_arranque": false,
+   "espera_s": 38.0,
+   "pecas_entretanto": 1,
+   "rank1_s": 35.0,
+   "cartao_s": 35.0,
+   "n_estados": 2,
+   "motivos": {
+    "cartao": 2
+   },
+   "motivos_s": {
+    "cartao": 35
+   },
+   "ultimo": {
+    "regra": "alta",
+    "d1": 1.0071,
+    "margem": 1.6656,
+    "atrib": "P1038",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    9,
+    53
+   ],
+   "piece": "P1037",
+   "origem": "buraco",
+   "regra": "testar_2a",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4167,
+   "i_fill": 4233,
+   "t_fill": "2026-12-02T22:34:58",
+   "antes_do_arranque": false,
+   "espera_s": 521.0,
+   "pecas_entretanto": 21,
+   "rank1_s": 520.0,
+   "cartao_s": 520.0,
+   "n_estados": 21,
+   "motivos": {
+    "cartao": 21
+   },
+   "motivos_s": {
+    "cartao": 520
+   },
+   "ultimo": {
+    "regra": "testar_2a",
+    "d1": 1.0216,
+    "margem": 1.3287,
+    "atrib": "P1037",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    13,
+    17
+   ],
+   "piece": "P1054",
+   "origem": "buraco",
+   "regra": "testar_2a",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4227,
+   "i_fill": 4236,
+   "t_fill": "2026-12-02T22:35:11",
+   "antes_do_arranque": false,
+   "espera_s": 113.0,
+   "pecas_entretanto": 2,
+   "rank1_s": 113.0,
+   "cartao_s": 113.0,
+   "n_estados": 3,
+   "motivos": {
+    "cartao": 3
+   },
+   "motivos_s": {
+    "cartao": 113
+   },
+   "ultimo": {
+    "regra": "testar_2a",
+    "d1": 0.8735,
+    "margem": 1.3052,
+    "atrib": "P1054",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    7,
+    34
+   ],
+   "piece": "P0146",
+   "origem": "buraco",
+   "regra": "alta",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4230,
+   "i_fill": 4239,
+   "t_fill": "2026-12-02T22:35:24",
+   "antes_do_arranque": false,
+   "espera_s": 106.0,
+   "pecas_entretanto": 2,
+   "rank1_s": 105.0,
+   "cartao_s": 105.0,
+   "n_estados": 3,
+   "motivos": {
+    "cartao": 3
+   },
+   "motivos_s": {
+    "cartao": 105
+   },
+   "ultimo": {
+    "regra": "alta",
+    "d1": 1.2124,
+    "margem": 1.9006,
+    "atrib": "P0146",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    7,
+    33
+   ],
+   "piece": "P1155",
+   "origem": "buraco",
+   "regra": "alta",
+   "zona": "ceu",
+   "m": 3,
+   "i_reach": 4239,
+   "i_fill": 4242,
+   "t_fill": "2026-12-02T22:35:38",
+   "antes_do_arranque": false,
+   "espera_s": 14.0,
+   "pecas_entretanto": 0,
+   "rank1_s": 13.0,
+   "cartao_s": 13.0,
+   "n_estados": 1,
+   "motivos": {
+    "cartao": 1
+   },
+   "motivos_s": {
+    "cartao": 13
+   },
+   "ultimo": {
+    "regra": "alta",
+    "d1": 1.1495,
+    "margem": 1.5276,
+    "atrib": "P1155",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    14,
+    17
+   ],
+   "piece": "P1127",
+   "origem": "buraco",
+   "regra": "testar_1a",
+   "zona": "ceu",
+   "m": 1,
+   "i_reach": 4236,
+   "i_fill": 4245,
+   "t_fill": "2026-12-02T22:35:51",
+   "antes_do_arranque": false,
+   "espera_s": 40.0,
+   "pecas_entretanto": 2,
+   "rank1_s": 39.0,
+   "cartao_s": 39.0,
+   "n_estados": 3,
+   "motivos": {
+    "cartao": 3
+   },
+   "motivos_s": {
+    "cartao": 39
+   },
+   "ultimo": {
+    "regra": "testar_1a",
+    "d1": 0.9634,
+    "margem": 1.3412,
+    "atrib": "P1127",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    14,
+    16
+   ],
+   "piece": "P1149",
+   "origem": "buraco",
+   "regra": "alta",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4245,
+   "i_fill": 4248,
+   "t_fill": "2026-12-02T22:36:02",
+   "antes_do_arranque": false,
+   "espera_s": 11.0,
+   "pecas_entretanto": 0,
+   "rank1_s": 11.0,
+   "cartao_s": 11.0,
+   "n_estados": 1,
+   "motivos": {
+    "cartao": 1
+   },
+   "motivos_s": {
+    "cartao": 11
+   },
+   "ultimo": {
+    "regra": "alta",
+    "d1": 1.1182,
+    "margem": 1.515,
+    "atrib": "P1149",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    8,
+    34
+   ],
+   "piece": "P1238",
+   "origem": "buraco",
+   "regra": "alta",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4239,
+   "i_fill": 4251,
+   "t_fill": "2026-12-02T22:36:33",
+   "antes_do_arranque": false,
+   "espera_s": 69.0,
+   "pecas_entretanto": 3,
+   "rank1_s": 68.0,
+   "cartao_s": 68.0,
+   "n_estados": 4,
+   "motivos": {
+    "cartao": 4
+   },
+   "motivos_s": {
+    "cartao": 68
+   },
+   "ultimo": {
+    "regra": "alta",
+    "d1": 0.8012,
+    "margem": 1.8408,
+    "atrib": "P1238",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    8,
+    32
+   ],
+   "piece": "P0944",
+   "origem": "grupo_cartao",
+   "regra": "grupo_cartao",
+   "zona": "ceu",
+   "m": 1,
+   "i_reach": 3964,
+   "i_fill": 4253,
+   "t_fill": "2026-12-02T22:36:59",
+   "antes_do_arranque": true,
+   "espera_s": 2315.0,
+   "pecas_entretanto": 76,
+   "rank1_s": 2315.0,
+   "cartao_s": 1382.0,
+   "n_estados": 96,
+   "motivos": {
+    "sem_regra": 16,
+    "cadeia": 25,
+    "cartao": 55
+   },
+   "motivos_s": {
+    "sem_regra": 0,
+    "cadeia": 933,
+    "cartao": 1382
+   },
+   "ultimo": {
+    "regra": "testar_1a",
+    "d1": 0.9161,
+    "margem": 1.3895,
+    "atrib": "P0944",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    8,
+    33
+   ],
+   "piece": "P1152",
+   "origem": "grupo_cartao",
+   "regra": "grupo_cartao",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4251,
+   "i_fill": 4253,
+   "t_fill": "2026-12-02T22:36:59",
+   "antes_do_arranque": false,
+   "espera_s": 26.0,
+   "pecas_entretanto": 0,
+   "rank1_s": 25.0,
+   "cartao_s": 25.0,
+   "n_estados": 1,
+   "motivos": {
+    "cartao": 1
+   },
+   "motivos_s": {
+    "cartao": 25
+   },
+   "ultimo": {
+    "regra": "alta",
+    "d1": 1.1176,
+    "margem": 1.6066,
+    "atrib": "P1152",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    9,
+    37
+   ],
+   "piece": "P1248",
+   "origem": "buraco",
+   "regra": "testar_2a",
+   "zona": "ceu",
+   "m": 3,
+   "i_reach": 4221,
+   "i_fill": 4256,
+   "t_fill": "2026-12-02T22:37:20",
+   "antes_do_arranque": false,
+   "espera_s": 268.0,
+   "pecas_entretanto": 14,
+   "rank1_s": 257.0,
+   "cartao_s": 257.0,
+   "n_estados": 11,
+   "motivos": {
+    "cartao": 11
+   },
+   "motivos_s": {
+    "cartao": 257
+   },
+   "ultimo": {
+    "regra": "testar_2a",
+    "d1": 1.2338,
+    "margem": 1.3456,
+    "atrib": "P1248",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    9,
+    35
+   ],
+   "piece": "P1279",
+   "origem": "buraco",
+   "regra": "alta",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4224,
+   "i_fill": 4259,
+   "t_fill": "2026-12-02T22:37:35",
+   "antes_do_arranque": false,
+   "espera_s": 275.0,
+   "pecas_entretanto": 14,
+   "rank1_s": 272.0,
+   "cartao_s": 35.0,
+   "n_estados": 12,
+   "motivos": {
+    "pausa": 10,
+    "cartao": 2
+   },
+   "motivos_s": {
+    "pausa": 237,
+    "cartao": 35
+   },
+   "ultimo": {
+    "regra": "alta",
+    "d1": 0.9563,
+    "margem": 1.7161,
+    "atrib": "P1279",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    9,
+    54
+   ],
+   "piece": "P1319",
+   "origem": "buraco",
+   "regra": "alta",
+   "zona": "ceu",
+   "m": 3,
+   "i_reach": 4233,
+   "i_fill": 4262,
+   "t_fill": "2026-12-02T22:37:49",
+   "antes_do_arranque": false,
+   "espera_s": 171.0,
+   "pecas_entretanto": 12,
+   "rank1_s": 170.0,
+   "cartao_s": 170.0,
+   "n_estados": 10,
+   "motivos": {
+    "cartao": 10
+   },
+   "motivos_s": {
+    "cartao": 170
+   },
+   "ultimo": {
+    "regra": "alta",
+    "d1": 0.9692,
+    "margem": 1.6235,
+    "atrib": "P1319",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    9,
+    34
+   ],
+   "piece": "P0968",
+   "origem": "buraco",
+   "regra": "alta",
+   "zona": "ceu",
+   "m": 3,
+   "i_reach": 4259,
+   "i_fill": 4265,
+   "t_fill": "2026-12-02T22:38:26",
+   "antes_do_arranque": false,
+   "espera_s": 51.0,
+   "pecas_entretanto": 1,
+   "rank1_s": 50.0,
+   "cartao_s": 50.0,
+   "n_estados": 2,
+   "motivos": {
+    "cartao": 2
+   },
+   "motivos_s": {
+    "cartao": 50
+   },
+   "ultimo": {
+    "regra": "alta",
+    "d1": 0.843,
+    "margem": 2.1471,
+    "atrib": "P0968",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    10,
+    32
+   ],
+   "piece": "P1027",
+   "origem": "buraco",
+   "regra": "testar_1a",
+   "zona": "ceu",
+   "m": 1,
+   "i_reach": 4253,
+   "i_fill": 4268,
+   "t_fill": "2026-12-02T22:38:39",
+   "antes_do_arranque": false,
+   "espera_s": 100.0,
+   "pecas_entretanto": 4,
+   "rank1_s": 99.0,
+   "cartao_s": 99.0,
+   "n_estados": 5,
+   "motivos": {
+    "cartao": 5
+   },
+   "motivos_s": {
+    "cartao": 99
+   },
+   "ultimo": {
+    "regra": "testar_1a",
+    "d1": 1.0637,
+    "margem": 1.3921,
+    "atrib": "P1027",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    10,
+    33
+   ],
+   "piece": "P1198",
+   "origem": "buraco",
+   "regra": "alta",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4268,
+   "i_fill": 4271,
+   "t_fill": "2026-12-02T22:38:50",
+   "antes_do_arranque": false,
+   "espera_s": 11.0,
+   "pecas_entretanto": 0,
+   "rank1_s": 11.0,
+   "cartao_s": 11.0,
+   "n_estados": 1,
+   "motivos": {
+    "cartao": 1
+   },
+   "motivos_s": {
+    "cartao": 11
+   },
+   "ultimo": {
+    "regra": "alta",
+    "d1": 0.9353,
+    "margem": 1.968,
+    "atrib": "P1198",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    10,
+    38
+   ],
+   "piece": "P1099",
+   "origem": "buraco",
+   "regra": "uma_vizinha",
+   "zona": "ceu",
+   "m": 1,
+   "i_reach": 4212,
+   "i_fill": 4274,
+   "t_fill": "2026-12-02T22:39:15",
+   "antes_do_arranque": false,
+   "espera_s": 472.0,
+   "pecas_entretanto": 23,
+   "rank1_s": 472.0,
+   "cartao_s": 114.0,
+   "n_estados": 20,
+   "motivos": {
+    "cadeia": 14,
+    "cartao": 6
+   },
+   "motivos_s": {
+    "cadeia": 358,
+    "cartao": 114
+   },
+   "ultimo": {
+    "regra": "uma_vizinha",
+    "d1": 0.8562,
+    "margem": 1.5647,
+    "atrib": "P1099",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    14,
+    6
+   ],
+   "piece": "P1034",
+   "origem": "buraco",
+   "regra": "testar_1a",
+   "zona": "ceu",
+   "m": 1,
+   "i_reach": 3913,
+   "i_fill": 4277,
+   "t_fill": "2026-12-02T22:39:23",
+   "antes_do_arranque": true,
+   "espera_s": 2459.0,
+   "pecas_entretanto": 104,
+   "rank1_s": 694.0,
+   "cartao_s": 143.0,
+   "n_estados": 116,
+   "motivos": {
+    "rank3": 71,
+    "rank2": 15,
+    "pausa": 23,
+    "cartao": 7
+   },
+   "motivos_s": {
+    "rank3": 1465,
+    "rank2": 300,
+    "pausa": 551,
+    "cartao": 143
+   },
+   "ultimo": {
+    "regra": "testar_1a",
+    "d1": 0.9857,
+    "margem": 1.3392,
+    "atrib": "P1034",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    10,
+    34
+   ],
+   "piece": "P1285",
+   "origem": "buraco",
+   "regra": "alta",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4271,
+   "i_fill": 4280,
+   "t_fill": "2026-12-02T22:39:46",
+   "antes_do_arranque": false,
+   "espera_s": 56.0,
+   "pecas_entretanto": 2,
+   "rank1_s": 56.0,
+   "cartao_s": 56.0,
+   "n_estados": 2,
+   "motivos": {
+    "cartao": 2
+   },
+   "motivos_s": {
+    "cartao": 56
+   },
+   "ultimo": {
+    "regra": "alta",
+    "d1": 0.8354,
+    "margem": 1.7387,
+    "atrib": "P1285",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    10,
+    37
+   ],
+   "piece": "P1393",
+   "origem": "buraco",
+   "regra": "alta",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4274,
+   "i_fill": 4283,
+   "t_fill": "2026-12-02T22:39:58",
+   "antes_do_arranque": false,
+   "espera_s": 43.0,
+   "pecas_entretanto": 2,
+   "rank1_s": 34.0,
+   "cartao_s": 34.0,
+   "n_estados": 2,
+   "motivos": {
+    "cartao": 2
+   },
+   "motivos_s": {
+    "cartao": 34
+   },
+   "ultimo": {
+    "regra": "alta",
+    "d1": 0.8763,
+    "margem": 2.0952,
+    "atrib": "P1393",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    10,
+    36
+   ],
+   "piece": "P0166",
+   "origem": "buraco",
+   "regra": "alta",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4283,
+   "i_fill": 4286,
+   "t_fill": "2026-12-02T22:40:18",
+   "antes_do_arranque": false,
+   "espera_s": 20.0,
+   "pecas_entretanto": 0,
+   "rank1_s": 19.0,
+   "cartao_s": 19.0,
+   "n_estados": 1,
+   "motivos": {
+    "cartao": 1
+   },
+   "motivos_s": {
+    "cartao": 19
+   },
+   "ultimo": {
+    "regra": "alta",
+    "d1": 0.6767,
+    "margem": 1.9697,
+    "atrib": "P0166",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    11,
+    34
+   ],
+   "piece": "P0193",
+   "origem": "buraco",
+   "regra": "uma_vizinha",
+   "zona": "ceu",
+   "m": 1,
+   "i_reach": 4280,
+   "i_fill": 4289,
+   "t_fill": "2026-12-02T22:40:32",
+   "antes_do_arranque": false,
+   "espera_s": 46.0,
+   "pecas_entretanto": 2,
+   "rank1_s": 45.0,
+   "cartao_s": 45.0,
+   "n_estados": 3,
+   "motivos": {
+    "cartao": 3
+   },
+   "motivos_s": {
+    "cartao": 45
+   },
+   "ultimo": {
+    "regra": "uma_vizinha",
+    "d1": 0.9049,
+    "margem": 1.5027,
+    "atrib": "P0193",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    10,
+    35
+   ],
+   "piece": "P0097",
+   "origem": "buraco",
+   "regra": "alta",
+   "zona": "ceu",
+   "m": 3,
+   "i_reach": 4286,
+   "i_fill": 4292,
+   "t_fill": "2026-12-02T22:40:51",
+   "antes_do_arranque": false,
+   "espera_s": 33.0,
+   "pecas_entretanto": 1,
+   "rank1_s": 33.0,
+   "cartao_s": 33.0,
+   "n_estados": 2,
+   "motivos": {
+    "cartao": 2
+   },
+   "motivos_s": {
+    "cartao": 33
+   },
+   "ultimo": {
+    "regra": "alta",
+    "d1": 0.9068,
+    "margem": 1.7684,
+    "atrib": "P0097",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    11,
+    35
+   ],
+   "piece": "P0980",
+   "origem": "buraco",
+   "regra": "alta",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4292,
+   "i_fill": 4295,
+   "t_fill": "2026-12-02T22:41:04",
+   "antes_do_arranque": false,
+   "espera_s": 13.0,
+   "pecas_entretanto": 0,
+   "rank1_s": 13.0,
+   "cartao_s": 13.0,
+   "n_estados": 1,
+   "motivos": {
+    "cartao": 1
+   },
+   "motivos_s": {
+    "cartao": 13
+   },
+   "ultimo": {
+    "regra": "alta",
+    "d1": 0.9913,
+    "margem": 1.5389,
+    "atrib": "P0980",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    11,
+    33
+   ],
+   "piece": "P1381",
+   "origem": "buraco",
+   "regra": "testar_2a",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4289,
+   "i_fill": 4298,
+   "t_fill": "2026-12-02T22:41:32",
+   "antes_do_arranque": false,
+   "espera_s": 60.0,
+   "pecas_entretanto": 2,
+   "rank1_s": 60.0,
+   "cartao_s": 60.0,
+   "n_estados": 3,
+   "motivos": {
+    "cartao": 3
+   },
+   "motivos_s": {
+    "cartao": 60
+   },
+   "ultimo": {
+    "regra": "testar_2a",
+    "d1": 0.9755,
+    "margem": 1.4648,
+    "atrib": "P1381",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    12,
+    33
+   ],
+   "piece": "P0971",
+   "origem": "buraco",
+   "regra": "uma_vizinha",
+   "zona": "ceu",
+   "m": 1,
+   "i_reach": 4298,
+   "i_fill": 4301,
+   "t_fill": "2026-12-02T22:41:44",
+   "antes_do_arranque": false,
+   "espera_s": 12.0,
+   "pecas_entretanto": 0,
+   "rank1_s": 11.0,
+   "cartao_s": 11.0,
+   "n_estados": 1,
+   "motivos": {
+    "cartao": 1
+   },
+   "motivos_s": {
+    "cartao": 11
+   },
+   "ultimo": {
+    "regra": "uma_vizinha",
+    "d1": 0.6388,
+    "margem": 1.6387,
+    "atrib": "P0971",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    12,
+    35
+   ],
+   "piece": "P1060",
+   "origem": "buraco",
+   "regra": "uma_vizinha",
+   "zona": "ceu",
+   "m": 1,
+   "i_reach": 4295,
+   "i_fill": 4304,
+   "t_fill": "2026-12-02T22:42:08",
+   "antes_do_arranque": false,
+   "espera_s": 64.0,
+   "pecas_entretanto": 2,
+   "rank1_s": 64.0,
+   "cartao_s": 64.0,
+   "n_estados": 3,
+   "motivos": {
+    "cartao": 3
+   },
+   "motivos_s": {
+    "cartao": 64
+   },
+   "ultimo": {
+    "regra": "uma_vizinha",
+    "d1": 0.7279,
+    "margem": 1.5178,
+    "atrib": "P1060",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    12,
+    34
+   ],
+   "piece": "P1315",
+   "origem": "buraco",
+   "regra": "testar_2a",
+   "zona": "ceu",
+   "m": 3,
+   "i_reach": 4304,
+   "i_fill": 4307,
+   "t_fill": "2026-12-02T22:42:33",
+   "antes_do_arranque": false,
+   "espera_s": 25.0,
+   "pecas_entretanto": 0,
+   "rank1_s": 24.0,
+   "cartao_s": 24.0,
+   "n_estados": 1,
+   "motivos": {
+    "cartao": 1
+   },
+   "motivos_s": {
+    "cartao": 24
+   },
+   "ultimo": {
+    "regra": "testar_2a",
+    "d1": 1.1044,
+    "margem": 1.4564,
+    "atrib": "P1315",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    13,
+    33
+   ],
+   "piece": "P1354",
+   "origem": "buraco",
+   "regra": "uma_vizinha",
+   "zona": "ceu",
+   "m": 1,
+   "i_reach": 4301,
+   "i_fill": 4310,
+   "t_fill": "2026-12-02T22:42:43",
+   "antes_do_arranque": false,
+   "espera_s": 59.0,
+   "pecas_entretanto": 2,
+   "rank1_s": 59.0,
+   "cartao_s": null,
+   "n_estados": 2,
+   "motivos": {
+    "cadeia": 2
+   },
+   "motivos_s": {
+    "cadeia": 59
+   },
+   "ultimo": {
+    "regra": null,
+    "d1": 0.8921,
+    "margem": 1.6839,
+    "atrib": "P1354",
+    "cadeia": "P0971"
+   }
+  },
+  {
+   "cell": [
+    12,
+    36
+   ],
+   "piece": "P1110",
+   "origem": "buraco",
+   "regra": "testar_1a",
+   "zona": "ceu",
+   "m": 1,
+   "i_reach": 4304,
+   "i_fill": 4313,
+   "t_fill": "2026-12-02T22:43:31",
+   "antes_do_arranque": false,
+   "espera_s": 83.0,
+   "pecas_entretanto": 2,
+   "rank1_s": 82.0,
+   "cartao_s": 47.0,
+   "n_estados": 2,
+   "motivos": {
+    "cadeia": 1,
+    "cartao": 1
+   },
+   "motivos_s": {
+    "cadeia": 35,
+    "cartao": 47
+   },
+   "ultimo": {
+    "regra": "testar_1a",
+    "d1": 0.9655,
+    "margem": 1.3271,
+    "atrib": "P1110",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    11,
+    36
+   ],
+   "piece": "P0188",
+   "origem": "buraco",
+   "regra": "alta",
+   "zona": "ceu",
+   "m": 3,
+   "i_reach": 4313,
+   "i_fill": 4316,
+   "t_fill": "2026-12-02T22:43:42",
+   "antes_do_arranque": false,
+   "espera_s": 11.0,
+   "pecas_entretanto": 0,
+   "rank1_s": 11.0,
+   "cartao_s": 11.0,
+   "n_estados": 1,
+   "motivos": {
+    "cartao": 1
+   },
+   "motivos_s": {
+    "cartao": 11
+   },
+   "ultimo": {
+    "regra": "alta",
+    "d1": 0.901,
+    "margem": 1.5892,
+    "atrib": "P0188",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    13,
+    34
+   ],
+   "piece": "P0930",
+   "origem": "buraco",
+   "regra": "alta",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4310,
+   "i_fill": 4319,
+   "t_fill": "2026-12-02T22:43:58",
+   "antes_do_arranque": false,
+   "espera_s": 75.0,
+   "pecas_entretanto": 2,
+   "rank1_s": 74.0,
+   "cartao_s": 74.0,
+   "n_estados": 3,
+   "motivos": {
+    "cartao": 3
+   },
+   "motivos_s": {
+    "cartao": 74
+   },
+   "ultimo": {
+    "regra": "alta",
+    "d1": 0.8535,
+    "margem": 1.8817,
+    "atrib": "P0930",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    12,
+    37
+   ],
+   "piece": "P0922",
+   "origem": "buraco",
+   "regra": "testar_1a",
+   "zona": "ceu",
+   "m": 1,
+   "i_reach": 4313,
+   "i_fill": 4322,
+   "t_fill": "2026-12-02T22:44:12",
+   "antes_do_arranque": false,
+   "espera_s": 41.0,
+   "pecas_entretanto": 2,
+   "rank1_s": 41.0,
+   "cartao_s": 29.0,
+   "n_estados": 3,
+   "motivos": {
+    "cadeia": 1,
+    "cartao": 2
+   },
+   "motivos_s": {
+    "cadeia": 12,
+    "cartao": 29
+   },
+   "ultimo": {
+    "regra": "testar_1a",
+    "d1": 0.8922,
+    "margem": 1.3522,
+    "atrib": "P0922",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    11,
+    37
+   ],
+   "piece": "P0914",
+   "origem": "buraco",
+   "regra": "testar_3",
+   "zona": "ceu",
+   "m": 3,
+   "i_reach": 4322,
+   "i_fill": 4325,
+   "t_fill": "2026-12-02T22:44:20",
+   "antes_do_arranque": false,
+   "espera_s": 8.0,
+   "pecas_entretanto": 0,
+   "rank1_s": null,
+   "cartao_s": null,
+   "n_estados": 0,
+   "motivos": {},
+   "motivos_s": {},
+   "ultimo": null
+  },
+  {
+   "cell": [
+    13,
+    32
+   ],
+   "piece": "P1413",
+   "origem": "buraco",
+   "regra": "testar_1a",
+   "zona": "ceu",
+   "m": 1,
+   "i_reach": 4310,
+   "i_fill": 4328,
+   "t_fill": "2026-12-02T22:44:46",
+   "antes_do_arranque": false,
+   "espera_s": 123.0,
+   "pecas_entretanto": 5,
+   "rank1_s": 122.0,
+   "cartao_s": 48.0,
+   "n_estados": 5,
+   "motivos": {
+    "cadeia": 3,
+    "cartao": 2
+   },
+   "motivos_s": {
+    "cadeia": 74,
+    "cartao": 48
+   },
+   "ultimo": {
+    "regra": "testar_1a",
+    "d1": 0.8726,
+    "margem": 1.3601,
+    "atrib": "P1413",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    12,
+    32
+   ],
+   "piece": "P1119",
+   "origem": "buraco",
+   "regra": "alta",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4328,
+   "i_fill": 4331,
+   "t_fill": "2026-12-02T22:45:03",
+   "antes_do_arranque": false,
+   "espera_s": 17.0,
+   "pecas_entretanto": 0,
+   "rank1_s": 16.0,
+   "cartao_s": 16.0,
+   "n_estados": 1,
+   "motivos": {
+    "cartao": 1
+   },
+   "motivos_s": {
+    "cartao": 16
+   },
+   "ultimo": {
+    "regra": "alta",
+    "d1": 1.291,
+    "margem": 1.5017,
+    "atrib": "P1119",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    11,
+    32
+   ],
+   "piece": "P0960",
+   "origem": "buraco",
+   "regra": "alta",
+   "zona": "ceu",
+   "m": 3,
+   "i_reach": 4331,
+   "i_fill": 4334,
+   "t_fill": "2026-12-02T22:45:25",
+   "antes_do_arranque": false,
+   "espera_s": 22.0,
+   "pecas_entretanto": 0,
+   "rank1_s": 21.0,
+   "cartao_s": 21.0,
+   "n_estados": 1,
+   "motivos": {
+    "cartao": 1
+   },
+   "motivos_s": {
+    "cartao": 21
+   },
+   "ultimo": {
+    "regra": "alta",
+    "d1": 1.0694,
+    "margem": 1.7672,
+    "atrib": "P0960",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    11,
+    31
+   ],
+   "piece": "P1010",
+   "origem": "buraco",
+   "regra": "testar_1a",
+   "zona": "ceu",
+   "m": 1,
+   "i_reach": 4334,
+   "i_fill": 4337,
+   "t_fill": "2026-12-02T22:45:43",
+   "antes_do_arranque": false,
+   "espera_s": 18.0,
+   "pecas_entretanto": 0,
+   "rank1_s": 18.0,
+   "cartao_s": 18.0,
+   "n_estados": 1,
+   "motivos": {
+    "cartao": 1
+   },
+   "motivos_s": {
+    "cartao": 18
+   },
+   "ultimo": {
+    "regra": "testar_1a",
+    "d1": 0.7894,
+    "margem": 1.3472,
+    "atrib": "P1010",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    13,
+    31
+   ],
+   "piece": "P1383",
+   "origem": "buraco",
+   "regra": "uma_vizinha",
+   "zona": "ceu",
+   "m": 1,
+   "i_reach": 4328,
+   "i_fill": 4340,
+   "t_fill": "2026-12-02T22:46:11",
+   "antes_do_arranque": false,
+   "espera_s": 85.0,
+   "pecas_entretanto": 3,
+   "rank1_s": 84.0,
+   "cartao_s": 67.0,
+   "n_estados": 4,
+   "motivos": {
+    "cadeia": 1,
+    "cartao": 3
+   },
+   "motivos_s": {
+    "cadeia": 17,
+    "cartao": 67
+   },
+   "ultimo": {
+    "regra": "uma_vizinha",
+    "d1": 0.6839,
+    "margem": 1.5244,
+    "atrib": "P1383",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    12,
+    31
+   ],
+   "piece": "P0957",
+   "origem": "buraco",
+   "regra": "alta",
+   "zona": "ceu",
+   "m": 3,
+   "i_reach": 4340,
+   "i_fill": 4343,
+   "t_fill": "2026-12-02T22:46:22",
+   "antes_do_arranque": false,
+   "espera_s": 11.0,
+   "pecas_entretanto": 0,
+   "rank1_s": null,
+   "cartao_s": null,
+   "n_estados": 0,
+   "motivos": {},
+   "motivos_s": {},
+   "ultimo": null
+  },
+  {
+   "cell": [
+    12,
+    30
+   ],
+   "piece": "P0917",
+   "origem": "buraco",
+   "regra": "testar_1a",
+   "zona": "ceu",
+   "m": 1,
+   "i_reach": 4343,
+   "i_fill": 4346,
+   "t_fill": "2026-12-02T22:46:58",
+   "antes_do_arranque": false,
+   "espera_s": 36.0,
+   "pecas_entretanto": 0,
+   "rank1_s": 35.0,
+   "cartao_s": 35.0,
+   "n_estados": 1,
+   "motivos": {
+    "cartao": 1
+   },
+   "motivos_s": {
+    "cartao": 35
+   },
+   "ultimo": {
+    "regra": "testar_1a",
+    "d1": 0.8431,
+    "margem": 1.4069,
+    "atrib": "P0917",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    14,
+    32
+   ],
+   "piece": "P0931",
+   "origem": "buraco",
+   "regra": "testar_1a",
+   "zona": "ceu",
+   "m": 1,
+   "i_reach": 4328,
+   "i_fill": 4349,
+   "t_fill": "2026-12-02T22:47:05",
+   "antes_do_arranque": false,
+   "espera_s": 139.0,
+   "pecas_entretanto": 6,
+   "rank1_s": 138.0,
+   "cartao_s": 121.0,
+   "n_estados": 5,
+   "motivos": {
+    "cadeia": 1,
+    "cartao": 4
+   },
+   "motivos_s": {
+    "cadeia": 17,
+    "cartao": 121
+   },
+   "ultimo": {
+    "regra": "testar_1a",
+    "d1": 0.9308,
+    "margem": 1.3161,
+    "atrib": "P0931",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    11,
+    38
+   ],
+   "piece": "P0145",
+   "origem": "buraco",
+   "regra": "testar_2a",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4325,
+   "i_fill": 4352,
+   "t_fill": "2026-12-02T22:47:20",
+   "antes_do_arranque": false,
+   "espera_s": 180.0,
+   "pecas_entretanto": 8,
+   "rank1_s": 179.0,
+   "cartao_s": 179.0,
+   "n_estados": 7,
+   "motivos": {
+    "cartao": 7
+   },
+   "motivos_s": {
+    "cartao": 179
+   },
+   "ultimo": {
+    "regra": "testar_2a",
+    "d1": 0.8977,
+    "margem": 1.4522,
+    "atrib": "P0145",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    12,
+    38
+   ],
+   "piece": "P0998",
+   "origem": "buraco",
+   "regra": "alta",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4352,
+   "i_fill": 4355,
+   "t_fill": "2026-12-02T22:47:51",
+   "antes_do_arranque": false,
+   "espera_s": 31.0,
+   "pecas_entretanto": 0,
+   "rank1_s": 30.0,
+   "cartao_s": 30.0,
+   "n_estados": 1,
+   "motivos": {
+    "cartao": 1
+   },
+   "motivos_s": {
+    "cartao": 30
+   },
+   "ultimo": {
+    "regra": "alta",
+    "d1": 0.7559,
+    "margem": 1.8473,
+    "atrib": "P0998",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    14,
+    33
+   ],
+   "piece": "P1180",
+   "origem": "buraco",
+   "regra": "alta",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4349,
+   "i_fill": 4358,
+   "t_fill": "2026-12-02T22:48:22",
+   "antes_do_arranque": false,
+   "espera_s": 77.0,
+   "pecas_entretanto": 2,
+   "rank1_s": 75.0,
+   "cartao_s": 75.0,
+   "n_estados": 3,
+   "motivos": {
+    "cartao": 3
+   },
+   "motivos_s": {
+    "cartao": 75
+   },
+   "ultimo": {
+    "regra": "alta",
+    "d1": 1.0327,
+    "margem": 1.8062,
+    "atrib": "P1180",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    12,
+    39
+   ],
+   "piece": "P1429",
+   "origem": "buraco",
+   "regra": "uma_vizinha",
+   "zona": "ceu",
+   "m": 1,
+   "i_reach": 4355,
+   "i_fill": 4361,
+   "t_fill": "2026-12-02T22:48:49",
+   "antes_do_arranque": false,
+   "espera_s": 58.0,
+   "pecas_entretanto": 1,
+   "rank1_s": 58.0,
+   "cartao_s": 58.0,
+   "n_estados": 2,
+   "motivos": {
+    "cartao": 2
+   },
+   "motivos_s": {
+    "cartao": 58
+   },
+   "ultimo": {
+    "regra": "uma_vizinha",
+    "d1": 0.8678,
+    "margem": 1.681,
+    "atrib": "P1429",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    11,
+    39
+   ],
+   "piece": "P1199",
+   "origem": "buraco",
+   "regra": "alta",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4361,
+   "i_fill": 4364,
+   "t_fill": "2026-12-02T22:48:58",
+   "antes_do_arranque": false,
+   "espera_s": 9.0,
+   "pecas_entretanto": 0,
+   "rank1_s": null,
+   "cartao_s": null,
+   "n_estados": 0,
+   "motivos": {},
+   "motivos_s": {},
+   "ultimo": null
+  },
+  {
+   "cell": [
+    13,
+    30
+   ],
+   "piece": "P1224",
+   "origem": "buraco",
+   "regra": "testar_2a",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4346,
+   "i_fill": 4367,
+   "t_fill": "2026-12-02T22:49:21",
+   "antes_do_arranque": false,
+   "espera_s": 143.0,
+   "pecas_entretanto": 6,
+   "rank1_s": 134.0,
+   "cartao_s": 134.0,
+   "n_estados": 5,
+   "motivos": {
+    "cartao": 5
+   },
+   "motivos_s": {
+    "cartao": 134
+   },
+   "ultimo": {
+    "regra": "testar_2a",
+    "d1": 1.057,
+    "margem": 1.3851,
+    "atrib": "P1224",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    10,
+    39
+   ],
+   "piece": "P1294",
+   "origem": "buraco",
+   "regra": "alta",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4364,
+   "i_fill": 4370,
+   "t_fill": "2026-12-02T22:49:41",
+   "antes_do_arranque": false,
+   "espera_s": 43.0,
+   "pecas_entretanto": 1,
+   "rank1_s": 41.0,
+   "cartao_s": 41.0,
+   "n_estados": 2,
+   "motivos": {
+    "cartao": 2
+   },
+   "motivos_s": {
+    "cartao": 41
+   },
+   "ultimo": {
+    "regra": "alta",
+    "d1": 0.7898,
+    "margem": 1.7531,
+    "atrib": "P1294",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    14,
+    31
+   ],
+   "piece": "P1273",
+   "origem": "buraco",
+   "regra": "testar_2a",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4349,
+   "i_fill": 4373,
+   "t_fill": "2026-12-02T22:49:58",
+   "antes_do_arranque": false,
+   "espera_s": 173.0,
+   "pecas_entretanto": 7,
+   "rank1_s": 171.0,
+   "cartao_s": 171.0,
+   "n_estados": 7,
+   "motivos": {
+    "cartao": 7
+   },
+   "motivos_s": {
+    "cartao": 171
+   },
+   "ultimo": {
+    "regra": "testar_2a",
+    "d1": 0.9838,
+    "margem": 1.4768,
+    "atrib": "P1273",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    14,
+    30
+   ],
+   "piece": "P1014",
+   "origem": "buraco",
+   "regra": "testar_2a",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4373,
+   "i_fill": 4376,
+   "t_fill": "2026-12-02T22:50:07",
+   "antes_do_arranque": false,
+   "espera_s": 9.0,
+   "pecas_entretanto": 0,
+   "rank1_s": null,
+   "cartao_s": null,
+   "n_estados": 0,
+   "motivos": {},
+   "motivos_s": {},
+   "ultimo": null
+  },
+  {
+   "cell": [
+    8,
+    44
+   ],
+   "piece": "P1134",
+   "origem": "buraco",
+   "regra": "testar_1a",
+   "zona": "ceu",
+   "m": 1,
+   "i_reach": 3817,
+   "i_fill": 4379,
+   "t_fill": "2026-12-02T22:50:37",
+   "antes_do_arranque": true,
+   "espera_s": 3133.0,
+   "pecas_entretanto": 167,
+   "rank1_s": 1203.0,
+   "cartao_s": 97.0,
+   "n_estados": 174,
+   "motivos": {
+    "rank2": 124,
+    "pausa": 46,
+    "cartao": 4
+   },
+   "motivos_s": {
+    "rank2": 1930,
+    "pausa": 1106,
+    "cartao": 97
+   },
+   "ultimo": {
+    "regra": "testar_1a",
+    "d1": 1.0278,
+    "margem": 1.3261,
+    "atrib": "P1134",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    8,
+    45
+   ],
+   "piece": "P1098",
+   "origem": "buraco",
+   "regra": "testar_2a",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4379,
+   "i_fill": 4382,
+   "t_fill": "2026-12-02T22:50:53",
+   "antes_do_arranque": false,
+   "espera_s": 16.0,
+   "pecas_entretanto": 0,
+   "rank1_s": 15.0,
+   "cartao_s": 15.0,
+   "n_estados": 1,
+   "motivos": {
+    "cartao": 1
+   },
+   "motivos_s": {
+    "cartao": 15
+   },
+   "ultimo": {
+    "regra": "testar_2a",
+    "d1": 1.0615,
+    "margem": 1.4738,
+    "atrib": "P1098",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    8,
+    46
+   ],
+   "piece": "P1317",
+   "origem": "buraco",
+   "regra": "alta",
+   "zona": "ceu",
+   "m": 3,
+   "i_reach": 4382,
+   "i_fill": 4385,
+   "t_fill": "2026-12-02T22:51:15",
+   "antes_do_arranque": false,
+   "espera_s": 22.0,
+   "pecas_entretanto": 0,
+   "rank1_s": 21.0,
+   "cartao_s": 21.0,
+   "n_estados": 1,
+   "motivos": {
+    "cartao": 1
+   },
+   "motivos_s": {
+    "cartao": 21
+   },
+   "ultimo": {
+    "regra": "alta",
+    "d1": 1.2868,
+    "margem": 1.6835,
+    "atrib": "P1317",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    14,
+    29
+   ],
+   "piece": "P1303",
+   "origem": "buraco",
+   "regra": "testar_1a",
+   "zona": "ceu",
+   "m": 1,
+   "i_reach": 4376,
+   "i_fill": 4388,
+   "t_fill": "2026-12-02T22:51:28",
+   "antes_do_arranque": false,
+   "espera_s": 81.0,
+   "pecas_entretanto": 3,
+   "rank1_s": 79.0,
+   "cartao_s": 79.0,
+   "n_estados": 4,
+   "motivos": {
+    "cartao": 4
+   },
+   "motivos_s": {
+    "cartao": 79
+   },
+   "ultimo": {
+    "regra": "testar_1a",
+    "d1": 0.8628,
+    "margem": 1.4386,
+    "atrib": "P1303",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    13,
+    29
+   ],
+   "piece": "P1337",
+   "origem": "buraco",
+   "regra": "alta",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4388,
+   "i_fill": 4391,
+   "t_fill": "2026-12-02T22:52:27",
+   "antes_do_arranque": false,
+   "espera_s": 59.0,
+   "pecas_entretanto": 0,
+   "rank1_s": 59.0,
+   "cartao_s": 59.0,
+   "n_estados": 1,
+   "motivos": {
+    "cartao": 1
+   },
+   "motivos_s": {
+    "cartao": 59
+   },
+   "ultimo": {
+    "regra": "alta",
+    "d1": 0.9705,
+    "margem": 1.5189,
+    "atrib": "P1337",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    12,
+    29
+   ],
+   "piece": "P1369",
+   "origem": "buraco",
+   "regra": "testar_2a",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4391,
+   "i_fill": 4394,
+   "t_fill": "2026-12-02T22:52:57",
+   "antes_do_arranque": false,
+   "espera_s": 30.0,
+   "pecas_entretanto": 0,
+   "rank1_s": 30.0,
+   "cartao_s": 30.0,
+   "n_estados": 1,
+   "motivos": {
+    "cartao": 1
+   },
+   "motivos_s": {
+    "cartao": 30
+   },
+   "ultimo": {
+    "regra": "testar_2a",
+    "d1": 1.2028,
+    "margem": 1.3889,
+    "atrib": "P1369",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    11,
+    29
+   ],
+   "piece": "P1334",
+   "origem": "buraco",
+   "regra": "uma_vizinha",
+   "zona": "ceu",
+   "m": 1,
+   "i_reach": 4394,
+   "i_fill": 4397,
+   "t_fill": "2026-12-02T22:53:19",
+   "antes_do_arranque": false,
+   "espera_s": 22.0,
+   "pecas_entretanto": 0,
+   "rank1_s": 21.0,
+   "cartao_s": 21.0,
+   "n_estados": 1,
+   "motivos": {
+    "cartao": 1
+   },
+   "motivos_s": {
+    "cartao": 21
+   },
+   "ultimo": {
+    "regra": "uma_vizinha",
+    "d1": 0.6015,
+    "margem": 1.7282,
+    "atrib": "P1334",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    13,
+    35
+   ],
+   "piece": "P1427",
+   "origem": "buraco",
+   "regra": "testar_2a",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4319,
+   "i_fill": 4400,
+   "t_fill": "2026-12-02T22:54:02",
+   "antes_do_arranque": false,
+   "espera_s": 604.0,
+   "pecas_entretanto": 26,
+   "rank1_s": 604.0,
+   "cartao_s": 154.0,
+   "n_estados": 22,
+   "motivos": {
+    "pausa": 18,
+    "cartao": 4
+   },
+   "motivos_s": {
+    "pausa": 450,
+    "cartao": 154
+   },
+   "ultimo": {
+    "regra": "testar_2a",
+    "d1": 1.2199,
+    "margem": 1.3438,
+    "atrib": "P1427",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    12,
+    28
+   ],
+   "piece": "P0124",
+   "origem": "buraco",
+   "regra": "uma_vizinha",
+   "zona": "ceu",
+   "m": 1,
+   "i_reach": 4394,
+   "i_fill": 4403,
+   "t_fill": "2026-12-02T22:54:11",
+   "antes_do_arranque": false,
+   "espera_s": 74.0,
+   "pecas_entretanto": 2,
+   "rank1_s": 73.0,
+   "cartao_s": 73.0,
+   "n_estados": 2,
+   "motivos": {
+    "cartao": 2
+   },
+   "motivos_s": {
+    "cartao": 73
+   },
+   "ultimo": {
+    "regra": "uma_vizinha",
+    "d1": 0.7121,
+    "margem": 1.5117,
+    "atrib": "P0124",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    13,
+    28
+   ],
+   "piece": "P0911",
+   "origem": "buraco",
+   "regra": "alta",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4403,
+   "i_fill": 4406,
+   "t_fill": "2026-12-02T22:54:27",
+   "antes_do_arranque": false,
+   "espera_s": 16.0,
+   "pecas_entretanto": 0,
+   "rank1_s": 14.0,
+   "cartao_s": 14.0,
+   "n_estados": 1,
+   "motivos": {
+    "cartao": 1
+   },
+   "motivos_s": {
+    "cartao": 14
+   },
+   "ultimo": {
+    "regra": "alta",
+    "d1": 0.7978,
+    "margem": 1.9075,
+    "atrib": "P0911",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    14,
+    35
+   ],
+   "piece": "P0958",
+   "origem": "buraco",
+   "regra": "testar_1a",
+   "zona": "ceu",
+   "m": 1,
+   "i_reach": 4400,
+   "i_fill": 4409,
+   "t_fill": "2026-12-02T22:54:40",
+   "antes_do_arranque": false,
+   "espera_s": 38.0,
+   "pecas_entretanto": 2,
+   "rank1_s": 27.0,
+   "cartao_s": 27.0,
+   "n_estados": 2,
+   "motivos": {
+    "cartao": 2
+   },
+   "motivos_s": {
+    "cartao": 27
+   },
+   "ultimo": {
+    "regra": "testar_1a",
+    "d1": 0.7206,
+    "margem": 1.3189,
+    "atrib": "P0958",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    14,
+    34
+   ],
+   "piece": "P1444",
+   "origem": "buraco",
+   "regra": "testar_3",
+   "zona": "ceu",
+   "m": 3,
+   "i_reach": 4409,
+   "i_fill": 4412,
+   "t_fill": "2026-12-02T22:54:53",
+   "antes_do_arranque": false,
+   "espera_s": 13.0,
+   "pecas_entretanto": 0,
+   "rank1_s": 12.0,
+   "cartao_s": 12.0,
+   "n_estados": 1,
+   "motivos": {
+    "cartao": 1
+   },
+   "motivos_s": {
+    "cartao": 12
+   },
+   "ultimo": {
+    "regra": "testar_3",
+    "d1": 1.2668,
+    "margem": 1.243,
+    "atrib": "P1444",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    14,
+    36
+   ],
+   "piece": "P1066",
+   "origem": "buraco",
+   "regra": "testar_1a",
+   "zona": "ceu",
+   "m": 1,
+   "i_reach": 4409,
+   "i_fill": 4415,
+   "t_fill": "2026-12-02T22:55:04",
+   "antes_do_arranque": false,
+   "espera_s": 24.0,
+   "pecas_entretanto": 1,
+   "rank1_s": 23.0,
+   "cartao_s": null,
+   "n_estados": 1,
+   "motivos": {
+    "cadeia": 1
+   },
+   "motivos_s": {
+    "cadeia": 23
+   },
+   "ultimo": {
+    "regra": null,
+    "d1": 0.9927,
+    "margem": 1.4382,
+    "atrib": "P1066",
+    "cadeia": "P0958"
+   }
+  },
+  {
+   "cell": [
+    11,
+    30
+   ],
+   "piece": "P1161",
+   "origem": "buraco",
+   "regra": "testar_2a",
+   "zona": "ceu",
+   "m": 3,
+   "i_reach": 4397,
+   "i_fill": 4418,
+   "t_fill": "2026-12-02T22:55:55",
+   "antes_do_arranque": false,
+   "espera_s": 156.0,
+   "pecas_entretanto": 6,
+   "rank1_s": 156.0,
+   "cartao_s": 156.0,
+   "n_estados": 5,
+   "motivos": {
+    "cartao": 5
+   },
+   "motivos_s": {
+    "cartao": 156
+   },
+   "ultimo": {
+    "regra": "testar_2a",
+    "d1": 0.8794,
+    "margem": 1.3294,
+    "atrib": "P1161",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    10,
+    29
+   ],
+   "piece": "P1310",
+   "origem": "buraco",
+   "regra": "uma_vizinha",
+   "zona": "ceu",
+   "m": 1,
+   "i_reach": 4397,
+   "i_fill": 4421,
+   "t_fill": "2026-12-02T22:56:05",
+   "antes_do_arranque": false,
+   "espera_s": 166.0,
+   "pecas_entretanto": 7,
+   "rank1_s": 166.0,
+   "cartao_s": null,
+   "n_estados": 5,
+   "motivos": {
+    "cadeia": 5
+   },
+   "motivos_s": {
+    "cadeia": 166
+   },
+   "ultimo": {
+    "regra": null,
+    "d1": 0.7512,
+    "margem": 1.5567,
+    "atrib": "P1310",
+    "cadeia": "P1334"
+   }
+  },
+  {
+   "cell": [
+    13,
+    36
+   ],
+   "piece": "P1403",
+   "origem": "buraco",
+   "regra": "testar_2a",
+   "zona": "ceu",
+   "m": 3,
+   "i_reach": 4415,
+   "i_fill": 4424,
+   "t_fill": "2026-12-02T22:56:25",
+   "antes_do_arranque": false,
+   "espera_s": 81.0,
+   "pecas_entretanto": 2,
+   "rank1_s": 80.0,
+   "cartao_s": 80.0,
+   "n_estados": 2,
+   "motivos": {
+    "cartao": 2
+   },
+   "motivos_s": {
+    "cartao": 80
+   },
+   "ultimo": {
+    "regra": "testar_2a",
+    "d1": 1.3077,
+    "margem": 1.4159,
+    "atrib": "P1403",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    13,
+    37
+   ],
+   "piece": "P1408",
+   "origem": "buraco",
+   "regra": "testar_2a",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4424,
+   "i_fill": 4427,
+   "t_fill": "2026-12-02T22:56:37",
+   "antes_do_arranque": false,
+   "espera_s": 12.0,
+   "pecas_entretanto": 0,
+   "rank1_s": 11.0,
+   "cartao_s": 11.0,
+   "n_estados": 1,
+   "motivos": {
+    "cartao": 1
+   },
+   "motivos_s": {
+    "cartao": 11
+   },
+   "ultimo": {
+    "regra": "testar_2a",
+    "d1": 1.066,
+    "margem": 1.4881,
+    "atrib": "P1408",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    14,
+    37
+   ],
+   "piece": "P1073",
+   "origem": "buraco",
+   "regra": "alta",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4427,
+   "i_fill": 4430,
+   "t_fill": "2026-12-02T22:56:46",
+   "antes_do_arranque": false,
+   "espera_s": 9.0,
+   "pecas_entretanto": 0,
+   "rank1_s": null,
+   "cartao_s": null,
+   "n_estados": 0,
+   "motivos": {},
+   "motivos_s": {},
+   "ultimo": null
+  },
+  {
+   "cell": [
+    13,
+    38
+   ],
+   "piece": "P1035",
+   "origem": "buraco",
+   "regra": "alta",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4427,
+   "i_fill": 4433,
+   "t_fill": "2026-12-02T22:57:11",
+   "antes_do_arranque": false,
+   "espera_s": 34.0,
+   "pecas_entretanto": 1,
+   "rank1_s": 23.0,
+   "cartao_s": 23.0,
+   "n_estados": 1,
+   "motivos": {
+    "cartao": 1
+   },
+   "motivos_s": {
+    "cartao": 23
+   },
+   "ultimo": {
+    "regra": "alta",
+    "d1": 1.3174,
+    "margem": 1.5883,
+    "atrib": "P1035",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    13,
+    39
+   ],
+   "piece": "P0182",
+   "origem": "grupo_cartao",
+   "regra": "grupo_cartao",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4433,
+   "i_fill": 4435,
+   "t_fill": "2026-12-02T22:57:36",
+   "antes_do_arranque": false,
+   "espera_s": 25.0,
+   "pecas_entretanto": 0,
+   "rank1_s": 24.0,
+   "cartao_s": 24.0,
+   "n_estados": 1,
+   "motivos": {
+    "cartao": 1
+   },
+   "motivos_s": {
+    "cartao": 24
+   },
+   "ultimo": {
+    "regra": "alta",
+    "d1": 0.8873,
+    "margem": 2.4611,
+    "atrib": "P0182",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    14,
+    38
+   ],
+   "piece": "P1356",
+   "origem": "buraco",
+   "regra": "alta",
+   "zona": "ceu",
+   "m": 3,
+   "i_reach": 4435,
+   "i_fill": 4438,
+   "t_fill": "2026-12-02T22:57:51",
+   "antes_do_arranque": false,
+   "espera_s": 15.0,
+   "pecas_entretanto": 0,
+   "rank1_s": 14.0,
+   "cartao_s": 14.0,
+   "n_estados": 1,
+   "motivos": {
+    "cartao": 1
+   },
+   "motivos_s": {
+    "cartao": 14
+   },
+   "ultimo": {
+    "regra": "alta",
+    "d1": 0.985,
+    "margem": 1.7898,
+    "atrib": "P1356",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    13,
+    41
+   ],
+   "piece": "P0141",
+   "origem": "buraco",
+   "regra": "testar_1a",
+   "zona": "ceu",
+   "m": 1,
+   "i_reach": 4435,
+   "i_fill": 4441,
+   "t_fill": "2026-12-02T22:58:03",
+   "antes_do_arranque": false,
+   "espera_s": 27.0,
+   "pecas_entretanto": 1,
+   "rank1_s": 26.0,
+   "cartao_s": 26.0,
+   "n_estados": 1,
+   "motivos": {
+    "cartao": 1
+   },
+   "motivos_s": {
+    "cartao": 26
+   },
+   "ultimo": {
+    "regra": "testar_1a",
+    "d1": 1.0273,
+    "margem": 1.3011,
+    "atrib": "P0141",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    14,
+    41
+   ],
+   "piece": "P1052",
+   "origem": "buraco",
+   "regra": "alta",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4441,
+   "i_fill": 4444,
+   "t_fill": "2026-12-02T22:58:17",
+   "antes_do_arranque": false,
+   "espera_s": 14.0,
+   "pecas_entretanto": 0,
+   "rank1_s": 14.0,
+   "cartao_s": 14.0,
+   "n_estados": 1,
+   "motivos": {
+    "cartao": 1
+   },
+   "motivos_s": {
+    "cartao": 14
+   },
+   "ultimo": {
+    "regra": "alta",
+    "d1": 0.93,
+    "margem": 1.7634,
+    "atrib": "P1052",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    14,
+    42
+   ],
+   "piece": "P0992",
+   "origem": "buraco",
+   "regra": "testar_1a",
+   "zona": "ceu",
+   "m": 1,
+   "i_reach": 4444,
+   "i_fill": 4447,
+   "t_fill": "2026-12-02T22:58:33",
+   "antes_do_arranque": false,
+   "espera_s": 16.0,
+   "pecas_entretanto": 0,
+   "rank1_s": 15.0,
+   "cartao_s": 15.0,
+   "n_estados": 1,
+   "motivos": {
+    "cartao": 1
+   },
+   "motivos_s": {
+    "cartao": 15
+   },
+   "ultimo": {
+    "regra": "testar_1a",
+    "d1": 1.1611,
+    "margem": 1.3616,
+    "atrib": "P0992",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    13,
+    42
+   ],
+   "piece": "P1081",
+   "origem": "buraco",
+   "regra": "testar_2a",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4447,
+   "i_fill": 4450,
+   "t_fill": "2026-12-02T22:58:59",
+   "antes_do_arranque": false,
+   "espera_s": 26.0,
+   "pecas_entretanto": 0,
+   "rank1_s": 25.0,
+   "cartao_s": 25.0,
+   "n_estados": 1,
+   "motivos": {
+    "cartao": 1
+   },
+   "motivos_s": {
+    "cartao": 25
+   },
+   "ultimo": {
+    "regra": "testar_2a",
+    "d1": 1.0013,
+    "margem": 1.4437,
+    "atrib": "P1081",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    12,
+    42
+   ],
+   "piece": "P1040",
+   "origem": "buraco",
+   "regra": "testar_1a",
+   "zona": "ceu",
+   "m": 1,
+   "i_reach": 4450,
+   "i_fill": 4453,
+   "t_fill": "2026-12-02T22:59:08",
+   "antes_do_arranque": false,
+   "espera_s": 9.0,
+   "pecas_entretanto": 0,
+   "rank1_s": null,
+   "cartao_s": null,
+   "n_estados": 0,
+   "motivos": {},
+   "motivos_s": {},
+   "ultimo": null
+  },
+  {
+   "cell": [
+    13,
+    43
+   ],
+   "piece": "P1236",
+   "origem": "buraco",
+   "regra": "uma_vizinha",
+   "zona": "ceu",
+   "m": 1,
+   "i_reach": 4450,
+   "i_fill": 4456,
+   "t_fill": "2026-12-02T23:00:33",
+   "antes_do_arranque": false,
+   "espera_s": 94.0,
+   "pecas_entretanto": 1,
+   "rank1_s": 84.0,
+   "cartao_s": 84.0,
+   "n_estados": 1,
+   "motivos": {
+    "cartao": 1
+   },
+   "motivos_s": {
+    "cartao": 84
+   },
+   "ultimo": {
+    "regra": "uma_vizinha",
+    "d1": 1.0108,
+    "margem": 1.6178,
+    "atrib": "P1236",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    12,
+    41
+   ],
+   "piece": "P1164",
+   "origem": "buraco",
+   "regra": "testar_2a",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4453,
+   "i_fill": 4459,
+   "t_fill": "2026-12-02T23:01:09",
+   "antes_do_arranque": false,
+   "espera_s": 121.0,
+   "pecas_entretanto": 1,
+   "rank1_s": 120.0,
+   "cartao_s": 120.0,
+   "n_estados": 1,
+   "motivos": {
+    "cartao": 1
+   },
+   "motivos_s": {
+    "cartao": 120
+   },
+   "ultimo": {
+    "regra": "testar_2a",
+    "d1": 1.1603,
+    "margem": 1.3398,
+    "atrib": "P1164",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    12,
+    40
+   ],
+   "piece": "P1085",
+   "origem": "buraco",
+   "regra": "alta",
+   "zona": "ceu",
+   "m": 3,
+   "i_reach": 4459,
+   "i_fill": 4462,
+   "t_fill": "2026-12-02T23:01:18",
+   "antes_do_arranque": false,
+   "espera_s": 9.0,
+   "pecas_entretanto": 0,
+   "rank1_s": null,
+   "cartao_s": null,
+   "n_estados": 0,
+   "motivos": {},
+   "motivos_s": {},
+   "ultimo": null
+  },
+  {
+   "cell": [
+    11,
+    41
+   ],
+   "piece": "P1416",
+   "origem": "buraco",
+   "regra": "uma_vizinha",
+   "zona": "ceu",
+   "m": 1,
+   "i_reach": 4459,
+   "i_fill": 4465,
+   "t_fill": "2026-12-02T23:01:34",
+   "antes_do_arranque": false,
+   "espera_s": 25.0,
+   "pecas_entretanto": 1,
+   "rank1_s": 14.0,
+   "cartao_s": 14.0,
+   "n_estados": 1,
+   "motivos": {
+    "cartao": 1
+   },
+   "motivos_s": {
+    "cartao": 14
+   },
+   "ultimo": {
+    "regra": "uma_vizinha",
+    "d1": 0.9896,
+    "margem": 1.7792,
+    "atrib": "P1416",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    11,
+    42
+   ],
+   "piece": "P1346",
+   "origem": "buraco",
+   "regra": "alta",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4465,
+   "i_fill": 4468,
+   "t_fill": "2026-12-02T23:01:42",
+   "antes_do_arranque": false,
+   "espera_s": 8.0,
+   "pecas_entretanto": 0,
+   "rank1_s": null,
+   "cartao_s": null,
+   "n_estados": 0,
+   "motivos": {},
+   "motivos_s": {},
+   "ultimo": null
+  },
+  {
+   "cell": [
+    11,
+    40
+   ],
+   "piece": "P1096",
+   "origem": "buraco",
+   "regra": "alta",
+   "zona": "ceu",
+   "m": 3,
+   "i_reach": 4465,
+   "i_fill": 4471,
+   "t_fill": "2026-12-02T23:01:59",
+   "antes_do_arranque": false,
+   "espera_s": 25.0,
+   "pecas_entretanto": 1,
+   "rank1_s": 15.0,
+   "cartao_s": 15.0,
+   "n_estados": 1,
+   "motivos": {
+    "cartao": 1
+   },
+   "motivos_s": {
+    "cartao": 15
+   },
+   "ultimo": {
+    "regra": "alta",
+    "d1": 0.9952,
+    "margem": 1.7013,
+    "atrib": "P1096",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    10,
+    42
+   ],
+   "piece": "P1470",
+   "origem": "buraco",
+   "regra": "uma_vizinha",
+   "zona": "ceu",
+   "m": 1,
+   "i_reach": 4468,
+   "i_fill": 4474,
+   "t_fill": "2026-12-02T23:02:11",
+   "antes_do_arranque": false,
+   "espera_s": 29.0,
+   "pecas_entretanto": 1,
+   "rank1_s": 27.0,
+   "cartao_s": 27.0,
+   "n_estados": 2,
+   "motivos": {
+    "cartao": 2
+   },
+   "motivos_s": {
+    "cartao": 27
+   },
+   "ultimo": {
+    "regra": "uma_vizinha",
+    "d1": 0.7718,
+    "margem": 1.5138,
+    "atrib": "P1470",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    10,
+    41
+   ],
+   "piece": "P1122",
+   "origem": "buraco",
+   "regra": "alta",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4474,
+   "i_fill": 4477,
+   "t_fill": "2026-12-02T23:02:28",
+   "antes_do_arranque": false,
+   "espera_s": 17.0,
+   "pecas_entretanto": 0,
+   "rank1_s": 16.0,
+   "cartao_s": 16.0,
+   "n_estados": 1,
+   "motivos": {
+    "cartao": 1
+   },
+   "motivos_s": {
+    "cartao": 16
+   },
+   "ultimo": {
+    "regra": "alta",
+    "d1": 0.7102,
+    "margem": 2.006,
+    "atrib": "P1122",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    10,
+    40
+   ],
+   "piece": "P1311",
+   "origem": "buraco",
+   "regra": "alta",
+   "zona": "ceu",
+   "m": 3,
+   "i_reach": 4477,
+   "i_fill": 4480,
+   "t_fill": "2026-12-02T23:02:42",
+   "antes_do_arranque": false,
+   "espera_s": 14.0,
+   "pecas_entretanto": 0,
+   "rank1_s": 13.0,
+   "cartao_s": 13.0,
+   "n_estados": 1,
+   "motivos": {
+    "cartao": 1
+   },
+   "motivos_s": {
+    "cartao": 13
+   },
+   "ultimo": {
+    "regra": "alta",
+    "d1": 1.0757,
+    "margem": 1.7616,
+    "atrib": "P1311",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    14,
+    43
+   ],
+   "piece": "P1289",
+   "origem": "buraco",
+   "regra": "testar_2a",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4456,
+   "i_fill": 4483,
+   "t_fill": "2026-12-02T23:03:02",
+   "antes_do_arranque": false,
+   "espera_s": 149.0,
+   "pecas_entretanto": 8,
+   "rank1_s": 102.0,
+   "cartao_s": 102.0,
+   "n_estados": 6,
+   "motivos": {
+    "cartao": 6
+   },
+   "motivos_s": {
+    "cartao": 102
+   },
+   "ultimo": {
+    "regra": "testar_2a",
+    "d1": 1.0039,
+    "margem": 1.357,
+    "atrib": "P1289",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    14,
+    44
+   ],
+   "piece": "P1007",
+   "origem": "buraco",
+   "regra": "testar_1a",
+   "zona": "ceu",
+   "m": 1,
+   "i_reach": 4483,
+   "i_fill": 4486,
+   "t_fill": "2026-12-02T23:03:16",
+   "antes_do_arranque": false,
+   "espera_s": 14.0,
+   "pecas_entretanto": 0,
+   "rank1_s": 14.0,
+   "cartao_s": 14.0,
+   "n_estados": 1,
+   "motivos": {
+    "cartao": 1
+   },
+   "motivos_s": {
+    "cartao": 14
+   },
+   "ultimo": {
+    "regra": "testar_1a",
+    "d1": 0.7945,
+    "margem": 1.3251,
+    "atrib": "P1007",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    13,
+    44
+   ],
+   "piece": "P1183",
+   "origem": "buraco",
+   "regra": "testar_2a",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4486,
+   "i_fill": 4489,
+   "t_fill": "2026-12-02T23:03:36",
+   "antes_do_arranque": false,
+   "espera_s": 20.0,
+   "pecas_entretanto": 0,
+   "rank1_s": 20.0,
+   "cartao_s": 20.0,
+   "n_estados": 1,
+   "motivos": {
+    "cartao": 1
+   },
+   "motivos_s": {
+    "cartao": 20
+   },
+   "ultimo": {
+    "regra": "testar_2a",
+    "d1": 1.1543,
+    "margem": 1.4639,
+    "atrib": "P1183",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    9,
+    39
+   ],
+   "piece": "P1474",
+   "origem": "buraco",
+   "regra": "fim_zona",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4370,
+   "i_fill": 4493,
+   "t_fill": "2026-12-02T23:04:59",
+   "antes_do_arranque": false,
+   "espera_s": 918.0,
+   "pecas_entretanto": 43,
+   "rank1_s": 917.0,
+   "cartao_s": 42.0,
+   "n_estados": 32,
+   "motivos": {
+    "pausa": 31,
+    "cartao": 1
+   },
+   "motivos_s": {
+    "pausa": 875,
+    "cartao": 42
+   },
+   "ultimo": {
+    "regra": "fim_zona",
+    "d1": 1.0915,
+    "margem": 1.2654,
+    "atrib": "P1474",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    8,
+    39
+   ],
+   "piece": "P1466",
+   "origem": "buraco",
+   "regra": "testar_3",
+   "zona": "ceu",
+   "m": 3,
+   "i_reach": 4493,
+   "i_fill": 4496,
+   "t_fill": "2026-12-02T23:05:12",
+   "antes_do_arranque": false,
+   "espera_s": 13.0,
+   "pecas_entretanto": 0,
+   "rank1_s": 12.0,
+   "cartao_s": 12.0,
+   "n_estados": 1,
+   "motivos": {
+    "cartao": 1
+   },
+   "motivos_s": {
+    "cartao": 12
+   },
+   "ultimo": {
+    "regra": "testar_3",
+    "d1": 0.8366,
+    "margem": 1.1454,
+    "atrib": "P1466",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    9,
+    40
+   ],
+   "piece": "P1015",
+   "origem": "buraco",
+   "regra": "alta",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4493,
+   "i_fill": 4502,
+   "t_fill": "2026-12-02T23:06:10",
+   "antes_do_arranque": false,
+   "espera_s": 71.0,
+   "pecas_entretanto": 1,
+   "rank1_s": 70.0,
+   "cartao_s": 70.0,
+   "n_estados": 3,
+   "motivos": {
+    "cartao": 3
+   },
+   "motivos_s": {
+    "cartao": 70
+   },
+   "ultimo": {
+    "regra": "alta",
+    "d1": 0.9591,
+    "margem": 1.6651,
+    "atrib": "P1015",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    11,
+    43
+   ],
+   "piece": "P1000",
+   "origem": "buraco",
+   "regra": "fim_zona",
+   "zona": "ceu",
+   "m": 1,
+   "i_reach": 4468,
+   "i_fill": 4505,
+   "t_fill": "2026-12-02T23:06:48",
+   "antes_do_arranque": false,
+   "espera_s": 306.0,
+   "pecas_entretanto": 10,
+   "rank1_s": 304.0,
+   "cartao_s": 151.0,
+   "n_estados": 13,
+   "motivos": {
+    "pausa": 8,
+    "cartao": 5
+   },
+   "motivos_s": {
+    "pausa": 153,
+    "cartao": 151
+   },
+   "ultimo": {
+    "regra": "fim_zona",
+    "d1": 0.9424,
+    "margem": 1.1233,
+    "atrib": "P1000",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    11,
+    51
+   ],
+   "piece": "P1018",
+   "origem": "buraco",
+   "regra": "fim_zona",
+   "zona": "ceu",
+   "m": 1,
+   "i_reach": 4185,
+   "i_fill": 4508,
+   "t_fill": "2026-12-02T23:06:58",
+   "antes_do_arranque": false,
+   "espera_s": 2334.0,
+   "pecas_entretanto": 112,
+   "rank1_s": 1078.0,
+   "cartao_s": 161.0,
+   "n_estados": 92,
+   "motivos": {
+    "rank2": 53,
+    "pausa": 33,
+    "cartao": 6
+   },
+   "motivos_s": {
+    "rank2": 1256,
+    "pausa": 917,
+    "cartao": 161
+   },
+   "ultimo": {
+    "regra": "fim_zona",
+    "d1": 0.8485,
+    "margem": 1.0311,
+    "atrib": "P1018",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    9,
+    46
+   ],
+   "piece": "P0974",
+   "origem": "buraco",
+   "regra": "fim_zona",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4385,
+   "i_fill": 4511,
+   "t_fill": "2026-12-02T23:07:31",
+   "antes_do_arranque": false,
+   "espera_s": 976.0,
+   "pecas_entretanto": 43,
+   "rank1_s": 976.0,
+   "cartao_s": 33.0,
+   "n_estados": 34,
+   "motivos": {
+    "noutro_cartao": 33,
+    "cartao": 1
+   },
+   "motivos_s": {
+    "noutro_cartao": 943,
+    "cartao": 33
+   },
+   "ultimo": {
+    "regra": "fim_zona",
+    "d1": 0.9892,
+    "margem": 1.1343,
+    "atrib": "P0974",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    10,
+    47
+   ],
+   "piece": "P0978",
+   "origem": "buraco",
+   "regra": "fim_zona",
+   "zona": "ceu",
+   "m": 1,
+   "i_reach": 4164,
+   "i_fill": 4517,
+   "t_fill": "2026-12-02T23:08:56",
+   "antes_do_arranque": false,
+   "espera_s": 2585.0,
+   "pecas_entretanto": 121,
+   "rank1_s": 2584.0,
+   "cartao_s": 279.0,
+   "n_estados": 102,
+   "motivos": {
+    "pausa": 93,
+    "cartao": 9
+   },
+   "motivos_s": {
+    "pausa": 2305,
+    "cartao": 279
+   },
+   "ultimo": {
+    "regra": "fim_zona",
+    "d1": 0.6559,
+    "margem": 1.0027,
+    "atrib": "P0978",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    10,
+    48
+   ],
+   "piece": "P1449",
+   "origem": "buraco",
+   "regra": "fim_zona",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4517,
+   "i_fill": 4520,
+   "t_fill": "2026-12-02T23:09:06",
+   "antes_do_arranque": false,
+   "espera_s": 10.0,
+   "pecas_entretanto": 0,
+   "rank1_s": null,
+   "cartao_s": null,
+   "n_estados": 0,
+   "motivos": {},
+   "motivos_s": {},
+   "ultimo": null
+  },
+  {
+   "cell": [
+    8,
+    40
+   ],
+   "piece": "P1087",
+   "origem": "buraco",
+   "regra": "alta",
+   "zona": "ceu",
+   "m": 3,
+   "i_reach": 4502,
+   "i_fill": 4523,
+   "t_fill": "2026-12-02T23:09:22",
+   "antes_do_arranque": false,
+   "espera_s": 192.0,
+   "pecas_entretanto": 5,
+   "rank1_s": 191.0,
+   "cartao_s": 191.0,
+   "n_estados": 6,
+   "motivos": {
+    "cartao": 6
+   },
+   "motivos_s": {
+    "cartao": 191
+   },
+   "ultimo": {
+    "regra": "alta",
+    "d1": 0.9008,
+    "margem": 1.6958,
+    "atrib": "P1087",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    11,
+    50
+   ],
+   "piece": "P1090",
+   "origem": "buraco",
+   "regra": "alta",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4508,
+   "i_fill": 4526,
+   "t_fill": "2026-12-02T23:09:35",
+   "antes_do_arranque": false,
+   "espera_s": 157.0,
+   "pecas_entretanto": 4,
+   "rank1_s": 157.0,
+   "cartao_s": 157.0,
+   "n_estados": 5,
+   "motivos": {
+    "cartao": 5
+   },
+   "motivos_s": {
+    "cartao": 157
+   },
+   "ultimo": {
+    "regra": "alta",
+    "d1": 0.9234,
+    "margem": 1.5719,
+    "atrib": "P1090",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    10,
+    49
+   ],
+   "piece": "P1046",
+   "origem": "buraco",
+   "regra": "fim_zona",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4520,
+   "i_fill": 4532,
+   "t_fill": "2026-12-02T23:10:33",
+   "antes_do_arranque": false,
+   "espera_s": 87.0,
+   "pecas_entretanto": 2,
+   "rank1_s": 86.0,
+   "cartao_s": 86.0,
+   "n_estados": 4,
+   "motivos": {
+    "cartao": 4
+   },
+   "motivos_s": {
+    "cartao": 86
+   },
+   "ultimo": {
+    "regra": "fim_zona",
+    "d1": 1.1468,
+    "margem": 1.1781,
+    "atrib": "P1046",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    11,
+    20
+   ],
+   "piece": "P1042",
+   "origem": "buraco",
+   "regra": "fim_zona",
+   "zona": "ceu",
+   "m": 1,
+   "i_reach": 4191,
+   "i_fill": 4535,
+   "t_fill": "2026-12-02T23:10:57",
+   "antes_do_arranque": false,
+   "espera_s": 2506.0,
+   "pecas_entretanto": 117,
+   "rank1_s": 2505.0,
+   "cartao_s": 400.0,
+   "n_estados": 98,
+   "motivos": {
+    "cadeia": 1,
+    "pausa": 83,
+    "cartao": 14
+   },
+   "motivos_s": {
+    "cadeia": 15,
+    "pausa": 2090,
+    "cartao": 400
+   },
+   "ultimo": {
+    "regra": "fim_zona",
+    "d1": 0.8573,
+    "margem": 1.2658,
+    "atrib": "P1042",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    7,
+    30
+   ],
+   "piece": "P1074",
+   "origem": "buraco",
+   "regra": "fim_zona",
+   "zona": "ceu",
+   "m": 1,
+   "i_reach": 4080,
+   "i_fill": 4538,
+   "t_fill": "2026-12-02T23:11:21",
+   "antes_do_arranque": false,
+   "espera_s": 3444.0,
+   "pecas_entretanto": 145,
+   "rank1_s": 3444.0,
+   "cartao_s": 3444.0,
+   "n_estados": 134,
+   "motivos": {
+    "cartao": 32,
+    "pausa": 102
+   },
+   "motivos_s": {
+    "cartao": 956,
+    "pausa": 2488
+   },
+   "ultimo": {
+    "regra": "fim_zona",
+    "d1": 0.7292,
+    "margem": 1.2162,
+    "atrib": "P1074",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    10,
+    20
+   ],
+   "piece": "P1237",
+   "origem": "buraco",
+   "regra": "alta",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4535,
+   "i_fill": 4546,
+   "t_fill": "2026-12-02T23:12:26",
+   "antes_do_arranque": false,
+   "espera_s": 89.0,
+   "pecas_entretanto": 1,
+   "rank1_s": 88.0,
+   "cartao_s": 88.0,
+   "n_estados": 4,
+   "motivos": {
+    "cartao": 4
+   },
+   "motivos_s": {
+    "cartao": 88
+   },
+   "ultimo": {
+    "regra": "alta",
+    "d1": 0.9764,
+    "margem": 1.6359,
+    "atrib": "P1237",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    10,
+    50
+   ],
+   "piece": "P1233",
+   "origem": "buraco",
+   "regra": "alta",
+   "zona": "ceu",
+   "m": 3,
+   "i_reach": 4532,
+   "i_fill": 4549,
+   "t_fill": "2026-12-02T23:12:56",
+   "antes_do_arranque": false,
+   "espera_s": 143.0,
+   "pecas_entretanto": 3,
+   "rank1_s": 142.0,
+   "cartao_s": 142.0,
+   "n_estados": 6,
+   "motivos": {
+    "cartao": 6
+   },
+   "motivos_s": {
+    "cartao": 142
+   },
+   "ultimo": {
+    "regra": "alta",
+    "d1": 1.2342,
+    "margem": 1.5165,
+    "atrib": "P1233",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    6,
+    30
+   ],
+   "piece": "P1246",
+   "origem": "buraco",
+   "regra": "testar_2a",
+   "zona": "ceu",
+   "m": 3,
+   "i_reach": 4538,
+   "i_fill": 4552,
+   "t_fill": "2026-12-02T23:13:38",
+   "antes_do_arranque": false,
+   "espera_s": 137.0,
+   "pecas_entretanto": 2,
+   "rank1_s": 136.0,
+   "cartao_s": 136.0,
+   "n_estados": 5,
+   "motivos": {
+    "cartao": 5
+   },
+   "motivos_s": {
+    "cartao": 136
+   },
+   "ultimo": {
+    "regra": "testar_2a",
+    "d1": 1.3237,
+    "margem": 1.3113,
+    "atrib": "P1246",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    12,
+    43
+   ],
+   "piece": "P1201",
+   "origem": "buraco",
+   "regra": "testar_3",
+   "zona": "ceu",
+   "m": 3,
+   "i_reach": 4505,
+   "i_fill": 4555,
+   "t_fill": "2026-12-02T23:14:15",
+   "antes_do_arranque": false,
+   "espera_s": 447.0,
+   "pecas_entretanto": 12,
+   "rank1_s": 447.0,
+   "cartao_s": 447.0,
+   "n_estados": 16,
+   "motivos": {
+    "cartao": 16
+   },
+   "motivos_s": {
+    "cartao": 447
+   },
+   "ultimo": {
+    "regra": "testar_3",
+    "d1": 1.1147,
+    "margem": 1.2431,
+    "atrib": "P1201",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    12,
+    18
+   ],
+   "piece": "P1252",
+   "origem": "buraco",
+   "regra": "fim_zona",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4197,
+   "i_fill": 4558,
+   "t_fill": "2026-12-02T23:14:39",
+   "antes_do_arranque": false,
+   "espera_s": 2694.0,
+   "pecas_entretanto": 121,
+   "rank1_s": 2693.0,
+   "cartao_s": 622.0,
+   "n_estados": 104,
+   "motivos": {
+    "pausa": 82,
+    "cartao": 22
+   },
+   "motivos_s": {
+    "pausa": 2071,
+    "cartao": 622
+   },
+   "ultimo": {
+    "regra": "fim_zona",
+    "d1": 1.3783,
+    "margem": 1.2594,
+    "atrib": "P1252",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    7,
+    27
+   ],
+   "piece": "P1227",
+   "origem": "buraco",
+   "regra": "fim_zona",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 3594,
+   "i_fill": 4561,
+   "t_fill": "2026-12-02T23:15:08",
+   "antes_do_arranque": true,
+   "espera_s": 4604.0,
+   "pecas_entretanto": 306,
+   "rank1_s": 4604.0,
+   "cartao_s": 4604.0,
+   "n_estados": 231,
+   "motivos": {
+    "sem_regra": 64,
+    "cartao": 65,
+    "pausa": 102
+   },
+   "motivos_s": {
+    "sem_regra": 0,
+    "cartao": 2116,
+    "pausa": 2488
+   },
+   "ultimo": {
+    "regra": "fim_zona",
+    "d1": 1.2712,
+    "margem": 1.2566,
+    "atrib": "P1227",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    14,
+    28
+   ],
+   "piece": "P1194",
+   "origem": "buraco",
+   "regra": "fim_zona",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4406,
+   "i_fill": 4564,
+   "t_fill": "2026-12-02T23:15:27",
+   "antes_do_arranque": false,
+   "espera_s": 1260.0,
+   "pecas_entretanto": 50,
+   "rank1_s": 1259.0,
+   "cartao_s": 670.0,
+   "n_estados": 45,
+   "motivos": {
+    "pausa": 21,
+    "cartao": 24
+   },
+   "motivos_s": {
+    "pausa": 589,
+    "cartao": 670
+   },
+   "ultimo": {
+    "regra": "fim_zona",
+    "d1": 1.1132,
+    "margem": 1.216,
+    "atrib": "P1194",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    12,
+    15
+   ],
+   "piece": "P1250",
+   "origem": "buraco",
+   "regra": "fim_zona",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4218,
+   "i_fill": 4567,
+   "t_fill": "2026-12-02T23:15:37",
+   "antes_do_arranque": false,
+   "espera_s": 2601.0,
+   "pecas_entretanto": 117,
+   "rank1_s": 2600.0,
+   "cartao_s": 680.0,
+   "n_estados": 100,
+   "motivos": {
+    "pausa": 75,
+    "cartao": 25
+   },
+   "motivos_s": {
+    "pausa": 1920,
+    "cartao": 680
+   },
+   "ultimo": {
+    "regra": "fim_zona",
+    "d1": 1.1897,
+    "margem": 1.1478,
+    "atrib": "P1250",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    13,
+    15
+   ],
+   "piece": "P1258",
+   "origem": "buraco",
+   "regra": "alta",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4567,
+   "i_fill": 4570,
+   "t_fill": "2026-12-02T23:15:57",
+   "antes_do_arranque": false,
+   "espera_s": 20.0,
+   "pecas_entretanto": 0,
+   "rank1_s": 20.0,
+   "cartao_s": 20.0,
+   "n_estados": 1,
+   "motivos": {
+    "cartao": 1
+   },
+   "motivos_s": {
+    "cartao": 20
+   },
+   "ultimo": {
+    "regra": "alta",
+    "d1": 0.7664,
+    "margem": 1.618,
+    "atrib": "P1258",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    11,
+    49
+   ],
+   "piece": "P1184",
+   "origem": "buraco",
+   "regra": "fim_zona",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4532,
+   "i_fill": 4573,
+   "t_fill": "2026-12-02T23:16:10",
+   "antes_do_arranque": false,
+   "espera_s": 337.0,
+   "pecas_entretanto": 11,
+   "rank1_s": 336.0,
+   "cartao_s": 336.0,
+   "n_estados": 14,
+   "motivos": {
+    "cartao": 14
+   },
+   "motivos_s": {
+    "cartao": 336
+   },
+   "ultimo": {
+    "regra": "fim_zona",
+    "d1": 1.2522,
+    "margem": 1.139,
+    "atrib": "P1184",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    12,
+    49
+   ],
+   "piece": "P1228",
+   "origem": "buraco",
+   "regra": "testar_2a",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4573,
+   "i_fill": 4577,
+   "t_fill": "2026-12-02T23:24:04",
+   "antes_do_arranque": false,
+   "espera_s": 474.0,
+   "pecas_entretanto": 0,
+   "rank1_s": 473.0,
+   "cartao_s": 473.0,
+   "n_estados": 2,
+   "motivos": {
+    "cartao": 2
+   },
+   "motivos_s": {
+    "cartao": 473
+   },
+   "ultimo": {
+    "regra": "testar_2a",
+    "d1": 1.0662,
+    "margem": 1.3288,
+    "atrib": "P1228",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    10,
+    54
+   ],
+   "piece": "P1257",
+   "origem": "buraco",
+   "regra": "fim_zona",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4262,
+   "i_fill": 4580,
+   "t_fill": "2026-12-02T23:24:22",
+   "antes_do_arranque": false,
+   "espera_s": 2793.0,
+   "pecas_entretanto": 103,
+   "rank1_s": 2792.0,
+   "cartao_s": 1205.0,
+   "n_estados": 91,
+   "motivos": {
+    "pausa": 61,
+    "cartao": 30
+   },
+   "motivos_s": {
+    "pausa": 1587,
+    "cartao": 1205
+   },
+   "ultimo": {
+    "regra": "fim_zona",
+    "d1": 1.1973,
+    "margem": 1.11,
+    "atrib": "P1257",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    10,
+    23
+   ],
+   "piece": "P1243",
+   "origem": "buraco",
+   "regra": "fim_zona",
+   "zona": "ceu",
+   "m": 1,
+   "i_reach": 4104,
+   "i_fill": 4583,
+   "t_fill": "2026-12-02T23:24:39",
+   "antes_do_arranque": false,
+   "espera_s": 4045.0,
+   "pecas_entretanto": 151,
+   "rank1_s": 3941.0,
+   "cartao_s": 3941.0,
+   "n_estados": 142,
+   "motivos": {
+    "rank2": 2,
+    "cartao": 38,
+    "pausa": 102
+   },
+   "motivos_s": {
+    "rank2": 104,
+    "cartao": 1453,
+    "pausa": 2488
+   },
+   "ultimo": {
+    "regra": "fim_zona",
+    "d1": 1.0958,
+    "margem": 1.2444,
+    "atrib": "P1243",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    10,
+    22
+   ],
+   "piece": "P1321",
+   "origem": "buraco",
+   "regra": "alta",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4583,
+   "i_fill": 4589,
+   "t_fill": "2026-12-02T23:25:39",
+   "antes_do_arranque": false,
+   "espera_s": 60.0,
+   "pecas_entretanto": 0,
+   "rank1_s": 59.0,
+   "cartao_s": 59.0,
+   "n_estados": 2,
+   "motivos": {
+    "cartao": 2
+   },
+   "motivos_s": {
+    "cartao": 59
+   },
+   "ultimo": {
+    "regra": "alta",
+    "d1": 1.0179,
+    "margem": 1.7213,
+    "atrib": "P1321",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    11,
+    54
+   ],
+   "piece": "P1312",
+   "origem": "buraco",
+   "regra": "alta",
+   "zona": "ceu",
+   "m": 3,
+   "i_reach": 4580,
+   "i_fill": 4592,
+   "t_fill": "2026-12-02T23:26:02",
+   "antes_do_arranque": false,
+   "espera_s": 100.0,
+   "pecas_entretanto": 2,
+   "rank1_s": 99.0,
+   "cartao_s": 99.0,
+   "n_estados": 4,
+   "motivos": {
+    "cartao": 4
+   },
+   "motivos_s": {
+    "cartao": 99
+   },
+   "ultimo": {
+    "regra": "alta",
+    "d1": 1.3345,
+    "margem": 1.626,
+    "atrib": "P1312",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    9,
+    41
+   ],
+   "piece": "P1287",
+   "origem": "buraco",
+   "regra": "testar_2a",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4502,
+   "i_fill": 4595,
+   "t_fill": "2026-12-02T23:26:32",
+   "antes_do_arranque": false,
+   "espera_s": 1222.0,
+   "pecas_entretanto": 25,
+   "rank1_s": 1221.0,
+   "cartao_s": 1221.0,
+   "n_estados": 31,
+   "motivos": {
+    "cartao": 31
+   },
+   "motivos_s": {
+    "cartao": 1221
+   },
+   "ultimo": {
+    "regra": "testar_2a",
+    "d1": 0.9472,
+    "margem": 1.3953,
+    "atrib": "P1287",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    6,
+    29
+   ],
+   "piece": "P1298",
+   "origem": "buraco",
+   "regra": "testar_3",
+   "zona": "ceu",
+   "m": 3,
+   "i_reach": 4552,
+   "i_fill": 4598,
+   "t_fill": "2026-12-02T23:26:54",
+   "antes_do_arranque": false,
+   "espera_s": 796.0,
+   "pecas_entretanto": 13,
+   "rank1_s": 796.0,
+   "cartao_s": 796.0,
+   "n_estados": 16,
+   "motivos": {
+    "cartao": 16
+   },
+   "motivos_s": {
+    "cartao": 796
+   },
+   "ultimo": {
+    "regra": "testar_3",
+    "d1": 1.4181,
+    "margem": 1.2894,
+    "atrib": "P1298",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    8,
+    25
+   ],
+   "piece": "P1323",
+   "origem": "buraco",
+   "regra": "fim_zona",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 3631,
+   "i_fill": 4601,
+   "t_fill": "2026-12-02T23:27:17",
+   "antes_do_arranque": true,
+   "espera_s": 5333.0,
+   "pecas_entretanto": 309,
+   "rank1_s": 1969.0,
+   "cartao_s": 1380.0,
+   "n_estados": 245,
+   "motivos": {
+    "rank2": 187,
+    "pausa": 21,
+    "cartao": 37
+   },
+   "motivos_s": {
+    "rank2": 3364,
+    "pausa": 589,
+    "cartao": 1380
+   },
+   "ultimo": {
+    "regra": "fim_zona",
+    "d1": 1.7808,
+    "margem": 1.1652,
+    "atrib": "P1323",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    13,
+    45
+   ],
+   "piece": "P1260",
+   "origem": "buraco",
+   "regra": "fim_zona",
+   "zona": "ceu",
+   "m": 1,
+   "i_reach": 4489,
+   "i_fill": 4607,
+   "t_fill": "2026-12-02T23:27:59",
+   "antes_do_arranque": false,
+   "espera_s": 1463.0,
+   "pecas_entretanto": 31,
+   "rank1_s": 1463.0,
+   "cartao_s": 1422.0,
+   "n_estados": 40,
+   "motivos": {
+    "pausa": 1,
+    "cartao": 39
+   },
+   "motivos_s": {
+    "pausa": 41,
+    "cartao": 1422
+   },
+   "ultimo": {
+    "regra": "fim_zona",
+    "d1": 0.8361,
+    "margem": 1.2876,
+    "atrib": "P1260",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    14,
+    13
+   ],
+   "piece": "P1304",
+   "origem": "buraco",
+   "regra": "fim_zona",
+   "zona": "ceu",
+   "m": 1,
+   "i_reach": 4044,
+   "i_fill": 4610,
+   "t_fill": "2026-12-02T23:28:11",
+   "antes_do_arranque": false,
+   "espera_s": 4795.0,
+   "pecas_entretanto": 175,
+   "rank1_s": 3505.0,
+   "cartao_s": 1434.0,
+   "n_estados": 171,
+   "motivos": {
+    "rank2": 49,
+    "pausa": 82,
+    "cartao": 40
+   },
+   "motivos_s": {
+    "rank2": 1290,
+    "pausa": 2071,
+    "cartao": 1434
+   },
+   "ultimo": {
+    "regra": "fim_zona",
+    "d1": 1.3686,
+    "margem": 1.212,
+    "atrib": "P1304",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    11,
+    47
+   ],
+   "piece": "P1322",
+   "origem": "buraco",
+   "regra": "fim_zona",
+   "zona": "ceu",
+   "m": 1,
+   "i_reach": 4517,
+   "i_fill": 4613,
+   "t_fill": "2026-12-02T23:28:26",
+   "antes_do_arranque": false,
+   "espera_s": 1170.0,
+   "pecas_entretanto": 26,
+   "rank1_s": 1159.0,
+   "cartao_s": 1159.0,
+   "n_estados": 32,
+   "motivos": {
+    "cartao": 32
+   },
+   "motivos_s": {
+    "cartao": 1159
+   },
+   "ultimo": {
+    "regra": "fim_zona",
+    "d1": 0.8228,
+    "margem": 1.1871,
+    "atrib": "P1322",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    12,
+    44
+   ],
+   "piece": "P1406",
+   "origem": "buraco",
+   "regra": "alta",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4555,
+   "i_fill": 4616,
+   "t_fill": "2026-12-02T23:28:42",
+   "antes_do_arranque": false,
+   "espera_s": 867.0,
+   "pecas_entretanto": 17,
+   "rank1_s": 866.0,
+   "cartao_s": 866.0,
+   "n_estados": 21,
+   "motivos": {
+    "cartao": 21
+   },
+   "motivos_s": {
+    "cartao": 866
+   },
+   "ultimo": {
+    "regra": "alta",
+    "d1": 0.9407,
+    "margem": 1.7336,
+    "atrib": "P1406",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    12,
+    45
+   ],
+   "piece": "P1385",
+   "origem": "buraco",
+   "regra": "alta",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4616,
+   "i_fill": 4619,
+   "t_fill": "2026-12-02T23:28:49",
+   "antes_do_arranque": false,
+   "espera_s": 7.0,
+   "pecas_entretanto": 0,
+   "rank1_s": null,
+   "cartao_s": null,
+   "n_estados": 0,
+   "motivos": {},
+   "motivos_s": {},
+   "ultimo": null
+  },
+  {
+   "cell": [
+    12,
+    19
+   ],
+   "piece": "P1417",
+   "origem": "buraco",
+   "regra": "alta",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4558,
+   "i_fill": 4622,
+   "t_fill": "2026-12-02T23:29:06",
+   "antes_do_arranque": false,
+   "espera_s": 867.0,
+   "pecas_entretanto": 18,
+   "rank1_s": 867.0,
+   "cartao_s": 867.0,
+   "n_estados": 21,
+   "motivos": {
+    "cartao": 21
+   },
+   "motivos_s": {
+    "cartao": 867
+   },
+   "ultimo": {
+    "regra": "alta",
+    "d1": 1.1559,
+    "margem": 1.5745,
+    "atrib": "P1417",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    9,
+    25
+   ],
+   "piece": "P1338",
+   "origem": "buraco",
+   "regra": "testar_2a",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4601,
+   "i_fill": 4625,
+   "t_fill": "2026-12-02T23:29:15",
+   "antes_do_arranque": false,
+   "espera_s": 118.0,
+   "pecas_entretanto": 6,
+   "rank1_s": 117.0,
+   "cartao_s": 117.0,
+   "n_estados": 6,
+   "motivos": {
+    "cartao": 6
+   },
+   "motivos_s": {
+    "cartao": 117
+   },
+   "ultimo": {
+    "regra": "testar_2a",
+    "d1": 1.0508,
+    "margem": 1.4511,
+    "atrib": "P1338",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    11,
+    28
+   ],
+   "piece": "P1391",
+   "origem": "buraco",
+   "regra": "fim_zona",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4403,
+   "i_fill": 4628,
+   "t_fill": "2026-12-02T23:29:35",
+   "antes_do_arranque": false,
+   "espera_s": 2124.0,
+   "pecas_entretanto": 70,
+   "rank1_s": 2122.0,
+   "cartao_s": 1518.0,
+   "n_estados": 66,
+   "motivos": {
+    "pausa": 22,
+    "cartao": 44
+   },
+   "motivos_s": {
+    "pausa": 604,
+    "cartao": 1518
+   },
+   "ultimo": {
+    "regra": "fim_zona",
+    "d1": 1.1016,
+    "margem": 1.2131,
+    "atrib": "P1391",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    8,
+    31
+   ],
+   "piece": "P1359",
+   "origem": "buraco",
+   "regra": "fim_zona",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4253,
+   "i_fill": 4631,
+   "t_fill": "2026-12-02T23:29:42",
+   "antes_do_arranque": false,
+   "espera_s": 3163.0,
+   "pecas_entretanto": 121,
+   "rank1_s": 1163.0,
+   "cartao_s": 1163.0,
+   "n_estados": 108,
+   "motivos": {
+    "rank2": 76,
+    "cartao": 32
+   },
+   "motivos_s": {
+    "rank2": 1999,
+    "cartao": 1163
+   },
+   "ultimo": {
+    "regra": "fim_zona",
+    "d1": 1.5939,
+    "margem": 1.033,
+    "atrib": "P1359",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    8,
+    30
+   ],
+   "piece": "P1411",
+   "origem": "buraco",
+   "regra": "fim_zona",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4631,
+   "i_fill": 4634,
+   "t_fill": "2026-12-02T23:30:05",
+   "antes_do_arranque": false,
+   "espera_s": 23.0,
+   "pecas_entretanto": 0,
+   "rank1_s": 21.0,
+   "cartao_s": 21.0,
+   "n_estados": 1,
+   "motivos": {
+    "cartao": 1
+   },
+   "motivos_s": {
+    "cartao": 21
+   },
+   "ultimo": {
+    "regra": "fim_zona",
+    "d1": 1.2364,
+    "margem": 1.2236,
+    "atrib": "P1411",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    12,
+    46
+   ],
+   "piece": "P1475",
+   "origem": "buraco",
+   "regra": "testar_1a",
+   "zona": "ceu",
+   "m": 1,
+   "i_reach": 4619,
+   "i_fill": 4637,
+   "t_fill": "2026-12-02T23:30:18",
+   "antes_do_arranque": false,
+   "espera_s": 89.0,
+   "pecas_entretanto": 5,
+   "rank1_s": 87.0,
+   "cartao_s": 87.0,
+   "n_estados": 4,
+   "motivos": {
+    "cartao": 4
+   },
+   "motivos_s": {
+    "cartao": 87
+   },
+   "ultimo": {
+    "regra": "testar_1a",
+    "d1": 0.8412,
+    "margem": 1.3893,
+    "atrib": "P1475",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    9,
+    26
+   ],
+   "piece": "P0989",
+   "origem": "buraco",
+   "regra": "alta",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4625,
+   "i_fill": 4640,
+   "t_fill": "2026-12-02T23:30:34",
+   "antes_do_arranque": false,
+   "espera_s": 79.0,
+   "pecas_entretanto": 4,
+   "rank1_s": 78.0,
+   "cartao_s": 78.0,
+   "n_estados": 4,
+   "motivos": {
+    "cartao": 4
+   },
+   "motivos_s": {
+    "cartao": 78
+   },
+   "ultimo": {
+    "regra": "alta",
+    "d1": 0.997,
+    "margem": 1.6375,
+    "atrib": "P0989",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    8,
+    27
+   ],
+   "piece": "P1008",
+   "origem": "buraco",
+   "regra": "alta",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4561,
+   "i_fill": 4643,
+   "t_fill": "2026-12-02T23:30:57",
+   "antes_do_arranque": false,
+   "espera_s": 949.0,
+   "pecas_entretanto": 24,
+   "rank1_s": 949.0,
+   "cartao_s": 949.0,
+   "n_estados": 25,
+   "motivos": {
+    "cartao": 25
+   },
+   "motivos_s": {
+    "cartao": 949
+   },
+   "ultimo": {
+    "regra": "alta",
+    "d1": 0.9526,
+    "margem": 1.6023,
+    "atrib": "P1008",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    10,
+    25
+   ],
+   "piece": "P0990",
+   "origem": "buraco",
+   "regra": "testar_1a",
+   "zona": "ceu",
+   "m": 1,
+   "i_reach": 4625,
+   "i_fill": 4649,
+   "t_fill": "2026-12-02T23:31:45",
+   "antes_do_arranque": false,
+   "espera_s": 150.0,
+   "pecas_entretanto": 6,
+   "rank1_s": 149.0,
+   "cartao_s": 149.0,
+   "n_estados": 6,
+   "motivos": {
+    "cartao": 6
+   },
+   "motivos_s": {
+    "cartao": 149
+   },
+   "ultimo": {
+    "regra": "testar_1a",
+    "d1": 1.0496,
+    "margem": 1.3715,
+    "atrib": "P0990",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    8,
+    29
+   ],
+   "piece": "P1028",
+   "origem": "buraco",
+   "regra": "testar_1a",
+   "zona": "ceu",
+   "m": 1,
+   "i_reach": 4634,
+   "i_fill": 4652,
+   "t_fill": "2026-12-02T23:32:14",
+   "antes_do_arranque": false,
+   "espera_s": 129.0,
+   "pecas_entretanto": 4,
+   "rank1_s": 128.0,
+   "cartao_s": 128.0,
+   "n_estados": 5,
+   "motivos": {
+    "cartao": 5
+   },
+   "motivos_s": {
+    "cartao": 128
+   },
+   "ultimo": {
+    "regra": "testar_1a",
+    "d1": 0.9787,
+    "margem": 1.3186,
+    "atrib": "P1028",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    11,
+    48
+   ],
+   "piece": "P0991",
+   "origem": "buraco",
+   "regra": "testar_3",
+   "zona": "ceu",
+   "m": 3,
+   "i_reach": 4613,
+   "i_fill": 4655,
+   "t_fill": "2026-12-02T23:32:35",
+   "antes_do_arranque": false,
+   "espera_s": 249.0,
+   "pecas_entretanto": 12,
+   "rank1_s": 248.0,
+   "cartao_s": 248.0,
+   "n_estados": 10,
+   "motivos": {
+    "cartao": 10
+   },
+   "motivos_s": {
+    "cartao": 248
+   },
+   "ultimo": {
+    "regra": "testar_3",
+    "d1": 1.3806,
+    "margem": 1.1344,
+    "atrib": "P0991",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    9,
+    27
+   ],
+   "piece": "P0996",
+   "origem": "buraco",
+   "regra": "fim_zona",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4643,
+   "i_fill": 4658,
+   "t_fill": "2026-12-02T23:32:47",
+   "antes_do_arranque": false,
+   "espera_s": 110.0,
+   "pecas_entretanto": 3,
+   "rank1_s": 109.0,
+   "cartao_s": 109.0,
+   "n_estados": 4,
+   "motivos": {
+    "cartao": 4
+   },
+   "motivos_s": {
+    "cartao": 109
+   },
+   "ultimo": {
+    "regra": "fim_zona",
+    "d1": 0.9728,
+    "margem": 1.2848,
+    "atrib": "P0996",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    9,
+    44
+   ],
+   "piece": "P0973",
+   "origem": "buraco",
+   "regra": "fim_zona",
+   "zona": "ceu",
+   "m": 1,
+   "i_reach": 4379,
+   "i_fill": 4667,
+   "t_fill": "2026-12-02T23:34:18",
+   "antes_do_arranque": false,
+   "espera_s": 2621.0,
+   "pecas_entretanto": 88,
+   "rank1_s": 56.0,
+   "cartao_s": 56.0,
+   "n_estados": 84,
+   "motivos": {
+    "rank3": 38,
+    "rank2": 44,
+    "cartao": 2
+   },
+   "motivos_s": {
+    "rank3": 1109,
+    "rank2": 1455,
+    "cartao": 56
+   },
+   "ultimo": {
+    "regra": "fim_zona",
+    "d1": 0.9526,
+    "margem": 1.0889,
+    "atrib": "P0973",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    10,
+    24
+   ],
+   "piece": "P1055",
+   "origem": "buraco",
+   "regra": "alta",
+   "zona": "ceu",
+   "m": 3,
+   "i_reach": 4649,
+   "i_fill": 4673,
+   "t_fill": "2026-12-02T23:34:50",
+   "antes_do_arranque": false,
+   "espera_s": 185.0,
+   "pecas_entretanto": 4,
+   "rank1_s": 181.0,
+   "cartao_s": 181.0,
+   "n_estados": 7,
+   "motivos": {
+    "cartao": 7
+   },
+   "motivos_s": {
+    "cartao": 181
+   },
+   "ultimo": {
+    "regra": "alta",
+    "d1": 1.0079,
+    "margem": 2.0269,
+    "atrib": "P1055",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    9,
+    45
+   ],
+   "piece": "P1091",
+   "origem": "buraco",
+   "regra": "alta",
+   "zona": "ceu",
+   "m": 3,
+   "i_reach": 4667,
+   "i_fill": 4676,
+   "t_fill": "2026-12-02T23:35:05",
+   "antes_do_arranque": false,
+   "espera_s": 47.0,
+   "pecas_entretanto": 1,
+   "rank1_s": 46.0,
+   "cartao_s": 46.0,
+   "n_estados": 2,
+   "motivos": {
+    "cartao": 2
+   },
+   "motivos_s": {
+    "cartao": 46
+   },
+   "ultimo": {
+    "regra": "alta",
+    "d1": 0.9001,
+    "margem": 1.5651,
+    "atrib": "P1091",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    10,
+    52
+   ],
+   "piece": "P1167",
+   "origem": "grupo_cartao",
+   "regra": "grupo_cartao",
+   "zona": "ceu",
+   "m": 1,
+   "i_reach": 4167,
+   "i_fill": 4678,
+   "t_fill": "2026-12-02T23:35:22",
+   "antes_do_arranque": false,
+   "espera_s": 4145.0,
+   "pecas_entretanto": 165,
+   "rank1_s": null,
+   "cartao_s": null,
+   "n_estados": 150,
+   "motivos": {
+    "rank>3": 150
+   },
+   "motivos_s": {
+    "rank>3": 4144
+   },
+   "ultimo": {
+    "regra": "fim_zona",
+    "d1": 1.0409,
+    "margem": 1.0657,
+    "atrib": "P1223",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    10,
+    53
+   ],
+   "piece": "P0985",
+   "origem": "grupo_cartao",
+   "regra": "grupo_cartao",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4580,
+   "i_fill": 4678,
+   "t_fill": "2026-12-02T23:35:22",
+   "antes_do_arranque": false,
+   "espera_s": 660.0,
+   "pecas_entretanto": 26,
+   "rank1_s": 659.0,
+   "cartao_s": 659.0,
+   "n_estados": 28,
+   "motivos": {
+    "cartao": 28
+   },
+   "motivos_s": {
+    "cartao": 659
+   },
+   "ultimo": {
+    "regra": "testar_2a",
+    "d1": 1.2422,
+    "margem": 1.4825,
+    "atrib": "P0985",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    11,
+    52
+   ],
+   "piece": "P1280",
+   "origem": "grupo_cartao",
+   "regra": "grupo_cartao",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4508,
+   "i_fill": 4678,
+   "t_fill": "2026-12-02T23:35:22",
+   "antes_do_arranque": false,
+   "espera_s": 1704.0,
+   "pecas_entretanto": 46,
+   "rank1_s": 1704.0,
+   "cartao_s": 16.0,
+   "n_estados": 52,
+   "motivos": {
+    "noutro_cartao": 51,
+    "cartao": 1
+   },
+   "motivos_s": {
+    "noutro_cartao": 1688,
+    "cartao": 16
+   },
+   "ultimo": {
+    "regra": "alta",
+    "d1": 0.8787,
+    "margem": 1.8189,
+    "atrib": "P1280",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    11,
+    53
+   ],
+   "piece": "P1219",
+   "origem": "grupo_cartao",
+   "regra": "grupo_cartao",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4592,
+   "i_fill": 4678,
+   "t_fill": "2026-12-02T23:35:22",
+   "antes_do_arranque": false,
+   "espera_s": 560.0,
+   "pecas_entretanto": 23,
+   "rank1_s": 559.0,
+   "cartao_s": 559.0,
+   "n_estados": 24,
+   "motivos": {
+    "cartao": 24
+   },
+   "motivos_s": {
+    "cartao": 559
+   },
+   "ultimo": {
+    "regra": "testar_2a",
+    "d1": 1.0709,
+    "margem": 1.4405,
+    "atrib": "P1219",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    12,
+    20
+   ],
+   "piece": "P1086",
+   "origem": "buraco",
+   "regra": "testar_2a",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4622,
+   "i_fill": 4681,
+   "t_fill": "2026-12-02T23:35:56",
+   "antes_do_arranque": false,
+   "espera_s": 410.0,
+   "pecas_entretanto": 18,
+   "rank1_s": 400.0,
+   "cartao_s": 400.0,
+   "n_estados": 16,
+   "motivos": {
+    "cartao": 16
+   },
+   "motivos_s": {
+    "cartao": 400
+   },
+   "ultimo": {
+    "regra": "testar_2a",
+    "d1": 0.9712,
+    "margem": 1.4016,
+    "atrib": "P1086",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    11,
+    23
+   ],
+   "piece": "P1043",
+   "origem": "buraco",
+   "regra": "fim_zona",
+   "zona": "ceu",
+   "m": 1,
+   "i_reach": 4583,
+   "i_fill": 4684,
+   "t_fill": "2026-12-02T23:36:06",
+   "antes_do_arranque": false,
+   "espera_s": 687.0,
+   "pecas_entretanto": 30,
+   "rank1_s": 410.0,
+   "cartao_s": 410.0,
+   "n_estados": 29,
+   "motivos": {
+    "rank2": 12,
+    "cartao": 17
+   },
+   "motivos_s": {
+    "rank2": 276,
+    "cartao": 410
+   },
+   "ultimo": {
+    "regra": "fim_zona",
+    "d1": 0.9823,
+    "margem": 1.1478,
+    "atrib": "P1043",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    12,
+    47
+   ],
+   "piece": "P1053",
+   "origem": "buraco",
+   "regra": "fim_zona",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4637,
+   "i_fill": 4690,
+   "t_fill": "2026-12-02T23:36:46",
+   "antes_do_arranque": false,
+   "espera_s": 388.0,
+   "pecas_entretanto": 15,
+   "rank1_s": 387.0,
+   "cartao_s": 15.0,
+   "n_estados": 16,
+   "motivos": {
+    "noutro_cartao": 15,
+    "cartao": 1
+   },
+   "motivos_s": {
+    "noutro_cartao": 372,
+    "cartao": 15
+   },
+   "ultimo": {
+    "regra": "fim_zona",
+    "d1": 1.0862,
+    "margem": 1.1392,
+    "atrib": "P1053",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    11,
+    22
+   ],
+   "piece": "P1469",
+   "origem": "buraco",
+   "regra": "testar_2a",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4684,
+   "i_fill": 4699,
+   "t_fill": "2026-12-02T23:37:29",
+   "antes_do_arranque": false,
+   "espera_s": 83.0,
+   "pecas_entretanto": 1,
+   "rank1_s": 83.0,
+   "cartao_s": 83.0,
+   "n_estados": 4,
+   "motivos": {
+    "cartao": 4
+   },
+   "motivos_s": {
+    "cartao": 83
+   },
+   "ultimo": {
+    "regra": "testar_2a",
+    "d1": 0.8977,
+    "margem": 1.4716,
+    "atrib": "P1469",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    12,
+    48
+   ],
+   "piece": "P1118",
+   "origem": "buraco",
+   "regra": "alta",
+   "zona": "ceu",
+   "m": 3,
+   "i_reach": 4690,
+   "i_fill": 4702,
+   "t_fill": "2026-12-02T23:37:40",
+   "antes_do_arranque": false,
+   "espera_s": 54.0,
+   "pecas_entretanto": 1,
+   "rank1_s": 45.0,
+   "cartao_s": 45.0,
+   "n_estados": 2,
+   "motivos": {
+    "cartao": 2
+   },
+   "motivos_s": {
+    "cartao": 45
+   },
+   "ultimo": {
+    "regra": "alta",
+    "d1": 0.8444,
+    "margem": 2.1702,
+    "atrib": "P1118",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    11,
+    21
+   ],
+   "piece": "P1126",
+   "origem": "buraco",
+   "regra": "alta",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4699,
+   "i_fill": 4705,
+   "t_fill": "2026-12-02T23:37:59",
+   "antes_do_arranque": false,
+   "espera_s": 30.0,
+   "pecas_entretanto": 1,
+   "rank1_s": 17.0,
+   "cartao_s": 17.0,
+   "n_estados": 1,
+   "motivos": {
+    "cartao": 1
+   },
+   "motivos_s": {
+    "cartao": 17
+   },
+   "ultimo": {
+    "regra": "alta",
+    "d1": 1.0522,
+    "margem": 2.0758,
+    "atrib": "P1126",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    10,
+    21
+   ],
+   "piece": "P1166",
+   "origem": "buraco",
+   "regra": "alta",
+   "zona": "ceu",
+   "m": 3,
+   "i_reach": 4705,
+   "i_fill": 4708,
+   "t_fill": "2026-12-02T23:38:14",
+   "antes_do_arranque": false,
+   "espera_s": 15.0,
+   "pecas_entretanto": 0,
+   "rank1_s": 14.0,
+   "cartao_s": 14.0,
+   "n_estados": 1,
+   "motivos": {
+    "cartao": 1
+   },
+   "motivos_s": {
+    "cartao": 14
+   },
+   "ultimo": {
+    "regra": "alta",
+    "d1": 1.0082,
+    "margem": 1.5654,
+    "atrib": "P1166",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    8,
+    41
+   ],
+   "piece": "P1121",
+   "origem": "buraco",
+   "regra": "testar_2a",
+   "zona": "ceu",
+   "m": 3,
+   "i_reach": 4595,
+   "i_fill": 4711,
+   "t_fill": "2026-12-02T23:38:26",
+   "antes_do_arranque": false,
+   "espera_s": 714.0,
+   "pecas_entretanto": 33,
+   "rank1_s": 714.0,
+   "cartao_s": 714.0,
+   "n_estados": 32,
+   "motivos": {
+    "cartao": 32
+   },
+   "motivos_s": {
+    "cartao": 714
+   },
+   "ultimo": {
+    "regra": "testar_2a",
+    "d1": 1.3455,
+    "margem": 1.4677,
+    "atrib": "P1121",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    8,
+    42
+   ],
+   "piece": "P1278",
+   "origem": "grupo_cartao",
+   "regra": "grupo_cartao",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4711,
+   "i_fill": 4713,
+   "t_fill": "2026-12-02T23:38:39",
+   "antes_do_arranque": false,
+   "espera_s": 13.0,
+   "pecas_entretanto": 0,
+   "rank1_s": 12.0,
+   "cartao_s": 12.0,
+   "n_estados": 1,
+   "motivos": {
+    "cartao": 1
+   },
+   "motivos_s": {
+    "cartao": 12
+   },
+   "ultimo": {
+    "regra": "alta",
+    "d1": 1.4509,
+    "margem": 1.5574,
+    "atrib": "P1278",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    8,
+    43
+   ],
+   "piece": "P1005",
+   "origem": "grupo_cartao",
+   "regra": "grupo_cartao",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4379,
+   "i_fill": 4713,
+   "t_fill": "2026-12-02T23:38:39",
+   "antes_do_arranque": false,
+   "espera_s": 2882.0,
+   "pecas_entretanto": 103,
+   "rank1_s": 2881.0,
+   "cartao_s": 563.0,
+   "n_estados": 97,
+   "motivos": {
+    "afetacao": 66,
+    "noutro_cartao": 6,
+    "cartao": 25
+   },
+   "motivos_s": {
+    "afetacao": 2200,
+    "noutro_cartao": 118,
+    "cartao": 563
+   },
+   "ultimo": {
+    "regra": "fim_zona",
+    "d1": 1.2367,
+    "margem": 1.2401,
+    "atrib": "P1005",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    9,
+    42
+   ],
+   "piece": "P1156",
+   "origem": "grupo_cartao",
+   "regra": "grupo_cartao",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4595,
+   "i_fill": 4713,
+   "t_fill": "2026-12-02T23:38:39",
+   "antes_do_arranque": false,
+   "espera_s": 727.0,
+   "pecas_entretanto": 34,
+   "rank1_s": 727.0,
+   "cartao_s": null,
+   "n_estados": 33,
+   "motivos": {
+    "afetacao": 33
+   },
+   "motivos_s": {
+    "afetacao": 727
+   },
+   "ultimo": {
+    "regra": "fim_zona",
+    "d1": 1.0928,
+    "margem": 1.0012,
+    "atrib": "P1264",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    9,
+    43
+   ],
+   "piece": "P1262",
+   "origem": "grupo_cartao",
+   "regra": "grupo_cartao",
+   "zona": "ceu",
+   "m": 1,
+   "i_reach": 4667,
+   "i_fill": 4713,
+   "t_fill": "2026-12-02T23:38:39",
+   "antes_do_arranque": false,
+   "espera_s": 261.0,
+   "pecas_entretanto": 14,
+   "rank1_s": 260.0,
+   "cartao_s": 213.0,
+   "n_estados": 13,
+   "motivos": {
+    "cadeia": 2,
+    "cartao": 11
+   },
+   "motivos_s": {
+    "cadeia": 47,
+    "cartao": 213
+   },
+   "ultimo": {
+    "regra": "testar_1a",
+    "d1": 0.7433,
+    "margem": 1.447,
+    "atrib": "P1262",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    11,
+    24
+   ],
+   "piece": "P1151",
+   "origem": "buraco",
+   "regra": "testar_2a",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4684,
+   "i_fill": 4716,
+   "t_fill": "2026-12-02T23:39:11",
+   "antes_do_arranque": false,
+   "espera_s": 185.0,
+   "pecas_entretanto": 10,
+   "rank1_s": 185.0,
+   "cartao_s": 185.0,
+   "n_estados": 9,
+   "motivos": {
+    "cartao": 9
+   },
+   "motivos_s": {
+    "cartao": 185
+   },
+   "ultimo": {
+    "regra": "testar_2a",
+    "d1": 1.0392,
+    "margem": 1.4497,
+    "atrib": "P1151",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    14,
+    45
+   ],
+   "piece": "P1175",
+   "origem": "buraco",
+   "regra": "testar_2a",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4607,
+   "i_fill": 4719,
+   "t_fill": "2026-12-02T23:39:22",
+   "antes_do_arranque": false,
+   "espera_s": 683.0,
+   "pecas_entretanto": 36,
+   "rank1_s": 683.0,
+   "cartao_s": 683.0,
+   "n_estados": 31,
+   "motivos": {
+    "cartao": 31
+   },
+   "motivos_s": {
+    "cartao": 683
+   },
+   "ultimo": {
+    "regra": "testar_2a",
+    "d1": 0.967,
+    "margem": 1.3716,
+    "atrib": "P1175",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    10,
+    30
+   ],
+   "piece": "P1143",
+   "origem": "buraco",
+   "regra": "testar_2a",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4421,
+   "i_fill": 4722,
+   "t_fill": "2026-12-02T23:39:33",
+   "antes_do_arranque": false,
+   "espera_s": 2608.0,
+   "pecas_entretanto": 95,
+   "rank1_s": 2606.0,
+   "cartao_s": 2116.0,
+   "n_estados": 89,
+   "motivos": {
+    "pausa": 18,
+    "cartao": 71
+   },
+   "motivos_s": {
+    "pausa": 490,
+    "cartao": 2116
+   },
+   "ultimo": {
+    "regra": "testar_2a",
+    "d1": 0.9645,
+    "margem": 1.3275,
+    "atrib": "P1143",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    10,
+    31
+   ],
+   "piece": "P1111",
+   "origem": "buraco",
+   "regra": "alta",
+   "zona": "ceu",
+   "m": 3,
+   "i_reach": 4722,
+   "i_fill": 4725,
+   "t_fill": "2026-12-02T23:39:43",
+   "antes_do_arranque": false,
+   "espera_s": 10.0,
+   "pecas_entretanto": 0,
+   "rank1_s": 10.0,
+   "cartao_s": 10.0,
+   "n_estados": 1,
+   "motivos": {
+    "cartao": 1
+   },
+   "motivos_s": {
+    "cartao": 10
+   },
+   "ultimo": {
+    "regra": "alta",
+    "d1": 1.1125,
+    "margem": 1.8842,
+    "atrib": "P1111",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    14,
+    18
+   ],
+   "piece": "P1130",
+   "origem": "buraco",
+   "regra": "testar_1a",
+   "zona": "ceu",
+   "m": 1,
+   "i_reach": 4245,
+   "i_fill": 4728,
+   "t_fill": "2026-12-02T23:40:00",
+   "antes_do_arranque": false,
+   "espera_s": 3849.0,
+   "pecas_entretanto": 159,
+   "rank1_s": 3849.0,
+   "cartao_s": 2143.0,
+   "n_estados": 140,
+   "motivos": {
+    "cadeia": 1,
+    "pausa": 66,
+    "cartao": 73
+   },
+   "motivos_s": {
+    "cadeia": 12,
+    "pausa": 1694,
+    "cartao": 2143
+   },
+   "ultimo": {
+    "regra": "testar_1a",
+    "d1": 1.0948,
+    "margem": 1.3923,
+    "atrib": "P1130",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    12,
+    27
+   ],
+   "piece": "P1160",
+   "origem": "buraco",
+   "regra": "fim_zona",
+   "zona": "ceu",
+   "m": 1,
+   "i_reach": 4403,
+   "i_fill": 4731,
+   "t_fill": "2026-12-02T23:40:14",
+   "antes_do_arranque": false,
+   "espera_s": 2763.0,
+   "pecas_entretanto": 104,
+   "rank1_s": 2761.0,
+   "cartao_s": 2157.0,
+   "n_estados": 96,
+   "motivos": {
+    "cadeia": 1,
+    "pausa": 21,
+    "cartao": 74
+   },
+   "motivos_s": {
+    "cadeia": 15,
+    "pausa": 589,
+    "cartao": 2157
+   },
+   "ultimo": {
+    "regra": "fim_zona",
+    "d1": 0.8536,
+    "margem": 1.2318,
+    "atrib": "P1160",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    11,
+    46
+   ],
+   "piece": "P1302",
+   "origem": "buraco",
+   "regra": "alta",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4637,
+   "i_fill": 4737,
+   "t_fill": "2026-12-02T23:40:53",
+   "antes_do_arranque": false,
+   "espera_s": 635.0,
+   "pecas_entretanto": 31,
+   "rank1_s": 634.0,
+   "cartao_s": 634.0,
+   "n_estados": 30,
+   "motivos": {
+    "cartao": 30
+   },
+   "motivos_s": {
+    "cartao": 634
+   },
+   "ultimo": {
+    "regra": "alta",
+    "d1": 0.8837,
+    "margem": 1.8422,
+    "atrib": "P1302",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    9,
+    30
+   ],
+   "piece": "P1313",
+   "origem": "buraco",
+   "regra": "alta",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4722,
+   "i_fill": 4740,
+   "t_fill": "2026-12-02T23:41:05",
+   "antes_do_arranque": false,
+   "espera_s": 92.0,
+   "pecas_entretanto": 4,
+   "rank1_s": 92.0,
+   "cartao_s": 92.0,
+   "n_estados": 6,
+   "motivos": {
+    "cartao": 6
+   },
+   "motivos_s": {
+    "cartao": 92
+   },
+   "ultimo": {
+    "regra": "alta",
+    "d1": 1.0275,
+    "margem": 1.7487,
+    "atrib": "P1313",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    11,
+    13
+   ],
+   "piece": "P0170",
+   "origem": "grupo_cartao",
+   "regra": "grupo_cartao",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 3838,
+   "i_fill": 4742,
+   "t_fill": "2026-12-02T23:41:18",
+   "antes_do_arranque": true,
+   "espera_s": 6174.0,
+   "pecas_entretanto": 276,
+   "rank1_s": 6174.0,
+   "cartao_s": 5954.0,
+   "n_estados": 274,
+   "motivos": {
+    "sem_regra": 52,
+    "noutro_cartao": 1,
+    "cartao": 213,
+    "pausa": 8
+   },
+   "motivos_s": {
+    "sem_regra": 0,
+    "noutro_cartao": 220,
+    "cartao": 5791,
+    "pausa": 163
+   },
+   "ultimo": {
+    "regra": "testar_2a",
+    "d1": 1.3001,
+    "margem": 1.4692,
+    "atrib": "P0170",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    11,
+    14
+   ],
+   "piece": "P1063",
+   "origem": "grupo_cartao",
+   "regra": "grupo_cartao",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4158,
+   "i_fill": 4742,
+   "t_fill": "2026-12-02T23:41:18",
+   "antes_do_arranque": false,
+   "espera_s": 4571.0,
+   "pecas_entretanto": 192,
+   "rank1_s": 4571.0,
+   "cartao_s": 4571.0,
+   "n_estados": 173,
+   "motivos": {
+    "cartao": 173
+   },
+   "motivos_s": {
+    "cartao": 4571
+   },
+   "ultimo": {
+    "regra": "alta",
+    "d1": 1.0567,
+    "margem": 1.7403,
+    "atrib": "P1063",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    12,
+    13
+   ],
+   "piece": "P1129",
+   "origem": "grupo_cartao",
+   "regra": "grupo_cartao",
+   "zona": "ceu",
+   "m": 1,
+   "i_reach": 4017,
+   "i_fill": 4742,
+   "t_fill": "2026-12-02T23:41:18",
+   "antes_do_arranque": false,
+   "espera_s": 5860.0,
+   "pecas_entretanto": 224,
+   "rank1_s": 5860.0,
+   "cartao_s": 5860.0,
+   "n_estados": 219,
+   "motivos": {
+    "cartao": 117,
+    "pausa": 102
+   },
+   "motivos_s": {
+    "cartao": 3372,
+    "pausa": 2488
+   },
+   "ultimo": {
+    "regra": "testar_1a",
+    "d1": 0.826,
+    "margem": 1.3321,
+    "atrib": "P1129",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    12,
+    14
+   ],
+   "piece": "P0927",
+   "origem": "grupo_cartao",
+   "regra": "grupo_cartao",
+   "zona": "ceu",
+   "m": 1,
+   "i_reach": 4567,
+   "i_fill": 4742,
+   "t_fill": "2026-12-02T23:41:18",
+   "antes_do_arranque": false,
+   "espera_s": 1541.0,
+   "pecas_entretanto": 54,
+   "rank1_s": 1541.0,
+   "cartao_s": 1541.0,
+   "n_estados": 53,
+   "motivos": {
+    "cartao": 53
+   },
+   "motivos_s": {
+    "cartao": 1541
+   },
+   "ultimo": {
+    "regra": "fim_zona",
+    "d1": 0.9717,
+    "margem": 1.0523,
+    "atrib": "P0927",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    10,
+    28
+   ],
+   "piece": "P1305",
+   "origem": "buraco",
+   "regra": "alta",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4628,
+   "i_fill": 4745,
+   "t_fill": "2026-12-02T23:41:34",
+   "antes_do_arranque": false,
+   "espera_s": 719.0,
+   "pecas_entretanto": 40,
+   "rank1_s": 710.0,
+   "cartao_s": 710.0,
+   "n_estados": 35,
+   "motivos": {
+    "cartao": 35
+   },
+   "motivos_s": {
+    "cartao": 710
+   },
+   "ultimo": {
+    "regra": "alta",
+    "d1": 1.0877,
+    "margem": 1.6989,
+    "atrib": "P1305",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    12,
+    23
+   ],
+   "piece": "P1293",
+   "origem": "buraco",
+   "regra": "fim_zona",
+   "zona": "ceu",
+   "m": 1,
+   "i_reach": 4684,
+   "i_fill": 4748,
+   "t_fill": "2026-12-02T23:41:48",
+   "antes_do_arranque": false,
+   "espera_s": 342.0,
+   "pecas_entretanto": 23,
+   "rank1_s": 342.0,
+   "cartao_s": 246.0,
+   "n_estados": 20,
+   "motivos": {
+    "cadeia": 4,
+    "cartao": 16
+   },
+   "motivos_s": {
+    "cadeia": 96,
+    "cartao": 246
+   },
+   "ultimo": {
+    "regra": "fim_zona",
+    "d1": 0.7388,
+    "margem": 1.2179,
+    "atrib": "P1293",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    14,
+    27
+   ],
+   "piece": "P1264",
+   "origem": "buraco",
+   "regra": "fim_zona",
+   "zona": "ceu",
+   "m": 1,
+   "i_reach": 4564,
+   "i_fill": 4751,
+   "t_fill": "2026-12-02T23:41:58",
+   "antes_do_arranque": false,
+   "espera_s": 1591.0,
+   "pecas_entretanto": 61,
+   "rank1_s": 81.0,
+   "cartao_s": 81.0,
+   "n_estados": 57,
+   "motivos": {
+    "rank2": 51,
+    "cartao": 6
+   },
+   "motivos_s": {
+    "rank2": 1510,
+    "cartao": 81
+   },
+   "ultimo": {
+    "regra": "fim_zona",
+    "d1": 1.2923,
+    "margem": 1.1266,
+    "atrib": "P1264",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    12,
+    22
+   ],
+   "piece": "P1442",
+   "origem": "buraco",
+   "regra": "alta",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4748,
+   "i_fill": 4754,
+   "t_fill": "2026-12-02T23:42:30",
+   "antes_do_arranque": false,
+   "espera_s": 42.0,
+   "pecas_entretanto": 1,
+   "rank1_s": 41.0,
+   "cartao_s": 41.0,
+   "n_estados": 2,
+   "motivos": {
+    "cartao": 2
+   },
+   "motivos_s": {
+    "cartao": 41
+   },
+   "ultimo": {
+    "regra": "alta",
+    "d1": 1.054,
+    "margem": 1.6234,
+    "atrib": "P1442",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    11,
+    45
+   ],
+   "piece": "P1487",
+   "origem": "buraco",
+   "regra": "testar_2a",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4737,
+   "i_fill": 4757,
+   "t_fill": "2026-12-02T23:42:42",
+   "antes_do_arranque": false,
+   "espera_s": 109.0,
+   "pecas_entretanto": 9,
+   "rank1_s": 108.0,
+   "cartao_s": 108.0,
+   "n_estados": 7,
+   "motivos": {
+    "cartao": 7
+   },
+   "motivos_s": {
+    "cartao": 108
+   },
+   "ultimo": {
+    "regra": "testar_2a",
+    "d1": 0.8999,
+    "margem": 1.3313,
+    "atrib": "P1487",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    13,
+    14
+   ],
+   "piece": "P0942",
+   "origem": "buraco",
+   "regra": "alta",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4742,
+   "i_fill": 4760,
+   "t_fill": "2026-12-02T23:43:20",
+   "antes_do_arranque": false,
+   "espera_s": 122.0,
+   "pecas_entretanto": 5,
+   "rank1_s": 121.0,
+   "cartao_s": 121.0,
+   "n_estados": 6,
+   "motivos": {
+    "cartao": 6
+   },
+   "motivos_s": {
+    "cartao": 121
+   },
+   "ultimo": {
+    "regra": "alta",
+    "d1": 0.7779,
+    "margem": 2.5318,
+    "atrib": "P0942",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    10,
+    51
+   ],
+   "piece": "P0915",
+   "origem": "buraco",
+   "regra": "alta",
+   "zona": "ceu",
+   "m": 4,
+   "i_reach": 4678,
+   "i_fill": 4763,
+   "t_fill": "2026-12-02T23:43:30",
+   "antes_do_arranque": false,
+   "espera_s": 488.0,
+   "pecas_entretanto": 30,
+   "rank1_s": 487.0,
+   "cartao_s": 487.0,
+   "n_estados": 27,
+   "motivos": {
+    "cartao": 27
+   },
+   "motivos_s": {
+    "cartao": 487
+   },
+   "ultimo": {
+    "regra": "alta",
+    "d1": 0.984,
+    "margem": 2.0953,
+    "atrib": "P0915",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    12,
+    21
+   ],
+   "piece": "P0928",
+   "origem": "buraco",
+   "regra": "alta",
+   "zona": "ceu",
+   "m": 3,
+   "i_reach": 4754,
+   "i_fill": 4766,
+   "t_fill": "2026-12-02T23:43:45",
+   "antes_do_arranque": false,
+   "espera_s": 75.0,
+   "pecas_entretanto": 3,
+   "rank1_s": 74.0,
+   "cartao_s": 74.0,
+   "n_estados": 4,
+   "motivos": {
+    "cartao": 4
+   },
+   "motivos_s": {
+    "cartao": 74
+   },
+   "ultimo": {
+    "regra": "alta",
+    "d1": 1.05,
+    "margem": 2.0766,
+    "atrib": "P0928",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    10,
+    27
+   ],
+   "piece": "P0940",
+   "origem": "buraco",
+   "regra": "alta",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4745,
+   "i_fill": 4769,
+   "t_fill": "2026-12-02T23:43:53",
+   "antes_do_arranque": false,
+   "espera_s": 139.0,
+   "pecas_entretanto": 7,
+   "rank1_s": 138.0,
+   "cartao_s": 138.0,
+   "n_estados": 7,
+   "motivos": {
+    "cartao": 7
+   },
+   "motivos_s": {
+    "cartao": 138
+   },
+   "ultimo": {
+    "regra": "alta",
+    "d1": 0.9351,
+    "margem": 1.9412,
+    "atrib": "P0940",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    11,
+    44
+   ],
+   "piece": "P0947",
+   "origem": "buraco",
+   "regra": "alta",
+   "zona": "ceu",
+   "m": 3,
+   "i_reach": 4757,
+   "i_fill": 4772,
+   "t_fill": "2026-12-02T23:44:11",
+   "antes_do_arranque": false,
+   "espera_s": 89.0,
+   "pecas_entretanto": 4,
+   "rank1_s": 88.0,
+   "cartao_s": 88.0,
+   "n_estados": 4,
+   "motivos": {
+    "cartao": 4
+   },
+   "motivos_s": {
+    "cartao": 88
+   },
+   "ultimo": {
+    "regra": "alta",
+    "d1": 0.9381,
+    "margem": 1.8263,
+    "atrib": "P0947",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    9,
+    21
+   ],
+   "piece": "P0943",
+   "origem": "buraco",
+   "regra": "testar_2a",
+   "zona": "ceu",
+   "m": 3,
+   "i_reach": 4708,
+   "i_fill": 4775,
+   "t_fill": "2026-12-02T23:44:20",
+   "antes_do_arranque": false,
+   "espera_s": 366.0,
+   "pecas_entretanto": 27,
+   "rank1_s": 365.0,
+   "cartao_s": 365.0,
+   "n_estados": 22,
+   "motivos": {
+    "cartao": 22
+   },
+   "motivos_s": {
+    "cartao": 365
+   },
+   "ultimo": {
+    "regra": "testar_2a",
+    "d1": 1.4711,
+    "margem": 1.479,
+    "atrib": "P0943",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    11,
+    27
+   ],
+   "piece": "P0934",
+   "origem": "buraco",
+   "regra": "testar_2a",
+   "zona": "ceu",
+   "m": 3,
+   "i_reach": 4769,
+   "i_fill": 4778,
+   "t_fill": "2026-12-02T23:44:41",
+   "antes_do_arranque": false,
+   "espera_s": 48.0,
+   "pecas_entretanto": 2,
+   "rank1_s": 46.0,
+   "cartao_s": 46.0,
+   "n_estados": 3,
+   "motivos": {
+    "cartao": 3
+   },
+   "motivos_s": {
+    "cartao": 46
+   },
+   "ultimo": {
+    "regra": "testar_2a",
+    "d1": 1.016,
+    "margem": 1.4631,
+    "atrib": "P0934",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    10,
+    46
+   ],
+   "piece": "P0956",
+   "origem": "buraco",
+   "regra": "testar_2a",
+   "zona": "ceu",
+   "m": 3,
+   "i_reach": 4737,
+   "i_fill": 4781,
+   "t_fill": "2026-12-02T23:44:52",
+   "antes_do_arranque": false,
+   "espera_s": 239.0,
+   "pecas_entretanto": 17,
+   "rank1_s": 238.0,
+   "cartao_s": 238.0,
+   "n_estados": 14,
+   "motivos": {
+    "cartao": 14
+   },
+   "motivos_s": {
+    "cartao": 238
+   },
+   "ultimo": {
+    "regra": "testar_2a",
+    "d1": 0.8735,
+    "margem": 1.4591,
+    "atrib": "P0956",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    7,
+    28
+   ],
+   "piece": "P0910",
+   "origem": "buraco",
+   "regra": "testar_2a",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4561,
+   "i_fill": 4784,
+   "t_fill": "2026-12-02T23:45:05",
+   "antes_do_arranque": false,
+   "espera_s": 1797.0,
+   "pecas_entretanto": 73,
+   "rank1_s": 1797.0,
+   "cartao_s": 1797.0,
+   "n_estados": 68,
+   "motivos": {
+    "cartao": 68
+   },
+   "motivos_s": {
+    "cartao": 1797
+   },
+   "ultimo": {
+    "regra": "testar_2a",
+    "d1": 1.186,
+    "margem": 1.4277,
+    "atrib": "P0910",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    10,
+    45
+   ],
+   "piece": "P1188",
+   "origem": "buraco",
+   "regra": "alta",
+   "zona": "ceu",
+   "m": 3,
+   "i_reach": 4781,
+   "i_fill": 4790,
+   "t_fill": "2026-12-02T23:45:45",
+   "antes_do_arranque": false,
+   "espera_s": 53.0,
+   "pecas_entretanto": 1,
+   "rank1_s": 52.0,
+   "cartao_s": 52.0,
+   "n_estados": 3,
+   "motivos": {
+    "cartao": 3
+   },
+   "motivos_s": {
+    "cartao": 52
+   },
+   "ultimo": {
+    "regra": "alta",
+    "d1": 0.7694,
+    "margem": 2.2442,
+    "atrib": "P1188",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    7,
+    29
+   ],
+   "piece": "P1249",
+   "origem": "buraco",
+   "regra": "alta",
+   "zona": "ceu",
+   "m": 4,
+   "i_reach": 4784,
+   "i_fill": 4793,
+   "t_fill": "2026-12-02T23:46:09",
+   "antes_do_arranque": false,
+   "espera_s": 64.0,
+   "pecas_entretanto": 1,
+   "rank1_s": 64.0,
+   "cartao_s": 64.0,
+   "n_estados": 3,
+   "motivos": {
+    "cartao": 3
+   },
+   "motivos_s": {
+    "cartao": 64
+   },
+   "ultimo": {
+    "regra": "alta",
+    "d1": 1.122,
+    "margem": 1.9086,
+    "atrib": "P1249",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    10,
+    43
+   ],
+   "piece": "P1207",
+   "origem": "buraco",
+   "regra": "alta",
+   "zona": "ceu",
+   "m": 3,
+   "i_reach": 4713,
+   "i_fill": 4796,
+   "t_fill": "2026-12-02T23:46:28",
+   "antes_do_arranque": false,
+   "espera_s": 469.0,
+   "pecas_entretanto": 28,
+   "rank1_s": 468.0,
+   "cartao_s": 468.0,
+   "n_estados": 27,
+   "motivos": {
+    "cartao": 27
+   },
+   "motivos_s": {
+    "cartao": 468
+   },
+   "ultimo": {
+    "regra": "alta",
+    "d1": 1.0317,
+    "margem": 1.8183,
+    "atrib": "P1207",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    9,
+    29
+   ],
+   "piece": "P1223",
+   "origem": "buraco",
+   "regra": "alta",
+   "zona": "ceu",
+   "m": 3,
+   "i_reach": 4740,
+   "i_fill": 4799,
+   "t_fill": "2026-12-02T23:46:45",
+   "antes_do_arranque": false,
+   "espera_s": 340.0,
+   "pecas_entretanto": 21,
+   "rank1_s": 339.0,
+   "cartao_s": 339.0,
+   "n_estados": 19,
+   "motivos": {
+    "cartao": 19
+   },
+   "motivos_s": {
+    "cartao": 339
+   },
+   "ultimo": {
+    "regra": "alta",
+    "d1": 1.0493,
+    "margem": 1.5418,
+    "atrib": "P1223",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    9,
+    28
+   ],
+   "piece": "P1231",
+   "origem": "buraco",
+   "regra": "testar_2a",
+   "zona": "ceu",
+   "m": 3,
+   "i_reach": 4799,
+   "i_fill": 4802,
+   "t_fill": "2026-12-02T23:46:55",
+   "antes_do_arranque": false,
+   "espera_s": 10.0,
+   "pecas_entretanto": 0,
+   "rank1_s": 9.0,
+   "cartao_s": 9.0,
+   "n_estados": 1,
+   "motivos": {
+    "cartao": 1
+   },
+   "motivos_s": {
+    "cartao": 9
+   },
+   "ultimo": {
+    "regra": "testar_2a",
+    "d1": 1.2639,
+    "margem": 1.4823,
+    "atrib": "P1231",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    12,
+    24
+   ],
+   "piece": "P1239",
+   "origem": "buraco",
+   "regra": "testar_2a",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4748,
+   "i_fill": 4805,
+   "t_fill": "2026-12-02T23:47:15",
+   "antes_do_arranque": false,
+   "espera_s": 327.0,
+   "pecas_entretanto": 17,
+   "rank1_s": 326.0,
+   "cartao_s": 326.0,
+   "n_estados": 18,
+   "motivos": {
+    "cartao": 18
+   },
+   "motivos_s": {
+    "cartao": 326
+   },
+   "ultimo": {
+    "regra": "testar_2a",
+    "d1": 0.8399,
+    "margem": 1.4485,
+    "atrib": "P1239",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    8,
+    28
+   ],
+   "piece": "P1212",
+   "origem": "buraco",
+   "regra": "testar_2a",
+   "zona": "ceu",
+   "m": 4,
+   "i_reach": 4802,
+   "i_fill": 4808,
+   "t_fill": "2026-12-02T23:47:31",
+   "antes_do_arranque": false,
+   "espera_s": 36.0,
+   "pecas_entretanto": 1,
+   "rank1_s": 35.0,
+   "cartao_s": 35.0,
+   "n_estados": 2,
+   "motivos": {
+    "cartao": 2
+   },
+   "motivos_s": {
+    "cartao": 35
+   },
+   "ultimo": {
+    "regra": "testar_2a",
+    "d1": 1.0958,
+    "margem": 1.4037,
+    "atrib": "P1212",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    13,
+    46
+   ],
+   "piece": "P1253",
+   "origem": "buraco",
+   "regra": "testar_2a",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4637,
+   "i_fill": 4811,
+   "t_fill": "2026-12-02T23:47:41",
+   "antes_do_arranque": false,
+   "espera_s": 1043.0,
+   "pecas_entretanto": 58,
+   "rank1_s": 1042.0,
+   "cartao_s": 1042.0,
+   "n_estados": 54,
+   "motivos": {
+    "cartao": 54
+   },
+   "motivos_s": {
+    "cartao": 1042
+   },
+   "ultimo": {
+    "regra": "testar_2a",
+    "d1": 1.1291,
+    "margem": 1.3081,
+    "atrib": "P1253",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    11,
+    25
+   ],
+   "piece": "P0171",
+   "origem": "buraco",
+   "regra": "alta",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4716,
+   "i_fill": 4814,
+   "t_fill": "2026-12-02T23:48:04",
+   "antes_do_arranque": false,
+   "espera_s": 533.0,
+   "pecas_entretanto": 33,
+   "rank1_s": 533.0,
+   "cartao_s": 533.0,
+   "n_estados": 32,
+   "motivos": {
+    "cartao": 32
+   },
+   "motivos_s": {
+    "cartao": 533
+   },
+   "ultimo": {
+    "regra": "alta",
+    "d1": 0.8251,
+    "margem": 2.2751,
+    "atrib": "P0171",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    13,
+    18
+   ],
+   "piece": "P0178",
+   "origem": "buraco",
+   "regra": "alta",
+   "zona": "ceu",
+   "m": 3,
+   "i_reach": 4728,
+   "i_fill": 4817,
+   "t_fill": "2026-12-02T23:48:12",
+   "antes_do_arranque": false,
+   "espera_s": 492.0,
+   "pecas_entretanto": 30,
+   "rank1_s": 491.0,
+   "cartao_s": 491.0,
+   "n_estados": 28,
+   "motivos": {
+    "cartao": 28
+   },
+   "motivos_s": {
+    "cartao": 491
+   },
+   "ultimo": {
+    "regra": "alta",
+    "d1": 0.9696,
+    "margem": 1.9542,
+    "atrib": "P0178",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    9,
+    20
+   ],
+   "piece": "P0156",
+   "origem": "buraco",
+   "regra": "alta",
+   "zona": "ceu",
+   "m": 4,
+   "i_reach": 4775,
+   "i_fill": 4820,
+   "t_fill": "2026-12-02T23:48:28",
+   "antes_do_arranque": false,
+   "espera_s": 248.0,
+   "pecas_entretanto": 13,
+   "rank1_s": 247.0,
+   "cartao_s": 247.0,
+   "n_estados": 14,
+   "motivos": {
+    "cartao": 14
+   },
+   "motivos_s": {
+    "cartao": 247
+   },
+   "ultimo": {
+    "regra": "alta",
+    "d1": 1.086,
+    "margem": 1.7832,
+    "atrib": "P0156",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    13,
+    49
+   ],
+   "piece": "P0158",
+   "origem": "buraco",
+   "regra": "testar_2a",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4577,
+   "i_fill": 4823,
+   "t_fill": "2026-12-02T23:48:41",
+   "antes_do_arranque": false,
+   "espera_s": 1477.0,
+   "pecas_entretanto": 80,
+   "rank1_s": 1476.0,
+   "cartao_s": 1476.0,
+   "n_estados": 74,
+   "motivos": {
+    "cartao": 74
+   },
+   "motivos_s": {
+    "cartao": 1476
+   },
+   "ultimo": {
+    "regra": "testar_2a",
+    "d1": 1.0552,
+    "margem": 1.3907,
+    "atrib": "P0158",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    10,
+    44
+   ],
+   "piece": "P1388",
+   "origem": "buraco",
+   "regra": "alta",
+   "zona": "ceu",
+   "m": 4,
+   "i_reach": 4796,
+   "i_fill": 4826,
+   "t_fill": "2026-12-02T23:48:56",
+   "antes_do_arranque": false,
+   "espera_s": 148.0,
+   "pecas_entretanto": 9,
+   "rank1_s": 147.0,
+   "cartao_s": 147.0,
+   "n_estados": 9,
+   "motivos": {
+    "cartao": 9
+   },
+   "motivos_s": {
+    "cartao": 147
+   },
+   "ultimo": {
+    "regra": "alta",
+    "d1": 0.8812,
+    "margem": 1.7987,
+    "atrib": "P1388",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    10,
+    26
+   ],
+   "piece": "P1375",
+   "origem": "buraco",
+   "regra": "alta",
+   "zona": "ceu",
+   "m": 3,
+   "i_reach": 4769,
+   "i_fill": 4829,
+   "t_fill": "2026-12-02T23:49:07",
+   "antes_do_arranque": false,
+   "espera_s": 314.0,
+   "pecas_entretanto": 18,
+   "rank1_s": 312.0,
+   "cartao_s": 312.0,
+   "n_estados": 19,
+   "motivos": {
+    "cartao": 19
+   },
+   "motivos_s": {
+    "cartao": 312
+   },
+   "ultimo": {
+    "regra": "alta",
+    "d1": 1.0935,
+    "margem": 1.7945,
+    "atrib": "P1375",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    12,
+    25
+   ],
+   "piece": "P1373",
+   "origem": "buraco",
+   "regra": "alta",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4814,
+   "i_fill": 4832,
+   "t_fill": "2026-12-02T23:49:13",
+   "antes_do_arranque": false,
+   "espera_s": 69.0,
+   "pecas_entretanto": 5,
+   "rank1_s": 60.0,
+   "cartao_s": 60.0,
+   "n_estados": 4,
+   "motivos": {
+    "cartao": 4
+   },
+   "motivos_s": {
+    "cartao": 60
+   },
+   "ultimo": {
+    "regra": "alta",
+    "d1": 0.8636,
+    "margem": 1.5998,
+    "atrib": "P1373",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    11,
+    26
+   ],
+   "piece": "P0975",
+   "origem": "buraco",
+   "regra": "alta",
+   "zona": "ceu",
+   "m": 3,
+   "i_reach": 4829,
+   "i_fill": 4835,
+   "t_fill": "2026-12-02T23:49:28",
+   "antes_do_arranque": false,
+   "espera_s": 21.0,
+   "pecas_entretanto": 1,
+   "rank1_s": 12.0,
+   "cartao_s": 12.0,
+   "n_estados": 1,
+   "motivos": {
+    "cartao": 1
+   },
+   "motivos_s": {
+    "cartao": 12
+   },
+   "ultimo": {
+    "regra": "alta",
+    "d1": 0.7101,
+    "margem": 2.6122,
+    "atrib": "P0975",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    13,
+    48
+   ],
+   "piece": "P1022",
+   "origem": "buraco",
+   "regra": "alta",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4823,
+   "i_fill": 4838,
+   "t_fill": "2026-12-02T23:49:44",
+   "antes_do_arranque": false,
+   "espera_s": 63.0,
+   "pecas_entretanto": 4,
+   "rank1_s": 63.0,
+   "cartao_s": 63.0,
+   "n_estados": 4,
+   "motivos": {
+    "cartao": 4
+   },
+   "motivos_s": {
+    "cartao": 63
+   },
+   "ultimo": {
+    "regra": "alta",
+    "d1": 0.9158,
+    "margem": 1.6434,
+    "atrib": "P1022",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    14,
+    46
+   ],
+   "piece": "P0977",
+   "origem": "buraco",
+   "regra": "testar_2a",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4811,
+   "i_fill": 4841,
+   "t_fill": "2026-12-02T23:49:51",
+   "antes_do_arranque": false,
+   "espera_s": 130.0,
+   "pecas_entretanto": 9,
+   "rank1_s": 129.0,
+   "cartao_s": 129.0,
+   "n_estados": 7,
+   "motivos": {
+    "cartao": 7
+   },
+   "motivos_s": {
+    "cartao": 129
+   },
+   "ultimo": {
+    "regra": "testar_2a",
+    "d1": 1.338,
+    "margem": 1.4666,
+    "atrib": "P0977",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    13,
+    19
+   ],
+   "piece": "P1226",
+   "origem": "buraco",
+   "regra": "alta",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4817,
+   "i_fill": 4847,
+   "t_fill": "2026-12-02T23:50:32",
+   "antes_do_arranque": false,
+   "espera_s": 140.0,
+   "pecas_entretanto": 8,
+   "rank1_s": 139.0,
+   "cartao_s": 139.0,
+   "n_estados": 8,
+   "motivos": {
+    "cartao": 8
+   },
+   "motivos_s": {
+    "cartao": 139
+   },
+   "ultimo": {
+    "regra": "alta",
+    "d1": 0.9056,
+    "margem": 2.1416,
+    "atrib": "P1226",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    12,
+    26
+   ],
+   "piece": "P1234",
+   "origem": "buraco",
+   "regra": "alta",
+   "zona": "ceu",
+   "m": 3,
+   "i_reach": 4835,
+   "i_fill": 4850,
+   "t_fill": "2026-12-02T23:50:39",
+   "antes_do_arranque": false,
+   "espera_s": 71.0,
+   "pecas_entretanto": 3,
+   "rank1_s": 71.0,
+   "cartao_s": 71.0,
+   "n_estados": 3,
+   "motivos": {
+    "cartao": 3
+   },
+   "motivos_s": {
+    "cartao": 71
+   },
+   "ultimo": {
+    "regra": "alta",
+    "d1": 1.0181,
+    "margem": 1.6748,
+    "atrib": "P1234",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    13,
+    25
+   ],
+   "piece": "P1251",
+   "origem": "buraco",
+   "regra": "uma_vizinha",
+   "zona": "ceu",
+   "m": 1,
+   "i_reach": 4832,
+   "i_fill": 4853,
+   "t_fill": "2026-12-02T23:50:56",
+   "antes_do_arranque": false,
+   "espera_s": 103.0,
+   "pecas_entretanto": 5,
+   "rank1_s": 100.0,
+   "cartao_s": 100.0,
+   "n_estados": 5,
+   "motivos": {
+    "cartao": 5
+   },
+   "motivos_s": {
+    "cartao": 100
+   },
+   "ultimo": {
+    "regra": "uma_vizinha",
+    "d1": 0.8944,
+    "margem": 1.6211,
+    "atrib": "P1251",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    14,
+    19
+   ],
+   "piece": "P1214",
+   "origem": "buraco",
+   "regra": "testar_2a",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4847,
+   "i_fill": 4856,
+   "t_fill": "2026-12-02T23:51:06",
+   "antes_do_arranque": false,
+   "espera_s": 34.0,
+   "pecas_entretanto": 2,
+   "rank1_s": 24.0,
+   "cartao_s": 24.0,
+   "n_estados": 2,
+   "motivos": {
+    "cartao": 2
+   },
+   "motivos_s": {
+    "cartao": 24
+   },
+   "ultimo": {
+    "regra": "testar_2a",
+    "d1": 1.1941,
+    "margem": 1.4757,
+    "atrib": "P1214",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    13,
+    20
+   ],
+   "piece": "P1386",
+   "origem": "grupo_cartao",
+   "regra": "grupo_cartao",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4847,
+   "i_fill": 4858,
+   "t_fill": "2026-12-02T23:51:36",
+   "antes_do_arranque": false,
+   "espera_s": 64.0,
+   "pecas_entretanto": 3,
+   "rank1_s": 54.0,
+   "cartao_s": 54.0,
+   "n_estados": 3,
+   "motivos": {
+    "cartao": 3
+   },
+   "motivos_s": {
+    "cartao": 54
+   },
+   "ultimo": {
+    "regra": "testar_2a",
+    "d1": 1.1213,
+    "margem": 1.4788,
+    "atrib": "P1386",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    13,
+    21
+   ],
+   "piece": "P1256",
+   "origem": "grupo_cartao",
+   "regra": "grupo_cartao",
+   "zona": "ceu",
+   "m": 1,
+   "i_reach": 4766,
+   "i_fill": 4858,
+   "t_fill": "2026-12-02T23:51:36",
+   "antes_do_arranque": false,
+   "espera_s": 471.0,
+   "pecas_entretanto": 28,
+   "rank1_s": 461.0,
+   "cartao_s": 461.0,
+   "n_estados": 26,
+   "motivos": {
+    "cartao": 26
+   },
+   "motivos_s": {
+    "cartao": 461
+   },
+   "ultimo": {
+    "regra": "fim_zona",
+    "d1": 0.8436,
+    "margem": 1.1416,
+    "atrib": "P1256",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    14,
+    20
+   ],
+   "piece": "P1309",
+   "origem": "grupo_cartao",
+   "regra": "grupo_cartao",
+   "zona": "ceu",
+   "m": 1,
+   "i_reach": 4856,
+   "i_fill": 4858,
+   "t_fill": "2026-12-02T23:51:36",
+   "antes_do_arranque": false,
+   "espera_s": 30.0,
+   "pecas_entretanto": 0,
+   "rank1_s": 29.0,
+   "cartao_s": 29.0,
+   "n_estados": 1,
+   "motivos": {
+    "cartao": 1
+   },
+   "motivos_s": {
+    "cartao": 29
+   },
+   "ultimo": {
+    "regra": "uma_vizinha",
+    "d1": 1.0821,
+    "margem": 1.991,
+    "atrib": "P1309",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    13,
+    27
+   ],
+   "piece": "P1084",
+   "origem": "buraco",
+   "regra": "alta",
+   "zona": "ceu",
+   "m": 3,
+   "i_reach": 4751,
+   "i_fill": 4861,
+   "t_fill": "2026-12-02T23:51:50",
+   "antes_do_arranque": false,
+   "espera_s": 592.0,
+   "pecas_entretanto": 37,
+   "rank1_s": 591.0,
+   "cartao_s": 591.0,
+   "n_estados": 32,
+   "motivos": {
+    "cartao": 32
+   },
+   "motivos_s": {
+    "cartao": 591
+   },
+   "ultimo": {
+    "regra": "alta",
+    "d1": 1.1797,
+    "margem": 1.7168,
+    "atrib": "P1084",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    13,
+    26
+   ],
+   "piece": "P1107",
+   "origem": "buraco",
+   "regra": "alta",
+   "zona": "ceu",
+   "m": 3,
+   "i_reach": 4861,
+   "i_fill": 4864,
+   "t_fill": "2026-12-02T23:52:04",
+   "antes_do_arranque": false,
+   "espera_s": 14.0,
+   "pecas_entretanto": 0,
+   "rank1_s": 14.0,
+   "cartao_s": 14.0,
+   "n_estados": 1,
+   "motivos": {
+    "cartao": 1
+   },
+   "motivos_s": {
+    "cartao": 14
+   },
+   "ultimo": {
+    "regra": "alta",
+    "d1": 1.1114,
+    "margem": 1.5776,
+    "atrib": "P1107",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    14,
+    26
+   ],
+   "piece": "P1455",
+   "origem": "buraco",
+   "regra": "fim_zona",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4864,
+   "i_fill": 4867,
+   "t_fill": "2026-12-02T23:52:20",
+   "antes_do_arranque": false,
+   "espera_s": 16.0,
+   "pecas_entretanto": 0,
+   "rank1_s": 15.0,
+   "cartao_s": 15.0,
+   "n_estados": 1,
+   "motivos": {
+    "cartao": 1
+   },
+   "motivos_s": {
+    "cartao": 15
+   },
+   "ultimo": {
+    "regra": "fim_zona",
+    "d1": 1.43,
+    "margem": 1.1976,
+    "atrib": "P1455",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    13,
+    22
+   ],
+   "piece": "P1325",
+   "origem": "buraco",
+   "regra": "alta",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4858,
+   "i_fill": 4870,
+   "t_fill": "2026-12-02T23:52:43",
+   "antes_do_arranque": false,
+   "espera_s": 67.0,
+   "pecas_entretanto": 3,
+   "rank1_s": 66.0,
+   "cartao_s": 66.0,
+   "n_estados": 4,
+   "motivos": {
+    "cartao": 4
+   },
+   "motivos_s": {
+    "cartao": 66
+   },
+   "ultimo": {
+    "regra": "alta",
+    "d1": 1.2545,
+    "margem": 1.7806,
+    "atrib": "P1325",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    14,
+    22
+   ],
+   "piece": "P1314",
+   "origem": "grupo_cartao",
+   "regra": "grupo_cartao",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4870,
+   "i_fill": 4872,
+   "t_fill": "2026-12-02T23:53:00",
+   "antes_do_arranque": false,
+   "espera_s": 17.0,
+   "pecas_entretanto": 0,
+   "rank1_s": 16.0,
+   "cartao_s": 16.0,
+   "n_estados": 1,
+   "motivos": {
+    "cartao": 1
+   },
+   "motivos_s": {
+    "cartao": 16
+   },
+   "ultimo": {
+    "regra": "alta",
+    "d1": 1.1801,
+    "margem": 1.8112,
+    "atrib": "P1314",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    14,
+    47
+   ],
+   "piece": "P1299",
+   "origem": "buraco",
+   "regra": "uma_vizinha",
+   "zona": "ceu",
+   "m": 1,
+   "i_reach": 4841,
+   "i_fill": 4875,
+   "t_fill": "2026-12-02T23:53:27",
+   "antes_do_arranque": false,
+   "espera_s": 216.0,
+   "pecas_entretanto": 19,
+   "rank1_s": 214.0,
+   "cartao_s": 214.0,
+   "n_estados": 11,
+   "motivos": {
+    "cartao": 11
+   },
+   "motivos_s": {
+    "cartao": 214
+   },
+   "ultimo": {
+    "regra": "uma_vizinha",
+    "d1": 0.8204,
+    "margem": 1.8782,
+    "atrib": "P1299",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    14,
+    49
+   ],
+   "piece": "P1277",
+   "origem": "buraco",
+   "regra": "testar_2a",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4823,
+   "i_fill": 4878,
+   "t_fill": "2026-12-02T23:53:40",
+   "antes_do_arranque": false,
+   "espera_s": 299.0,
+   "pecas_entretanto": 26,
+   "rank1_s": 299.0,
+   "cartao_s": 299.0,
+   "n_estados": 16,
+   "motivos": {
+    "cartao": 16
+   },
+   "motivos_s": {
+    "cartao": 299
+   },
+   "ultimo": {
+    "regra": "testar_2a",
+    "d1": 1.3307,
+    "margem": 1.3886,
+    "atrib": "P1277",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    13,
+    23
+   ],
+   "piece": "P1117",
+   "origem": "buraco",
+   "regra": "alta",
+   "zona": "ceu",
+   "m": 3,
+   "i_reach": 4872,
+   "i_fill": 4881,
+   "t_fill": "2026-12-02T23:53:54",
+   "antes_do_arranque": false,
+   "espera_s": 54.0,
+   "pecas_entretanto": 2,
+   "rank1_s": 54.0,
+   "cartao_s": 54.0,
+   "n_estados": 3,
+   "motivos": {
+    "cartao": 3
+   },
+   "motivos_s": {
+    "cartao": 54
+   },
+   "ultimo": {
+    "regra": "alta",
+    "d1": 1.0549,
+    "margem": 2.3636,
+    "atrib": "P1117",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    13,
+    24
+   ],
+   "piece": "P1137",
+   "origem": "buraco",
+   "regra": "alta",
+   "zona": "ceu",
+   "m": 3,
+   "i_reach": 4881,
+   "i_fill": 4884,
+   "t_fill": "2026-12-02T23:54:03",
+   "antes_do_arranque": false,
+   "espera_s": 9.0,
+   "pecas_entretanto": 0,
+   "rank1_s": null,
+   "cartao_s": null,
+   "n_estados": 0,
+   "motivos": {},
+   "motivos_s": {},
+   "ultimo": null
+  },
+  {
+   "cell": [
+    14,
+    48
+   ],
+   "piece": "P1131",
+   "origem": "buraco",
+   "regra": "alta",
+   "zona": "ceu",
+   "m": 3,
+   "i_reach": 4878,
+   "i_fill": 4887,
+   "t_fill": "2026-12-02T23:54:24",
+   "antes_do_arranque": false,
+   "espera_s": 44.0,
+   "pecas_entretanto": 2,
+   "rank1_s": 43.0,
+   "cartao_s": 43.0,
+   "n_estados": 2,
+   "motivos": {
+    "cartao": 2
+   },
+   "motivos_s": {
+    "cartao": 43
+   },
+   "ultimo": {
+    "regra": "alta",
+    "d1": 1.0062,
+    "margem": 1.9968,
+    "atrib": "P1131",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    14,
+    24
+   ],
+   "piece": "P1355",
+   "origem": "buraco",
+   "regra": "alta",
+   "zona": "ceu",
+   "m": 3,
+   "i_reach": 4884,
+   "i_fill": 4890,
+   "t_fill": "2026-12-02T23:56:18",
+   "antes_do_arranque": false,
+   "espera_s": 135.0,
+   "pecas_entretanto": 1,
+   "rank1_s": 134.0,
+   "cartao_s": 134.0,
+   "n_estados": 2,
+   "motivos": {
+    "cartao": 2
+   },
+   "motivos_s": {
+    "cartao": 134
+   },
+   "ultimo": {
+    "regra": "alta",
+    "d1": 1.0795,
+    "margem": 1.7194,
+    "atrib": "P1355",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    16,
+    22
+   ],
+   "piece": "P1426",
+   "origem": "buraco",
+   "regra": "alta",
+   "zona": "montanha 15–17",
+   "m": 2,
+   "i_reach": 4872,
+   "i_fill": 4893,
+   "t_fill": "2026-12-02T23:56:30",
+   "antes_do_arranque": false,
+   "espera_s": 210.0,
+   "pecas_entretanto": 6,
+   "rank1_s": 210.0,
+   "cartao_s": 210.0,
+   "n_estados": 6,
+   "motivos": {
+    "cartao": 6
+   },
+   "motivos_s": {
+    "cartao": 210
+   },
+   "ultimo": {
+    "regra": "alta",
+    "d1": 1.0729,
+    "margem": 1.6332,
+    "atrib": "P1426",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    14,
+    25
+   ],
+   "piece": "P1339",
+   "origem": "buraco",
+   "regra": "testar_2a",
+   "zona": "ceu",
+   "m": 3,
+   "i_reach": 4890,
+   "i_fill": 4896,
+   "t_fill": "2026-12-02T23:56:39",
+   "antes_do_arranque": false,
+   "espera_s": 21.0,
+   "pecas_entretanto": 1,
+   "rank1_s": 21.0,
+   "cartao_s": 21.0,
+   "n_estados": 2,
+   "motivos": {
+    "cartao": 2
+   },
+   "motivos_s": {
+    "cartao": 21
+   },
+   "ultimo": {
+    "regra": "testar_2a",
+    "d1": 1.0547,
+    "margem": 1.3809,
+    "atrib": "P1339",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    15,
+    25
+   ],
+   "piece": "P1399",
+   "origem": "buraco",
+   "regra": "alta",
+   "zona": "montanha 15–17",
+   "m": 2,
+   "i_reach": 4896,
+   "i_fill": 4899,
+   "t_fill": "2026-12-02T23:57:04",
+   "antes_do_arranque": false,
+   "espera_s": 25.0,
+   "pecas_entretanto": 0,
+   "rank1_s": 24.0,
+   "cartao_s": 24.0,
+   "n_estados": 1,
+   "motivos": {
+    "cartao": 1
+   },
+   "motivos_s": {
+    "cartao": 24
+   },
+   "ultimo": {
+    "regra": "alta",
+    "d1": 0.9811,
+    "margem": 1.6695,
+    "atrib": "P1399",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    9,
+    31
+   ],
+   "piece": "P1358",
+   "origem": "buraco",
+   "regra": "testar_2a",
+   "zona": "ceu",
+   "m": 4,
+   "i_reach": 4740,
+   "i_fill": 4902,
+   "t_fill": "2026-12-02T23:57:08",
+   "antes_do_arranque": false,
+   "espera_s": 963.0,
+   "pecas_entretanto": 64,
+   "rank1_s": 460.0,
+   "cartao_s": 460.0,
+   "n_estados": 48,
+   "motivos": {
+    "rank>3": 11,
+    "rank3": 14,
+    "rank2": 4,
+    "cartao": 19
+   },
+   "motivos_s": {
+    "rank>3": 195,
+    "rank3": 247,
+    "rank2": 60,
+    "cartao": 460
+   },
+   "ultimo": {
+    "regra": "testar_2a",
+    "d1": 2.5567,
+    "margem": 1.3379,
+    "atrib": "P1358",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    13,
+    13
+   ],
+   "piece": "P0138",
+   "origem": "buraco",
+   "regra": "alta",
+   "zona": "ceu",
+   "m": 4,
+   "i_reach": 4760,
+   "i_fill": 4905,
+   "t_fill": "2026-12-02T23:57:31",
+   "antes_do_arranque": false,
+   "espera_s": 851.0,
+   "pecas_entretanto": 55,
+   "rank1_s": 850.0,
+   "cartao_s": 850.0,
+   "n_estados": 42,
+   "motivos": {
+    "cartao": 42
+   },
+   "motivos_s": {
+    "cartao": 850
+   },
+   "ultimo": {
+    "regra": "alta",
+    "d1": 1.0682,
+    "margem": 3.6895,
+    "atrib": "P0138",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    13,
+    47
+   ],
+   "piece": "P0952",
+   "origem": "buraco",
+   "regra": "alta",
+   "zona": "ceu",
+   "m": 4,
+   "i_reach": 4875,
+   "i_fill": 4908,
+   "t_fill": "2026-12-02T23:57:44",
+   "antes_do_arranque": false,
+   "espera_s": 257.0,
+   "pecas_entretanto": 10,
+   "rank1_s": 256.0,
+   "cartao_s": 256.0,
+   "n_estados": 9,
+   "motivos": {
+    "cartao": 9
+   },
+   "motivos_s": {
+    "cartao": 256
+   },
+   "ultimo": {
+    "regra": "alta",
+    "d1": 1.0978,
+    "margem": 1.9248,
+    "atrib": "P0952",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    15,
+    49
+   ],
+   "piece": "P1019",
+   "origem": "buraco",
+   "regra": "alta",
+   "zona": "montanha 15–17",
+   "m": 2,
+   "i_reach": 4878,
+   "i_fill": 4911,
+   "t_fill": "2026-12-02T23:57:57",
+   "antes_do_arranque": false,
+   "espera_s": 257.0,
+   "pecas_entretanto": 10,
+   "rank1_s": 256.0,
+   "cartao_s": 256.0,
+   "n_estados": 9,
+   "motivos": {
+    "cartao": 9
+   },
+   "motivos_s": {
+    "cartao": 256
+   },
+   "ultimo": {
+    "regra": "alta",
+    "d1": 0.9845,
+    "margem": 1.8082,
+    "atrib": "P1019",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    15,
+    26
+   ],
+   "piece": "P0962",
+   "origem": "buraco",
+   "regra": "alta",
+   "zona": "montanha 15–17",
+   "m": 2,
+   "i_reach": 4899,
+   "i_fill": 4914,
+   "t_fill": "2026-12-02T23:58:08",
+   "antes_do_arranque": false,
+   "espera_s": 64.0,
+   "pecas_entretanto": 4,
+   "rank1_s": 53.0,
+   "cartao_s": 53.0,
+   "n_estados": 4,
+   "motivos": {
+    "cartao": 4
+   },
+   "motivos_s": {
+    "cartao": 53
+   },
+   "ultimo": {
+    "regra": "alta",
+    "d1": 1.3834,
+    "margem": 1.5256,
+    "atrib": "P0962",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    15,
+    27
+   ],
+   "piece": "P1124",
+   "origem": "buraco",
+   "regra": "alta",
+   "zona": "montanha 15–17",
+   "m": 2,
+   "i_reach": 4914,
+   "i_fill": 4920,
+   "t_fill": "2026-12-02T23:58:41",
+   "antes_do_arranque": false,
+   "espera_s": 33.0,
+   "pecas_entretanto": 0,
+   "rank1_s": 32.0,
+   "cartao_s": 32.0,
+   "n_estados": 2,
+   "motivos": {
+    "cartao": 2
+   },
+   "motivos_s": {
+    "cartao": 32
+   },
+   "ultimo": {
+    "regra": "alta",
+    "d1": 1.0066,
+    "margem": 1.7912,
+    "atrib": "P1124",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    15,
+    28
+   ],
+   "piece": "P1148",
+   "origem": "buraco",
+   "regra": "alta",
+   "zona": "montanha 15–17",
+   "m": 2,
+   "i_reach": 4920,
+   "i_fill": 4923,
+   "t_fill": "2026-12-02T23:58:49",
+   "antes_do_arranque": false,
+   "espera_s": 8.0,
+   "pecas_entretanto": 0,
+   "rank1_s": null,
+   "cartao_s": null,
+   "n_estados": 0,
+   "motivos": {},
+   "motivos_s": {},
+   "ultimo": null
+  },
+  {
+   "cell": [
+    15,
+    29
+   ],
+   "piece": "P1428",
+   "origem": "buraco",
+   "regra": "alta",
+   "zona": "montanha 15–17",
+   "m": 2,
+   "i_reach": 4923,
+   "i_fill": 4926,
+   "t_fill": "2026-12-02T23:59:14",
+   "antes_do_arranque": false,
+   "espera_s": 25.0,
+   "pecas_entretanto": 0,
+   "rank1_s": 23.0,
+   "cartao_s": 23.0,
+   "n_estados": 1,
+   "motivos": {
+    "cartao": 1
+   },
+   "motivos_s": {
+    "cartao": 23
+   },
+   "ultimo": {
+    "regra": "alta",
+    "d1": 0.9491,
+    "margem": 1.7428,
+    "atrib": "P1428",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    15,
+    30
+   ],
+   "piece": "P1144",
+   "origem": "buraco",
+   "regra": "alta",
+   "zona": "montanha 15–17",
+   "m": 2,
+   "i_reach": 4926,
+   "i_fill": 4932,
+   "t_fill": "2026-12-02T23:59:46",
+   "antes_do_arranque": false,
+   "espera_s": 32.0,
+   "pecas_entretanto": 0,
+   "rank1_s": 31.0,
+   "cartao_s": 31.0,
+   "n_estados": 1,
+   "motivos": {
+    "cartao": 1
+   },
+   "motivos_s": {
+    "cartao": 31
+   },
+   "ultimo": {
+    "regra": "alta",
+    "d1": 0.8527,
+    "margem": 3.0547,
+    "atrib": "P1144",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    15,
+    31
+   ],
+   "piece": "P0130",
+   "origem": "buraco",
+   "regra": "alta",
+   "zona": "montanha 15–17",
+   "m": 2,
+   "i_reach": 4932,
+   "i_fill": 4935,
+   "t_fill": "2026-12-03T00:00:08",
+   "antes_do_arranque": false,
+   "espera_s": 22.0,
+   "pecas_entretanto": 0,
+   "rank1_s": 21.0,
+   "cartao_s": 21.0,
+   "n_estados": 1,
+   "motivos": {
+    "cartao": 1
+   },
+   "motivos_s": {
+    "cartao": 21
+   },
+   "ultimo": {
+    "regra": "alta",
+    "d1": 1.377,
+    "margem": 1.7085,
+    "atrib": "P0130",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    15,
+    32
+   ],
+   "piece": "P0967",
+   "origem": "buraco",
+   "regra": "alta",
+   "zona": "montanha 15–17",
+   "m": 2,
+   "i_reach": 4935,
+   "i_fill": 4938,
+   "t_fill": "2026-12-03T00:00:17",
+   "antes_do_arranque": false,
+   "espera_s": 9.0,
+   "pecas_entretanto": 0,
+   "rank1_s": null,
+   "cartao_s": null,
+   "n_estados": 0,
+   "motivos": {},
+   "motivos_s": {},
+   "ultimo": null
+  },
+  {
+   "cell": [
+    15,
+    33
+   ],
+   "piece": "P1397",
+   "origem": "buraco",
+   "regra": "alta",
+   "zona": "montanha 15–17",
+   "m": 2,
+   "i_reach": 4938,
+   "i_fill": 4941,
+   "t_fill": "2026-12-03T00:00:37",
+   "antes_do_arranque": false,
+   "espera_s": 20.0,
+   "pecas_entretanto": 0,
+   "rank1_s": 17.0,
+   "cartao_s": 17.0,
+   "n_estados": 1,
+   "motivos": {
+    "cartao": 1
+   },
+   "motivos_s": {
+    "cartao": 17
+   },
+   "ultimo": {
+    "regra": "alta",
+    "d1": 1.2607,
+    "margem": 1.5605,
+    "atrib": "P1397",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    15,
+    34
+   ],
+   "piece": "P1050",
+   "origem": "buraco",
+   "regra": "alta",
+   "zona": "montanha 15–17",
+   "m": 2,
+   "i_reach": 4941,
+   "i_fill": 4944,
+   "t_fill": "2026-12-03T00:00:46",
+   "antes_do_arranque": false,
+   "espera_s": 9.0,
+   "pecas_entretanto": 0,
+   "rank1_s": null,
+   "cartao_s": null,
+   "n_estados": 0,
+   "motivos": {},
+   "motivos_s": {},
+   "ultimo": null
+  },
+  {
+   "cell": [
+    8,
+    17
+   ],
+   "piece": "P1029",
+   "origem": "manual",
+   "regra": "manual",
+   "zona": "ceu",
+   "m": 4,
+   "i_reach": 4023,
+   "i_fill": 4946,
+   "t_fill": "2026-12-03T00:02:17",
+   "antes_do_arranque": false,
+   "espera_s": 7069.0,
+   "pecas_entretanto": 299,
+   "rank1_s": null,
+   "cartao_s": null,
+   "n_estados": 275,
+   "motivos": {
+    "rank>3": 275
+   },
+   "motivos_s": {
+    "rank>3": 7069
+   },
+   "ultimo": {
+    "regra": null,
+    "d1": 3.9699,
+    "margem": 1.074,
+    "atrib": null,
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    8,
+    24
+   ],
+   "piece": "P1291",
+   "origem": "manual",
+   "regra": "manual",
+   "zona": "ceu",
+   "m": 4,
+   "i_reach": 4601,
+   "i_fill": 4948,
+   "t_fill": "2026-12-03T00:03:30",
+   "antes_do_arranque": false,
+   "espera_s": 2173.0,
+   "pecas_entretanto": 122,
+   "rank1_s": null,
+   "cartao_s": null,
+   "n_estados": 100,
+   "motivos": {
+    "rank>3": 100
+   },
+   "motivos_s": {
+    "rank>3": 2172
+   },
+   "ultimo": {
+    "regra": null,
+    "d1": 3.3355,
+    "margem": 1.0198,
+    "atrib": null,
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    14,
+    56
+   ],
+   "piece": "P1013",
+   "origem": "manual",
+   "regra": "manual",
+   "zona": "ceu",
+   "m": 4,
+   "i_reach": 4008,
+   "i_fill": 4950,
+   "t_fill": "2026-12-03T00:04:27",
+   "antes_do_arranque": true,
+   "espera_s": 7563.0,
+   "pecas_entretanto": 305,
+   "rank1_s": null,
+   "cartao_s": null,
+   "n_estados": 282,
+   "motivos": {
+    "rank>3": 282
+   },
+   "motivos_s": {
+    "rank>3": 7563
+   },
+   "ultimo": {
+    "regra": null,
+    "d1": 3.1727,
+    "margem": 1.6213,
+    "atrib": null,
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    14,
+    7
+   ],
+   "piece": "P0837",
+   "origem": "grupo_mao",
+   "regra": "grupo_mao",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 4277,
+   "i_fill": 4952,
+   "t_fill": "2026-12-03T00:06:22",
+   "antes_do_arranque": false,
+   "espera_s": 5219.0,
+   "pecas_entretanto": 229,
+   "rank1_s": null,
+   "cartao_s": null,
+   "n_estados": 196,
+   "motivos": {
+    "fora_pool": 196
+   },
+   "motivos_s": {
+    "fora_pool": 5218
+   },
+   "ultimo": {
+    "regra": null,
+    "d1": 3.6115,
+    "margem": 1.1023,
+    "atrib": null,
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    14,
+    8
+   ],
+   "piece": "P0836",
+   "origem": "grupo_mao",
+   "regra": "grupo_mao",
+   "zona": "ceu",
+   "m": 2,
+   "i_reach": 3937,
+   "i_fill": 4952,
+   "t_fill": "2026-12-03T00:06:22",
+   "antes_do_arranque": true,
+   "espera_s": 7678.0,
+   "pecas_entretanto": 326,
+   "rank1_s": null,
+   "cartao_s": null,
+   "n_estados": 306,
+   "motivos": {
+    "fora_pool": 306
+   },
+   "motivos_s": {
+    "fora_pool": 7678
+   },
+   "ultimo": {
+    "regra": null,
+    "d1": 3.1915,
+    "margem": 1.1156,
+    "atrib": null,
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    15,
+    44
+   ],
+   "piece": "P0857",
+   "origem": "grupo_mao",
+   "regra": "grupo_mao",
+   "zona": "montanha 15–17",
+   "m": 1,
+   "i_reach": 4486,
+   "i_fill": 4954,
+   "t_fill": "2026-12-03T00:07:24",
+   "antes_do_arranque": false,
+   "espera_s": 3848.0,
+   "pecas_entretanto": 158,
+   "rank1_s": null,
+   "cartao_s": null,
+   "n_estados": 142,
+   "motivos": {
+    "fora_pool": 142
+   },
+   "motivos_s": {
+    "fora_pool": 3848
+   },
+   "ultimo": {
+    "regra": null,
+    "d1": 1.1856,
+    "margem": 1.4061,
+    "atrib": "P0919",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    15,
+    45
+   ],
+   "piece": "P0858",
+   "origem": "grupo_mao",
+   "regra": "grupo_mao",
+   "zona": "montanha 15–17",
+   "m": 1,
+   "i_reach": 4719,
+   "i_fill": 4954,
+   "t_fill": "2026-12-03T00:07:24",
+   "antes_do_arranque": false,
+   "espera_s": 1682.0,
+   "pecas_entretanto": 88,
+   "rank1_s": null,
+   "cartao_s": null,
+   "n_estados": 70,
+   "motivos": {
+    "fora_pool": 70
+   },
+   "motivos_s": {
+    "fora_pool": 1681
+   },
+   "ultimo": {
+    "regra": null,
+    "d1": 1.3729,
+    "margem": 1.2311,
+    "atrib": "P1447",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    15,
+    46
+   ],
+   "piece": "P0859",
+   "origem": "grupo_mao",
+   "regra": "grupo_mao",
+   "zona": "montanha 15–17",
+   "m": 1,
+   "i_reach": 4841,
+   "i_fill": 4954,
+   "t_fill": "2026-12-03T00:07:24",
+   "antes_do_arranque": false,
+   "espera_s": 1053.0,
+   "pecas_entretanto": 46,
+   "rank1_s": null,
+   "cartao_s": null,
+   "n_estados": 33,
+   "motivos": {
+    "fora_pool": 33
+   },
+   "motivos_s": {
+    "fora_pool": 1051
+   },
+   "ultimo": {
+    "regra": null,
+    "d1": 1.2804,
+    "margem": 1.1048,
+    "atrib": "P0913",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    15,
+    47
+   ],
+   "piece": "P0860",
+   "origem": "grupo_mao",
+   "regra": "grupo_mao",
+   "zona": "montanha 15–17",
+   "m": 1,
+   "i_reach": 4875,
+   "i_fill": 4954,
+   "t_fill": "2026-12-03T00:07:24",
+   "antes_do_arranque": false,
+   "espera_s": 837.0,
+   "pecas_entretanto": 26,
+   "rank1_s": null,
+   "cartao_s": null,
+   "n_estados": 22,
+   "motivos": {
+    "fora_pool": 22
+   },
+   "motivos_s": {
+    "fora_pool": 836
+   },
+   "ultimo": {
+    "regra": null,
+    "d1": 1.6285,
+    "margem": 1.108,
+    "atrib": "P1432",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    15,
+    48
+   ],
+   "piece": "P0861",
+   "origem": "grupo_mao",
+   "regra": "grupo_mao",
+   "zona": "montanha 15–17",
+   "m": 2,
+   "i_reach": 4911,
+   "i_fill": 4954,
+   "t_fill": "2026-12-03T00:07:24",
+   "antes_do_arranque": false,
+   "espera_s": 567.0,
+   "pecas_entretanto": 14,
+   "rank1_s": null,
+   "cartao_s": null,
+   "n_estados": 12,
+   "motivos": {
+    "fora_pool": 12
+   },
+   "motivos_s": {
+    "fora_pool": 566
+   },
+   "ultimo": {
+    "regra": null,
+    "d1": 2.1935,
+    "margem": 1.0701,
+    "atrib": "P0995",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    15,
+    43
+   ],
+   "piece": "P1009",
+   "origem": "buraco",
+   "regra": "alta",
+   "zona": "montanha 15–17",
+   "m": 2,
+   "i_reach": 4954,
+   "i_fill": 4957,
+   "t_fill": "2026-12-03T00:07:59",
+   "antes_do_arranque": false,
+   "espera_s": 35.0,
+   "pecas_entretanto": 0,
+   "rank1_s": 35.0,
+   "cartao_s": 35.0,
+   "n_estados": 1,
+   "motivos": {
+    "cartao": 1
+   },
+   "motivos_s": {
+    "cartao": 35
+   },
+   "ultimo": {
+    "regra": "alta",
+    "d1": 0.8267,
+    "margem": 1.8482,
+    "atrib": "P1009",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    15,
+    42
+   ],
+   "piece": "P1395",
+   "origem": "buraco",
+   "regra": "alta",
+   "zona": "montanha 15–17",
+   "m": 2,
+   "i_reach": 4957,
+   "i_fill": 4960,
+   "t_fill": "2026-12-03T00:08:14",
+   "antes_do_arranque": false,
+   "espera_s": 15.0,
+   "pecas_entretanto": 0,
+   "rank1_s": 15.0,
+   "cartao_s": 15.0,
+   "n_estados": 1,
+   "motivos": {
+    "cartao": 1
+   },
+   "motivos_s": {
+    "cartao": 15
+   },
+   "ultimo": {
+    "regra": "alta",
+    "d1": 0.9448,
+    "margem": 1.566,
+    "atrib": "P1395",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    15,
+    41
+   ],
+   "piece": "P0995",
+   "origem": "buraco",
+   "regra": "alta",
+   "zona": "montanha 15–17",
+   "m": 2,
+   "i_reach": 4960,
+   "i_fill": 4963,
+   "t_fill": "2026-12-03T00:08:36",
+   "antes_do_arranque": false,
+   "espera_s": 22.0,
+   "pecas_entretanto": 0,
+   "rank1_s": 21.0,
+   "cartao_s": 21.0,
+   "n_estados": 1,
+   "motivos": {
+    "cartao": 1
+   },
+   "motivos_s": {
+    "cartao": 21
+   },
+   "ultimo": {
+    "regra": "alta",
+    "d1": 1.1657,
+    "margem": 1.5285,
+    "atrib": "P0995",
+    "cadeia": null
+   }
+  },
+  {
+   "cell": [
+    15,
+    40
+   ],
+   "piece": "P1001",
+   "origem": "buraco",
+   "regra": "alta",
+   "zona": "montanha 15–17",
+   "m": 2,
+   "i_reach": 4963,
+   "i_fill": 4966,
+   "t_fill": "2026-12-03T00:08:46",
+   "antes_do_arranque": false,
+   "espera_s": 10.0,
+   "pecas_entretanto": 0,
+   "rank1_s": null,
+   "cartao_s": null,
+   "n_estados": 0,
+   "motivos": {},
+   "motivos_s": {},
+   "ultimo": null
+  },
+  {
+   "cell": [
+    15,
+    39
+   ],
+   "piece": "P1095",
+   "origem": "buraco",
+   "regra": "alta",
+   "zona": "montanha 15–17",
+   "m": 2,
+   "i_reach": 4966,
+   "i_fill": 4969,
+   "t_fill": "2026-12-03T00:09:12",
+   "antes_do_arranque": false,
+   "espera_s": 26.0,
+   "pecas_entretanto": 0,
+   "rank1_s": 24.0,
+   "cartao_s": 24.0,
+   "n_estados": 1,
+   "motivos": {
+    "cartao": 1
+   },
+   "motivos_s": {
+    "cartao": 24
+   },
+   "ultimo": {
+    "regra": "alta",
+    "d1": 1.1126,
+    "margem": 2.8032,
+    "atrib": "P1095",
+    "cadeia": null
+   }
+  }
+ ],
+ "pausas": {
+  "alta": [
+   [
+    -1,
+    false,
+    null
+   ]
+  ],
+  "uma_vizinha": [
+   [
+    -1,
+    false,
+    null
+   ]
+  ],
+  "testar_2a": [
+   [
+    -1,
+    false,
+    null
+   ]
+  ],
+  "testar_2b": [
+   [
+    -1,
+    false,
+    null
+   ]
+  ],
+  "testar_2c": [
+   [
+    -1,
+    false,
+    null
+   ]
+  ],
+  "testar_1a": [
+   [
+    -1,
+    false,
+    null
+   ]
+  ],
+  "testar_1b": [
+   [
+    -1,
+    false,
+    null
+   ]
+  ],
+  "testar_3": [
+   [
+    -1,
+    false,
+    null
+   ],
+   [
+    3882,
+    true,
+    "2026-12-02T01:58:41"
+   ],
+   [
+    3979,
+    false,
+    "2026-12-02T12:58:07"
+   ]
+  ],
+  "fim_zona": [
+   [
+    -1,
+    false,
+    null
+   ],
+   [
+    4131,
+    true,
+    "2026-12-02T22:21:43"
+   ],
+   [
+    4134,
+    false,
+    "2026-12-02T22:21:49"
+   ],
+   [
+    4136,
+    true,
+    "2026-12-02T22:22:48"
+   ],
+   [
+    4491,
+    false,
+    "2026-12-02T23:04:17"
+   ],
+   [
+    4916,
+    true,
+    "2026-12-02T23:58:26"
+   ]
+  ]
+ }
+}

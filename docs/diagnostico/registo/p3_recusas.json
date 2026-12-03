@@ -1,0 +1,1441 @@
+{
+ "i0": 4010,
+ "n": 33,
+ "linhas": [
+  {
+   "i": 4013,
+   "t": "2026-12-02T22:03:11",
+   "piece": "P1440",
+   "cell": [
+    7,
+    38
+   ],
+   "origin": "buraco",
+   "regra": "fim_zona",
+   "m": 1,
+   "margem": 1.049031072432921,
+   "custo": 0.8151212399205128,
+   "desfeita": false,
+   "motivo": "forma",
+   "faixa": "m1 <1,15",
+   "zona": "ceu",
+   "destino": "noutro_lugar",
+   "destino_cel": [
+    9,
+    51
+   ],
+   "destino_dist": 15,
+   "destino_gemea": false,
+   "estado_fim": "colocada",
+   "ocupante": "P1412",
+   "ocupante_rank": ">3",
+   "ocupante_no_pool": true,
+   "top_no_estado": [
+    "P1440",
+    "P1060",
+    "P1107"
+   ],
+   "destino_era_buraco": false,
+   "destino_m": null,
+   "rank_no_destino": null,
+   "estado_log_n": 4013,
+   "vizinha_mexida_depois": [],
+   "resegmentada_depois": false,
+   "report": []
+  },
+  {
+   "i": 4031,
+   "t": "2026-12-02T22:06:35",
+   "piece": "P1060",
+   "cell": [
+    7,
+    38
+   ],
+   "origin": "buraco",
+   "regra": "fim_zona",
+   "m": 1,
+   "margem": 1.0228181360130246,
+   "custo": 0.8550875084766678,
+   "desfeita": false,
+   "motivo": "forma",
+   "faixa": "m1 <1,15",
+   "zona": "ceu",
+   "destino": "noutro_lugar",
+   "destino_cel": [
+    12,
+    35
+   ],
+   "destino_dist": 8,
+   "destino_gemea": false,
+   "estado_fim": "colocada",
+   "ocupante": "P1412",
+   "ocupante_rank": 3,
+   "ocupante_no_pool": true,
+   "top_no_estado": [
+    "P1060",
+    "P1107",
+    "P1412"
+   ],
+   "destino_era_buraco": false,
+   "destino_m": null,
+   "rank_no_destino": null,
+   "estado_log_n": 4031,
+   "vizinha_mexida_depois": [],
+   "resegmentada_depois": false,
+   "report": [
+    "2026-11-08T17:56:03"
+   ]
+  },
+  {
+   "i": 4034,
+   "t": "2026-12-02T22:06:53",
+   "piece": "P1107",
+   "cell": [
+    7,
+    38
+   ],
+   "origin": "buraco",
+   "regra": "fim_zona",
+   "m": 1,
+   "margem": 1.0285354671791322,
+   "custo": 0.8745990115481267,
+   "desfeita": false,
+   "motivo": "forma",
+   "faixa": "m1 <1,15",
+   "zona": "ceu",
+   "destino": "noutro_lugar",
+   "destino_cel": [
+    13,
+    26
+   ],
+   "destino_dist": 18,
+   "destino_gemea": false,
+   "estado_fim": "colocada",
+   "ocupante": "P1412",
+   "ocupante_rank": 2,
+   "ocupante_no_pool": true,
+   "top_no_estado": [
+    "P1107",
+    "P1412",
+    "P1313"
+   ],
+   "destino_era_buraco": false,
+   "destino_m": null,
+   "rank_no_destino": null,
+   "estado_log_n": 4034,
+   "vizinha_mexida_depois": [],
+   "resegmentada_depois": false,
+   "report": []
+  },
+  {
+   "i": 4037,
+   "t": "2026-12-02T22:07:33",
+   "piece": "P1043",
+   "cell": [
+    7,
+    35
+   ],
+   "origin": "buraco",
+   "regra": "fim_zona",
+   "m": 1,
+   "margem": 1.0035499431858008,
+   "custo": 1.1020192505652773,
+   "desfeita": false,
+   "motivo": "forma",
+   "faixa": "m1 <1,15",
+   "zona": "ceu",
+   "destino": "noutro_lugar",
+   "destino_cel": [
+    11,
+    23
+   ],
+   "destino_dist": 16,
+   "destino_gemea": false,
+   "estado_fim": "colocada",
+   "ocupante": "P1038",
+   "ocupante_rank": ">3",
+   "ocupante_no_pool": true,
+   "top_no_estado": [
+    "P1043",
+    "P0948",
+    "P1468"
+   ],
+   "destino_era_buraco": false,
+   "destino_m": null,
+   "rank_no_destino": null,
+   "estado_log_n": 4037,
+   "vizinha_mexida_depois": [],
+   "resegmentada_depois": false,
+   "report": []
+  },
+  {
+   "i": 4055,
+   "t": "2026-12-02T22:10:05",
+   "piece": "P0989",
+   "cell": [
+    10,
+    16
+   ],
+   "origin": "buraco",
+   "regra": "fim_zona",
+   "m": 1,
+   "margem": 1.1620416187537803,
+   "custo": 0.9261029302340618,
+   "desfeita": false,
+   "motivo": "forma",
+   "faixa": "m1 1,15–1,30",
+   "zona": "ceu",
+   "destino": "noutro_lugar",
+   "destino_cel": [
+    9,
+    26
+   ],
+   "destino_dist": 11,
+   "destino_gemea": false,
+   "estado_fim": "colocada",
+   "ocupante": "P1379",
+   "ocupante_rank": 3,
+   "ocupante_no_pool": true,
+   "top_no_estado": [
+    "P0989",
+    "P1400",
+    "P1379"
+   ],
+   "destino_era_buraco": true,
+   "destino_m": 1,
+   "rank_no_destino": ">3",
+   "estado_log_n": 4055,
+   "vizinha_mexida_depois": [],
+   "resegmentada_depois": false,
+   "report": []
+  },
+  {
+   "i": 4058,
+   "t": "2026-12-02T22:10:36",
+   "piece": "P1001",
+   "cell": [
+    7,
+    28
+   ],
+   "origin": "buraco",
+   "regra": "fim_zona",
+   "m": 1,
+   "margem": 1.0604699698807878,
+   "custo": 1.0582895530991572,
+   "desfeita": false,
+   "motivo": "forma",
+   "faixa": "m1 <1,15",
+   "zona": "ceu",
+   "destino": "noutro_lugar",
+   "destino_cel": [
+    15,
+    40
+   ],
+   "destino_dist": 20,
+   "destino_gemea": false,
+   "estado_fim": "colocada",
+   "ocupante": "P0910",
+   "ocupante_rank": 3,
+   "ocupante_no_pool": true,
+   "top_no_estado": [
+    "P1001",
+    "P1160",
+    "P0910"
+   ],
+   "destino_era_buraco": false,
+   "destino_m": null,
+   "rank_no_destino": null,
+   "estado_log_n": 4058,
+   "vizinha_mexida_depois": [],
+   "resegmentada_depois": false,
+   "report": []
+  },
+  {
+   "i": 4085,
+   "t": "2026-12-02T22:15:32",
+   "piece": "P1390",
+   "cell": [
+    8,
+    41
+   ],
+   "origin": "buraco",
+   "regra": "fim_zona",
+   "m": 1,
+   "margem": 1.2634082776907332,
+   "custo": 0.9943681738114802,
+   "desfeita": false,
+   "motivo": "forma",
+   "faixa": "m1 1,15–1,30",
+   "zona": "ceu",
+   "destino": "noutro_lugar",
+   "destino_cel": [
+    7,
+    40
+   ],
+   "destino_dist": 2,
+   "destino_gemea": false,
+   "estado_fim": "colocada",
+   "ocupante": "P1121",
+   "ocupante_rank": ">3",
+   "ocupante_no_pool": true,
+   "top_no_estado": [
+    "P1390",
+    "P1469",
+    "P0171"
+   ],
+   "destino_era_buraco": true,
+   "destino_m": 2,
+   "rank_no_destino": 1,
+   "estado_log_n": 4085,
+   "vizinha_mexida_depois": [],
+   "resegmentada_depois": false,
+   "report": []
+  },
+  {
+   "i": 4106,
+   "t": "2026-12-02T22:18:11",
+   "piece": "P1381",
+   "cell": [
+    8,
+    40
+   ],
+   "origin": "buraco",
+   "regra": "fim_zona",
+   "m": 1,
+   "margem": 1.1531451556073034,
+   "custo": 0.7725429291090159,
+   "desfeita": false,
+   "motivo": null,
+   "faixa": "m1 1,15–1,30",
+   "zona": "ceu",
+   "destino": "noutro_lugar",
+   "destino_cel": [
+    11,
+    33
+   ],
+   "destino_dist": 10,
+   "destino_gemea": false,
+   "estado_fim": "colocada",
+   "ocupante": "P1087",
+   "ocupante_rank": 2,
+   "ocupante_no_pool": true,
+   "top_no_estado": [
+    "P1381",
+    "P1087",
+    "P1198"
+   ],
+   "destino_era_buraco": false,
+   "destino_m": null,
+   "rank_no_destino": null,
+   "estado_log_n": 4106,
+   "vizinha_mexida_depois": [],
+   "resegmentada_depois": false,
+   "report": []
+  },
+  {
+   "i": 4108,
+   "t": "2026-12-02T22:18:50",
+   "piece": "P1375",
+   "cell": [
+    10,
+    23
+   ],
+   "origin": "buraco",
+   "regra": "fim_zona",
+   "m": 1,
+   "margem": 1.1135033914218977,
+   "custo": 0.9840750160564193,
+   "desfeita": false,
+   "motivo": "forma",
+   "faixa": "m1 <1,15",
+   "zona": "ceu",
+   "destino": "noutro_lugar",
+   "destino_cel": [
+    10,
+    26
+   ],
+   "destino_dist": 3,
+   "destino_gemea": false,
+   "estado_fim": "colocada",
+   "ocupante": "P1243",
+   "ocupante_rank": 2,
+   "ocupante_no_pool": true,
+   "top_no_estado": [
+    "P1375",
+    "P1243",
+    "P1386"
+   ],
+   "destino_era_buraco": false,
+   "destino_m": null,
+   "rank_no_destino": null,
+   "estado_log_n": 4108,
+   "vizinha_mexida_depois": [],
+   "resegmentada_depois": false,
+   "report": []
+  },
+  {
+   "i": 4115,
+   "t": "2026-12-02T22:19:31",
+   "piece": "P1411",
+   "cell": [
+    10,
+    50
+   ],
+   "origin": "buraco",
+   "regra": "fim_zona",
+   "m": 1,
+   "margem": 1.0599379633746002,
+   "custo": 0.7631631030645908,
+   "desfeita": false,
+   "motivo": "forma",
+   "faixa": "m1 <1,15",
+   "zona": "ceu",
+   "destino": "noutro_lugar",
+   "destino_cel": [
+    8,
+    30
+   ],
+   "destino_dist": 22,
+   "destino_gemea": false,
+   "estado_fim": "colocada",
+   "ocupante": "P1233",
+   "ocupante_rank": 3,
+   "ocupante_no_pool": true,
+   "top_no_estado": [
+    "P1411",
+    "P1388",
+    "P1233"
+   ],
+   "destino_era_buraco": false,
+   "destino_m": null,
+   "rank_no_destino": null,
+   "estado_log_n": 4115,
+   "vizinha_mexida_depois": [],
+   "resegmentada_depois": false,
+   "report": []
+  },
+  {
+   "i": 4118,
+   "t": "2026-12-02T22:19:45",
+   "piece": "P1388",
+   "cell": [
+    10,
+    50
+   ],
+   "origin": "buraco",
+   "regra": "fim_zona",
+   "m": 1,
+   "margem": 1.1843530069310928,
+   "custo": 0.8089055451849225,
+   "desfeita": false,
+   "motivo": "forma",
+   "faixa": "m1 1,15–1,30",
+   "zona": "ceu",
+   "destino": "noutro_lugar",
+   "destino_cel": [
+    10,
+    44
+   ],
+   "destino_dist": 6,
+   "destino_gemea": false,
+   "estado_fim": "colocada",
+   "ocupante": "P1233",
+   "ocupante_rank": 2,
+   "ocupante_no_pool": true,
+   "top_no_estado": [
+    "P1388",
+    "P1233",
+    "P1000"
+   ],
+   "destino_era_buraco": false,
+   "destino_m": null,
+   "rank_no_destino": null,
+   "estado_log_n": 4118,
+   "vizinha_mexida_depois": [],
+   "resegmentada_depois": false,
+   "report": []
+  },
+  {
+   "i": 4125,
+   "t": "2026-12-02T22:20:40",
+   "piece": "P1432",
+   "cell": [
+    10,
+    17
+   ],
+   "origin": "buraco",
+   "regra": "fim_zona",
+   "m": 1,
+   "margem": 1.0423619813948197,
+   "custo": 1.1070459514194253,
+   "desfeita": false,
+   "motivo": "forma",
+   "faixa": "m1 <1,15",
+   "zona": "ceu",
+   "destino": "por_por",
+   "destino_cel": null,
+   "destino_dist": null,
+   "destino_gemea": false,
+   "estado_fim": "solta",
+   "ocupante": "P0184",
+   "ocupante_rank": ">3",
+   "ocupante_no_pool": true,
+   "top_no_estado": [
+    "P1432",
+    "P1055",
+    "P1469"
+   ],
+   "destino_era_buraco": false,
+   "destino_m": null,
+   "rank_no_destino": null,
+   "estado_log_n": 4125,
+   "vizinha_mexida_depois": [],
+   "resegmentada_depois": false,
+   "report": []
+  },
+  {
+   "i": 4131,
+   "t": "2026-12-02T22:21:43",
+   "piece": "P1389",
+   "cell": [
+    14,
+    6
+   ],
+   "origin": "buraco",
+   "regra": "fim_zona",
+   "m": 1,
+   "margem": 1.000203090218143,
+   "custo": 0.9416719150321444,
+   "desfeita": true,
+   "motivo": "imagem",
+   "faixa": "m1 <1,15",
+   "zona": "ceu",
+   "destino": "noutro_lugar",
+   "destino_cel": [
+    8,
+    35
+   ],
+   "destino_dist": 35,
+   "destino_gemea": false,
+   "estado_fim": "colocada",
+   "ocupante": "P1034",
+   "ocupante_rank": 3,
+   "ocupante_no_pool": true,
+   "top_no_estado": [
+    "P1389",
+    "P0173",
+    "P1034"
+   ],
+   "destino_era_buraco": false,
+   "destino_m": null,
+   "rank_no_destino": null,
+   "estado_log_n": 4131,
+   "vizinha_mexida_depois": [],
+   "resegmentada_depois": false,
+   "report": []
+  },
+  {
+   "i": 4136,
+   "t": "2026-12-02T22:22:48",
+   "piece": "P1389",
+   "cell": [
+    14,
+    6
+   ],
+   "origin": "buraco",
+   "regra": "fim_zona",
+   "m": 1,
+   "margem": 1.000203090218143,
+   "custo": 0.9416719150321444,
+   "desfeita": false,
+   "motivo": "forma",
+   "faixa": "m1 <1,15",
+   "zona": "ceu",
+   "destino": "noutro_lugar",
+   "destino_cel": [
+    8,
+    35
+   ],
+   "destino_dist": 35,
+   "destino_gemea": false,
+   "estado_fim": "colocada",
+   "ocupante": "P1034",
+   "ocupante_rank": 3,
+   "ocupante_no_pool": true,
+   "top_no_estado": [
+    "P1389",
+    "P0173",
+    "P1034"
+   ],
+   "destino_era_buraco": false,
+   "destino_m": null,
+   "rank_no_destino": null,
+   "estado_log_n": 4136,
+   "vizinha_mexida_depois": [],
+   "resegmentada_depois": false,
+   "report": []
+  },
+  {
+   "i": 4498,
+   "t": "2026-12-02T23:05:39",
+   "piece": "P1469",
+   "cell": [
+    8,
+    41
+   ],
+   "origin": "buraco",
+   "regra": "fim_zona",
+   "m": 1,
+   "margem": 1.0047204437192596,
+   "custo": 1.2562929818656419,
+   "desfeita": false,
+   "motivo": "forma",
+   "faixa": "m1 <1,15",
+   "zona": "ceu",
+   "destino": "noutro_lugar",
+   "destino_cel": [
+    11,
+    22
+   ],
+   "destino_dist": 22,
+   "destino_gemea": false,
+   "estado_fim": "colocada",
+   "ocupante": "P1121",
+   "ocupante_rank": ">3",
+   "ocupante_no_pool": true,
+   "top_no_estado": [
+    "P1469",
+    "P0171",
+    "P0942"
+   ],
+   "destino_era_buraco": false,
+   "destino_m": null,
+   "rank_no_destino": null,
+   "estado_log_n": 4498,
+   "vizinha_mexida_depois": [],
+   "resegmentada_depois": false,
+   "report": []
+  },
+  {
+   "i": 4513,
+   "t": "2026-12-02T23:08:39",
+   "piece": "P0973",
+   "cell": [
+    13,
+    27
+   ],
+   "origin": "buraco",
+   "regra": "fim_zona",
+   "m": 1,
+   "margem": 1.007304995022866,
+   "custo": 0.9037826571680049,
+   "desfeita": false,
+   "motivo": "forma",
+   "faixa": "m1 <1,15",
+   "zona": "ceu",
+   "destino": "noutro_lugar",
+   "destino_cel": [
+    9,
+    44
+   ],
+   "destino_dist": 21,
+   "destino_gemea": false,
+   "estado_fim": "colocada",
+   "ocupante": "P1084",
+   "ocupante_rank": ">3",
+   "ocupante_no_pool": true,
+   "top_no_estado": [
+    "P0973",
+    "P1231",
+    "P1053"
+   ],
+   "destino_era_buraco": true,
+   "destino_m": 1,
+   "rank_no_destino": 3,
+   "estado_log_n": 4513,
+   "vizinha_mexida_depois": [],
+   "resegmentada_depois": false,
+   "report": []
+  },
+  {
+   "i": 4528,
+   "t": "2026-12-02T23:10:18",
+   "piece": "P1095",
+   "cell": [
+    8,
+    31
+   ],
+   "origin": "buraco",
+   "regra": "fim_zona",
+   "m": 2,
+   "margem": 1.181687480522166,
+   "custo": 1.3487970411873984,
+   "desfeita": false,
+   "motivo": "forma",
+   "faixa": "m2 <1,30",
+   "zona": "ceu",
+   "destino": "noutro_lugar",
+   "destino_cel": [
+    15,
+    39
+   ],
+   "destino_dist": 15,
+   "destino_gemea": false,
+   "estado_fim": "colocada",
+   "ocupante": "P1359",
+   "ocupante_rank": 2,
+   "ocupante_no_pool": true,
+   "top_no_estado": [
+    "P1095",
+    "P1359",
+    "P0956"
+   ],
+   "destino_era_buraco": true,
+   "destino_m": 1,
+   "rank_no_destino": 1,
+   "estado_log_n": 4528,
+   "vizinha_mexida_depois": [],
+   "resegmentada_depois": false,
+   "report": []
+  },
+  {
+   "i": 4540,
+   "t": "2026-12-02T23:11:46",
+   "piece": "P1091",
+   "cell": [
+    12,
+    49
+   ],
+   "origin": "buraco",
+   "regra": "fim_zona",
+   "m": 1,
+   "margem": 1.050304515853917,
+   "custo": 0.8460151641103246,
+   "desfeita": false,
+   "motivo": null,
+   "faixa": "m1 <1,15",
+   "zona": "ceu",
+   "destino": "noutro_lugar",
+   "destino_cel": [
+    9,
+    45
+   ],
+   "destino_dist": 7,
+   "destino_gemea": false,
+   "estado_fim": "colocada",
+   "ocupante": "P1228",
+   "ocupante_rank": ">3",
+   "ocupante_no_pool": true,
+   "top_no_estado": [
+    "P1091",
+    "P1262",
+    "P1107"
+   ],
+   "destino_era_buraco": true,
+   "destino_m": 2,
+   "rank_no_destino": 1,
+   "estado_log_n": 4540,
+   "vizinha_mexida_depois": [],
+   "resegmentada_depois": false,
+   "report": []
+  },
+  {
+   "i": 4542,
+   "t": "2026-12-02T23:12:07",
+   "piece": "P1107",
+   "cell": [
+    10,
+    52
+   ],
+   "origin": "buraco",
+   "regra": "fim_zona",
+   "m": 1,
+   "margem": 1.0178272822102752,
+   "custo": 0.9293687759961644,
+   "desfeita": false,
+   "motivo": "forma",
+   "faixa": "m1 <1,15",
+   "zona": "ceu",
+   "destino": "noutro_lugar",
+   "destino_cel": [
+    13,
+    26
+   ],
+   "destino_dist": 29,
+   "destino_gemea": false,
+   "estado_fim": "colocada",
+   "ocupante": "P1167",
+   "ocupante_rank": ">3",
+   "ocupante_no_pool": true,
+   "top_no_estado": [
+    "P1107",
+    "P1322",
+    "P1302"
+   ],
+   "destino_era_buraco": false,
+   "destino_m": null,
+   "rank_no_destino": null,
+   "estado_log_n": 4542,
+   "vizinha_mexida_depois": [],
+   "resegmentada_depois": false,
+   "report": []
+  },
+  {
+   "i": 4585,
+   "t": "2026-12-02T23:25:25",
+   "piece": "P1231",
+   "cell": [
+    13,
+    27
+   ],
+   "origin": "buraco",
+   "regra": "fim_zona",
+   "m": 1,
+   "margem": 1.131894988821605,
+   "custo": 0.9103847849803699,
+   "desfeita": false,
+   "motivo": "forma",
+   "faixa": "m1 <1,15",
+   "zona": "ceu",
+   "destino": "noutro_lugar",
+   "destino_cel": [
+    9,
+    28
+   ],
+   "destino_dist": 5,
+   "destino_gemea": false,
+   "estado_fim": "colocada",
+   "ocupante": "P1084",
+   "ocupante_rank": ">3",
+   "ocupante_no_pool": true,
+   "top_no_estado": [
+    "P1231",
+    "P1053",
+    "P0956"
+   ],
+   "destino_era_buraco": false,
+   "destino_m": null,
+   "rank_no_destino": null,
+   "estado_log_n": 4585,
+   "vizinha_mexida_depois": [],
+   "resegmentada_depois": false,
+   "report": []
+  },
+  {
+   "i": 4603,
+   "t": "2026-12-02T23:27:40",
+   "piece": "P1293",
+   "cell": [
+    14,
+    8
+   ],
+   "origin": "buraco",
+   "regra": "fim_zona",
+   "m": 2,
+   "margem": 1.0256140366229363,
+   "custo": 1.9036092256057615,
+   "desfeita": false,
+   "motivo": "forma",
+   "faixa": "m2 <1,30",
+   "zona": "ceu",
+   "destino": "noutro_lugar",
+   "destino_cel": [
+    12,
+    23
+   ],
+   "destino_dist": 17,
+   "destino_gemea": false,
+   "estado_fim": "colocada",
+   "ocupante": "P0836",
+   "ocupante_rank": ">3",
+   "ocupante_no_pool": false,
+   "top_no_estado": [
+    "P1293",
+    "P1086",
+    "P0942"
+   ],
+   "destino_era_buraco": false,
+   "destino_m": null,
+   "rank_no_destino": null,
+   "estado_log_n": 4603,
+   "vizinha_mexida_depois": [],
+   "resegmentada_depois": false,
+   "report": []
+  },
+  {
+   "i": 4645,
+   "t": "2026-12-02T23:31:35",
+   "piece": "P0975",
+   "cell": [
+    11,
+    22
+   ],
+   "origin": "buraco",
+   "regra": "uma_vizinha",
+   "m": 1,
+   "margem": 1.6318231985636527,
+   "custo": 0.6433155664628998,
+   "desfeita": false,
+   "motivo": "forma",
+   "faixa": null,
+   "zona": "ceu",
+   "destino": "noutro_lugar",
+   "destino_cel": [
+    11,
+    26
+   ],
+   "destino_dist": 4,
+   "destino_gemea": false,
+   "estado_fim": "colocada",
+   "ocupante": "P1469",
+   "ocupante_rank": ">3",
+   "ocupante_no_pool": true,
+   "top_no_estado": [
+    "P0975",
+    "P1086",
+    "P1293"
+   ],
+   "destino_era_buraco": false,
+   "destino_m": null,
+   "rank_no_destino": null,
+   "estado_log_n": 4645,
+   "vizinha_mexida_depois": [],
+   "resegmentada_depois": false,
+   "report": []
+  },
+  {
+   "i": 4660,
+   "t": "2026-12-02T23:33:20",
+   "piece": "P1001",
+   "cell": [
+    9,
+    44
+   ],
+   "origin": "buraco",
+   "regra": "fim_zona",
+   "m": 1,
+   "margem": 1.042222628020093,
+   "custo": 0.9140081407804767,
+   "desfeita": false,
+   "motivo": "forma",
+   "faixa": "m1 <1,15",
+   "zona": "ceu",
+   "destino": "noutro_lugar",
+   "destino_cel": [
+    15,
+    40
+   ],
+   "destino_dist": 10,
+   "destino_gemea": false,
+   "estado_fim": "colocada",
+   "ocupante": "P0973",
+   "ocupante_rank": 2,
+   "ocupante_no_pool": true,
+   "top_no_estado": [
+    "P1001",
+    "P0973",
+    "P1207"
+   ],
+   "destino_era_buraco": true,
+   "destino_m": 1,
+   "rank_no_destino": 1,
+   "estado_log_n": 4660,
+   "vizinha_mexida_depois": [],
+   "resegmentada_depois": false,
+   "report": []
+  },
+  {
+   "i": 4663,
+   "t": "2026-12-02T23:33:52",
+   "piece": "P1001",
+   "cell": [
+    10,
+    43
+   ],
+   "origin": "buraco",
+   "regra": "fim_zona",
+   "m": 2,
+   "margem": 1.1925696408733606,
+   "custo": 0.985755302985621,
+   "desfeita": false,
+   "motivo": "forma",
+   "faixa": "m2 <1,30",
+   "zona": "ceu",
+   "destino": "noutro_lugar",
+   "destino_cel": [
+    15,
+    40
+   ],
+   "destino_dist": 8,
+   "destino_gemea": false,
+   "estado_fim": "colocada",
+   "ocupante": "P1207",
+   "ocupante_rank": 3,
+   "ocupante_no_pool": true,
+   "top_no_estado": [
+    "P1001",
+    "P1156",
+    "P1207"
+   ],
+   "destino_era_buraco": true,
+   "destino_m": 1,
+   "rank_no_destino": 1,
+   "estado_log_n": 4663,
+   "vizinha_mexida_depois": [],
+   "resegmentada_depois": false,
+   "report": []
+  },
+  {
+   "i": 4669,
+   "t": "2026-12-02T23:34:38",
+   "piece": "P0979",
+   "cell": [
+    14,
+    49
+   ],
+   "origin": "buraco",
+   "regra": "fim_zona",
+   "m": 1,
+   "margem": 1.0066166144272608,
+   "custo": 1.1557858423190894,
+   "desfeita": false,
+   "motivo": "forma",
+   "faixa": "m1 <1,15",
+   "zona": "ceu",
+   "destino": "por_por",
+   "destino_cel": null,
+   "destino_dist": null,
+   "destino_gemea": false,
+   "estado_fim": "solta",
+   "ocupante": "P1277",
+   "ocupante_rank": ">3",
+   "ocupante_no_pool": true,
+   "top_no_estado": [
+    "P0979",
+    "P1001",
+    "P1053"
+   ],
+   "destino_era_buraco": false,
+   "destino_m": null,
+   "rank_no_destino": null,
+   "estado_log_n": 4669,
+   "vizinha_mexida_depois": [],
+   "resegmentada_depois": false,
+   "report": []
+  },
+  {
+   "i": 4686,
+   "t": "2026-12-02T23:36:30",
+   "piece": "P1053",
+   "cell": [
+    13,
+    27
+   ],
+   "origin": "buraco",
+   "regra": "fim_zona",
+   "m": 1,
+   "margem": 1.0371541200868633,
+   "custo": 1.030459976018715,
+   "desfeita": false,
+   "motivo": "forma",
+   "faixa": "m1 <1,15",
+   "zona": "ceu",
+   "destino": "noutro_lugar",
+   "destino_cel": [
+    12,
+    47
+   ],
+   "destino_dist": 21,
+   "destino_gemea": false,
+   "estado_fim": "colocada",
+   "ocupante": "P1084",
+   "ocupante_rank": ">3",
+   "ocupante_no_pool": true,
+   "top_no_estado": [
+    "P1053",
+    "P0956",
+    "P1262"
+   ],
+   "destino_era_buraco": true,
+   "destino_m": 2,
+   "rank_no_destino": 1,
+   "estado_log_n": 4686,
+   "vizinha_mexida_depois": [],
+   "resegmentada_depois": false,
+   "report": []
+  },
+  {
+   "i": 4692,
+   "t": "2026-12-02T23:36:50",
+   "piece": "P1062",
+   "cell": [
+    14,
+    2
+   ],
+   "origin": "buraco",
+   "regra": "fim_zona",
+   "m": 1,
+   "margem": 1.1786276038287105,
+   "custo": 2.3107807754045497,
+   "desfeita": false,
+   "motivo": "forma",
+   "faixa": "m1 1,15–1,30",
+   "zona": "ceu",
+   "destino": "por_por",
+   "destino_cel": null,
+   "destino_dist": null,
+   "destino_gemea": false,
+   "estado_fim": "solta",
+   "ocupante": null,
+   "ocupante_rank": null,
+   "ocupante_no_pool": null,
+   "top_no_estado": [
+    "P1062",
+    "P1094",
+    "P1049"
+   ],
+   "destino_era_buraco": false,
+   "destino_m": null,
+   "rank_no_destino": null,
+   "estado_log_n": 4689,
+   "vizinha_mexida_depois": [],
+   "resegmentada_depois": false,
+   "report": []
+  },
+  {
+   "i": 4695,
+   "t": "2026-12-02T23:37:14",
+   "piece": "P1095",
+   "cell": [
+    13,
+    47
+   ],
+   "origin": "buraco",
+   "regra": "fim_zona",
+   "m": 1,
+   "margem": 1.037132204564475,
+   "custo": 1.000438750144351,
+   "desfeita": false,
+   "motivo": "forma",
+   "faixa": "m1 <1,15",
+   "zona": "ceu",
+   "destino": "noutro_lugar",
+   "destino_cel": [
+    15,
+    39
+   ],
+   "destino_dist": 10,
+   "destino_gemea": false,
+   "estado_fim": "colocada",
+   "ocupante": "P0952",
+   "ocupante_rank": ">3",
+   "ocupante_no_pool": true,
+   "top_no_estado": [
+    "P1095",
+    "P1118",
+    "P0913"
+   ],
+   "destino_era_buraco": true,
+   "destino_m": 1,
+   "rank_no_destino": 1,
+   "estado_log_n": 4695,
+   "vizinha_mexida_depois": [],
+   "resegmentada_depois": false,
+   "report": []
+  },
+  {
+   "i": 4733,
+   "t": "2026-12-02T23:40:35",
+   "piece": "P1137",
+   "cell": [
+    14,
+    27
+   ],
+   "origin": "buraco",
+   "regra": "fim_zona",
+   "m": 1,
+   "margem": 1.035120507605836,
+   "custo": 1.2484650954671976,
+   "desfeita": false,
+   "motivo": "forma",
+   "faixa": "m1 <1,15",
+   "zona": "ceu",
+   "destino": "noutro_lugar",
+   "destino_cel": [
+    13,
+    24
+   ],
+   "destino_dist": 4,
+   "destino_gemea": false,
+   "estado_fim": "colocada",
+   "ocupante": "P1264",
+   "ocupante_rank": 2,
+   "ocupante_no_pool": true,
+   "top_no_estado": [
+    "P1137",
+    "P1264",
+    "P0947"
+   ],
+   "destino_era_buraco": false,
+   "destino_m": null,
+   "rank_no_destino": null,
+   "estado_log_n": 4733,
+   "vizinha_mexida_depois": [],
+   "resegmentada_depois": false,
+   "report": []
+  },
+  {
+   "i": 4786,
+   "t": "2026-12-02T23:45:20",
+   "piece": "P0913",
+   "cell": [
+    13,
+    47
+   ],
+   "origin": "buraco",
+   "regra": "fim_zona",
+   "m": 1,
+   "margem": 1.0768315093851568,
+   "custo": 1.0580582669458125,
+   "desfeita": false,
+   "motivo": "forma",
+   "faixa": "m1 <1,15",
+   "zona": "ceu",
+   "destino": "por_por",
+   "destino_cel": null,
+   "destino_dist": null,
+   "destino_gemea": false,
+   "estado_fim": "solta",
+   "ocupante": "P0952",
+   "ocupante_rank": 3,
+   "ocupante_no_pool": true,
+   "top_no_estado": [
+    "P0913",
+    "P1212",
+    "P0952"
+   ],
+   "destino_era_buraco": false,
+   "destino_m": null,
+   "rank_no_destino": null,
+   "estado_log_n": 4786,
+   "vizinha_mexida_depois": [],
+   "resegmentada_depois": false,
+   "report": []
+  },
+  {
+   "i": 4843,
+   "t": "2026-12-02T23:50:13",
+   "piece": "P0969",
+   "cell": [
+    14,
+    56
+   ],
+   "origin": "buraco",
+   "regra": "testar_2a",
+   "m": 4,
+   "margem": 1.450868677868006,
+   "custo": 2.0188549997128673,
+   "desfeita": false,
+   "motivo": "forma",
+   "faixa": null,
+   "zona": "ceu",
+   "destino": "por_por",
+   "destino_cel": null,
+   "destino_dist": null,
+   "destino_gemea": false,
+   "estado_fim": "solta",
+   "ocupante": "P1013",
+   "ocupante_rank": ">3",
+   "ocupante_no_pool": true,
+   "top_no_estado": [
+    "P0969",
+    "P1019",
+    "P1432"
+   ],
+   "destino_era_buraco": false,
+   "destino_m": null,
+   "rank_no_destino": null,
+   "estado_log_n": 4843,
+   "vizinha_mexida_depois": [],
+   "resegmentada_depois": false,
+   "report": []
+  },
+  {
+   "i": 4916,
+   "t": "2026-12-02T23:58:26",
+   "piece": "P1029",
+   "cell": [
+    14,
+    14
+   ],
+   "origin": "buraco",
+   "regra": "fim_zona",
+   "m": 2,
+   "margem": 1.2145029422433489,
+   "custo": 2.4167792002187527,
+   "desfeita": false,
+   "motivo": "forma",
+   "faixa": "m2 <1,30",
+   "zona": "ceu",
+   "destino": "noutro_lugar",
+   "destino_cel": [
+    8,
+    17
+   ],
+   "destino_dist": 9,
+   "destino_gemea": false,
+   "estado_fim": "colocada",
+   "ocupante": null,
+   "ocupante_rank": null,
+   "ocupante_no_pool": null,
+   "top_no_estado": [
+    "P1029",
+    "P1009",
+    "P1220"
+   ],
+   "destino_era_buraco": true,
+   "destino_m": 4,
+   "rank_no_destino": ">3",
+   "estado_log_n": 4916,
+   "vizinha_mexida_depois": [],
+   "resegmentada_depois": false,
+   "report": []
+  },
+  {
+   "i": 4928,
+   "t": "2026-12-02T23:59:33",
+   "piece": "P1076",
+   "cell": [
+    15,
+    21
+   ],
+   "origin": "buraco",
+   "regra": "alta",
+   "m": 2,
+   "margem": 1.5746991821004515,
+   "custo": 1.7002579727761398,
+   "desfeita": false,
+   "motivo": "forma",
+   "faixa": null,
+   "zona": "montanha 15–17",
+   "destino": "por_por",
+   "destino_cel": null,
+   "destino_dist": null,
+   "destino_gemea": false,
+   "estado_fim": "solta",
+   "ocupante": null,
+   "ocupante_rank": null,
+   "ocupante_no_pool": null,
+   "top_no_estado": [
+    "P1076",
+    "P1144",
+    "P0929"
+   ],
+   "destino_era_buraco": false,
+   "destino_m": null,
+   "rank_no_destino": null,
+   "estado_log_n": 4928,
+   "vizinha_mexida_depois": [],
+   "resegmentada_depois": false,
+   "report": []
+  }
+ ],
+ "precisao": {
+  "alta": {
+   "acertos": 117,
+   "falhas": 1,
+   "precisao": 0.992,
+   "rotacao_errada": 0,
+   "ic95": [
+    0.9535532858788099,
+    0.9985024980242249
+   ],
+   "teto_B2": null
+  },
+  "fim_zona m1 1,15–1,30": {
+   "acertos": 14,
+   "falhas": 5,
+   "precisao": 0.737,
+   "rotacao_errada": 0,
+   "ic95": [
+    0.5120803155892935,
+    0.8819376166045982
+   ],
+   "teto_B2": 0.862
+  },
+  "fim_zona m1 <1,15": {
+   "acertos": 11,
+   "falhas": 20,
+   "precisao": 0.355,
+   "rotacao_errada": 0,
+   "ic95": [
+    0.21116447741565816,
+    0.530523619571851
+   ],
+   "teto_B2": 0.768
+  },
+  "fim_zona m2 <1,30": {
+   "acertos": 26,
+   "falhas": 4,
+   "precisao": 0.867,
+   "rotacao_errada": 0,
+   "ic95": [
+    0.7031831605558306,
+    0.9469043057578189
+   ],
+   "teto_B2": 1.0
+  },
+  "testar_1a": {
+   "acertos": 25,
+   "falhas": 0,
+   "precisao": 1.0,
+   "rotacao_errada": 0,
+   "ic95": [
+    0.8668035060468213,
+    1.0
+   ],
+   "teto_B2": null
+  },
+  "testar_2a": {
+   "acertos": 57,
+   "falhas": 1,
+   "precisao": 0.983,
+   "rotacao_errada": 0,
+   "ic95": [
+    0.9085892732270167,
+    0.9969500401154581
+   ],
+   "teto_B2": null
+  },
+  "testar_3": {
+   "acertos": 7,
+   "falhas": 0,
+   "precisao": 1.0,
+   "rotacao_errada": 0,
+   "ic95": [
+    0.6456611570247934,
+    1.0
+   ],
+   "teto_B2": null
+  },
+  "uma_vizinha": {
+   "acertos": 20,
+   "falhas": 1,
+   "precisao": 0.952,
+   "rotacao_errada": 0,
+   "ic95": [
+    0.7733018341376452,
+    0.9915442305280766
+   ],
+   "teto_B2": null
+  }
+ },
+ "destinos": {
+  "noutro_lugar": 26,
+  "por_por": 6
+ },
+ "motivos": {
+  "forma": 30,
+  "None": 2
+ }
+}
