@@ -870,6 +870,7 @@ class Gui:
 		self._prev_thread = None
 		self._prev_store = {}            # look-ahead side costs reused between states (src.previsoes.predict)
 		self._prev_report = None         # (key, report) of GET /api/previsoes
+		self.val_lock = threading.Lock()  # validação das juntas: as respostas (validacao_juntas.jsonl), nunca o wlock
 		self.prev_stats = {"gravadas": 0, "descartadas": 0, "erros": 0, "ultima": None}
 		self.ingest_segment = None    # tests: replacement for segment_scan
 		self.stale_info = None        # start-up check of the assets against the log (render.stale_assets)
@@ -3689,6 +3690,33 @@ class Gui:
 		with self._prev_cond:
 			return self._prev_cond.wait_for(lambda: self._prev_pend is None and not self._prev_busy, timeout=timeout)
 
+	def validacao_json(self) -> dict:
+		"""``GET /api/validacao_juntas`` (ronda 2026-12-03 «juntas-validacao»): amostra, respostas em vigor, progresso e um
+		aviso por peça que já não está na célula das imagens (:func:`src.validacao.estado`). Escreve nada."""
+		from src import validacao as VA
+		return VA.estado(self.pr)
+
+	def validacao_responder(self, body: dict) -> dict:
+		"""``POST /api/validacao_juntas/responder`` {item, versao: A | B | nota, resposta, nota}: acrescenta uma linha a
+		``validacao_juntas.jsonl`` sob ``val_lock`` (não o ``wlock``; o log não se toca). Devolve a linha e ``inversa`` =
+		o mesmo POST com o valor anterior (o desfazer); SSE ``validacao_changed``."""
+		from src import validacao as VA
+		item, versao = body.get("item"), body.get("versao")
+		if not isinstance(item, str) or not isinstance(versao, str):
+			return {"error": "item e versao são obrigatórios", "_http": 400}
+		with self.val_lock:
+			try:
+				r = VA.responder(self.pr, item, versao, body.get("resposta"), body.get("nota"))
+			except ValueError as e:
+				return {"error": str(e), "_http": 400}
+		if versao == "nota":
+			inv_body = {"item": item, "versao": "nota", "nota": r["anterior"]}
+		else:
+			inv_body = {"item": item, "versao": versao, "resposta": r["anterior"]}
+		r["inversa"] = {"url": "/api/validacao_juntas/responder", "body": inv_body}
+		self.emit("validacao_changed", {"item": item, "versao": versao})
+		return r
+
 	def previsoes_json(self) -> dict:
 		"""``GET /api/previsoes``: the labelled predictions report (:func:`src.previsoes.report`) for the Diagnóstico,
 		cached per (log size, file size). Derived from the log and ``previsoes.jsonl``; writes nothing."""
@@ -6370,6 +6398,25 @@ def create_app(gui: Gui):
 		ready()
 		from src import reports
 		return JSON({"reports": reports.list_reports(gui.pr, only_open=not todos, eliminados=eliminados)})
+
+	@app.get("/api/validacao_juntas")
+	def get_validacao_juntas():
+		ready()
+		return JSON(gui.validacao_json())
+
+	@app.get("/api/validacao_juntas/img/{pid}/{variante}.jpg")
+	def get_validacao_img(pid: str, variante: str):
+		from src import validacao as VA
+		ready()
+		fp = VA.img_path(gui.pr, VA.ler_amostra(gui.pr), pid, variante)
+		if fp is None or not os.path.isfile(fp):
+			raise HTTPException(404, detail="imagem desconhecida")
+		with open(fp, "rb") as f:
+			return img(f.read(), "image/jpeg", cache=False)
+
+	@app.post("/api/validacao_juntas/responder")
+	async def post_validacao_responder(request: Request):
+		return await _grupo_post(request, gui.validacao_responder)
 
 	@app.get("/api/previsoes")
 	def get_previsoes():

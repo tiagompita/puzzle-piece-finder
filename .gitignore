@@ -126,3 +126,7 @@ projects/*/previsoes.jsonl
 graphify-out/
 # Pasta de saídas do Claude na raiz (não é do projeto)
 Claude outputs/
+# Validação humana das juntas (2026-12-03): imagens pré-calculadas + amostra (≈ 50 MB) e as respostas do Tiago
+# (src/validacao.py); fora do git como previsoes.jsonl, o resultado da análise vai para docs/
+projects/*/validacao_juntas/
+projects/*/validacao_juntas.jsonl

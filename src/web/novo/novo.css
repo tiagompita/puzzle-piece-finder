@@ -901,8 +901,26 @@ body[data-pose] #board { cursor: default; }
 .imp-tipo-o input { width: 20px; height: 20px; }
 .imp-legado { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; }
 .imp-legado input[type="text"] { width: 160px; min-height: var(--tap); background: var(--bg2); border: 1px solid var(--line); border-radius: 10px; padding: 0 10px; color: var(--text); }
+/* Ronda 2026-12-03 «juntas-validacao»: Diagnóstico › Validar juntas (validacao.js) */
+.vj-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0 0 8px; }
+.vj-frase { margin: 4px 0 10px; }
+.vj-figs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: start; }
+.vj-fig { margin: 0; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.vj-fig figcaption { font-weight: 700; font-size: 16px; }
+.vj-img-b { padding: 0; border: 1px solid var(--line); border-radius: 8px; background: none; cursor: zoom-in; display: block; width: 100%; }
+.vj-img-b img { width: 100%; height: auto; display: block; border-radius: 8px; }
+.vj-under { display: flex; flex-direction: column; gap: 8px; }
+.vj-sw { display: flex; align-items: center; gap: 8px; min-height: var(--tap); cursor: pointer; }
+.vj-sw input { width: 20px; height: 20px; }
+.vj-resp { display: flex; flex-wrap: wrap; gap: 6px; }
+.vj-resp .btn { min-height: var(--tap); }
+.vj-nota { display: flex; flex-direction: column; gap: 6px; margin-top: 14px; max-width: 640px; }
+.vj-nota textarea { min-height: 56px; background: var(--bg2); border: 1px solid var(--line); border-radius: 10px; padding: 8px; color: var(--text); font: inherit; }
+.vj-fim { font-size: 18px; font-weight: 650; margin: 12px 0; }
+#lb-img { touch-action: pinch-zoom; }
 @media (max-width: 900px) {
   .dg-corpo { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .vj-figs { grid-template-columns: minmax(0, 1fr); }
   .dg-nav { position: static; display: grid; grid-template-columns: 1fr 1fr; }
   .dg-act-l { grid-template-columns: 56px minmax(0, 1fr); }
   .dg-act-n, .dg-act-k { display: none; }
