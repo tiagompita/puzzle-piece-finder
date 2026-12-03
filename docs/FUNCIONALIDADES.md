@@ -49,6 +49,10 @@ Atualizado no fim de cada ronda (regra de 2026-11-28 no `CLAUDE.md`, «Sessões�
 
 ## Em curso
 
+- Regras novas no «Montar» (2026-12-03, escolhidas por ti, por testar na mesa): (A) num lugar com 3 ou 4 peças à volta onde nada encaixava, a melhor peça aparece «a testar» com «um lado não mede o que devia»; (C) um lugar com 2 recusas desde a última peça ao lado fica em pausa sozinho (o painel do lugar diz porquê) e o «fim do céu» e o «3 peças à volta» já não param tudo; (D) uma peça recusada volta uma vez, com aviso, quando o lugar ganha peças à volta e ela passa a ser a melhor.
+- «Fim do céu» de volta, sem os cartões de uma peça só ao lado com o encaixe mais duvidoso (2026-12-03).
+- «Digitalizei esta peça de novo» (painel da peça › «Mais opções»): escolhes a folha nova, vês a peça antes e depois, e a peça passa a usar a nova no mesmo lugar, com o mesmo saco e número; se tinha um recorte corrigido à mão, o programa avisa que deixa de ser usado; «Desfazer» volta atrás. Falta o teu teste com o saco 7 · nº 1.
+
 - Interface nova como a única: todos os ecrãs feitos e a nova já abre no endereço normal; falta o teu teste pelo guião `docs/TESTE_GUI_NOVA.md` e, depois do teu OK, apagar a antiga (F6, passo 2).
 
 - Mais sugestões no céu: testadas na mesa até 2026-12-02 («1 vizinha» 51 certas em 54, «a testar» 132 em 133, «fim do céu» 51 em 80); no céu de cima faltam 11 lugares.
@@ -59,7 +63,7 @@ Atualizado no fim de cada ronda (regra de 2026-11-28 no `CLAUDE.md`, «Sessões�
 
 ## Planeado
 
-- À espera da tua escolha (2026-12-03, propostas tiradas da noite de 2026-12-02; nenhuma ligada): (A) tentar outra vez sem o filtro das medidas nos lugares com 3–4 peças à volta onde nada encaixa; (B) peças dos grupos antigos das folhas de blocos sugeridas como as dos grupos que montaste; (C) parar por um lugar (2 recusas) em vez de parar o tipo de sugestão inteiro; (D) uma peça recusada pode voltar uma vez quando o lugar ganha peças à volta e ela passa a ser claramente a melhor.
+- Grupos antigos das folhas de blocos sugeridos peça a peça (proposta B de 2026-12-03): não escolhida; fica aqui se a quiseres mais tarde.
 - «Digitalizei esta peça de novo»: substituir a folha de uma peça (mesmo lugar, saco e número; recorte novo; com desfazer). Proposta para uma ronda própria (saco 7 · nº 1).
 - O que este puzzle ensinou e como ver depressa se outro puzzle usa o mesmo molde de corte: `docs/APRENDIDO.md`.
 
