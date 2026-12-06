@@ -137,7 +137,7 @@ def test_diagnostico_seccoes_contadores_e_alvos(f5b, browser, vp):
 	try:
 		_diag(pg, phone)
 		assert pg.locator("#board-wrap").evaluate("e => getComputedStyle(e).visibility") == "hidden"
-		assert "pedem uma resposta tua" in pg.inner_text("#tab-diagnostico .dg-head")
+		assert "precisam de ti" in pg.inner_text("#tab-diagnostico .dg-head")
 		assert [pg.locator("#dg-nav .dg-nav-b").nth(i).get_attribute("data-sec") for i in range(7)] == SECS
 		pg.wait_for_function("document.querySelector('#dg-nav [data-n=suspeitas]').textContent === '2'", timeout=30_000)
 		pg.wait_for_function("document.querySelector('#dg-nav [data-n=reports]').textContent === '1'", timeout=30_000)

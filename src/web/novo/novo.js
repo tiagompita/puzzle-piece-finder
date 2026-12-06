@@ -1286,7 +1286,7 @@ function painelPeca(box, d, kind) {
   else { const dt = dataCurta(d.posta_em); est = dt ? `No lugar · posta por ti a ${dt}` : "No lugar"; key = "no_lugar"; }
   box.append(h("div", { class: "estado", id: "p-estado", "data-estado": key }, est));
   const su = kind === "peca" && S.painel && S.painel.susp && S.painel.susp.piece === pc.id ? S.painel.susp : null;
-  if (su) box.append(h("div", { class: "susp-painel", id: "p-susp" }, h("span", { class: "kicker" }, "O programa desconfia desta peça"),
+  if (su) box.append(h("div", { class: "susp-painel", id: "p-susp" }, h("span", { class: "kicker" }, "Suspeita"),
     suspBloco(su, { act: actPainel, ajustar: (pid) => abrirPosicao(pid),
       recorte: (pid) => abrirRecorte(pid, { tipo: "painel", foco: "#p-recorte" }) })));
   const folha = pc.scan_id ? h("button", { type: "button", class: "folha-btn", id: "p-folha", "aria-label": "Ampliar a folha que digitalizaste",

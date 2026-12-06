@@ -19,6 +19,10 @@ O Tiago abriu o Diagnóstico e não percebeu (1) de que é que uma peça é susp
 >
 > No diagnóstico, a aba "Validar juntas" não me parece estar intuitivo também. Eu estou a ver a imagem hoje, a imagem A, e não percebo o que é suposto demonstrar, e a imagem B também não consigo perceber. Uma coisa que eu notei aqui é que as peças não estão perfeitamente encaixadas, também porque a sombra influencia isso. No geral, pelo que me pareceu, pelo menos ao clicar, mostrar a linha do recorte, o programa parece detectar bem o recorte. É a tal coisa. Eu não consigo perceber o que é suposto esta janela fazer. Não consigo dar uma opinião concreta sobre isto. Não percebo o que é a linha falsa, a mancha. Não sei o que é suposto ir fazer.
 
+## 2.ª volta (2026-12-06, tarde)
+
+O Tiago viu as capturas: «Há muita informação, a interface tem de ser intuitiva, poucas palavras e direta ao assunto». Cortado: suspeita = título-pergunta («Está rodada 90° para a esquerda?», «Recorte mal lido?», «Não encaixa aqui?»), duas imagens «Agora» / «Sugerido», botões «Rodar» / «Está certa» / «Ajustar» / «Ver no tabuleiro»; a explicação e os lados em falta atrás de «Porquê?». «Respostas às sugestões»: uma linha por tipo («12 certas, 1 errada»), «Números» só com respostas. «Validar juntas»: uma frase («Qual tira melhor a linha preta entre as peças? Olha para a peça do meio.»), perguntas «A ficou bem?» / «B ficou bem?», respostas curtas, nota fechada. As chaves gravadas não mudaram.
+
 ## Resultado para o Tiago
 
 **Consegui**

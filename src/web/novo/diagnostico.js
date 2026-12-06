@@ -36,8 +36,6 @@ const DG_REP_ESTADO = { aberto: "aberto", fechado: "fechado", eliminado: "elimin
 const DG_REP_ACAO = { close: ["Fechar", "reopen", "fechado"], reopen: ["Reabrir", "close", "reaberto"], delete: ["Eliminar", "restore", "eliminado"],
   restore: ["Restaurar", "delete", "restaurado"] };
 const DG_GRAU = { impossivel: "impossível", melhor_rotacao: "melhor rotação", recorte: "recorte" };
-const DG_ORIGEM_FRASE = { gemeo: "sugerida pela gémea", borda: "sugerida para a borda", buraco: "sugerida pelo encaixe", fronteira: "sugerida pelo encaixe",
-  par: "sugerida como par de outra solta", teste: "em «Testar encaixes»", seccao: "sugerida com um grupo", manual: "posta à mão" };
 const DG_ORIGEM = { gemeo: "gémea", borda: "borda", buraco: "molde do buraco", fronteira: "fronteira", par: "par de soltas", teste: "testar encaixes",
   seccao: "grupo", manual: "à mão" };
 
@@ -71,8 +69,7 @@ function renderDiagnostico() {
     }
     T.append(h("div", { class: "largo-cont dg" },
       h("div", { class: "dg-head" }, h("h2", { class: "dg-titulo" }, "Diagnóstico"),
-        h("p", { class: "muted", id: "dg-sub" }, "Quase tudo aqui é para quem desenvolve e não é preciso para montar. "
-          + "Só «Peças suspeitas», «Problemas reportados» e «Validar juntas» pedem uma resposta tua.")),
+        h("p", { class: "muted", id: "dg-sub" }, "Só «Peças suspeitas», «Problemas reportados» e «Validar juntas» precisam de ti.")),
       h("div", { class: "dg-corpo" }, nav, h("div", { class: "dg-main", id: "dg-main", "aria-live": "polite" }))));
   }
   drawDgNav();
@@ -493,7 +490,7 @@ function dgMostrar(cell) {
 // ------------------------------------------------------------ 4. Peças suspeitas
 // 2026-12-06 (o Tiago: «não está intuitivo no que é que a peça é suspeita»): cada suspeita diz em palavras o que o
 // programa acha, mostra a peça como está agora ao lado de como o programa sugere, e pergunta como está na mesa. O mesmo
-// bloco aparece no painel do lugar («Mostrar no tabuleiro»), com «Ajustar à mão». Os números ficam em «Detalhes técnicos».
+// bloco aparece no painel do lugar («Mostrar no tabuleiro»), com «Ajustar à mão». Os números ficam em «Porquê?» / «Detalhes».
 const SUSP_DIR = { N: ["de cima", "de cima"], E: ["da direita", "da direita"], S: ["de baixo", "de baixo"], W: ["da esquerda", "da esquerda"] };
 const SUSP_ROT = { 90: "90° para a direita", 180: "meia volta", 270: "90° para a esquerda" };
 const suspGraus = (rot) => ((Number(rot) % 360) + 360) % 360;
@@ -509,88 +506,71 @@ function suspLado(f) {
   if (/^lado F/.test(r)) return `o lado ${lado} é liso, mas tem uma peça ao lado`;
   return `o lado ${lado} não tem bem a forma do lado da peça ${peca}`;
 }
-/** O que o programa quer dizer com a suspeita ``it`` (de GET /api/suspeitas), em palavras: ``{titulo, texto, lados,
- *  pergunta, graus}``; ``graus`` = a rotação sugerida (90 / 180 / 270, sentido dos ponteiros) ou null. */
+/** O que o programa quer dizer com a suspeita ``it`` (de GET /api/suspeitas), curto (2026-12-06 tarde, o Tiago: «poucas
+ *  palavras e direta ao assunto»): ``{titulo, porque, graus}``; ``graus`` = a rotação sugerida (90 / 180 / 270) ou null.
+ *  O ``porque`` fica atrás de «Porquê?». */
 function suspVista(it) {
   const graus = it.rot_alt_deg ? suspGraus(it.rot_alt_deg) : null;
   const lados = (it.falhas || []).map(suspLado).filter(Boolean);
   if (it.grau === "recorte") {
-    const baia = (it.falhas || []).some((f) => /baía/.test(f));
     const gem = (it.falhas || []).some((f) => /gémea|cantos/.test(f));
-    let texto = gem
-      ? "A forma desta peça não bate com a da gémea dela (a peça com o mesmo corte, no lado oposto do puzzle). Normalmente quer dizer que o recorte comeu um bocado da peça ou apanhou um bocado do fundo."
-      : "";
-    if (baia) texto += (texto ? " " : "") + "O programa viu um bocado de encaixe que ficou fora do recorte.";
-    if (it.excecao) texto += " Neste sítio o corte do puzzle não é igual ao do lado oposto, por isso pode estar tudo bem.";
-    return { titulo: "O recorte pode estar mal lido", texto, lados: [], graus: null,
-      pergunta: "Compara a peça com a gémea: a forma da peça está certa?" };
+    const porque = [gem ? "A forma não bate com a da gémea (a peça com o mesmo corte no lado oposto do puzzle)." : null,
+      (it.falhas || []).some((f) => /baía/.test(f)) ? "Há um bocado de encaixe fora do recorte." : null,
+      it.excecao ? "Neste sítio o corte não é igual ao do lado oposto: pode estar tudo bem." : null].filter(Boolean);
+    return { titulo: "Recorte mal lido?", porque, graus: null };
   }
-  if (graus !== null) {
-    const titulo = it.grau === "impossivel" ? "Não pode estar assim: deve estar rodada" : "Pode estar rodada";
-    const texto = it.grau === "impossivel"
-      ? `Como está no programa, há um lado que não pode encaixar na peça ao lado. Rodada ${SUSP_ROT[graus]}, já encaixa.`
-      : `Comparando com as peças à volta, esta peça encaixa melhor rodada ${SUSP_ROT[graus]}.`;
-    return { titulo, texto, lados, graus, pergunta: "Como está a peça na mesa?" };
-  }
-  return { titulo: "Não encaixa com as vizinhas de nenhuma maneira", lados, graus: null,
-    texto: "Nenhuma rotação desta peça encaixa com as peças à volta. Pode estar no lugar errado, pode ser uma vizinha que está rodada, ou o recorte está mal lido.",
-    pergunta: "Na mesa, a peça está bem neste lugar?" };
+  if (graus !== null) return { titulo: `Está rodada ${SUSP_ROT[graus]}?`, porque: lados, graus };
+  return { titulo: "Não encaixa aqui?", graus: null,
+    porque: [...lados, "Nenhuma rotação encaixa: lugar errado, vizinha rodada ou recorte mal lido."] };
 }
 const suspNome = (it) => (it.lote !== null && it.lote !== undefined ? `Saco ${it.lote} · nº ${it.n_no_lote ?? "?"}` : "Peça do legado");
 const suspImg = (pid, theta, alt, size = 160) => h("img", { class: "peca-img", loading: "lazy", alt, "data-pv": pid,
   src: theta === null || theta === undefined ? `/api/pieces/${pid}.png?pose=board&size=${size}&v=${pv(pid)}`
     : `/api/pieces/${pid}.png?theta=${Number(theta).toFixed(2)}&size=${size}&v=${pv(pid)}` });
-/** O bloco de uma suspeita. ``ctx``: ``{act(req, pend, undo), ver(cell)?, ajustar(pid)?, recorte(pid)?, tecnico}``;
- *  ``act`` grava com «Desfazer» (dgAcao no Diagnóstico, actPainel no painel do lugar). Sem P#### nem números fora de
- *  «Detalhes técnicos» (que só o Diagnóstico mostra). */
+/** O bloco de uma suspeita: título-pergunta, duas imagens, botões. ``ctx``: ``{act(req, pend, undo), ver(cell)?,
+ *  ajustar(pid)?, recorte(pid)?, tecnico}``; ``act`` grava com «Desfazer» (dgAcao no Diagnóstico, actPainel no painel).
+ *  Sem P#### nem números fora de «Porquê?» (só no Diagnóstico). */
 function suspBloco(it, ctx) {
   const V = suspVista(it), nome = suspNome(it);
-  const el = h("div", { class: "susp", "data-piece": it.piece, "data-grau": it.grau },
-    h("strong", { class: "susp-t" }, V.titulo), V.texto ? h("p", { class: "susp-x" }, V.texto) : null);
-  if (V.lados.length) el.append(h("div", { class: "small" }, "Como está agora:",
-    h("ul", { class: "susp-lados" }, V.lados.map((x) => h("li", {}, x)))));
+  const el = h("div", { class: "susp", "data-piece": it.piece, "data-grau": it.grau }, h("strong", { class: "susp-t" }, V.titulo));
   const th = it.theta_deg;
+  const fig = (pid, t, cap, extra) => h("figure", { class: "susp-fig" + (extra || ""), "data-fig": extra ? "sugerida" : (cap === "Agora" ? "agora" : null) },
+    suspImg(pid, t, `${nome}: ${cap}`), h("figcaption", {}, cap));
   if (it.grau === "recorte") {
-    const gem = it.gemea ? h("figure", { class: "susp-fig" }, suspImg(it.gemea, it.gemea_theta_deg === null || it.gemea_theta_deg === undefined ? null : it.gemea_theta_deg + 180, "a gémea"),
-      h("figcaption", {}, "A gémea (rodada para comparar)")) : null;
-    el.append(h("div", { class: "susp-figs" }, h("figure", { class: "susp-fig" }, suspImg(it.piece, th, nome), h("figcaption", {}, "Esta peça")), gem));
-  } else if (V.graus !== null) {
-    el.append(h("div", { class: "susp-figs" },
-      h("figure", { class: "susp-fig", "data-fig": "agora" }, suspImg(it.piece, th, `${nome} como está agora`), h("figcaption", {}, "A) Como está no programa")),
-      th === null || th === undefined ? null
-        : h("figure", { class: "susp-fig sug", "data-fig": "sugerida" }, suspImg(it.piece, th + V.graus, `${nome} rodada ${SUSP_ROT[V.graus]}`),
-          h("figcaption", {}, `B) Como o programa sugere (${SUSP_ROT[V.graus]})`))));
+    el.append(h("div", { class: "susp-figs" }, fig(it.piece, th, "Esta peça"),
+      it.gemea ? fig(it.gemea, it.gemea_theta_deg === null || it.gemea_theta_deg === undefined ? null : it.gemea_theta_deg + 180, "A gémea") : null));
+  } else if (V.graus !== null && th !== null && th !== undefined) {
+    el.append(h("div", { class: "susp-figs" }, fig(it.piece, th, "Agora"), fig(it.piece, th + V.graus, "Sugerido", " sug")));
   } else {
-    el.append(h("div", { class: "susp-figs" }, h("figure", { class: "susp-fig" }, suspImg(it.piece, th, nome), h("figcaption", {}, "Como está no programa"))));
+    el.append(h("div", { class: "susp-figs" }, fig(it.piece, th, "Agora")));
   }
-  el.append(h("p", { class: "susp-q" }, V.pergunta));
   const falso = (txt) => h("button", { class: "btn", type: "button", "data-acao": "falso", onclick: () =>
     ctx.act(dgPost(`/api/suspeitas/${it.piece}/falso-alarme`, { grau: it.grau, nota: "" }), "A gravar…",
-      () => ({ tipo: "falso_alarme", msg: `${nome}: está certa, o programa deixa de avisar.`, inversa: dgPost(`/api/suspeitas/${it.piece}/restaurar`, { grau: it.grau }) })) },
+      () => ({ tipo: "falso_alarme", msg: `${nome}: está certa.`, inversa: dgPost(`/api/suspeitas/${it.piece}/restaurar`, { grau: it.grau }) })) },
   ico("check"), txt);
   const acoes = h("div", { class: "actions susp-acoes" });
   if (V.graus !== null) {
     if (it.rodavel) acoes.append(h("button", { class: "btn primary", type: "button", "data-acao": "rodar", onclick: () =>
-      ctx.act(dgPost("/api/confirm", { acao: "rodar", piece: it.piece, graus: V.graus }), `A rodar ${nome.toLowerCase()}…`,
-        (r) => ({ tipo: "rodar", msg: `${nome} rodada ${SUSP_ROT[V.graus]}: as sugestões à volta foram refeitas.`, inversa: r.inversa })) },
-    ico("rotate-cw"), "Está como B: rodar"));
-    acoes.append(falso("Está como A: está certa"));
+      ctx.act(dgPost("/api/confirm", { acao: "rodar", piece: it.piece, graus: V.graus }), "A rodar…",
+        (r) => ({ tipo: "rodar", msg: `${nome} rodada.`, inversa: r.inversa })) },
+    ico("rotate-cw"), "Rodar"));
+    acoes.append(falso("Está certa"));
   } else if (it.grau === "recorte") {
     if (ctx.recorte) acoes.append(h("button", { class: "btn primary", type: "button", "data-acao": "recorte", onclick: () => ctx.recorte(it.piece) },
-      ico("scissors"), "Não: corrigir o recorte"));
-    acoes.append(falso("Sim: o recorte está bem"));
+      ico("scissors"), "Corrigir recorte"));
+    acoes.append(falso("Está bem"));
   } else {
-    acoes.append(falso("Sim: está certa"));
+    acoes.append(falso("Está certa"));
   }
   if (ctx.ajustar) acoes.append(h("button", { class: "btn", type: "button", "data-acao": "ajustar", onclick: () => ctx.ajustar(it.piece) },
-    ico("frame"), "Nenhuma: ajustar à mão"));
-  if (ctx.ver) acoes.append(h("button", { class: "btn", type: "button", "data-acao": "ver", onclick: () => ctx.ver(it.cell) }, ico("map-pin"), "Mostrar no tabuleiro"));
+    ico("frame"), "Ajustar"));
+  if (ctx.ver) acoes.append(h("button", { class: "btn", type: "button", "data-acao": "ver", onclick: () => ctx.ver(it.cell) }, ico("map-pin"), "Ver no tabuleiro"));
   el.append(acoes);
-  if (V.graus !== null && !it.rodavel) el.append(h("p", { class: "small muted" },
-    "Esta peça veio de um grupo do legado: para a rodar, tira-a do lugar e volta a pô-la."));
-  if (ctx.tecnico) el.append(h("details", { class: "dg-razoes" }, h("summary", {}, "Detalhes técnicos"),
-    h("div", { class: "small muted" }, `${it.piece} · ${dgCell(it.cell)} · ${DG_GRAU[it.grau] || it.grau}: ${it.texto || ""}`),
-    (it.falhas || []).length ? h("div", { class: "small muted" }, it.falhas.join(" · ")) : null));
+  if (V.graus !== null && !it.rodavel) el.append(h("p", { class: "small muted" }, "Peça do legado: para rodar, tira-a e volta a pô-la."));
+  if (V.porque.length || ctx.tecnico) el.append(h("details", { class: "dg-razoes susp-porque" }, h("summary", {}, "Porquê?"),
+    V.porque.length ? h("ul", { class: "small susp-lados" }, V.porque.map((x) => h("li", {}, x))) : null,
+    ctx.tecnico ? h("div", { class: "small muted" }, `${it.piece} · ${dgCell(it.cell)} · ${DG_GRAU[it.grau] || it.grau}: ${it.texto || ""}`
+      + ((it.falhas || []).length ? ` · ${it.falhas.join(" · ")}` : "")) : null));
   return el;
 }
 async function dgSuspeitas(box) {
@@ -599,11 +579,10 @@ async function dgSuspeitas(box) {
   const all = r.items || [];
   const items = all.filter((x) => !x.report_aberto);
   const nRep = all.length - items.length;
-  box.replaceChildren(h("p", { class: "dg-intro" }, "O programa compara cada peça posta com as peças à volta e com a gémea. Quando algo não bate, "
-    + "aparece aqui: diz-lhe como está a peça na mesa. Nada muda sem a tua resposta, e cada resposta tem «Desfazer»."
-    + (nRep ? ` ${plural(nRep, "outra peça suspeita tem", "outras peças suspeitas têm")} um problema reportado (ver «Problemas reportados»).` : "")));
+  box.replaceChildren(h("p", { class: "dg-intro" }, "Diz se a peça na mesa está como «Agora» ou como «Sugerido»."
+    + (nRep ? ` (+${nRep} em «Problemas reportados»)` : "")));
   const ul = h("ul", { class: "dg-lista", id: "dg-susp" });
-  if (!items.length) ul.append(h("li", { class: "muted", id: "dg-susp-vazio" }, "Sem suspeitas: tudo bate com as peças à volta."));
+  if (!items.length) ul.append(h("li", { class: "muted", id: "dg-susp-vazio" }, "Sem suspeitas."));
   for (const it of items) {
     const nome = suspNome(it);
     ul.append(h("li", { class: "dg-card dg-susp", "data-piece": it.piece, "data-grau": it.grau },
@@ -613,11 +592,10 @@ async function dgSuspeitas(box) {
   box.append(ul);
   const fas = r.falsos_alarmes || [];
   const det = h("details", { class: "dg-falsos", id: "dg-falsos", open: fas.length ? true : null },
-    h("summary", {}, `Disseste que estavam certas (${fas.length})`),
-    h("p", { class: "small muted" }, "O programa não volta a avisar sobre estas, a não ser que a peça ou as vizinhas mudem. «Voltar a avisar» desfaz a tua resposta."));
+    h("summary", {}, `Disseste que estavam certas (${fas.length})`));
   for (const f of fas) {
     const est = f.estado || (f.obsoleto ? "obsoleto" : "ativo");
-    const estTxt = { ativo: "aviso calado", obsoleto: "a peça mudou: avisa outra vez", sem_suspeita: "já não é suspeita" }[est] || est;
+    const estTxt = { ativo: "calada", obsoleto: "a peça mudou", sem_suspeita: "já não é suspeita" }[est] || est;
     det.append(h("div", { class: "dg-card dg-falso", "data-piece": f.piece, "data-estado": est },
       h("strong", {}, `${lugarTxt(f.cell)}`), h("span", { class: `dg-estado ${est}` }, estTxt),
       h("div", { class: "small muted" }, `${dgData(f.t)} · ${f.piece} · ${DG_GRAU[f.grau] || f.grau}` + (f.nota ? ` · nota: ${f.nota}` : "")),
@@ -637,19 +615,20 @@ async function dgRejeicoes(box) {
   // um cartão por regra (2026-11-30): «alta» e «1 vizinha» têm contador e pausa independentes
   // 2026-12-06 (o Tiago: «é imensa informação que não me diz nada»): uma frase por tipo de sugestão; a tabela fica em
   // «Números» (fechada). O que pede uma ação (pausa → «Reativar», rejeição por engano → «Anular») fica à vista.
-  box.append(h("p", { class: "dg-intro" }, "O programa conta quantas das suas sugestões acertaram, para saber em quais pode confiar. "
-    + "Não precisas de fazer nada aqui, a não ser que um tipo de sugestão esteja em pausa (aparece «Reativar») "
-    + "ou que tenhas carregado em «Não encaixa» por engano (procura a peça em baixo e carrega em «Anular»)."));
+  box.append(h("p", { class: "dg-intro" }, "Só precisas daqui para «Reativar» ou «Anular» um «Não encaixa» dado por engano."));
   const regraCard = (d, id, nome, regra, sufixo) => {
     const c = d && d.contador;
     const ct = h("div", { class: "dg-card", id }, h("strong", {}, `Sugestões ${nome}`));
-    if (!c) { ct.append(h("p", { class: "small muted" }, d && d.a_calcular ? "A calcular…" : "Ainda sem respostas.")); return ct; }
+    if (!c || (!c.total && !d.em_pausa)) {
+      ct.classList.add("dg-regra-vazia");
+      ct.append(h("span", { class: "small muted" }, d && d.a_calcular ? "A calcular…" : "ainda sem respostas"));
+      return ct;
+    }
     const rot = (c.rotacao && c.rotacao.erradas) || 0;
     ct.append(h("p", { class: "dg-resumo" }, c.total
-      ? `Respondeste a ${c.total}: ${plural(c.acertos, "estava certa", "estavam certas")}, ${plural(c.falhas, "errada", "erradas")}`
-        + (rot ? ` (e ${plural(rot, "no lugar certo mas rodada", "no lugar certo mas rodadas")})` : "") + "."
-      : "Ainda não respondeste a nenhuma."));
-    ct.append(h("details", { class: "dg-razoes" }, h("summary", {}, "Números"), dgTabela([
+      ? `${c.acertos} certas, ${c.falhas} erradas` + (rot ? `, ${rot} rodadas` : "") + "."
+      : "Ainda sem respostas."));
+    if (c.total) ct.append(h("details", { class: "dg-razoes" }, h("summary", {}, "Números"), dgTabela([
       ["Lugar certo", String(c.acertos)], ["Lugar errado", String(c.falhas)], ["Total", String(c.total)],
       // 2026-12-01 tarde (C): «lugar certo, rotação errada» conta à parte e entra na pausa
       ["Rotação errada (no lugar certo)", String(rot)],
@@ -658,29 +637,30 @@ async function dgRejeicoes(box) {
     ]), c.pausa_desligada ? h("p", { class: "small muted", id: "dg-sem-pausa" + sufixo },
       "Sem pausa por regra: um lugar com recusas repetidas para sozinho (pausa por lugar).") : null));
     if (d.em_pausa) {
-      ct.append(h("p", { class: "note", id: "dg-pausa" + sufixo }, `Em pausa: falharam muitas seguidas, por isso as sugestões ${nome} saíram do Montar. «Reativar» volta a mostrá-las.`),
+      ct.append(h("p", { class: "note", id: "dg-pausa" + sufixo }, "Em pausa: falharam muitas seguidas."),
         h("div", { class: "actions" }, h("button", { class: "btn primary", type: "button", id: "dg-reativar" + sufixo, onclick: () =>
           dgAcao(dgPost("/api/holes/alta/reativar", { nota: "Diagnóstico", regra }), "A reativar…", () => ({ tipo: "reativar", msg: `Sugestões ${nome} reativadas.` })) }, "Reativar")));
     }
     return ct;
   };
-  box.append(regraCard(alta, "dg-alta", "quase certas (várias peças à volta)", "alta", ""), regraCard(uma, "dg-uma", "com uma só peça ao lado", "uma_vizinha", "-uma"));
+  box.append(regraCard(alta, "dg-alta", "quase certas", "alta", ""), regraCard(uma, "dg-uma", "com 1 peça ao lado", "uma_vizinha", "-uma"));
   // nível «a testar» (2026-12-01): um cartão por faixa ligada, cada uma com o seu contador, pausa e «Reativar»
-  for (const regra of (testar && testar.ordem) || []) {
+  ((testar && testar.ordem) || []).forEach((regra, i) => {
     const d = testar.faixas[regra];
-    box.append(regraCard(d, "dg-" + regra, `«a testar»${d.rotulo ? ` (${d.rotulo})` : ""}`, regra, "-" + regra));
+    box.append(regraCard(d, "dg-" + regra, `«a testar» (${i + 1})`, regra, "-" + regra));
+  });
+  {
   }
   // 2026-12-03 (C): os lugares em pausa (só com a pausa por lugar ligada)
   const lp = ((buracos && buracos.buracos) || []).filter((x) => x.lugar_em_pausa);
   if (lp.length) {
     const ulp = h("ul", { class: "dg-lista", id: "dg-lugares-pausa" });
     for (const x of lp) ulp.append(h("li", { class: "dg-card", "data-cell": x.cell.join(",") },
-      h("strong", {}, lugarTxt(x.cell)), h("div", { class: "small muted" }, `${x.lugar_em_pausa.recusas} recusas desde a última peça ao lado: volta a ter sugestões quando lhe puseres uma peça ao lado`)));
+      h("strong", {}, lugarTxt(x.cell)), h("div", { class: "small muted" }, `${x.lugar_em_pausa.recusas} recusas: volta quando puseres uma peça ao lado`)));
     box.append(h("h4", {}, `Lugares em pausa (${lp.length})`), ulp);
   }
   const rs = r.rejeicoes || [];
-  box.append(h("h4", {}, `Peças que disseste que não encaixam (${rs.length})`),
-    h("p", { class: "small muted" }, "O programa deixa de propor cada uma destas peças para esse lugar. Se carregaste em «Não encaixa» por engano, «Anular» deixa-a voltar."));
+  box.append(h("h4", {}, `«Não encaixa» que deste (${rs.length})`));
   const ul = h("ul", { class: "dg-lista", id: "dg-rej" });
   if (!rs.length) ul.append(h("li", { class: "muted", id: "dg-rej-vazio" }, "Nenhuma."));
   for (const x of rs) {
@@ -689,10 +669,10 @@ async function dgRejeicoes(box) {
     const one = { piece: x.piece, cell: x.cell, origin: x.origin };
     ul.append(h("li", { class: "dg-card dg-rej", "data-piece": x.piece, "data-origin": x.origin || "" },
       h("div", { class: "dg-rep-top" }, h("img", { class: "dg-thumb peca-img", loading: "lazy", src: `/api/pieces/${x.piece}.png?pose=scan&size=96&v=${pv(x.piece)}`, alt: "", "data-pv": x.piece }),
-        h("div", {}, h("strong", {}, `${dgSaco(x).replace(/^saco/, "Saco")} não vai em ${lugarTxt(x.cell).toLowerCase()}`),
-          h("div", { class: "small muted" }, `${dgData(x.t)} · ${DG_ORIGEM_FRASE[x.origin] || "sugestão do programa"}` + (x.motivo ? ` · porquê: ${x.motivo}` : "")),
-          h("details", { class: "dg-razoes" }, h("summary", {}, "Detalhes técnicos"),
-            h("div", { class: "small muted" }, `${x.piece} ✕ ${dgCell(x.cell)}` + (mt.length ? ` · ${mt.join(", ")}` : ""))))),
+        h("div", {}, h("strong", {}, `${dgSaco(x).replace(/^saco/, "Saco")} ✕ ${lugarTxt(x.cell).toLowerCase()}`),
+          h("div", { class: "small muted" }, dgData(x.t)),
+          h("details", { class: "dg-razoes" }, h("summary", {}, "Detalhes"),
+            h("div", { class: "small muted" }, `${x.piece} ✕ ${dgCell(x.cell)} · ${DG_ORIGEM[x.origin] || x.origin || "—"}` + (x.motivo ? ` · porquê: ${x.motivo}` : "") + (mt.length ? ` · ${mt.join(", ")}` : ""))))),
       h("div", { class: "actions" }, h("button", { class: "btn", type: "button", "data-acao": "anular", onclick: () =>
         dgAcao(dgPost("/api/confirm", { acao: "undo_reject", rejeicoes: [one] }), "A anular…",
           (res) => ({ tipo: "anular", msg: `${dgSaco(x)}: pode voltar a ser sugerida para ${lugarTxt(x.cell).toLowerCase()}.`, inversa: res.inversa })) }, ico("undo-2"), "Anular"))));
@@ -703,17 +683,16 @@ async function dgRejeicoes(box) {
 /** F6 passo 1: os pares de peças soltas rejeitados («não são gémeas uma da outra»), com «Anular» (``undo_reject`` com
  *  ``{pair}``; o «Desfazer» volta a rejeitar o par). Um par cuja peça já não está solta não pode voltar (sem «Anular»). */
 function dgPares(box, ps) {
-  box.append(h("h4", {}, `Peças soltas que disseste que não são um par (${ps.length})`),
-    h("p", { class: "small muted" }, "«Estas duas peças não são um par»: o programa deixa de as propor juntas. «Anular» faz o par poder voltar."));
+  box.append(h("h4", {}, `«Não são um par» que deste (${ps.length})`));
   const ul = h("ul", { class: "dg-lista", id: "dg-pares" });
   if (!ps.length) ul.append(h("li", { class: "muted", id: "dg-pares-vazio" }, "Nenhum par rejeitado."));
   for (const x of ps) {
     const thumb = (p) => h("img", { class: "dg-thumb peca-img", loading: "lazy", src: `/api/pieces/${p.piece}.png?pose=scan&size=96&v=${pv(p.piece)}`, alt: "", "data-pv": p.piece });
     ul.append(h("li", { class: "dg-card dg-par", "data-pair": x.pair },
       h("div", { class: "dg-par-pecas" }, thumb(x.a), thumb(x.b)),
-      h("strong", {}, `${dgSaco(x.a).replace(/^saco/, "Saco")} e ${dgSaco(x.b)} não são um par`),
+      h("strong", {}, `${dgSaco(x.a).replace(/^saco/, "Saco")} + ${dgSaco(x.b)}`),
       h("div", { class: "small muted" }, dgData(x.t) + (x.motivo ? ` · porquê: ${x.motivo}` : "")),
-      h("details", { class: "dg-razoes" }, h("summary", {}, "Detalhes técnicos"), h("div", { class: "small muted" }, `${x.a.piece} + ${x.b.piece} · par ${x.pair}`)),
+      h("details", { class: "dg-razoes" }, h("summary", {}, "Detalhes"), h("div", { class: "small muted" }, `${x.a.piece} + ${x.b.piece} · par ${x.pair}`)),
       x.anulavel
         ? h("div", { class: "actions" }, h("button", { class: "btn", type: "button", "data-acao": "anular", onclick: () =>
           dgAcao(dgPost("/api/confirm", { acao: "undo_reject", rejeicoes: [{ pair: x.pair }] }), "A anular…",

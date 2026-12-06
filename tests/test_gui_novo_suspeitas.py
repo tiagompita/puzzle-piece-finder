@@ -36,12 +36,13 @@ def test_suspeita_em_palavras_e_rodar_com_desfazer(f5b, browser):
 		row = f"#dg-susp .dg-susp[data-piece='{placed}']"
 		pg.wait_for_selector(f"{row} [data-fig='sugerida'] img", timeout=30_000)
 		t = _visivel_sem_detalhes(pg, row)
-		assert "Não pode estar assim" in t and "Saco 3 · nº 1" in t and "Linha 2 · coluna 3" in t
-		assert "A) Como está no programa" in t and "B) Como o programa sugere (90° para a esquerda)" in t
-		assert "Como está a peça na mesa?" in t
-		assert "encaixes reentrantes" in t                                  # o lado B↔B em palavras
+		assert "Está rodada 90° para a esquerda?" in t and "Saco 3 · nº 1" in t and "Linha 2 · coluna 3" in t
+		assert "Agora" in t and "Sugerido" in t and "Rodar" in t and "Está certa" in t
+		assert len(t.split()) < 45, t                                       # poucas palavras (pedido do Tiago)
 		for pat in PROIBIDO:
 			assert not re.search(pat, t), (pat, t)
+		pg.click(f"{row} details.susp-porque > summary")                   # o porquê, atrás de um toque
+		assert "encaixes reentrantes" in pg.inner_text(f"{row} details.susp-porque")
 		# a imagem B é a peça rodada pelos graus sugeridos (−90° → 270)
 		it = next(x for x in _get(url, "/api/suspeitas")["items"] if x["piece"] == placed)
 		src = pg.get_attribute(f"{row} [data-fig='sugerida'] img", "src")
@@ -70,7 +71,7 @@ def test_mostrar_no_tabuleiro_abre_o_painel_com_a_suspeita(f5b, browser):
 		pg.click(f"{row} [data-acao=ver]")
 		pg.wait_for_selector("#p-susp [data-acao=ajustar]", timeout=30_000)
 		t = pg.inner_text("#p-susp")
-		assert "O PROGRAMA DESCONFIA DESTA PEÇA" in t.upper() and "Está como B: rodar" in t and "Está como A: está certa" in t
+		assert "SUSPEITA" in t.upper() and "Rodar" in t and "Está certa" in t and "Ajustar" in t
 		_sem_proibido(_texto_fora_do_diagnostico(pg))
 		pg.click("#p-susp [data-acao=falso]")                          # «está certa»: falso alarme, com «Desfazer»
 		pg.wait_for_function("!document.querySelector('#p-susp')", timeout=30_000)
@@ -87,7 +88,7 @@ def test_respostas_as_sugestoes_em_frase(f5b, browser):
 		_diag(pg, phone, "rejeicoes")
 		pg.wait_for_selector("#dg-alta", timeout=30_000)
 		assert "Respostas às sugestões" in pg.inner_text("#dg-nav")
-		assert "Não precisas de fazer nada aqui" in pg.inner_text("#dg-rejeicoes")
+		assert "Reativar" in pg.inner_text("#dg-rejeicoes .dg-intro")
 		assert not pg.locator("#dg-alta details.dg-razoes").first.evaluate("e => e.open") if pg.locator("#dg-alta details.dg-razoes").count() else True
 		assert not errs, errs
 	finally:
