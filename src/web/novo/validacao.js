@@ -7,9 +7,17 @@
  */
 "use strict";
 
-const VJ_A = [["recorte_certo", "Recorte certo"], ["corta", "Corta a peça"], ["sombra", "Deixa sombra"],
-  ["fundo", "Aparece o fundo entre peças"], ["nao_sei", "Não sei"]];
-const VJ_B = [["bom", "Bom"], ["linha_falsa", "Linha falsa / mancha"], ["nao_sei", "Não sei"]];
+// 2026-12-06 (o Tiago: «não percebo o que é suposto esta janela fazer»): cada desenho diz o que faz e o que pode
+// correr mal, e as respostas são frases de quem olha. As chaves (o que se grava) não mudaram.
+const VJ_A = [["recorte_certo", "Sim, está bem"], ["corta", "Não: comeu um bocado da peça"], ["sombra", "Não: ainda se vê a linha preta"],
+  ["fundo", "Não: abriu um buraco entre as peças"], ["nao_sei", "Não sei"]];
+const VJ_B = [["bom", "Sim, parece a imagem do puzzle"], ["linha_falsa", "Não: aparece uma linha ou mancha que não está no puzzle"], ["nao_sei", "Não sei"]];
+const VJ_INFO = {
+  hoje: ["Hoje", "Como o programa desenha agora: com a linha preta à volta das peças (a sombra que o scanner deixa)."],
+  A: ["A · tira a sombra cortando", "Desenha só a parte colorida da peça, e encosta as peças por essa parte."],
+  B: ["B · pinta a sombra", "As peças ficam onde estão; a faixa de sombra é pintada com a cor da própria peça."],
+};
+const VJ_Q = { A: "Em A, a peça do meio ficou bem?", B: "Em B, as juntas da peça do meio parecem a imagem do puzzle?" };
 const VJ_TXT = { A: Object.fromEntries(VJ_A), B: Object.fromEntries(VJ_B) };
 
 function vj() {
@@ -46,24 +54,31 @@ async function dgJuntas(box) {
         "Ir para a primeira sem resposta")
       : null,
     h("span", { class: "small muted", id: "vj-prog" }, `Respondidas: ${pg.completos || 0} de ${n}`));
-  box.append(nav, h("p", { class: "vj-frase" }, "Olha para a peça do meio e para as juntas com as vizinhas."));
+  box.append(h("div", { class: "vj-intro", id: "vj-intro" },
+    h("p", {}, h("strong", {}, "Para que serve: "), "entre as peças vê-se uma linha preta, que é a sombra que o scanner deixa à volta de cada peça. "
+      + "Há duas maneiras de a tirar no desenho (A e B), e só os teus olhos dizem qual fica melhor. Nada muda no teu tabuleiro até decidires."),
+    h("p", {}, h("strong", {}, "O que fazer: "), "em cada peça, compara A e B com «Hoje» e responde às duas perguntas "
+      + "(toca numa imagem para a ver em grande). Quando respondes às duas, passa à peça seguinte."),
+    h("p", { class: "small muted" }, `Algumas peças aparecem duas vezes de propósito: é para ver se as respostas batem certo. São ${n} no total; podes parar e voltar quando quiseres.`)),
+  nav, h("p", { class: "vj-frase" }, "Olha para a peça do meio e para as juntas com as vizinhas."));
   if (it.aviso) box.append(h("p", { class: "note", id: "vj-aviso" }, it.aviso));
   const sw = h("label", { class: "vj-sw" }, h("input", { type: "checkbox", id: "vj-linha", checked: V.linha ? true : null,
     onchange: (e) => { V.linha = e.target.checked; const im = $("#vj-img-A"); if (im) im.src = vjImg(it.pid, V.linha ? "A_linha" : "A"); } }),
-  h("span", {}, "Mostrar a linha do recorte"));
+  h("span", {}, "Mostrar a linha por onde A cortou"));
   const fig = (v, rotulo, src, extra) => h("figure", { class: "vj-fig", "data-v": v },
-    h("figcaption", {}, rotulo),
+    h("figcaption", {}, rotulo), h("p", { class: "small vj-o-que" }, VJ_INFO[v][1]),
     h("button", { type: "button", class: "vj-img-b", "aria-label": `Ver «${rotulo}» em ecrã inteiro`,
       onclick: (e) => { const im = e.currentTarget.querySelector("img"); lightbox(im.src, rotulo); } },
     h("img", { id: `vj-img-${v}`, src, alt: `Desenho ${rotulo}`, loading: "eager" })),
     extra || null);
   const grupo = (versao, opcoes) => h("div", { class: "vj-resp", role: "group", "aria-label": `Resposta a ${versao}`, id: `vj-resp-${versao}` },
+    h("strong", { class: "vj-q" }, VJ_Q[versao]),
     ...opcoes.map(([k, t]) => h("button", { type: "button", class: "btn" + (it[versao] === k ? " primary" : ""), "data-r": k,
       "aria-pressed": it[versao] === k ? "true" : "false", onclick: () => vjResponder(it, versao, k) }, t)));
   box.append(h("div", { class: "vj-figs" },
-    fig("hoje", "Hoje", vjImg(it.pid, "hoje")),
-    fig("A", "A", vjImg(it.pid, V.linha ? "A_linha" : "A"), h("div", { class: "vj-under" }, sw, grupo("A", VJ_A))),
-    fig("B", "B", vjImg(it.pid, "B"), h("div", { class: "vj-under" }, grupo("B", VJ_B)))));
+    fig("hoje", VJ_INFO.hoje[0], vjImg(it.pid, "hoje")),
+    fig("A", VJ_INFO.A[0], vjImg(it.pid, V.linha ? "A_linha" : "A"), h("div", { class: "vj-under" }, sw, grupo("A", VJ_A))),
+    fig("B", VJ_INFO.B[0], vjImg(it.pid, "B"), h("div", { class: "vj-under" }, grupo("B", VJ_B)))));
   const ta = h("textarea", { id: "vj-nota", maxlength: String(d.nota_max || 500), rows: "2", placeholder: "Nota (opcional)" });
   ta.value = it.nota || "";
   box.append(h("div", { class: "vj-nota" }, h("label", { for: "vj-nota", class: "small muted" }, "Nota livre (opcional)"), ta,

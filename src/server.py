@@ -1280,9 +1280,31 @@ class Gui:
 		def newest(ids):
 			return max(ids, key=lambda x: (int(x[1:]) if x[1:].isdigit() else -1, x)) if ids else None
 
-		items = [dict(it, report_aberto=newest(by_piece.get(it["piece"], []) + by_cell.get(tuple(it["cell"]), [])))
+		items = [dict(it, report_aberto=newest(by_piece.get(it["piece"], []) + by_cell.get(tuple(it["cell"]), [])),
+					  **self._susp_extra(it))
 				 for it in r["items"]]
 		return dict(r, items=items, n_em_reports=sum(it["report_aberto"] is not None for it in items))
+
+	def _susp_extra(self, it: dict) -> dict:
+		"""What the GUI needs to show one suspect in plain words (2026-12-06, «Peças suspeitas» compreensíveis):
+		``theta_deg`` (the board pose, for the «agora» / «sugerida» pictures), ``lote`` / ``n_no_lote`` (saco · nº),
+		``rodavel`` (the suggested rotation can be applied with ``acao: rodar``: a ``colocada`` piece with a pose and a
+		``rot_alt_deg``) and, for ``recorte``, the twin's ``gemea_theta_deg`` / ``gemea_lote`` / ``gemea_n_no_lote``.
+		Never raises: a missing value is None."""
+		out = {"theta_deg": None, "lote": None, "n_no_lote": None, "rodavel": False}
+		try:
+			p = self.pr.piece(it["piece"])
+			out.update(lote=p.lote, n_no_lote=p.n_no_lote)
+			th, _ = self.board_pose(it["piece"])
+			out["theta_deg"] = th
+			out["rodavel"] = bool(p.estado == "colocada" and th is not None and it.get("rot_alt_deg"))
+			tw = it.get("gemea")
+			if tw and tw in self.pr.pieces:
+				q = self.pr.piece(tw)
+				out.update(gemea_theta_deg=self.board_pose(tw)[0], gemea_lote=q.lote, gemea_n_no_lote=q.n_no_lote)
+		except Exception as e:  # noqa: BLE001 - informative only
+			self.log(f"[servidor] suspeita {it.get('piece')}: sem pose/saco para a GUI ({e})")
+		return out
 
 	def _emit_suspeitas(self, pause=None) -> Optional[dict]:
 		"""SSE ``suspeitas_changed`` with the summary of :meth:`suspeitas_json` plus ``n_em_reports``; never raises

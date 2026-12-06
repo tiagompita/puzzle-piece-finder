@@ -28,6 +28,7 @@ Atualizado no fim de cada ronda (regra de 2026-11-28 no `CLAUDE.md`, «Sessões�
 - Avisos de peças que parecem mal postas ou mal recortadas, com «falso alarme».
 - Reportar um problema a partir do ecrã (com captura), e ver a lista de reports.
 - Diagnóstico na interface nova (menu › Diagnóstico): os números de cada sugestão, o registo do programa e a fila inteira, os problemas reportados (fechar, reabrir, eliminar, com desfazer), as peças suspeitas (falso alarme e restaurar), as rejeições com «Anular» e o contador das sugestões pelo encaixe com «Reativar», os buracos com as três candidatas, e o estado do programa. A interface nova já não manda para a antiga.
+- Peças suspeitas em palavras (2026-12-06, Diagnóstico e painel do lugar): o programa diz o que acha da peça (rodada, sem encaixe possível, recorte mal lido), mostra «como está» ao lado de «como sugere» e pergunta como está na mesa; «Está como B: rodar», «Está como A: está certa», «Corrigir o recorte», «Ajustar à mão», todos com desfazer. «Respostas às sugestões» (era «Rejeições e acertos») diz em frases quantas sugestões acertaram e esconde os números.
 - Mudar uma peça de saco na interface nova (no painel da peça › «Mais opções»): mudam todas as peças da mesma folha; o programa diz antes quantas e o número novo, e «Desfazer» repõe os números de antes.
 - Importar folhas de peças já montadas e de blocos soltos na interface nova («Importar › Mais opções», com a página e «Fixar no tabuleiro automaticamente»), como na linha de comandos.
 - Marcar uma peça como segundo scan de outra (e desfazer).
@@ -49,7 +50,7 @@ Atualizado no fim de cada ronda (regra de 2026-11-28 no `CLAUDE.md`, «Sessões�
 
 ## Em curso
 
-- Validar o desenho das juntas (2026-12-03, Diagnóstico › «Validar juntas»): 33 imagens com o desenho de hoje e duas maneiras novas (A tira a faixa escura recortando a peça; B pinta-a com a cor da peça); respondes a cada uma e o programa diz depois, por tipo de peça, se alguma ganha. Nada muda no tabuleiro; à espera das tuas respostas.
+- Validar o desenho das juntas (2026-12-03, textos explicados a 2026-12-06; Diagnóstico › «Validar juntas»): 33 imagens com o desenho de hoje e duas maneiras novas (A tira a faixa escura recortando a peça; B pinta-a com a cor da peça); respondes a cada uma e o programa diz depois, por tipo de peça, se alguma ganha. Nada muda no tabuleiro; à espera das tuas respostas.
 - Regras novas no «Montar» (2026-12-03, escolhidas por ti, por testar na mesa): (A) num lugar com 3 ou 4 peças à volta onde nada encaixava, a melhor peça aparece «a testar» com «um lado não mede o que devia»; (C) um lugar com 2 recusas desde a última peça ao lado fica em pausa sozinho (o painel do lugar diz porquê) e o «fim do céu» e o «3 peças à volta» já não param tudo; (D) uma peça recusada volta uma vez, com aviso, quando o lugar ganha peças à volta e ela passa a ser a melhor.
 - «Fim do céu» de volta, sem os cartões de uma peça só ao lado com o encaixe mais duvidoso (2026-12-03).
 - «Digitalizei esta peça de novo» (painel da peça › «Mais opções»): escolhes a folha nova, vês a peça antes e depois, e a peça passa a usar a nova no mesmo lugar, com o mesmo saco e número; se tinha um recorte corrigido à mão, o programa avisa que deixa de ser usado; «Desfazer» volta atrás. Falta o teu teste com o saco 7 · nº 1.

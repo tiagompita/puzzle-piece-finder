@@ -1201,6 +1201,20 @@ async function refreshPainel() {
     P.d = d; P.erro = null;
   } catch (e) { if (S.painel === P) P.erro = e.message; }
   if (S.modo === "painel" && S.painel === P) renderMontar();
+  suspDoPainel(P);
+}
+/** 2026-12-06: a suspeita da peça deste lugar (GET /api/suspeitas, em cache no servidor), sem atrasar o painel; o
+ *  painel mostra-a com «Está como A / B» e «Ajustar à mão» (suspBloco de diagnostico.js). */
+async function suspDoPainel(P) {
+  const pid = P.d && P.d.peca && P.d.peca.id;
+  let it = null;
+  if (pid) {
+    try { it = ((await api("/api/suspeitas")).items || []).find((x) => x.piece === pid) || null; } catch (e) { return; }
+  }
+  if (S.painel !== P) return;
+  if (JSON.stringify(it) === JSON.stringify(P.susp || null)) return;
+  P.susp = it;
+  if (S.modo === "painel" && S.painel === P) renderMontar();
 }
 /** A entrada da fila que o painel aberto por «Ver lugar» mostra (a mesma peça, ainda neste lugar), ou null. */
 function cartaoDoPainel(P) {
@@ -1271,6 +1285,10 @@ function painelPeca(box, d, kind) {
   else if (sec) { est = `Veio do grupo (${plural(sec.n, "peça", "peças")})`; key = "grupo"; }
   else { const dt = dataCurta(d.posta_em); est = dt ? `No lugar · posta por ti a ${dt}` : "No lugar"; key = "no_lugar"; }
   box.append(h("div", { class: "estado", id: "p-estado", "data-estado": key }, est));
+  const su = kind === "peca" && S.painel && S.painel.susp && S.painel.susp.piece === pc.id ? S.painel.susp : null;
+  if (su) box.append(h("div", { class: "susp-painel", id: "p-susp" }, h("span", { class: "kicker" }, "O programa desconfia desta peça"),
+    suspBloco(su, { act: actPainel, ajustar: (pid) => abrirPosicao(pid),
+      recorte: (pid) => abrirRecorte(pid, { tipo: "painel", foco: "#p-recorte" }) })));
   const folha = pc.scan_id ? h("button", { type: "button", class: "folha-btn", id: "p-folha", "aria-label": "Ampliar a folha que digitalizaste",
     onclick: () => lightboxFolha(`/api/sheets/${pc.scan_id}.jpg?highlight=${pc.id}&max=1400&v=${pv(pc.id)}`,
       `Folha do saco ${pc.lote ?? "—"}: a peça nº ${pc.n_no_lote ?? "?"} está marcada a âmbar`) },

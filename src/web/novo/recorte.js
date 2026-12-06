@@ -7,7 +7,7 @@
  * (S.undo com o pedido inverso que o servidor devolve em ``desfazer``). O contorno que o Tiago grava é verdade de
  * terreno: nada aqui o altera, só o envia.
  * Entradas: painel da peça no lugar (#p-recorte), painel da peça solta (#ps-recorte, também em «Peças») e painel do
- * grupo (.grp-recorte). ``volta`` = {tipo: "painel" | "solta" | "grupo"}: o ecrã de onde veio continua por baixo e
+ * grupo (.grp-recorte). ``volta`` = {tipo: "painel" | "solta" | "grupo" | "diagnostico"}: o ecrã de onde veio continua por baixo e
  * redesenha-se ao sair.
  */
 "use strict";
@@ -200,6 +200,7 @@ function rcRegistaDesfazer(E, r, msg) {
 async function rcRefrescaOrigem(v) {
   if (v.tipo === "solta") { soltaRender(); if (typeof drawPcUltimo === "function") drawPcUltimo(); await refreshSolta(); }
   else if (v.tipo === "grupo") { renderMontar(); await loadGrupos(); }
+  else if (v.tipo === "diagnostico") { if (S.tab === "diagnostico") { drawDg(); dgContar(); } }   // 2026-12-06: Peças suspeitas
   else { renderMontar(); await refreshPainel(); }
 }
 function rcSair(E) {

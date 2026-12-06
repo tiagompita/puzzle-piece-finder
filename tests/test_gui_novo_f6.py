@@ -140,7 +140,8 @@ def test_pares_rejeitados_anular_e_desfazer(f6, browser, vp):
 		_diag(pg, phone, "rejeicoes")
 		par = f"#dg-pares .dg-par[data-pair='{tid}']"
 		pg.wait_for_selector(par, timeout=30_000)
-		assert a in pg.inner_text(par) and b in pg.inner_text(par)
+		assert a in pg.text_content(par) and b in pg.text_content(par)       # 2026-12-06: P#### em «Detalhes técnicos»
+		assert "não são um par" in pg.inner_text(par)
 		_sem_scroll(pg)
 		_toca(pg, f"{par} [data-acao=anular]", phone)
 		pg.wait_for_selector("#dg-pares-vazio", timeout=30_000)

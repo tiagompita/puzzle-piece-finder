@@ -137,7 +137,7 @@ def test_diagnostico_seccoes_contadores_e_alvos(f5b, browser, vp):
 	try:
 		_diag(pg, phone)
 		assert pg.locator("#board-wrap").evaluate("e => getComputedStyle(e).visibility") == "hidden"
-		assert "Para quem desenvolve" in pg.inner_text("#tab-diagnostico .dg-head")
+		assert "pedem uma resposta tua" in pg.inner_text("#tab-diagnostico .dg-head")
 		assert [pg.locator("#dg-nav .dg-nav-b").nth(i).get_attribute("data-sec") for i in range(7)] == SECS
 		pg.wait_for_function("document.querySelector('#dg-nav [data-n=suspeitas]').textContent === '2'", timeout=30_000)
 		pg.wait_for_function("document.querySelector('#dg-nav [data-n=reports]').textContent === '1'", timeout=30_000)
@@ -192,7 +192,8 @@ def test_sem_numeros_fora_do_diagnostico(f5b, browser):
 		# o Diagnóstico mostra-os (e só ele)
 		_diag(pg, False, "suspeitas")
 		pg.wait_for_selector("#dg-susp .dg-susp", timeout=20_000)
-		assert re.search(r"\bP\d{4}\b", pg.inner_text("#tab-diagnostico"))
+		# 2026-12-06: nas suspeitas o P#### fica em «Detalhes técnicos» (fechado): está no DOM, não à vista
+		assert re.search(r"P\d{4}\b", pg.text_content("#tab-diagnostico"))
 		assert not errs, errs
 	finally:
 		pg.close()
@@ -206,9 +207,7 @@ def test_falso_alarme_desfazer_e_restaurar(f5b, browser):
 		_diag(pg, phone, "suspeitas")
 		row = f"#dg-susp .dg-susp[data-piece='{placed}']"
 		pg.wait_for_selector(row, timeout=30_000)
-		pg.click(f"{row} [data-acao=falso]")
-		pg.fill("#dg-fa-nota", "teste f5b")
-		pg.click("#dg-fa-ok")
+		pg.click(f"{row} [data-acao=falso]")                          # um clique (2026-12-06), com «Desfazer»
 		pg.wait_for_selector(f"#dg-falsos .dg-falso[data-piece='{placed}']", timeout=30_000)
 		assert pg.locator(row).count() == 0
 		assert any(f["piece"] == placed for f in _get(url, "/api/suspeitas")["falsos_alarmes"])
@@ -216,7 +215,6 @@ def test_falso_alarme_desfazer_e_restaurar(f5b, browser):
 		pg.wait_for_selector(row, timeout=30_000)
 		assert not any(f["piece"] == placed for f in _get(url, "/api/suspeitas")["falsos_alarmes"])
 		pg.click(f"{row} [data-acao=falso]")
-		pg.click("#dg-fa-ok")
 		pg.wait_for_selector(f"#dg-falsos .dg-falso[data-piece='{placed}'][data-estado='ativo']", timeout=30_000)
 		pg.click(f"#dg-falsos .dg-falso[data-piece='{placed}'] [data-acao=restaurar]")
 		pg.wait_for_selector(row, timeout=30_000)
@@ -266,7 +264,7 @@ def test_buraco_nao_encaixa_anular_e_desfazer(f5b, browser):
 		_toca(pg, "#dg-nav [data-sec='rejeicoes']", phone)
 		rj = f"#dg-rej .dg-rej[data-piece='{tw}']"
 		pg.wait_for_selector(rj, timeout=30_000)
-		assert "(3, 3)" in pg.inner_text(rj)
+		assert "linha 3 · coluna 3" in pg.inner_text(rj)
 		pg.click(f"{rj} [data-acao=anular]")
 		pg.wait_for_selector("#dg-rej-vazio", timeout=30_000)
 		assert (tw, (3, 3), "buraco") not in Project.open(gui.pr.path).model.rejections

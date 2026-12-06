@@ -991,3 +991,27 @@ body[data-pose] #board { cursor: default; }
 .rd-fig img { max-width: 100%; max-height: 150px; object-fit: contain; }
 .rd-avisos { margin: 0; padding-left: 18px; }
 .rd .erro { color: var(--red); }
+/* 2026-12-06: «Peças suspeitas» em palavras (Diagnóstico e painel do lugar) */
+.dg-intro { margin: 0 0 12px; max-width: 70ch; }
+.susp { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.susp-t { font-size: 16px; }
+.susp-x, .susp-q { margin: 0; max-width: 70ch; }
+.susp-q { font-weight: 650; }
+.susp-cab { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; }
+.susp-lados { margin: 4px 0 0; padding-left: 20px; }
+.susp-figs { display: grid; grid-template-columns: repeat(2, minmax(0, 160px)); gap: 10px; }
+.susp-fig { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px; border: 2px solid var(--line);
+  border-radius: 10px; background: var(--bg); font-size: 12.5px; color: var(--muted); text-align: center; }
+.susp-fig img { width: 100%; max-width: 150px; aspect-ratio: 1; object-fit: contain; }
+.susp-fig.sug { border-color: var(--amber); }
+.susp-acoes { flex-wrap: wrap; }
+.susp-painel { background: var(--bg2); border: 1px solid var(--amber); border-radius: 10px; padding: 10px 12px; margin: 8px 0;
+  display: flex; flex-direction: column; gap: 6px; }
+.dg-resumo { margin: 0 0 6px; }
+/* 2026-12-06: «Validar juntas» explicado */
+.vj-intro { background: var(--bg2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; margin: 0 0 12px; max-width: 80ch; }
+.vj-intro p { margin: 4px 0; }
+.vj-o-que { margin: 0; color: var(--muted); }
+.vj-q { flex-basis: 100%; }
+.vj-resp { flex-direction: column; align-items: stretch; }
+.vj-resp .btn { justify-content: flex-start; text-align: left; }
