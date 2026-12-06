@@ -203,26 +203,29 @@ def _ok(path):
 	return pr
 
 
-def test_board_legend_rows_only_for_the_new_gui(env):
+def test_board_legend_is_the_guis(env):
+	"""F6 passo 2 (2026-12-06): só há uma GUI; ``?ui=novo`` aceite e sem efeito; a legenda completa (Diagnóstico) é a da
+	GUI que está em ``/``, sem as linhas que só a antiga desenhava."""
 	gui, client, *_ = env
-	old = {r["id"] for r in client.get("/api/board").json()["legend"]}
-	new = client.get("/api/board?ui=novo").json()["legend"]
-	assert not ({"alvo", "alvo_guardar", "seguinte", "por_montar"} & old)
-	assert {"alvo", "seguinte", "por_montar"} <= {r["id"] for r in new}
-	assert {r["id"] for r in new if r.get("curta")} == {"alvo", "alvo_guardar", "por_montar"}   # 3 entradas (ESPEC §4.1; F1c)
-	assert old == {r["id"] for r in SV.LEGEND if not r.get("gui")}
-	assert {r["id"] for r in client.get("/api/legend").json()} == old
+	plain = client.get("/api/board").json()["legend"]
+	assert client.get("/api/board?ui=novo").json()["legend"] == plain
+	ids = {r["id"] for r in plain}
+	assert {"alvo", "seguinte", "por_montar"} <= ids
+	assert {r["id"] for r in plain if r.get("curta")} == {"alvo", "alvo_guardar", "por_montar"}   # 3 entradas (ESPEC §4.1; F1c)
+	assert not ids & {"buscar", "buscar_amb", "buscar_par", "conhecida", "sugestao", "sugestao_fraca", "mesa", "selecao"}
+	assert ids == {r["id"] for r in SV.LEGEND}
+	assert client.get("/api/legend").json() == plain
 
 
 def test_switch_routes(env):
 	gui, client, *_ = env
-	# F6 passo 1 (2026-11-30): a nova em / (e com ?ui=novo), a antiga em /antiga/, /novo/ leva a /
+	# a GUI em / (e com ?ui=novo); /novo/ e /antiga/ (F6 passo 2) levam a /
 	html = client.get("/?ui=novo").text
 	assert "/novo/novo.js" in html and "/board.js" in html and "Montar" in html
 	assert client.get("/").text == html
-	assert "Mesa de montagem" in client.get("/antiga/").text
-	r = client.get("/novo/", follow_redirects=False)
-	assert r.status_code == 307 and r.headers["location"] == "/"
+	for u in ("/novo/", "/antiga/"):
+		r = client.get(u, follow_redirects=False)
+		assert r.status_code == 307 and r.headers["location"] == "/", u
 
 
 def test_montar_queue_reject_reason_and_undo(env):
@@ -495,7 +498,7 @@ def test_por_confirmar_is_not_a_mould_nor_neighbour_nor_progress(env_guarda):
 	assert b["progresso"]["colocadas"] == sum(1 for _, c in pr.board.iter_cells() if c["estado"] == "colocada")
 	row = [r for r in b["legend"] if r["id"] == "por_confirmar"]
 	assert len(row) == 1 and not row[0].get("curta") and row[0]["classe"] == "b-por-confirmar"
-	assert "por_confirmar" not in {r["id"] for r in client.get("/api/board").json()["legend"]}   # só a GUI nova
+	assert "por_confirmar" in {r["id"] for r in client.get("/api/board").json()["legend"]}   # F6 passo 2: uma só GUI
 	_ok(gui.path)
 
 

@@ -81,6 +81,23 @@ Pergunta:
 
 - Usas alguma coisa que só exista na interface antiga? Se sim, o quê: ____________
 
+## 7. O que deixa de existir quando a antiga sair (2026-12-06)
+
+A remoção já está preparada num ramo (não está no programa que usas). Quando a antiga sair, estas coisas **não**
+existem na nova. Para cada uma, diz se precisas dela (se sim, passa para a nova antes de apagar a antiga):
+
+- [ ] Procurar na lupa um problema reportado, uma folha digitalizada ou «buracos». Na nova chega-se lá pelo menu › «Diagnóstico». Preciso? ____________
+- [ ] O aviso «conflito: a gémea diz outro lugar» nas sugestões pelo encaixe. Na nova os dois lugares aparecem em Diagnóstico › «Números das sugestões». Preciso? ____________
+- [ ] «Ver encaixe» direto no cartão do Montar. Na nova: «Ver lugar» › «Ver encaixe». Chega? ____________
+- [ ] Grupos soltos: procurar na lista por saco, nº ou lugar; separar «seguros» de «a confirmar»; as notas da importação de cada grupo. Preciso? ____________
+- [ ] Problemas reportados: as duas imagens pequenas («no tabuleiro» e «no scan»). Na nova fica a captura. Chega? ____________
+- [ ] Os números dos lugares candidatos dos grupos soltos (já decidiste que não passam).
+
+Faz também, na antiga e na nova lado a lado, uma vez:
+
+- [ ] «Corrigir recorte» numa peça cuja gémea já está no tabuleiro e tem o recorte corrigido por ti: aparece «Usar o recorte da peça gémea»; usa-o, olha para «Como fica», grava. A peça fica bem recortada? ____________
+- [ ] Um marcador antigo para `/antiga/`: depois da remoção abre a interface nova (não dá erro).
+
 ---
 
 **Se tudo estiver OK, diz ao Claude: pode apagar a interface antiga.**

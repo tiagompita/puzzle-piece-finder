@@ -3,15 +3,15 @@
  * vista (zoom / deslocar), raster de detalhe com zoom, ponteiro (roda, pinça, arrastar) e grelha.
  *
  * INTERFACE COM A CASCA (declarada na F1b, 2026-11-11; tests/test_board_interface.py carrega este ficheiro só com ela).
- * A casca (app.js = GUI antiga em /antiga/, novo.js = GUI nova em /, desde a F6 passo 1) declara o objeto global ``S`` e define nele:
+ * A casca (novo/novo.js, a GUI em /; a GUI antiga saiu na F6 passo 2) declara o objeto global ``S`` e define nele:
  *   dados    S.board        resposta de /api/board (rows, cols, hr, board_ppc, versao, rotacao_gemea_deg, legend);
  *                           lido por drawRaster e pelas classes da legenda (cls).
  *   estado 1 S.showGrid     bool: a camada #lyr-grelha aparece (com zoom suficiente).
  *   estado 2 S.showGhost    bool: a camada #lyr-fantasma aparece (com zoom suficiente).
  *   estado 3 S.pose         null, ou um objeto enquanto um editor de pose está aberto: o toque não abre células e
  *                           Alt+roda vai para S.onPoseWheel em vez de fazer zoom.
- *   função   S.onPoseWheel(ev)       Alt+roda com S.pose ativo (app.js: poseWheel de pose.js). Opcional.
- *   gancho   S.onBoardTap(l, c, ev)  toque/clique sem arrastar numa célula (app.js: sugestões / gaveta). Opcional.
+ *   função   S.onPoseWheel(ev)       Alt+roda com S.pose ativo (novo/posicao.js). Opcional.
+ *   gancho   S.onBoardTap(l, c, ev)  toque/clique sem arrastar numa célula (novo.js: painel do lugar). Opcional.
  *   opção    S.toqueDuplo    bool (F2e, só a GUI nova): com ponteiro touch, o toque simples espera 250 ms por um segundo
  *                           toque e o toque duplo aproxima 2x no ponto tocado (limite: célula = 1/3 do ecrã). Rato: igual.
  *   gancho   S.onDragClaim({x, y}, ev)  (2026-12-01, só a GUI nova: arrastar o grupo escolhido) perguntado UMA vez por
@@ -24,7 +24,7 @@
  * por zoomCells durante um gesto fica aqui e faz-se no fim do gesto; 2026-11-15, P0 da fase de desempenho).
  * Precisa de core.js ($, s) e destes elementos: svg#board com #board-bg, #raster, #detail, #lyr-grelha e
  * #lyr-fantasma; botões #z-in, #z-out, #z-fit. Escreve body.dataset.raster / .detail (os testes esperam por eles).
- * Nada fora disto: nenhuma função ou variável global da GUI antiga.
+ * Nada fora disto: nenhuma função ou variável global da casca.
  */
 "use strict";
 
@@ -170,7 +170,7 @@ function initPointer() {
   const fireTap = (e) => {
     const p = clientToBoard(e.clientX, e.clientY);
     const c = Math.floor(p.x) + 1, l = Math.floor(p.y / S.hr) + 1;
-    if (typeof S.onBoardTap === "function") S.onBoardTap(l, c, e);   // the shell decides (app.js: suggestions / cell)
+    if (typeof S.onBoardTap === "function") S.onBoardTap(l, c, e);   // the shell decides
   };
   const touchTap = (e) => {
     if (tapPend && Math.hypot(e.clientX - tapPend.x, e.clientY - tapPend.y) <= DOUBLE_TAP_PX) {
@@ -185,7 +185,7 @@ function initPointer() {
   };
   el.addEventListener("wheel", (e) => {
     if (e.ctrlKey || e.metaKey) return;   // Ctrl+wheel / trackpad pinch = browser page zoom
-    if (S.pose && e.altKey) { e.preventDefault(); if (typeof S.onPoseWheel === "function") S.onPoseWheel(e); return; }   // Alt+wheel = rotate the piece (app.js: pose.js)
+    if (S.pose && e.altKey) { e.preventDefault(); if (typeof S.onPoseWheel === "function") S.onPoseWheel(e); return; }   // Alt+wheel = rotate the piece (posicao.js)
     e.preventDefault();
     const f = Math.exp(-e.deltaY * (e.deltaMode === 1 ? 0.05 : 0.0018));
     zoomAt(f, e.clientX, e.clientY);

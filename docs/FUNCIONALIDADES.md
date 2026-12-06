@@ -53,7 +53,7 @@ Atualizado no fim de cada ronda (regra de 2026-11-28 no `CLAUDE.md`, «Sessões�
 - «Fim do céu» de volta, sem os cartões de uma peça só ao lado com o encaixe mais duvidoso (2026-12-03).
 - «Digitalizei esta peça de novo» (painel da peça › «Mais opções»): escolhes a folha nova, vês a peça antes e depois, e a peça passa a usar a nova no mesmo lugar, com o mesmo saco e número; se tinha um recorte corrigido à mão, o programa avisa que deixa de ser usado; «Desfazer» volta atrás. Falta o teu teste com o saco 7 · nº 1.
 
-- Interface nova como a única: todos os ecrãs feitos e a nova já abre no endereço normal; falta o teu teste pelo guião `docs/TESTE_GUI_NOVA.md` e, depois do teu OK, apagar a antiga (F6, passo 2).
+- Interface nova como a única: todos os ecrãs feitos e a nova já abre no endereço normal; apagar a antiga já está preparado à parte (o endereço antigo passa a abrir a nova); falta o teu teste pelo guião `docs/TESTE_GUI_NOVA.md` (com a secção 7: o que deixa de existir) e o teu OK.
 
 - Mais sugestões no céu: testadas na mesa até 2026-12-02 («1 vizinha» 51 certas em 54, «a testar» 132 em 133, «fim do céu» 51 em 80); no céu de cima faltam 11 lugares.
 - Céu entre os picos (linhas 15 a 17): ainda sem estes cartões, à espera de dizeres que está todo digitalizado.

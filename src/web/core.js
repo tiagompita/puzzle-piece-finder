@@ -1,6 +1,6 @@
 /* Utilitários comuns às interfaces web (sem regras do puzzle nem estado): seletores, localStorage tolerante,
  * construtores de elementos HTML/SVG, formatação de números, pedidos à API, avisos (toast) e lightbox.
- * Carregado antes de board.js e da casca (app.js); scripts clássicos, por isso as declarações são globais.
+ * Carregado antes de board.js e da casca (novo/novo.js); scripts clássicos, por isso as declarações são globais.
  */
 "use strict";
 
@@ -112,7 +112,7 @@ function lightbox(src, cap) {
 
 // ------------------------------------------------------------ registo de erros do browser (F2c)
 /** Os erros da página (``error``, ``unhandledrejection``, ``console.error``) vão para o registo de atividade do servidor
- * (``POST /api/cliente/erro`` → linha ``erro_cliente``, nível aviso), nas duas GUIs. Um JSON curto (tipo, mensagem,
+ * (``POST /api/cliente/erro`` → linha ``erro_cliente``, nível aviso), na GUI. Um JSON curto (tipo, mensagem,
  * fonte:linha:coluna, stack cortada, página, user agent) de ≤ 4 KB por ``navigator.sendBeacon`` (``fetch`` com
  * ``keepalive`` como alternativa). Limites aqui: 1 erro igual (mesma mensagem e fonte) por minuto e 20 por página; no
  * servidor há outro por cliente. Nunca bloqueia nem rebenta a página: tudo em ``try``, o envio não é esperado, o erro de um

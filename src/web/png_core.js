@@ -1,5 +1,5 @@
-/* Copiar / guardar a imagem de uma peça (PNG), partilhado pela interface completa (app.js, §19 do gui-design) e pela
- * GUI nova (F6 passo 1, 2026-11-30). Movido de app.js sem mudar o comportamento da antiga.
+/* Copiar / guardar a imagem de uma peça (PNG) na GUI (F6 passo 1, 2026-11-30; veio do app.js da interface antiga,
+ * §19 do gui-design, que saiu na F6 passo 2).
  *
  * Fonte: /api/pieces/<id>.png?pose=board|scan&size=600 (só a peça, fundo transparente, sem sobreposições).
  * O Clipboard só existe num contexto seguro (localhost ou https): fora dele só aparece/funciona «Guardar».
