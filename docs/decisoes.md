@@ -1387,3 +1387,9 @@ Código `5bd56e5` (`src/grupos.py` `auto_positions`, `src/server.py` `_shown_all
 Depois das três rondas (`2026-12-03-juntas-desenho`, `-posicao`, `-relevo`), o Tiago aceitou o desenho do tabuleiro como está. `calibration.desenho.face` fica desligado; `src/face.py` e `render.draw_pose` ficam no código, desligados e sem efeito (desligado = bytes iguais a `d3f021c`), sem nova ronda. A via não testada (pintar a borda escura com a cor da peça, sem mudar tamanho nem posição) fica registada, não planeada. O pedido de ≈ 20 recortes corrigidos à mão para o C3a fica sem efeito.
 
 Ressalva (2026-12-03, correção de registo): a afirmação de que a faixa escura é a borda da própria peça vale só para peças claras, na mediana e medida em L*; não exclui sombra real no papel nem diz nada sobre escuras/verdes (ver a nota na entrada anterior).
+
+## 2026-12-06 — Teste de imagem por posto na montanha e no vale, estado «a testar» (`docs/prompts/2026-12-06-imagem-por-zona.md`)
+- Critérios fixados antes (`docs/diagnostico/imagem/ZONAS_CRITERIOS.md`), resultados em `ZONAS_RESULTADOS.md`: V1 (ΔE píxel a píxel) escolhida, AUC N1 0,994 (montanha, n 67) / 0,998 (vale, n 26); q = 0,02; S_V montanha cobertura 97 %, N1 1,8 %, N2 9,6 % (no limite de 10 %) [V]; vale [NT] (n S_V 13 < 20).
+- Ligado no perfil real em `a_testar` (cartão `imagem_zona`, sempre «a confirmar»; gémeas nunca `aceite` por isto). `calibrada` depois de n ≥ 30 com Wilson inf. ≥ 0,80; desligar com Wilson inf. < 0,65 (`fit.zone_rank_report`, `--relatorio`).
+- As chaves `rank_*` ficam fora da chave das caches do encaixe (`profile.without_fit_neutral`), como o `calibration.desenho`: ligar não refaz tiras nem lados.
+- Achado: 47 dos 67 positivos da «montanha» são das filas 15–17 (céu entre os picos), onde o teste é mais fraco (N2 10 % contra 2,5 % nas filas 18–27). Proposta ao Tiago: zona própria para 15–17. Não feito.

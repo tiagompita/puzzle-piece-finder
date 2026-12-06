@@ -1,10 +1,16 @@
-# HANDOFF — 2026-12-03 (juntas: o Tiago aceitou o desenho atual, assunto fechado; 3.ª ronda: hipótese do relevo refutada); antes 2026-12-03 (juntas 2.ª tentativa: posição pela face e sombra ponto a ponto, critérios falharam, não ligado); antes 2026-12-03 (juntas: desenhar sem a sombra, critérios falharam, não ligado); antes 2026-12-03 (regras A, C, D ligadas e «fim do céu» de volta sem a pior faixa; «Digitalizei esta peça de novo»); antes 2026-12-03 (o que o registo da noite de 2026-12-02 ensina: só análise); antes 2026-12-02 tarde («fim do céu» ligado no céu de cima, filas 1–14); antes 2026-12-02 (ronda de 4 frentes: céu parou, juntas pretas, sombra medida e não ligada, «Encaixa» rápido + localizar no telemóvel); antes 2026-12-01 (registo de previsões; Montar no telemóvel; rotação ambígua a 1,30 e o recorte de P0955; defeitos da tarde: rotação no lugar certo, (5,33), saco; ajustes da GUI nova; F4b: grupos montados pelo Tiago entre peças soltas; antes: céu regra (a), diagnóstico do céu, F6 passo 1)
+# HANDOFF — 2026-12-06 (imagem na montanha e no vale: teste por posto, cartões «zona nova» a testar; ramo `claude/project-thread-9qkgri`, por juntar); antes 2026-12-03 (juntas: o Tiago aceitou o desenho atual, assunto fechado; 3.ª ronda: hipótese do relevo refutada); antes 2026-12-03 (juntas 2.ª tentativa: posição pela face e sombra ponto a ponto, critérios falharam, não ligado); antes 2026-12-03 (juntas: desenhar sem a sombra, critérios falharam, não ligado); antes 2026-12-03 (regras A, C, D ligadas e «fim do céu» de volta sem a pior faixa; «Digitalizei esta peça de novo»); antes 2026-12-03 (o que o registo da noite de 2026-12-02 ensina: só análise); antes 2026-12-02 tarde («fim do céu» ligado no céu de cima, filas 1–14); antes 2026-12-02 (ronda de 4 frentes: céu parou, juntas pretas, sombra medida e não ligada, «Encaixa» rápido + localizar no telemóvel); antes 2026-12-01 (registo de previsões; Montar no telemóvel; rotação ambígua a 1,30 e o recorte de P0955; defeitos da tarde: rotação no lugar certo, (5,33), saco; ajustes da GUI nova; F4b: grupos montados pelo Tiago entre peças soltas; antes: céu regra (a), diagnóstico do céu, F6 passo 1)
 
 Lê isto primeiro numa sessão nova; no fim, atualiza-o e fecha o ficheiro do prompt em `docs/prompts/`.
 
 ## Para o Tiago testar / decidir
 
 **Antes de tudo (2026-12-03):** fecha o servidor (Ctrl+C), arranca-o de novo e recarrega a página no PC e no telemóvel: as mudanças desta ronda só entram assim.
+
+00000000000000000. **Testar na mesa: cartões «zona nova» na montanha e no vale** (2026-12-06, `docs/prompts/2026-12-06-imagem-por-zona.md`; só depois de o código entrar no programa principal). Fecha o servidor (Ctrl+C), arranca-o de novo e recarrega a página.
+   - Aparecem cartões «a testar» com a frase «zona nova: a forma encaixa e a imagem bate com este sítio, mas ainda estamos a aprender esta zona: experimenta na mesa». Numa cópia de hoje são 16, todos nas linhas 15 a 17 (céu entre os picos).
+   - Responde como aos outros («Encaixa» / «Não encaixa»). Cada resposta conta para a zona. Com 30 respostas (de preferência 40): 29 ou mais certas em 30 liga a zona a sério (gémeas e «1 vizinha» como no céu); 24 ou menos em 30 desliga-a.
+   - Para haver cartões na montanha a sério e no vale: digitalizar sacos de peças dessas zonas (umas 60 a 80 de cada).
+   - Decidir: as linhas 15 a 17 passam a ser uma zona à parte? (Recomendado: sim, para as respostas do céu entre os picos não decidirem a montanha.)
 
 0000000000000000. **Testar na mesa: as regras novas A, C e D, e o «fim do céu» de volta** (2026-12-03, `docs/prompts/2026-12-03-regras-redigitalizar.md`). Escolheste A, C e D; estão ligadas. Fecha o servidor (Ctrl+C), arranca-o de novo e recarrega a página no PC e no telemóvel (a primeira vez demora um pouco mais a preparar as sugestões). Monta como de costume e repara em:
    - **A. «Um lado não mede o que devia».** Num lugar com 3 ou 4 peças à volta onde nada encaixava, pode aparecer um cartão «a testar» com essa frase: a peça proposta pode estar mal lida. Faz como nos outros cartões («Encaixa» / «Não encaixa»). Hoje não há nenhum (as duas peças que o teriam dado já estão postas); diz quando aparecer e se encaixou.
@@ -96,6 +102,11 @@ Lê isto primeiro numa sessão nova; no fim, atualiza-o e fecha o ficheiro do pr
    - F3 (Peças, Importar scan, a lupa com a P0980): agora em `TESTE_GUI_NOVA.md` (§2).
    - Grupos soltos (pré-visualizar, localizar, tirar, mover/rodar/fixar, recorte, G0072 e G0080 deitados): agora em `TESTE_GUI_NOVA.md` (§5).
 3. **Ainda de antes:** confirmar na mesa se P0980 é a mesma peça que P1113. (O modo «Testar encaixes» fica para a fase do céu, com os conjuntos refeitos depois do lote 10.)
+
+## Sessão de 2026-12-06: `docs/prompts/2026-12-06-imagem-por-zona.md` (fechado)
+- **Feito [V]:** `src/imagerank.py` (teste de imagem por posto), cartão `imagem_zona` em `src/fit.py`, gémeas em `src/twin.py`, perfil com `rank_q` 0,02 `a_testar` na montanha e no vale; critérios e resultados em `docs/diagnostico/imagem/`.
+- **Não juntado a `main`:** está no ramo `claude/project-thread-9qkgri`; o Tiago decide.
+- **Para decidir:** zona própria para as filas 15–17; ligar a relva (o teste discrimina lá também).
 
 ## Sessão de 2026-12-03 (2): `docs/prompts/2026-12-03-regras-redigitalizar.md` (fechado)
 - **Feito [V]:** regras A (resgate de cordas), C (pausa por lugar; sem pausa de regra no `fim_zona`/`testar_3`), D (recusa que expira) e faixa `m1_lt115` do «fim do céu» desligada, por interruptores em `calibration.buraco`, ligados no perfil real (`8b539b3`); «Digitalizei esta peça de novo» (`src/rescan.py`, ação `piece_rescanned`, desfazível; checkouts antigos deixam de ler um log que a tenha).

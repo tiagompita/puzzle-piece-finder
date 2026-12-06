@@ -63,7 +63,7 @@ __all__ = [
 	"REGRA_ALTA", "REGRA_UMA_VIZINHA", "SUGGESTION_RULES", "suggestion_rule", "uma_zone_ok", "suggestions", "rule_counter", "placed_theta",
 	"TESTAR_RULES", "TESTAR_LABELS", "RULE_LABELS", "testar_band", "absent_hint", "AUSENTE_MIN_M",
 	"MROT_AMBIGUA", "ROT_IMG_DELTA", "REGRAS_UMA", "rotation_alt", "rot_ambiguous", "orient_by_image", "chain_open",
-	"REGRA_FIM", "FIM_FAIXAS", "FIM_MAX_FALHAS", "RULE_MAX_FALHAS", "fim_band", "fim_zone_ok",
+	"REGRA_FIM", "REGRA_ZONA", "ZONA_MAX_FALHAS", "ZONA_CAL_N", "ZONA_CAL_LO", "ZONA_OFF_LO", "zone_rank_check", "zone_rank_report", "zone_gate", "FIM_FAIXAS", "FIM_MAX_FALHAS", "RULE_MAX_FALHAS", "fim_band", "fim_zone_ok",
 	"FIM_FAIXA_IDS", "REGRA_RESGATE", "RESGATE_MIN_M", "RESGATE_MARGEM", "PAUSA_LUGAR_MIN", "RECUSA_EXPIRA_TXT",
 	"rule_enabled", "rejection_history", "place_pause", "expirable", "previsoes_top3",
 ]
@@ -143,7 +143,18 @@ PAUSA_LUGAR_MIN = 2
 # «Recusa que expira» (ronda 2026-12-03, D = R5 of docs/prompts/2026-12-03-registo.md, switch
 # ``calibration.buraco.recusa_expira``; on by Tiago's choice with C5 [F], 1 hit and 0 nuisances: too few cases)
 RECUSA_EXPIRA_TXT = "já recusaste esta peça aqui; agora tem mais peças à volta"
-TESTAR_RULES = ("testar_2a", "testar_2b", "testar_2c", "testar_1a", "testar_1b", "testar_3", REGRA_RESGATE, REGRA_FIM)
+# «Imagem por zona» (ronda 2026-12-06, docs/diagnostico/imagem/ZONAS_CRITERIOS.md): in a zone without ``dE_p90`` whose
+# ``image_zones`` entry has a rank test (:mod:`src.imagerank`) in state ``a_testar``, a hole whose rank-1 would be shown by
+# ``uma_vizinha`` or a band «a testar» that is on (the sky's rules) gets this card instead, only if the rank-1 candidate
+# passes the rank test at the hole; the answers are the zone's calibration (:func:`zone_rank_report`). Pause: >=
+# ZONA_MAX_FALHAS failures in the last 20 (a precision about <= 0.60, the back-out of the plan). In state ``calibrada``
+# the original rule is kept (still only when the candidate passes).
+REGRA_ZONA = "imagem_zona"
+ZONA_MAX_FALHAS = 8
+ZONA_CAL_N = 30        # calibration of a zone (plan, ZONAS_CRITERIOS.md): n >= 30 answers and
+ZONA_CAL_LO = 0.80     # Wilson lower >= 0.80 -> «calibrar» (same bar as «quase certo», src/montar.py);
+ZONA_OFF_LO = 0.65     # Wilson lower < 0.65 -> «desligar»
+TESTAR_RULES = ("testar_2a", "testar_2b", "testar_2c", "testar_1a", "testar_1b", "testar_3", REGRA_RESGATE, REGRA_FIM, REGRA_ZONA)
 SUGGESTION_RULES = (REGRA_ALTA, REGRA_UMA_VIZINHA) + TESTAR_RULES
 # words of each rule for the GUI and the reports (the band of the level «a testar» in plain words)
 TESTAR_LABELS = {
@@ -155,8 +166,9 @@ TESTAR_LABELS = {
 	"testar_3": "encaixa nas peças à volta, mas há outras perto: se não encaixar, a peça certa pode ainda não ter sido digitalizada",
 	REGRA_RESGATE: "um lado não mede o que devia: a peça pode estar mal lida",
 	REGRA_FIM: "todas as peças desta zona estão digitalizadas: é a que melhor encaixa aqui; se não encaixar, «Não encaixa» e vem a seguinte",
+	REGRA_ZONA: "zona nova: a forma encaixa e a imagem bate com este sítio, mas ainda estamos a aprender esta zona: experimenta na mesa",
 }
-RULE_MAX_FALHAS = {REGRA_FIM: FIM_MAX_FALHAS}   # pause limit per rule (others: ALTA_MAX_FALHAS)
+RULE_MAX_FALHAS = {REGRA_FIM: FIM_MAX_FALHAS, REGRA_ZONA: ZONA_MAX_FALHAS}   # pause limit per rule (others: ALTA_MAX_FALHAS)
 RULE_LABELS = {REGRA_ALTA: "alta", REGRA_UMA_VIZINHA: "1 vizinha", **{r: "a testar · " + t for r, t in TESTAR_LABELS.items()}}
 PROGRESS_EVERY_N = 20          # rank_all(progress=): a line every this many strips computed ...
 PROGRESS_EVERY_S = 5.0         # ... or every this many seconds
@@ -263,6 +275,7 @@ class FitCalibration:
 	pausa_regra_off: tuple = ()    # C: rules whose window pause is off (rule_counter); the place pause covers them
 	recusa_expira: bool = False    # D: expirable
 	fim_faixas_off: tuple = ()     # FIM_FAIXA_IDS turned off in fim_band
+	zonas_rank: tuple = ()         # zones with a rank test in state «a_testar» (ronda 2026-12-06): () = REGRA_ZONA off
 
 	def switches(self) -> dict:
 		"""The switches of ronda 2026-12-03 that are on (only those: an empty dict with every one off)."""
@@ -270,7 +283,7 @@ class FitCalibration:
 		for k in ("resgate_cordas", "pausa_por_lugar", "recusa_expira"):
 			if getattr(self, k):
 				out[k] = True
-		for k in ("pausa_regra_off", "fim_faixas_off"):
+		for k in ("pausa_regra_off", "fim_faixas_off", "zonas_rank"):
 			if getattr(self, k):
 				out[k] = list(getattr(self, k))
 		return out
@@ -312,7 +325,21 @@ class FitCalibration:
 				   resgate_cordas=bool(b.get("resgate_cordas", False)), pausa_por_lugar=bool(b.get("pausa_por_lugar", False)),
 				   pausa_regra_off=tuple(str(x) for x in (b.get("pausa_regra_off") or ())),
 				   recusa_expira=bool(b.get("recusa_expira", False)),
-				   fim_faixas_off=tuple(str(x) for x in (b.get("fim_faixas_off") or ())))
+				   fim_faixas_off=tuple(str(x) for x in (b.get("fim_faixas_off") or ())),
+				   zonas_rank=_zonas_a_testar(profile))
+
+
+def _zonas_a_testar(profile) -> tuple:
+	"""Zones of ``profile`` without a ``dE_p90`` whose rank test (:meth:`PuzzleProfile.zone_rank`) is ``a_testar``."""
+	f = getattr(profile, "zone_rank", None)
+	if not callable(f):
+		return ()
+	out = []
+	for z, v in profile.zones().items():
+		zr = f(z)
+		if zr is not None and zr["estado"] == "a_testar" and v.get("dE_p90") is None:
+			out.append(str(z))
+	return tuple(out)
 
 
 def _fmt(x, nd: int = 2) -> str:
@@ -602,6 +629,108 @@ def confidence(m: int, d1, d2, calib: FitCalibration) -> str:
 	return "media" if m >= 2 else "sem"
 
 
+def zone_rank_check(project, r: dict, cell) -> Optional[dict]:
+	"""The rank test (:func:`src.imagerank.rank_test`) of the rank-1 candidate of hole result ``r`` at ``cell`` in its pose
+	(``theta_deg``); None when the cell's zone has no rank test, the profile no zones, or ``r`` no candidate."""
+	prof = getattr(project, "profile", None)
+	f = getattr(prof, "zone_rank", None)
+	if prof is None or not callable(f) or not prof.has_zone_rows():
+		return None
+	try:
+		z = prof.zone_of(int(cell[0]), int(cell[1]))
+	except (ValueError, TypeError):
+		return None
+	if z is None or f(z) is None:
+		return None
+	cands = r.get("candidates") or []
+	if "error" in r or not cands:
+		return None
+	c0 = cands[0]
+	from src import imagerank
+	art = _cell_art(project)
+	try:
+		rgba, sh = project.crop_rgba(c0["id"]), project.shape(c0["id"])
+	except Exception:  # noqa: BLE001 - no crop: the test fails (never a card on no evidence)
+		rgba, sh = None, None
+	mmpp = 25.4 / float(getattr(prof, "dpi", 300) or 300)
+	if art is None:
+		zr = f(z)
+		return {"zona": z, "q": zr["q"], "estado": zr["estado"], "pct": float("nan"), "n": 0, "passa": False,
+				"blur_px": zr.get("blur_px")}
+	out = imagerank.rank_test(rgba, sh, c0.get("theta_deg"), cell, profile=prof, art=art, mm_per_px=mmpp, pid=c0["id"])
+	if out is not None:
+		out["peca"] = c0["id"]
+	return out
+
+
+def project_zone_label(project, z) -> str:
+	f = getattr(project.profile, "zone_label", None)
+	return str(f(z) if callable(f) else z)
+
+
+def zone_rank_report(project, events: Optional[list] = None) -> dict:
+	"""Table answers of the cards :data:`REGRA_ZONA` per zone (the calibration of ronda 2026-12-06): ``{zone: {'acertos',
+	'falhas', 'total', 'ic95', 'estado', 'veredicto'}}``; ``veredicto``: ``'calibrar'`` (n >= ZONA_CAL_N and Wilson lower
+	>= ZONA_CAL_LO), ``'desligar'`` (n >= ZONA_CAL_N and Wilson lower < ZONA_OFF_LO), else ``'continuar'``. Undone
+	decisions do not count."""
+	from src.state import undone_decisions
+	prof = project.profile
+	evs = project.events() if events is None else events
+	gone = undone_decisions(evs)
+	per = {}
+	for i, e in enumerate(evs):
+		if i in gone or not _rule_decision(e, REGRA_ZONA):
+			continue
+		try:
+			z = prof.zone_of(int(e["cell"][0]), int(e["cell"][1]))
+		except (KeyError, ValueError, TypeError):
+			continue
+		d = per.setdefault(z, [0, 0])
+		d[0 if e["action"] == "hole_confirmed" else 1] += 1
+	out = {}
+	zones = set(per) | {z for z in prof.zones() if prof.zone_rank(z) is not None}
+	for z in sorted(zones, key=str):
+		ok, bad = per.get(z, (0, 0))
+		n = ok + bad
+		lo, hi = wilson(ok, n)
+		zr = prof.zone_rank(z)
+		ver = "continuar"
+		if n >= ZONA_CAL_N:
+			ver = "calibrar" if lo >= ZONA_CAL_LO else ("desligar" if lo < ZONA_OFF_LO else "continuar")
+		out[z] = {"acertos": ok, "falhas": bad, "total": n, "ic95": ([lo, hi] if n else None),
+				  "estado": (zr["estado"] if zr else None), "veredicto": ver}
+	return out
+
+
+def zone_gate(project, r: dict, cell, zok: bool, check=None) -> dict:
+	"""The zone condition of the hole rules other than ``alta`` (in place, returns ``r``): where the image decides
+	(``zok``, :func:`uma_zone_ok`) nothing changes; elsewhere a rule is dropped (the behaviour before 2026-12-06) unless the
+	zone has a rank test and the rank-1 candidate passes it (``check``, default :func:`zone_rank_check`): in a zone
+	``a_testar`` the card becomes :data:`REGRA_ZONA` (``regra_base`` keeps the rule it replaced), in a ``calibrada`` one the
+	rule stays. ``imagem_rank`` records the test whenever it ran."""
+	check = check or zone_rank_check
+	if r.get("sugestao") not in (None, REGRA_ALTA) and not zok:
+		rk = check(project, r, cell)
+		if rk is not None and rk["passa"]:
+			r["imagem_rank"] = rk
+			txt = (f"imagem por posto: a 1.ª fica melhor aqui do que em {_fmt(100 * (1 - rk['pct']), 0)} % das células "
+				   f"da zona {project.profile.zone_label(rk['zona'])} (limite {_fmt(100 * (1 - rk['q']), 0)} %)")
+			if rk["estado"] == "a_testar":
+				r["regra_base"], r["sugestao"] = r["sugestao"], REGRA_ZONA
+				r["reasons"].append(txt + f": zona a testar, cartão «{TESTAR_LABELS[REGRA_ZONA]}»")
+			else:
+				r["reasons"].append(txt + ": zona calibrada")
+		else:
+			why = "nesta zona a imagem ainda não decide (sem dE_p90 calibrado)"
+			if rk is not None:
+				r["imagem_rank"] = rk
+				why = (f"a imagem não confirma (posto {_fmt(100 * rk['pct'], 0)} % das células da zona, limite "
+					   f"{_fmt(100 * rk['q'], 0)} %)")
+			r["reasons"].append(("1 vizinha" if r["sugestao"] == REGRA_UMA_VIZINHA else "a testar") + f": {why}: não é sugerida")
+			r["sugestao"] = None
+	return r
+
+
 def uma_zone_ok(profile, cell) -> bool:
 	"""The ``uma_vizinha`` rule only where the image decides: in a profile with row zones, a zone with a calibrated
 	``dE_p90`` (the same condition that lets a twin be ``aceite``, src/twin.py; in the Alpes only the sky). Visual check
@@ -688,6 +817,8 @@ def rule_enabled(calib: FitCalibration, regra: str) -> bool:
 		return bool(calib.fim_zonas)
 	if regra == REGRA_RESGATE:
 		return bool(calib.resgate_cordas)
+	if regra == REGRA_ZONA:
+		return bool(calib.zonas_rank)
 	return True
 
 
@@ -1055,7 +1186,8 @@ def piece_strips(project, pid: str) -> np.ndarray:
 def _profile_sha(project) -> str:
 	"""sha1 of the project's ``puzzle.json`` (calibration, background, grid: part of every fit cache key), cached by
 	the file's size and mtime; without the ``calibration.desenho`` block (2026-12-03: drawing only,
-	:func:`src.profile.without_drawing`), so today's file has the same sha1 as before and the switch keeps the strips."""
+	:func:`src.profile.without_drawing`), so today's file has the same sha1 as before and the switch keeps the strips; nor the ``rank_*`` keys of ``image_zones``
+	(:func:`src.profile.without_fit_neutral`)."""
 	fp = project.p(project.meta.get("puzzle", "puzzle.json"))
 	try:
 		st = os.stat(fp)
@@ -1065,10 +1197,11 @@ def _profile_sha(project) -> str:
 	v = _PROFILE_SHA.get(k[0])
 	if v is None or v[0] != k:
 		import hashlib
-		from src.profile import without_drawing
+		from src.profile import without_fit_neutral
 		with open(fp, "rb") as f:
-			# the drawing rule (calibration.desenho, display only) is not part of the fit key: the file without it
-			v = (k, hashlib.sha1(without_drawing(f.read())).hexdigest())
+			# the drawing rule (calibration.desenho, display only) and the rank test of the zones (which cards are shown,
+			# 2026-12-06) are not part of the fit key: the file without them
+			v = (k, hashlib.sha1(without_fit_neutral(f.read())).hexdigest())
 		_PROFILE_SHA[k[0]] = v
 	return v[1]
 
@@ -1645,11 +1778,8 @@ def rank_all(project, *, calib: Optional[FitCalibration] = None, lote: Optional[
 		zok = uma_zone_ok(project.profile, h.cell)
 		if calib.recusa_expira and "error" not in r:
 			r = _expired_rejection(r, h, pa, calib, sg["sigma"], top, rej.get(tuple(h.cell), ()), hist, pool_set, zok)
-		if r.get("sugestao") not in (None, REGRA_ALTA) and not zok:
-			r["reasons"].append(("1 vizinha" if r["sugestao"] == REGRA_UMA_VIZINHA else "a testar")
-								+ ": nesta zona a imagem ainda não decide (sem dE_p90 calibrado): não é sugerida")
-			r["sugestao"] = None
-		if "error" not in r and r.get("sugestao") in REGRAS_UMA:
+		r = zone_gate(project, r, h.cell, zok)
+		if "error" not in r and (r.get("sugestao") in REGRAS_UMA or (r.get("sugestao") == REGRA_ZONA and r.get("regra_base") in REGRAS_UMA)):
 			x = chain_open(project, r, pby)
 			if x is not None:
 				r["cadeia_sem_fecho"] = x
@@ -1919,6 +2049,13 @@ def main(argv=None) -> int:
 	if a.relatorio:
 		r = report(pr)
 		print(format_report(r))
+		zr = zone_rank_report(pr)
+		if zr:
+			print(f"\nimagem por zona (cartões «{REGRA_ZONA}»; calibrar com n >= {ZONA_CAL_N} e Wilson inf. >= {_fmt(ZONA_CAL_LO)}):")
+			for z, v in zr.items():
+				ic = "—" if not v["ic95"] else f"{_fmt(v['ic95'][0])}–{_fmt(v['ic95'][1])}"
+				print(f"  {project_zone_label(pr, z)}: {v['acertos']}/{v['total']} (IC95 {ic}), estado {v['estado']}, {v['veredicto']}")
+			r["imagem_zonas"] = zr
 		if a.json:
 			json.dump(r, open(a.json, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 		return 0

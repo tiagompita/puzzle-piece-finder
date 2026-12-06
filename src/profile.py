@@ -24,7 +24,7 @@ from typing import Optional
 
 import numpy as np
 
-__all__ = ["PuzzleProfile", "SCHEMA_VERSION", "SYMMETRY_TYPES", "without_drawing", "with_face_switch"]
+__all__ = ["PuzzleProfile", "SCHEMA_VERSION", "SYMMETRY_TYPES", "without_drawing", "without_fit_neutral", "with_face_switch"]
 
 SCHEMA_VERSION = 1
 SYMMETRY_TYPES = ("rot180", "none", "translate")
@@ -38,6 +38,17 @@ _KEY_ORDER = ("id", "name", "schema_version", "grid", "cell_mm", "symmetry", "ba
 # so removing it gives back the very bytes of before.
 _DESENHO_LINE = re.compile(rb'\n[ \t]*"desenho"[ \t]*:[ \t]*\{[^{}\n]*\},')
 _CALIB_OPEN = re.compile(rb'("calibration"[ \t]*:[ \t]*\{)')
+
+
+_RANK_KEY = re.compile(rb',\s*"rank_(?:q|estado|blur_px)"\s*:\s*(?:-?[0-9.eE+-]+|"[^"]*"|null)')
+
+
+def without_fit_neutral(raw: bytes) -> bytes:
+	""":func:`without_drawing` and also without the keys of the image test by rank of ``image_zones`` (``rank_q``,
+	``rank_estado``, ``rank_blur_px``; ronda 2026-12-06): they decide which hole cards are shown, never a strip, a side or a
+	cost, so turning a zone on keeps the fit caches (pure; the bytes of before when the keys are written as
+	``, "rank_q": …`` inside an entry, as :mod:`src.imagerank` documents)."""
+	return _RANK_KEY.sub(b"", without_drawing(raw))
 
 
 def without_drawing(raw: bytes) -> bytes:
@@ -98,7 +109,8 @@ class PuzzleProfile:
 	written by :mod:`src.artreg`, see :meth:`art_matrix`), ``calibration``
 	(twin-search thresholds per modality, chord tolerances, minimum margin d2/d1),
 	``image_zones`` (per-zone image thresholds: ``{zone: {'rows': [a, b], 'dE_p90': float | None,
-	'rotulo': str}}``, rows 1-based inclusive, non-overlapping; entries that are not dicts, e.g. a
+	'rotulo': str, 'rank_q': float, 'rank_estado': 'a_testar' | 'calibrada', 'rank_blur_px': float}}`` (the last three
+	optional: the image test by rank of :mod:`src.imagerank`, see :meth:`zone_rank`), rows 1-based inclusive, non-overlapping; entries that are not dicts, e.g. a
 	``'nota'`` string, are documentation; see :meth:`zone_of`), ``modalities`` (documentation only).
 	"""
 
@@ -168,6 +180,18 @@ class PuzzleProfile:
 				if a <= b2 and a2 <= b:
 					raise ValueError(f"image_zones {k2!r} and {k!r} overlap (rows {a2}-{b2} / {a}-{b})")
 			spans.append((k, a, b))
+		for k, v in self.zones().items():
+			q = v.get("rank_q")
+			if q is None:
+				continue
+			if isinstance(q, bool) or not isinstance(q, (int, float)) or not (0.0 < float(q) < 1.0):
+				raise ValueError(f"image_zones[{k!r}].rank_q must be a number in (0, 1), got {q!r}")
+			e = v.get("rank_estado", "a_testar")
+			if e not in ("a_testar", "calibrada"):
+				raise ValueError(f"image_zones[{k!r}].rank_estado must be 'a_testar' or 'calibrada', got {e!r}")
+			b = v.get("rank_blur_px")
+			if b is not None and (isinstance(b, bool) or not isinstance(b, (int, float)) or float(b) <= 0):
+				raise ValueError(f"image_zones[{k!r}].rank_blur_px must be a positive number or null, got {b!r}")
 
 	def zone_of(self, l: int, c: int) -> Optional[str]:
 		"""Key of the first zone of ``image_zones`` whose ``rows`` contain row ``l`` (None if no zone has
@@ -178,6 +202,26 @@ class PuzzleProfile:
 			if r is not None and int(r[0]) <= l <= int(r[1]):
 				return k
 		return None
+
+	def zone_rank(self, zone: Optional[str]) -> Optional[dict]:
+		"""The image test by rank of ``zone`` (:mod:`src.imagerank`): ``{'q', 'estado', 'blur_px'}`` when the zone has a
+		``rank_q`` (``rank_estado`` defaults to ``'a_testar'``), else None (also for None or an unknown zone)."""
+		v = self.zones().get(zone) if zone is not None else None
+		if v is None or v.get("rank_q") is None:
+			return None
+		b = v.get("rank_blur_px")
+		return {"q": float(v["rank_q"]), "estado": str(v.get("rank_estado", "a_testar")),
+				"blur_px": None if b is None else float(b)}
+
+	def zone_image_decides(self, zone: Optional[str]) -> bool:
+		"""The image decides in ``zone`` as in the sky: a calibrated ``dE_p90``, or a rank test in state ``calibrada``."""
+		v = self.zones().get(zone) if zone is not None else None
+		if v is None:
+			return False
+		if v.get("dE_p90") is not None:
+			return True
+		zr = self.zone_rank(zone)
+		return zr is not None and zr["estado"] == "calibrada"
 
 	def has_zone_rows(self) -> bool:
 		"""True if at least one zone of ``image_zones`` has ``rows`` (zones are row bands of this profile)."""

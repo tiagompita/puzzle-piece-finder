@@ -23,8 +23,8 @@
   },
   "image_zones": {
     "ceu": {"rows": [1, 14], "dE_p90": 50.0, "rotulo": "céu"},
-    "montanha": {"rows": [15, 27], "dE_p90": null, "rotulo": "montanha/floresta"},
-    "vale": {"rows": [28, 40], "dE_p90": null, "rotulo": "vale/aldeia"},
+    "montanha": {"rows": [15, 27], "dE_p90": null, "rotulo": "montanha/floresta", "rank_q": 0.02, "rank_estado": "a_testar"},
+    "vale": {"rows": [28, 40], "dE_p90": null, "rotulo": "vale/aldeia", "rank_q": 0.02, "rank_estado": "a_testar"},
     "relva": {"rows": [41, 47], "dE_p90": null, "rotulo": "relva"},
     "nota": "faixas de filas de fit.ZONES (GT.md); dE_p90 do céu = p90 de pares céu×célula gémea (EREAL2 §3); p90 por zona medidos na ronda 7 (R7_RESULTADOS.md) não ativados"},
   "modalities": ["scan300"]
