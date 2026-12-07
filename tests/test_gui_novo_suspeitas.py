@@ -37,8 +37,8 @@ def test_suspeita_em_palavras_e_rodar_com_desfazer(f5b, browser):
 		pg.wait_for_selector(f"{row} [data-fig='sugerida'] img", timeout=30_000)
 		t = _visivel_sem_detalhes(pg, row)
 		assert "Está rodada 90° para a esquerda?" in t and "Saco 3 · nº 1" in t and "Linha 2 · coluna 3" in t
-		assert "Agora" in t and "Sugerido" in t and "Rodar" in t and "Está certa" in t
-		assert len(t.split()) < 45, t                                       # poucas palavras (pedido do Tiago)
+		assert "Agora" in t and "Sugerido" in t and "Sugestão certa: rodar" in t and "Sugestão errada" in t and "Nenhuma: ajustar à mão" in t
+		assert len(t.split()) < 50, t                                       # poucas palavras (pedido do Tiago)
 		for pat in PROIBIDO:
 			assert not re.search(pat, t), (pat, t)
 		pg.click(f"{row} details.susp-porque > summary")                   # o porquê, atrás de um toque
@@ -71,7 +71,7 @@ def test_mostrar_no_tabuleiro_abre_o_painel_com_a_suspeita(f5b, browser):
 		pg.click(f"{row} [data-acao=ver]")
 		pg.wait_for_selector("#p-susp [data-acao=ajustar]", timeout=30_000)
 		t = pg.inner_text("#p-susp")
-		assert "SUSPEITA" in t.upper() and "Rodar" in t and "Está certa" in t and "Ajustar" in t
+		assert "SUSPEITA" in t.upper() and "Sugestão certa: rodar" in t and "Sugestão errada" in t and "Nenhuma: ajustar à mão" in t
 		_sem_proibido(_texto_fora_do_diagnostico(pg))
 		pg.click("#p-susp [data-acao=falso]")                          # «está certa»: falso alarme, com «Desfazer»
 		pg.wait_for_function("!document.querySelector('#p-susp')", timeout=30_000)
@@ -90,6 +90,29 @@ def test_respostas_as_sugestoes_em_frase(f5b, browser):
 		assert "Respostas às sugestões" in pg.inner_text("#dg-nav")
 		assert "Reativar" in pg.inner_text("#dg-rejeicoes .dg-intro")
 		assert not pg.locator("#dg-alta details.dg-razoes").first.evaluate("e => e.open") if pg.locator("#dg-alta details.dg-razoes").count() else True
+		assert not errs, errs
+	finally:
+		pg.close()
+
+
+def test_manutencao_sem_null_e_buracos_sem_numeros_a_vista(f5b, browser):
+	"""2026-12-07: «nullnull» solto na Manutenção; Buracos com os números só em «Números»."""
+	url, gui, (placed, tw, dec), _, _ = f5b
+	pg, errs, phone = _abrir(browser, url)
+	try:
+		_diag(pg, phone, "manutencao")
+		pg.wait_for_selector("#dg-manut", timeout=30_000)
+		assert not re.search(r"\bnull\b", pg.inner_text("#dg-manutencao"))
+		_diag(pg, phone, "buracos")
+		row = "#dg-buracos .dg-buraco[data-cell='3,3']"
+		pg.wait_for_selector(row, timeout=60_000)
+		pg.click(f"{row} > summary")
+		pg.wait_for_selector(f"{row} .dg-cand[data-piece='{tw}'] [data-hole-act=rejeitar]", timeout=30_000)
+		t = _visivel_sem_detalhes(pg, "#dg-buracos")
+		assert "Linha 3 · coluna 3" in t
+		for pat in PROIBIDO:
+			assert not re.search(pat, t), (pat, t)
+		assert "custo" not in t and "margem" not in t
 		assert not errs, errs
 	finally:
 		pg.close()

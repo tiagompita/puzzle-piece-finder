@@ -1404,3 +1404,9 @@ Ressalva (2026-12-03, correção de registo): a afirmação de que a faixa escur
 - Peças suspeitas em palavras, «A) como está» ao lado de «B) como sugere», respostas «Está como B: rodar» (`acao: rodar`, graus = `rot_alt_deg` mod 360) e «Está como A: está certa» (falso alarme num clique, sem nota). O mesmo bloco no painel do lugar, com «Ajustar à mão». P#### e números só em «Detalhes técnicos».
 - «Rejeições e acertos» → «Respostas às sugestões»: frase por regra, tabela fechada.
 - «Validar juntas» fica, com textos explicados; as chaves das respostas não mudaram (a análise e os critérios de 2026-12-03 valem).
+
+## 2026-12-07 — Diagnóstico, 3.ª volta (feedback do Tiago no main)
+
+- Peças suspeitas: botões «Sugestão certa: rodar» / «Sugestão errada» (= falso alarme) / «Nenhuma: ajustar à mão» (também no Diagnóstico: abre o lugar e o ajuste da posição); recorte: «O recorte desta peça está mal?» com «Esta peça» | «Gémea: mesma forma», «Sim: corrigir recorte» / «Não, está bem».
+- Buracos: grupos em palavras, lugar e «Saco · nº» à vista, custo/margem/lados só em «Números».
+- Manutenção: o «nullnull» vinha do `replaceChildren` nativo com filhos `null` (filtrados) e do `null` cru na linha do registo das peças (agora «—»).
