@@ -35,6 +35,9 @@ const DG_REP_TIPO = { mal_lida: "o recorte está mal", mal_colocada: "está no l
 const DG_REP_ESTADO = { aberto: "aberto", fechado: "fechado", eliminado: "eliminado" };
 const DG_REP_ACAO = { close: ["Fechar", "reopen", "fechado"], reopen: ["Reabrir", "close", "reaberto"], delete: ["Eliminar", "restore", "eliminado"],
   restore: ["Restaurar", "delete", "restaurado"] };
+// 2026-12-07 (o Tiago: «demasiada informação» nos Buracos): grupos em palavras, números só em «Números»
+const DG_HOLE_TXT = { alta_pausa: "Quase certas, em pausa", alta_buscar: "Já estão no Montar", conflito: "A melhor peça vai para outro lugar",
+  media: "Prováveis", baixa: "Só com 1 peça ao lado", sem: "Nenhuma peça serve bem" };
 const DG_GRAU = { impossivel: "impossível", melhor_rotacao: "melhor rotação", recorte: "recorte" };
 const DG_ORIGEM = { gemeo: "gémea", borda: "borda", buraco: "molde do buraco", fronteira: "fronteira", par: "par de soltas", teste: "testar encaixes",
   seccao: "grupo", manual: "à mão" };
@@ -517,10 +520,10 @@ function suspVista(it) {
     const porque = [gem ? "A forma não bate com a da gémea (a peça com o mesmo corte no lado oposto do puzzle)." : null,
       (it.falhas || []).some((f) => /baía/.test(f)) ? "Há um bocado de encaixe fora do recorte." : null,
       it.excecao ? "Neste sítio o corte não é igual ao do lado oposto: pode estar tudo bem." : null].filter(Boolean);
-    return { titulo: "Recorte mal lido?", porque, graus: null };
+    return { titulo: "O recorte desta peça está mal?", porque, graus: null };
   }
   if (graus !== null) return { titulo: `Está rodada ${SUSP_ROT[graus]}?`, porque: lados, graus };
-  return { titulo: "Não encaixa aqui?", graus: null,
+  return { titulo: "Está no lugar errado?", graus: null,
     porque: [...lados, "Nenhuma rotação encaixa: lugar errado, vizinha rodada ou recorte mal lido."] };
 }
 const suspNome = (it) => (it.lote !== null && it.lote !== undefined ? `Saco ${it.lote} · nº ${it.n_no_lote ?? "?"}` : "Peça do legado");
@@ -538,32 +541,32 @@ function suspBloco(it, ctx) {
     suspImg(pid, t, `${nome}: ${cap}`), h("figcaption", {}, cap));
   if (it.grau === "recorte") {
     el.append(h("div", { class: "susp-figs" }, fig(it.piece, th, "Esta peça"),
-      it.gemea ? fig(it.gemea, it.gemea_theta_deg === null || it.gemea_theta_deg === undefined ? null : it.gemea_theta_deg + 180, "A gémea") : null));
+      it.gemea ? fig(it.gemea, it.gemea_theta_deg === null || it.gemea_theta_deg === undefined ? null : it.gemea_theta_deg + 180, "Gémea: mesma forma") : null));
   } else if (V.graus !== null && th !== null && th !== undefined) {
     el.append(h("div", { class: "susp-figs" }, fig(it.piece, th, "Agora"), fig(it.piece, th + V.graus, "Sugerido", " sug")));
   } else {
     el.append(h("div", { class: "susp-figs" }, fig(it.piece, th, "Agora")));
   }
-  const falso = (txt) => h("button", { class: "btn", type: "button", "data-acao": "falso", onclick: () =>
+  const falso = (txt, icone) => h("button", { class: "btn", type: "button", "data-acao": "falso", onclick: () =>
     ctx.act(dgPost(`/api/suspeitas/${it.piece}/falso-alarme`, { grau: it.grau, nota: "" }), "A gravar…",
-      () => ({ tipo: "falso_alarme", msg: `${nome}: está certa.`, inversa: dgPost(`/api/suspeitas/${it.piece}/restaurar`, { grau: it.grau }) })) },
-  ico("check"), txt);
+      () => ({ tipo: "falso_alarme", msg: `${nome}: fica como está.`, inversa: dgPost(`/api/suspeitas/${it.piece}/restaurar`, { grau: it.grau }) })) },
+  ico(icone), txt);
   const acoes = h("div", { class: "actions susp-acoes" });
   if (V.graus !== null) {
     if (it.rodavel) acoes.append(h("button", { class: "btn primary", type: "button", "data-acao": "rodar", onclick: () =>
       ctx.act(dgPost("/api/confirm", { acao: "rodar", piece: it.piece, graus: V.graus }), "A rodar…",
         (r) => ({ tipo: "rodar", msg: `${nome} rodada.`, inversa: r.inversa })) },
-    ico("rotate-cw"), "Rodar"));
-    acoes.append(falso("Está certa"));
+    ico("check"), "Sugestão certa: rodar"));
+    acoes.append(falso("Sugestão errada", "x"));
+    if (ctx.ajustar) acoes.append(h("button", { class: "btn", type: "button", "data-acao": "ajustar", onclick: () => ctx.ajustar(it.piece) },
+      ico("frame"), "Nenhuma: ajustar à mão"));
   } else if (it.grau === "recorte") {
     if (ctx.recorte) acoes.append(h("button", { class: "btn primary", type: "button", "data-acao": "recorte", onclick: () => ctx.recorte(it.piece) },
-      ico("scissors"), "Corrigir recorte"));
-    acoes.append(falso("Está bem"));
+      ico("scissors"), "Sim: corrigir recorte"));
+    acoes.append(falso("Não, está bem", "check"));
   } else {
-    acoes.append(falso("Está certa"));
+    acoes.append(falso("Não, está bem aqui", "check"));
   }
-  if (ctx.ajustar) acoes.append(h("button", { class: "btn", type: "button", "data-acao": "ajustar", onclick: () => ctx.ajustar(it.piece) },
-    ico("frame"), "Ajustar"));
   if (ctx.ver) acoes.append(h("button", { class: "btn", type: "button", "data-acao": "ver", onclick: () => ctx.ver(it.cell) }, ico("map-pin"), "Ver no tabuleiro"));
   el.append(acoes);
   if (V.graus !== null && !it.rodavel) el.append(h("p", { class: "small muted" }, "Peça do legado: para rodar, tira-a e volta a pô-la."));
@@ -579,7 +582,7 @@ async function dgSuspeitas(box) {
   const all = r.items || [];
   const items = all.filter((x) => !x.report_aberto);
   const nRep = all.length - items.length;
-  box.replaceChildren(h("p", { class: "dg-intro" }, "Diz se a peça na mesa está como «Agora» ou como «Sugerido»."
+  box.replaceChildren(h("p", { class: "dg-intro" }, "Compara com a peça na mesa."
     + (nRep ? ` (+${nRep} em «Problemas reportados»)` : "")));
   const ul = h("ul", { class: "dg-lista", id: "dg-susp" });
   if (!items.length) ul.append(h("li", { class: "muted", id: "dg-susp-vazio" }, "Sem suspeitas."));
@@ -587,7 +590,8 @@ async function dgSuspeitas(box) {
     const nome = suspNome(it);
     ul.append(h("li", { class: "dg-card dg-susp", "data-piece": it.piece, "data-grau": it.grau },
       h("div", { class: "susp-cab" }, h("strong", {}, nome), h("span", { class: "small muted" }, lugarTxt(it.cell))),
-      suspBloco(it, { act: dgAcao, ver: dgMostrar, recorte: (pid) => abrirRecorte(pid, { tipo: "diagnostico" }), tecnico: true })));
+      suspBloco(it, { act: dgAcao, ver: dgMostrar, recorte: (pid) => abrirRecorte(pid, { tipo: "diagnostico" }), tecnico: true,
+        ajustar: async (pid) => { showTab("montar"); await openPainel(it.cell[0], it.cell[1]); abrirPosicao(pid); } })));
   }
   box.append(ul);
   const fas = r.falsos_alarmes || [];
@@ -711,8 +715,7 @@ async function dgBuracos(box) {
   if (d.a_calcular) { box.append(h("p", { class: "note" }, "A calcular os moldes dos buracos (a primeira vez demora alguns minutos).")); return; }
   const rr = d.resumo || {};
   if (rr.erro) { box.append(h("p", { class: "note" }, `Sem ranking de buracos: ${rr.erro}`)); return; }
-  const pc = rr.por_confianca || {};
-  box.append(h("p", { class: "small muted" }, `${rr.n_buracos ?? 0} buracos × ${rr.n_soltas ?? 0} soltas · alta ${pc.alta || 0} · média ${pc.media || 0} · sem candidata fiável ${pc.sem || 0}`));
+  box.append(h("p", { class: "dg-intro" }, "Lugares vazios com as peças soltas que podem lá ir. Toca num lugar para ver as candidatas."));
   const rows = (d.buracos || []).filter((x) => x.candidatas.length || x.confianca !== "sem");
   const groups = new Map();
   for (const x of rows) { const g = holeGroupOf(x, alta); if (!groups.has(g)) groups.set(g, []); groups.get(g).push(x); }
@@ -721,7 +724,7 @@ async function dgBuracos(box) {
     const xs = groups.get(g);
     if (!xs || !xs.length) continue;
     const det = h("details", { class: "dg-grupo", "data-group": g, open: g !== "alta_buscar" && g !== "conflito" ? true : null },
-      h("summary", {}, h("span", {}, HOLE_GROUP_TXT[g]), h("b", {}, ` ${xs.length}`), h("span", { class: "small muted" }, ` ${HOLE_GROUP_HELP[g]}`)));
+      h("summary", {}, h("span", {}, DG_HOLE_TXT[g]), h("b", {}, ` ${xs.length}`)));
     for (const x of xs) det.append(dgBuracoLinha(x, D));
     box.append(det);
   }
@@ -729,8 +732,7 @@ async function dgBuracos(box) {
 function dgBuracoLinha(x, D) {
   const key = `${x.cell[0]},${x.cell[1]}`, c0 = x.candidatas[0];
   const row = h("details", { class: "dg-buraco", "data-cell": key },
-    h("summary", {}, h("strong", {}, dgCell(x.cell)), h("span", { class: "small muted" }, ` ${x.m} vizinha${x.m === 1 ? "" : "s"} · ${x.zona || ""} · ${HOLE_CONF_SHORT[x.confianca] || x.confianca}`),
-      h("span", { class: "small" }, c0 ? ` → ${c0.piece} (${dgSaco(c0)})` + (x.margem !== null && x.margem !== undefined ? ` · margem ${fmtMargin(x.margem)}` : "") : " sem candidatas")));
+    h("summary", {}, h("strong", {}, lugarTxt(x.cell)), h("span", { class: "small muted" }, c0 ? ` → ${dgSaco(c0).replace(/^saco/, "Saco")}` : " sem candidatas")));
   const body = h("div", { class: "dg-buraco-c" }, h("p", { class: "muted small" }, "A carregar as 3 melhores…"));
   row.append(body);
   row.addEventListener("toggle", () => {
@@ -745,18 +747,19 @@ async function dgBuracoFill(body, cell) {
   if (!body.isConnected) return;
   body.replaceChildren();
   if (!hd.buraco) { body.append(h("p", { class: "note" }, "Este lugar já não é um buraco.")); return; }
-  body.append(dgBuracoTabela(hd));
   const [l, c] = cell;
   const ul = h("ul", { class: "dg-cand-l" });
   for (const cd of hd.candidatas || []) {
     ul.append(h("li", { class: "dg-card dg-cand", "data-piece": cd.piece, "data-rank": cd.rank },
       h("img", { class: "dg-thumb peca-img", loading: "lazy", src: `/api/pieces/${cd.piece}.png?pose=scan&size=120&v=${pv(cd.piece)}`, alt: "", "data-pv": cd.piece }),
-      h("div", {}, h("strong", {}, `#${cd.rank} · ${cd.piece} (${dgSaco(cd)})`),
-        h("div", { class: "small muted" }, `custo ${dgNum(cd.J, 3)}` + (cd.theta_deg !== null && cd.theta_deg !== undefined ? ` · rodar ${fmt(cd.theta_deg, 0)}°` : "")
-          + (hd.atribuida === cd.piece ? " · atribuída a este buraco" : "") + (cd.melhor_para ? ` · é a melhor para ${dgCell(cd.melhor_para)}` : "")),
-        (cd.por_lado || []).length ? h("ul", { class: "small dg-lados" }, cd.por_lado.map((ps) => h("li", {},
-          `${ps.direction} ${ps.piece}: forma ${dgNum(ps.rms, 2, "mm")}` + (ps.dE !== null && ps.dE !== undefined ? ` · ΔE ${fmt(ps.dE, 1)}` : " · sem imagem")
-          + ` · |ΔL| ${dgNum(ps.dl, 2, "mm")}` + (ps.pen > 0 ? ` (penalização ${fmt(ps.pen, 2)})` : "")))) : null,
+      h("div", {}, h("strong", {}, `${cd.rank}.ª · ${dgSaco(cd).replace(/^saco/, "Saco")}`),
+        cd.melhor_para ? h("div", { class: "small muted" }, `Encaixa melhor em ${lugarTxt(cd.melhor_para).toLowerCase()}`) : null,
+        h("details", { class: "dg-razoes" }, h("summary", {}, "Números"),
+          h("div", { class: "small muted" }, `${cd.piece} · custo ${dgNum(cd.J, 3)}` + (cd.theta_deg !== null && cd.theta_deg !== undefined ? ` · rodar ${fmt(cd.theta_deg, 0)}°` : "")
+            + (hd.atribuida === cd.piece ? " · atribuída a este buraco" : "")),
+          (cd.por_lado || []).length ? h("ul", { class: "small dg-lados" }, cd.por_lado.map((ps) => h("li", {},
+            `${ps.direction} ${ps.piece}: forma ${dgNum(ps.rms, 2, "mm")}` + (ps.dE !== null && ps.dE !== undefined ? ` · ΔE ${fmt(ps.dE, 1)}` : " · sem imagem")
+            + ` · |ΔL| ${dgNum(ps.dl, 2, "mm")}` + (ps.pen > 0 ? ` (penalização ${fmt(ps.pen, 2)})` : "")))) : null),
         h("div", { class: "actions" },
           h("button", { class: "btn primary", type: "button", "data-hole-act": "confirmar", onclick: () =>
             dgAcao(dgPost(`/api/holes/${l}/${c}/confirmar`, { piece: cd.piece }), "A pôr a peça no lugar…",
@@ -767,7 +770,7 @@ async function dgBuracoFill(body, cell) {
                 inversa: dgPost("/api/confirm", { acao: "undo_reject", rejeicoes: [{ piece: cd.piece, cell: [l, c], origin: "buraco" }] }) })) }, ico("x"), "Não encaixa"),
           encaixeIdx(hd, cd.piece) >= 0 ? encaixeBtn(cell, cd.piece, dgSaco(cd).replace(/^saco/, "Saco")) : null))));
   }
-  body.append(ul);
+  body.append(ul, h("details", { class: "dg-razoes" }, h("summary", {}, "Números do lugar"), dgBuracoTabela(hd)));
 }
 
 // ------------------------------------------------------------ 7. Manutenção
@@ -775,12 +778,13 @@ async function dgManutencao(box) {
   const st = await api("/api/status");
   if (!box.isConnected) return;
   const at = st.ativos || {}, pl = st.placements || {}, cp = st.cache_pecas || {};
-  box.replaceChildren(
+  // replaceChildren nativo escreve «null» por cada filho null (o «nullnull» visto pelo Tiago, 2026-12-07): filtrar
+  box.replaceChildren(...[
     dgTabela([
       ["Estado do servidor", st.estado || "—"], ["Trabalho", st.job || "nenhum"], ["Versão do registo", String(st.versao ?? "—")],
       ["Ativos desatualizados no arranque", String(at.desatualizados_antes ?? "—")], ["Folhas refeitas no arranque", String(at.refeitos ?? at.folhas ?? "—")],
       ["Ativos ainda desatualizados", String(at.restantes ?? "—"), "0", at.restantes === undefined || at.restantes === null ? null : at.restantes === 0],
-      ["Registo das peças no tabuleiro", Object.entries(pl).map(([k, v]) => `${k} ${typeof v === "object" ? JSON.stringify(v) : v}`).join(" · ") || "—"],
+      ["Registo das peças no tabuleiro", Object.entries(pl).map(([k, v]) => `${k} ${v === null || v === undefined ? "—" : (typeof v === "object" ? JSON.stringify(v) : v)}`).join(" · ") || "—"],
       ["Cache de peças prontas", Object.entries(cp).map(([k, v]) => `${k} ${v}`).join(" · ") || "—"],
       ["Fila de importação", st.fila ? `${st.fila.n_em_fila} em fila${st.fila.a_correr ? ", uma a correr" : ""}` : "desligada"],
     ], "dg-manut"),
@@ -798,7 +802,7 @@ async function dgManutencao(box) {
       h("li", {}, "Grupos soltos: Ctrl+arrastar move o grupo escolhido."),
       h("li", {}, "Corrigir recorte e Ajustar posição: as teclas aparecem em «Mais opções» de cada ecrã.")),
     h("h4", {}, "Legenda completa do tabuleiro"),
-    h("ul", { class: "small", id: "dg-legenda" }, h("li", { class: "muted" }, "A carregar…")));
+    h("ul", { class: "small", id: "dg-legenda" }, h("li", { class: "muted" }, "A carregar…"))].filter(Boolean));
   api("/api/legend").then((rows) => {
     const ul = $("#dg-legenda");
     if (ul) ul.replaceChildren(...(rows || []).map((r) => h("li", {}, h("strong", {}, r.rotulo || r.id), `: ${r.detalhe || r.texto || ""}`)));
