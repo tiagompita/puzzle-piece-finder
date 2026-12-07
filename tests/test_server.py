@@ -69,7 +69,7 @@ def test_board_json_and_raster(env):
     assert (b["rows"], b["cols"]) == (4, 6) and len(b["cells"]) == 4 and len(b["cells"][0]) == 6
     assert b["cells"][1][2] == {"estado": "colocada", "peca_id": placed, "fonte": "log"}
     assert b["progresso"]["colocadas"] == 1 and b["progresso"]["total"] == 24
-    assert {row["id"] for row in b["legend"]} >= {"peca", "vazia", "fantasma", "buscar", "borda", "selecao"}
+    assert {row["id"] for row in b["legend"]} >= {"peca", "vazia", "fantasma", "borda", "alvo"}   # F6 passo 2: sem «buscar»/«selecao»
     assert len(b["borda_em_falta"]) == 16                      # 4 x 6 grid: every border cell is empty
     r = cl.get("/api/board.jpg?ppc=60")
     assert r.status_code == 200 and r.headers["content-type"] == "image/jpeg"
@@ -112,7 +112,7 @@ def test_fetch_cell_pieces_sheets_ghosts_lots(env):
     assert [x["lote"] for x in lots] == [3]
     assert lots[0]["n"] == 3 and len(lots[0]["folhas"]) == 1
     assert {q["id"]: q["estado"] for q in lots[0]["pecas"]} == {placed: "colocada", tw: "solta", dec: "solta"}
-    assert cl.get("/api/sections").json() == []
+    assert cl.get("/api/sections").status_code == 404                 # saiu com a GUI antiga (F6 passo 2)
     st = cl.get("/api/status").json()
     assert st["estado"] == "pronto" and st["job"] is None
 
@@ -222,39 +222,6 @@ def test_legend_row_legado_says_unconfirmed():
     assert S.cell_text({"estado": "ocupada_legado", "fonte": "tiago"}).startswith("montada, marcada por ti")
 
 
-def test_section_png_no_green_fringe(tmp_path):
-    """Mesa thumbnails: the crops of a group come cleaned (no 0.5 mm green rim of the scan)."""
-    import json
-    from src.render import _depth_px, _lab
-    from test_query import BG
-    from test_shape import MMPP
-    pr, placed, tw, dec = _project(tmp_path)
-    bg_lab = _lab(np.array([[BG]], np.uint8))[0, 0]
-    fp = pr.p("puzzle.json")
-    with open(fp, encoding="utf-8") as f:
-        js = json.load(f)
-    js["background_lab"] = [float(v) for v in bg_lab]                 # the paper of the synthetic scan
-    with open(fp, "w", encoding="utf-8") as f:
-        json.dump(js, f)
-    for pid in (tw, dec):                                             # scan fringe: 0.5 mm of paper inside alpha
-        cp = pr.p(pr.piece(pid).crop_path)
-        rgba = np.asarray(Image.open(cp).convert("RGBA")).copy()
-        rim = (rgba[..., 3] > 0) & (_depth_px(rgba[..., 3] > 0) <= 0.5 / MMPP)
-        rgba[rim, :3] = BG
-        Image.fromarray(rgba).save(cp)
-    pr = Project.open(pr.path)
-    gid = pr.register_section(None, "blocos", {tw: (1, 1), dec: (1, 2)})
-    pr.save()
-    gui = S.Gui(pr.path, prepare=False, use_image=False, uploads=str(tmp_path / "uploads"), log=None)
-    cl = TestClient(S.create_app(gui))
-    r = cl.get(f"/api/sections/{gid}.png?max=1000")
-    assert r.status_code == 200 and r.content[:4] == b"\x89PNG"
-    img = cv2.imdecode(np.frombuffer(r.content, np.uint8), cv2.IMREAD_COLOR)
-    d = np.linalg.norm(_lab(img[..., ::-1]) - bg_lab, axis=-1)
-    assert (d < 20).sum() == 0, f"{(d < 20).sum()} background-coloured pixels in the thumbnail"
-    assert (img.max(-1) > 80).sum() > 1000                            # the pieces are there
-
-
 def test_ingest_endpoint(env, tmp_path):
     gui, cl, placed, tw, dec = env
     bg = np.full((900, 1300, 3), (40, 160, 60), np.uint8)
@@ -308,22 +275,27 @@ def test_prepare_runs_rebuild_when_assets_missing(env, monkeypatch):
 
 # ---------------------------------------------------------------- legend coverage
 def test_legend_covers_every_board_class():
-    # F1a (2026-11-11): the board's JS / CSS moved to board.js / board.css (utilities to core.js); same assertions
-    def rd(*names):
-        return "\n".join(open(os.path.join(WEB, n), encoding="utf-8").read() for n in names)
-    css = rd("board.css", "app.css")
-    js = rd("core.js", "board.js", "app.js")
-    html = rd("index.html")
-    pat = re.compile(r"(?<![\w-])b-[a-z][a-z-]*[a-z]")
-    used = set(pat.findall(css)) | set(pat.findall(js)) | set(pat.findall(html))
-    legend = {row["classe"] for row in S.LEGEND if row["classe"]}
-    assert used, "no b-* class found in src/web"
-    assert used <= legend, f"classes without a legend row: {sorted(used - legend)}"
-    assert legend <= set(pat.findall(css)), f"legend rows without a style: {sorted(legend - set(pat.findall(css)))}"
-    ids = {row["id"] for row in S.LEGEND}
-    for i in re.findall(r'cls\("([a-z_]+)"\)', js):
-        assert i in ids, f"app.js uses legend id {i!r} not in LEGEND"
-    assert all(row["rotulo"] and row["texto"] for row in S.LEGEND)
+	# F1a (2026-11-11): the board's JS / CSS moved to board.js / board.css (utilities to core.js). F6 passo 2
+	# (2026-12-06): the old GUI (app.js / app.css / index.html) is gone; the shell is novo/, whose buttons also use
+	# ``b-`` ids (b-encaixa, .b-mais-cartao), so the overlay classes are read from board.css and from cls() only
+	def rd(*names):
+		return "\n".join(open(os.path.join(WEB, n), encoding="utf-8").read() for n in names)
+	novo = sorted(os.path.join("novo", n) for n in os.listdir(os.path.join(WEB, "novo")) if n.endswith(".js"))
+	css = rd("board.css")
+	js = rd("core.js", "board.js", *novo)
+	used = set(re.findall(r"\.(b-[a-z][a-z-]*[a-z])", css))
+	legend = {row["classe"] for row in S.LEGEND if row["classe"]}
+	assert used, "no b-* class found in board.css"
+	assert used <= legend, f"classes without a legend row: {sorted(used - legend)}"
+	assert legend <= used, f"legend rows without a style: {sorted(legend - used)}"
+	ids = {row["id"] for row in S.LEGEND}
+	for i in re.findall(r'cls\("([a-z_]+)"\)', js):
+		assert i in ids, f"the GUI uses legend id {i!r} not in LEGEND"
+	# every SVG row is drawn by the GUI (its id appears in the shell or the board), so the full legend of
+	# Diagnóstico never lists a symbol the board cannot show
+	drawn = {row["id"] for row in S.LEGEND if row["tipo"] == "svg" and re.search(r'["\']' + row["id"] + r'["\']', js)}
+	assert drawn == {row["id"] for row in S.LEGEND if row["tipo"] == "svg"}, sorted({row["id"] for row in S.LEGEND if row["tipo"] == "svg"} - drawn)
+	assert all(row["rotulo"] and row["texto"] for row in S.LEGEND)
 
 
 # ---------------------------------------------------------------- item 6: coloca agora / guarda com posição
@@ -531,20 +503,13 @@ def test_contorno_get_preview_save(env, which):
     assert im.shape == (d["tamanho"][1], d["tamanho"][0], 3)
     c = _editor_contour(d)
     body = {"contour": c, "origem": d["origem"], "tamanho": d["tamanho"]}
-    pv = cl.post(f"/api/pieces/{pid}/contorno/preview", json=body)
-    assert pv.status_code == 200 and pv.headers["content-type"] == "image/png"
-    rgba = cv2.imdecode(np.frombuffer(pv.content, np.uint8), cv2.IMREAD_UNCHANGED)
-    assert rgba.shape == (d["tamanho"][1], d["tamanho"][0], 4)
-    assert abs((rgba[..., 3] > 0).sum() - OV.polygon_area(c)) / OV.polygon_area(c) < 0.03
     n_log = len(Project.open(gui.path).events())
-    assert not os.path.exists(OV.overrides_path(gui.pr))                 # preview writes nothing
     # invalid outlines: 400 with the reason, nothing written
     bow = c[: len(c) // 2] + c[len(c) // 2:][::-1]
     r = cl.post(f"/api/pieces/{pid}/contorno", json=dict(body, contour=bow))
     assert r.status_code == 400 and "cruza" in r.json()["error"]
     r = cl.post(f"/api/pieces/{pid}/contorno", json=dict(body, contour=c[:10]))
     assert r.status_code == 400 and "pelo menos" in r.json()["error"]
-    assert cl.post(f"/api/pieces/{pid}/contorno/preview", json=dict(body, contour=bow)).status_code == 400
     assert cl.post(f"/api/pieces/{pid}/contorno", json={"origem": d["origem"]}).status_code == 400
     assert not os.path.exists(OV.overrides_path(gui.pr))
     assert len(Project.open(gui.path).events()) == n_log

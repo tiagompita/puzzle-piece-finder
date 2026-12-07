@@ -1,7 +1,7 @@
 """P-a (2026-11-16, DETALHE.md §13.10), no browser: depois de uma escrita, a recarga (``/api/board``, ``/api/ghosts``,
 ``/api/montar``) cede ao detalhe da versão nova no servidor, com a espera limitada a ``DETALHE_ESPERA_S``. Um detalhe
 que falha não a prende; um que nunca acaba (ou que o browser cancela: a composição continua no servidor) prende-a no
-máximo o limite; o cartão seguinte do Montar aparece; a GUI antiga também. Playwright, ``slow``."""
+máximo o limite; o cartão seguinte do Montar aparece (a GUI antiga saiu na F6 passo 2). Playwright, ``slow``."""
 import time
 
 import pytest
@@ -106,32 +106,6 @@ def test_novo_next_card_appears_while_the_detail_never_ends(base, browser, monke
 							 timeout=30_000)
 		dt = time.time() - t0
 		assert dt < SV.DETALHE_ESPERA_S + 2 * EPS + 1.0, dt     # the POST + the reload held at most the limit
-		assert not errs, errs
-	finally:
-		st["mode"] = None
-		pg.close()
-
-
-def test_old_gui_reload_is_not_held_beyond_the_limit(base, browser, monkeypatch):
-	url, gui, tw = base
-	st = _regions(gui, monkeypatch)
-	pg = browser.new_page(viewport={"width": 1366, "height": 768})
-	pg.add_init_script(DETAIL_TIMES)
-	errs = []
-	pg.on("pageerror", lambda e: errs.append(str(e)))
-	try:
-		pg.goto(url + "/antiga/")
-		pg.wait_for_selector("body[data-ready='1']", timeout=60_000)
-		_trace(pg)
-		hr = pg.evaluate("S.hr")
-		_settle_on(pg, {"x": 0.5, "y": 0.5 * hr, "w": 2})
-		pg.evaluate("window.__tr.length = 0")
-		st["mode"] = "hang"
-		pg.evaluate("S.detailKey = null; loadDetail()")    # a detail of the old GUI being composed during the write
-		_post(url, {"acao": "place", "piece": tw, "cell": [3, 4]})
-		v = gui.version()
-		b = _after_write(pg, v, "/api/board")
-		assert b < 0.35 + SV.DETALHE_ESPERA_S + EPS, b      # the 350 ms of scheduleReload + at most the limit
 		assert not errs, errs
 	finally:
 		st["mode"] = None
