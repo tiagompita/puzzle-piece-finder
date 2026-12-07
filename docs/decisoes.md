@@ -1388,6 +1388,22 @@ Depois das três rondas (`2026-12-03-juntas-desenho`, `-posicao`, `-relevo`), o 
 
 Ressalva (2026-12-03, correção de registo): a afirmação de que a faixa escura é a borda da própria peça vale só para peças claras, na mediana e medida em L*; não exclui sombra real no papel nem diz nada sobre escuras/verdes (ver a nota na entrada anterior).
 
+## 2026-12-03 — Juntas: validação humana do desenho (A recorte × B pintar); nada ligado (`docs/prompts/2026-12-03-juntas-validacao.md`)
+- **Método:** a verdade de terreno são os olhos do Tiago, não medidas do próprio programa. Critérios, versões e amostra commitados antes de gerar imagens (`1be1041`); tabela do critério 1 testada nos limites (`tests/test_validacao_analise.py`).
+- **Versões:** A = `piece_ready(face=True)` + `draw_pose` (face-2 tal como está); B = o desenho de hoje com silhueta, pose e `s` intactos e só o RGB da faixa `alfa ∧ ¬face` pintado com a cor da face (`_fill_transparent(alfa ∧ face, BAND_MM/mmpp)`, vizinho mais perto + desfoque gaussiano σ 0,15 mm só na faixa, `ext` refeito com `_bleed_rgba`, alfa do `ext` igual a hoje por `assert`), escolhido sem afinação. B só em `tools/diagnostico/juntas/validacao/variantes.py`; entra em `src/` só se passar.
+- **Repetições escondidas** (3, da 1.ª metade para a 2.ª) como medida de consistência; respostas guardadas por item, não por peça.
+- **Imagens pré-calculadas** em `projects/alpes/validacao_juntas/` (fora do git, ≈ 49 MB); podem ficar desatualizadas se uma peça da amostra mudar de lugar: o ecrã avisa por peça.
+- **Desvios ao plano, antes das imagens:** nuvens com croma ≤ 20 (≤ 10 dava 0 candidatas; 15 → 9, 20 → 25); ordem da classe clara → verde → escura (com verde primeiro, 333 peças de céu ciano claro e metade das nuvens eram «verdes», contra «claras (inclui as nuvens)»).
+- **Amostra (semente 20261203):** pool 1165 colocadas (excluídas 35 C3a, 4 pose manual, 64 sem arte); claras 18 (6 claras, 6 nuvens, 6 dúvida: todas as dúvidas são claras), escuras 6 (todas céu escuro), verdes 6 (4 relva, 2 céu escuro); `docs/diagnostico/juntas/validacao/amostra.json`.
+- **O que vi nas imagens (antes de qualquer resposta):** A tira a faixa escura mas deixa à vista o fundo cinzento em juntas e cantos de blanks, e a linha da face tem «pelos» (traços radiais) nos fundos dos blanks; B mantém as juntas fechadas mas em peças com faixa larga a pintura fica em riscas/mancha lisa (claras P1315, relva P0486); nas duas há riscas no prolongamento da peça na fronteira (P0860) e restos escuros em blanks que vêm das vizinhas.
+- **Respostas:** `projects/<id>/validacao_juntas.jsonl` (só acrescentar, fora do git); análise por `tools/diagnostico/juntas/validacao/analise.py`; ligar fica para outra ronda com decisão do Tiago.
+- **Commit do código por fazer:** o pre-commit recusou o commit de `src/` porque `projects/alpes` tem alterações do Tiago fora do stage (`fetch.*`, `log.jsonl`, `project.json`, `reports.jsonl`, `scans/S0034.json`, `scans/S0041.json` novo); não contornado. O código está no disco e no stage; commit depois de o Tiago arrumar essas alterações.
+
+## 2026-12-06 — Diagnóstico compreensível (`docs/prompts/2026-12-06-diagnostico-compreensivel.md`)
+
+- Peças suspeitas em palavras, «A) como está» ao lado de «B) como sugere», respostas «Está como B: rodar» (`acao: rodar`, graus = `rot_alt_deg` mod 360) e «Está como A: está certa» (falso alarme num clique, sem nota). O mesmo bloco no painel do lugar, com «Ajustar à mão». P#### e números só em «Detalhes técnicos».
+- «Rejeições e acertos» → «Respostas às sugestões»: frase por regra, tabela fechada.
+- «Validar juntas» fica, com textos explicados; as chaves das respostas não mudaram (a análise e os critérios de 2026-12-03 valem).
 ## 2026-12-06 — F6 passo 2 preparado: a GUI antiga sai do servidor (ramo, à espera do OK do Tiago) (`docs/prompts/2026-12-06-f6-passo2.md`)
 
 - **Estado:** preparado e testado num ramo, **não** em `main`. Só se junta depois do OK do Tiago ao guião `docs/TESTE_GUI_NOVA.md` (agora com o §7, «o que deixa de existir»).

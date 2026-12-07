@@ -901,8 +901,26 @@ body[data-pose] #board { cursor: default; }
 .imp-tipo-o input { width: 20px; height: 20px; }
 .imp-legado { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; }
 .imp-legado input[type="text"] { width: 160px; min-height: var(--tap); background: var(--bg2); border: 1px solid var(--line); border-radius: 10px; padding: 0 10px; color: var(--text); }
+/* Ronda 2026-12-03 «juntas-validacao»: Diagnóstico › Validar juntas (validacao.js) */
+.vj-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0 0 8px; }
+.vj-frase { margin: 4px 0 10px; }
+.vj-figs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: start; }
+.vj-fig { margin: 0; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.vj-fig figcaption { font-weight: 700; font-size: 16px; }
+.vj-img-b { padding: 0; border: 1px solid var(--line); border-radius: 8px; background: none; cursor: zoom-in; display: block; width: 100%; }
+.vj-img-b img { width: 100%; height: auto; display: block; border-radius: 8px; }
+.vj-under { display: flex; flex-direction: column; gap: 8px; }
+.vj-sw { display: flex; align-items: center; gap: 8px; min-height: var(--tap); cursor: pointer; }
+.vj-sw input { width: 20px; height: 20px; }
+.vj-resp { display: flex; flex-wrap: wrap; gap: 6px; }
+.vj-resp .btn { min-height: var(--tap); }
+.vj-nota { display: flex; flex-direction: column; gap: 6px; margin-top: 14px; max-width: 640px; }
+.vj-nota textarea { min-height: 56px; background: var(--bg2); border: 1px solid var(--line); border-radius: 10px; padding: 8px; color: var(--text); font: inherit; }
+.vj-fim { font-size: 18px; font-weight: 650; margin: 12px 0; }
+#lb-img { touch-action: pinch-zoom; }
 @media (max-width: 900px) {
   .dg-corpo { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .vj-figs { grid-template-columns: minmax(0, 1fr); }
   .dg-nav { position: static; display: grid; grid-template-columns: 1fr 1fr; }
   .dg-act-l { grid-template-columns: 56px minmax(0, 1fr); }
   .dg-act-n, .dg-act-k { display: none; }
@@ -973,3 +991,28 @@ body[data-pose] #board { cursor: default; }
 .rd-fig img { max-width: 100%; max-height: 150px; object-fit: contain; }
 .rd-avisos { margin: 0; padding-left: 18px; }
 .rd .erro { color: var(--red); }
+/* 2026-12-06: «Peças suspeitas» em palavras (Diagnóstico e painel do lugar) */
+.dg-intro { margin: 0 0 12px; max-width: 70ch; }
+.susp { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.susp-t { font-size: 16px; }
+.susp-x, .susp-q { margin: 0; max-width: 70ch; }
+.susp-q { font-weight: 650; }
+.susp-cab { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; }
+.susp-lados { margin: 4px 0 0; padding-left: 20px; }
+.susp-figs { display: grid; grid-template-columns: repeat(2, minmax(0, 160px)); gap: 10px; }
+.susp-fig { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px; border: 2px solid var(--line);
+  border-radius: 10px; background: var(--bg); font-size: 12.5px; color: var(--muted); text-align: center; }
+.susp-fig img { width: 100%; max-width: 150px; aspect-ratio: 1; object-fit: contain; }
+.susp-fig.sug { border-color: var(--amber); }
+.susp-acoes { flex-wrap: wrap; }
+.susp-painel { background: var(--bg2); border: 1px solid var(--amber); border-radius: 10px; padding: 10px 12px; margin: 8px 0;
+  display: flex; flex-direction: column; gap: 6px; }
+.dg-resumo { margin: 0 0 6px; }
+/* 2026-12-06: «Validar juntas» explicado */
+.vj-intro { background: var(--bg2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; margin: 0 0 12px; max-width: 80ch; }
+.vj-intro p { margin: 4px 0; }
+.vj-o-que { margin: 0; color: var(--muted); }
+.vj-q { flex-basis: 100%; }
+.vj-resp { flex-direction: column; align-items: stretch; }
+.vj-resp .btn { justify-content: flex-start; text-align: left; }
+.dg-card.dg-regra-vazia { flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; padding: 8px 14px; }
