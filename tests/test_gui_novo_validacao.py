@@ -86,7 +86,8 @@ def test_validar_juntas_responder_desfazer_e_comutador(browser, vj, vp):
 	_abre_juntas(pg, phone)
 	assert pg.inner_text("#vj-pos") == "Peça 1 de 3"
 	assert "Olha para a peça do meio" in pg.inner_text("#dg-main")
-	assert [pg.inner_text(f".vj-fig[data-v='{v}'] figcaption") for v in ("hoje", "A", "B")] == ["Hoje", "A", "B"]
+	assert [pg.inner_text(f".vj-fig[data-v='{v}'] figcaption") for v in ("hoje", "A", "B")] == ["Hoje · como está agora", "A · corta a sombra", "B · pinta a sombra"]
+	assert "linha preta" in pg.inner_text("#vj-intro")                         # 2026-12-06: a tarefa numa frase
 	assert _src(pg, "A").endswith("/A.jpg")
 	pg.wait_for_function("[...document.querySelectorAll('.vj-fig img')].every((i) => i.complete && i.naturalWidth > 0)", timeout=20_000)
 	# comutador: A -> A com a linha e volta
@@ -112,6 +113,7 @@ def test_validar_juntas_responder_desfazer_e_comutador(browser, vj, vp):
 	pg.wait_for_selector("#vj-resp-A [data-r='fundo'][aria-pressed='false']", timeout=20_000)
 	assert _linhas(gui)["respostas"] == {}
 	# nota
+	_toca(pg, "details.vj-nota > summary", phone)                           # 2026-12-06: a nota fica fechada
 	pg.fill("#vj-nota", "linha escura em cima")
 	_toca(pg, "#vj-nota-g", phone)
 	pg.wait_for_function("document.querySelector('#dg-ultimo') && document.querySelector('#dg-ultimo').textContent.includes('nota guardada')", timeout=20_000)

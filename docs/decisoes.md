@@ -1398,3 +1398,9 @@ Ressalva (2026-12-03, correção de registo): a afirmação de que a faixa escur
 - **O que vi nas imagens (antes de qualquer resposta):** A tira a faixa escura mas deixa à vista o fundo cinzento em juntas e cantos de blanks, e a linha da face tem «pelos» (traços radiais) nos fundos dos blanks; B mantém as juntas fechadas mas em peças com faixa larga a pintura fica em riscas/mancha lisa (claras P1315, relva P0486); nas duas há riscas no prolongamento da peça na fronteira (P0860) e restos escuros em blanks que vêm das vizinhas.
 - **Respostas:** `projects/<id>/validacao_juntas.jsonl` (só acrescentar, fora do git); análise por `tools/diagnostico/juntas/validacao/analise.py`; ligar fica para outra ronda com decisão do Tiago.
 - **Commit do código por fazer:** o pre-commit recusou o commit de `src/` porque `projects/alpes` tem alterações do Tiago fora do stage (`fetch.*`, `log.jsonl`, `project.json`, `reports.jsonl`, `scans/S0034.json`, `scans/S0041.json` novo); não contornado. O código está no disco e no stage; commit depois de o Tiago arrumar essas alterações.
+
+## 2026-12-06 — Diagnóstico compreensível (`docs/prompts/2026-12-06-diagnostico-compreensivel.md`)
+
+- Peças suspeitas em palavras, «A) como está» ao lado de «B) como sugere», respostas «Está como B: rodar» (`acao: rodar`, graus = `rot_alt_deg` mod 360) e «Está como A: está certa» (falso alarme num clique, sem nota). O mesmo bloco no painel do lugar, com «Ajustar à mão». P#### e números só em «Detalhes técnicos».
+- «Rejeições e acertos» → «Respostas às sugestões»: frase por regra, tabela fechada.
+- «Validar juntas» fica, com textos explicados; as chaves das respostas não mudaram (a análise e os critérios de 2026-12-03 valem).
