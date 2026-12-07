@@ -170,7 +170,7 @@ def log_sig(index: dict, log_n: int) -> Optional[str]:
 
 # ---------------------------------------------------------------- pure helpers
 def is_loose(project, gid) -> bool:
-	"""The group exists, has no place, and is visible (not every piece a re-scan: the rule of ``sections_json``)."""
+	"""The group exists, has no place, and is visible (not every piece a re-scan: the rule of the old ``sections_json``, removed in F6 passo 2)."""
 	s = project.sections.get(gid) if isinstance(gid, str) else None
 	if s is None or s.anchor.get("anchored"):
 		return False

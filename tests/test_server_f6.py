@@ -1,9 +1,9 @@
 """F6 passo 1 (2026-11-30): a GUI nova passa a ser a de omissão e os pares de peças soltas rejeitados entram no
 Diagnóstico.
 
-* rotas: a nova em ``/`` (e ``/?ui=novo``), a antiga em ``/antiga/`` (index e ficheiros), ``/novo/`` e ``/index.html``
-  levam a ``/`` com a pesquisa; as duas páginas principais com ``Cache-Control: no-cache``; todos os ``src``/``href``
-  das duas páginas resolvem (200); ``--ui`` tem ``novo`` por omissão;
+* rotas: a nova em ``/`` (e ``/?ui=novo``); ``/novo/``, ``/index.html`` e, desde o passo 2 (2026-12-06, a antiga
+  saiu), ``/antiga/`` levam a ``/`` com a pesquisa; os ficheiros da antiga já não são servidos; a página principal com
+  ``Cache-Control: no-cache``; todos os ``src``/``href`` resolvem (200); ``--ui`` só aceita ``novo``;
 * ``GET /api/rejeicoes`` → ``pares`` (:func:`src.diagnostico.pares_rejeitados`); «Anular» = ``undo_reject`` com
   ``{pair}`` (``pair_unrejected``), o desfazer = ``redo_reject`` com ``{pair}`` (``pair_rejected``); ida e volta com o
   replay igual; um par com uma peça que já não está solta não é anulável.
@@ -37,23 +37,27 @@ def env(tmp_path):
 
 
 # ---------------------------------------------------------------- rotas e cache
-def test_rotas_nova_em_raiz_e_antiga_em_antiga(env):
+def test_rotas_nova_em_raiz_e_antiga_leva_a_nova(env):
 	gui, cl, *_ = env
 	nova = cl.get("/")
 	assert nova.status_code == 200 and "<title>Montar</title>" in nova.text and "/novo/novo.js" in nova.text
 	assert cl.get("/?ui=novo").text == nova.text
-	antiga = cl.get("/antiga/")
-	assert antiga.status_code == 200 and "Mesa de montagem" in antiga.text and 'src="app.js"' in antiga.text
 	for url, dest in (("/novo/", "/"), ("/novo", "/"), ("/novo/?peca=P0001", "/?peca=P0001"), ("/novo/index.html", "/"),
-					  ("/index.html", "/"), ("/antiga", "/antiga/")):
+					  ("/index.html", "/"), ("/antiga", "/"), ("/antiga/", "/"), ("/antiga/index.html", "/"),
+					  ("/antiga/?peca=P0001&contorno=1", "/?peca=P0001&contorno=1")):
 		r = cl.get(url, follow_redirects=False)
 		assert r.status_code == 307 and r.headers["location"] == dest, (url, r.status_code, r.headers.get("location"))
 	assert cl.get("/novo/").text == nova.text                          # o redirecionamento chega à nova
+	assert cl.get("/antiga/").text == nova.text
+	# F6 passo 2: os ficheiros da GUI antiga saíram (nem em / nem em /antiga/)
+	for u in ("/app.js", "/app.css", "/holes.js", "/pose.js", "/editor.js", "/activity.js", "/queue.js",
+			  "/antiga/app.js", "/antiga/core.js"):
+		assert cl.get(u).status_code == 404, u
 
 
 def test_paginas_principais_sem_cache(env):
 	gui, cl, *_ = env
-	for url in ("/", "/?ui=novo", "/antiga/"):
+	for url in ("/", "/?ui=novo"):
 		r = cl.get(url)
 		assert r.status_code == 200 and r.headers.get("cache-control") == "no-cache", (url, r.headers.get("cache-control"))
 
@@ -62,18 +66,13 @@ def _refs(html):
 	return re.findall(r"""(?:src|href)="([^"#]+)\"""", html)
 
 
-def test_todos_os_ficheiros_das_duas_paginas_resolvem(env):
+def test_todos_os_ficheiros_da_pagina_resolvem(env):
 	gui, cl, *_ = env
 	nova = _refs(cl.get("/").text)
 	assert nova and all(u.startswith("/") for u in nova), nova         # absolutos: resolvem em / e em /novo/
 	for u in nova:
 		assert cl.get(u).status_code == 200, u
 	assert "/png_core.js" in nova and "/novo/encaixe.js" in nova
-	antiga = _refs(cl.get("/antiga/").text)
-	assert antiga and not any(u.startswith("/") for u in antiga), antiga
-	for u in antiga:
-		assert cl.get("/antiga/" + u).status_code == 200, u
-	assert "png_core.js" in antiga
 	# os ícones da nova (pedidos pelo CSS em /novo/novo.css → /novo/icons/…)
 	css = cl.get("/novo/novo.css").text
 	for nome in sorted(set(re.findall(r'url\("icons/([a-z0-9-]+\.svg)"\)', css))):
@@ -82,7 +81,9 @@ def test_todos_os_ficheiros_das_duas_paginas_resolvem(env):
 
 def test_ui_por_omissao_e_a_nova():
 	assert S._parser().parse_args([]).ui == S.NOVO_UI
-	assert S._parser().parse_args(["--ui", "antiga"]).ui == "antiga"
+	assert S._parser().parse_args(["--ui", "novo"]).ui == S.NOVO_UI      # atalhos antigos (abrir_mesa.ps1) passam-no
+	with pytest.raises(SystemExit):
+		S._parser().parse_args(["--ui", "antiga"])
 
 
 # ---------------------------------------------------------------- pares rejeitados

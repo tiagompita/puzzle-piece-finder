@@ -1,5 +1,5 @@
-/* Núcleo do editor de contorno por traços, partilhado pela interface completa (editor.js) e pela GUI nova
- * (novo/recorte.js; F5, 2026-11-29e). O estado vive em S.ced; o anfitrião (``host``) constrói o DOM com os ids
+/* Núcleo do editor de contorno por traços da GUI (novo/recorte.js; F5, 2026-11-29e; até à F6 passo 2 também o
+ * editor.js da interface antiga). O estado vive em S.ced; o anfitrião (``host``) constrói o DOM com os ids
  * ``ced-*`` que o núcleo usa (#ced-canvas, #ced-v-atual/diff/final, #ced-undo, #ced-redo, #ced-clear, #ced-raio,
  * #ced-raio-v, #ced-save, #ced-nota, #ced-sug, #ced-vertices, #ced-mode, [data-ferr], [data-marca], [data-vista-btn];
  * todos opcionais menos #ced-canvas) dentro de #ced, e dá os ganchos:
@@ -11,7 +11,7 @@
  *   sugRender(E)             a faixa da sugestão da gémea
  *   layout(E)                vistas (senão: grelha a >= 1200 px, uma vista por baixo)
  *   vistaSaiDaGrelha         true: escolher uma vista em «lado a lado» passa a «uma vista»
- * O corpo do POST /contorno sai sempre de cedSaveBody: igual nas duas interfaces por construção. */
+ * O corpo do POST /contorno sai sempre de cedSaveBody. */
 "use strict";
 
 const CED_HIT = 6;          // vertex / edge hit radius, screen px (mouse); touch uses CED_HIT_TOUCH
@@ -20,10 +20,6 @@ const CED_DEBOUNCE_MS = 150;
 const CED_RGB = { peca: "255,255,255", fundo: "0,0,0", incerto: "150,150,150" };
 const CED_MARCAS = [["peca", "É peça", "1"], ["fundo", "Não é peça", "2"], ["incerto", "Incerto", "3"]];
 const CED_FERRS = [["laco", "Laço", "L"], ["pincel", "Pincel", "P"], ["borracha", "Borracha", "B"]];
-const CED_VISTAS = [["scan", "Scan"], ["atual", "Atual"], ["diff", "Diferença"], ["final", "Final"]];
-const CED_AJUDA = "Pinta só a peça. «Não é peça» sobre a sombra ou a penumbra tira-as do contorno. O programa guarda à parte uma silhueta alargada com a sombra, só para as gémeas e os buracos; não precisas de a desenhar. «É peça» sobre arte clara cor do papel que o automático cortou. «Incerto» deixa o algoritmo decidir. Laranja = o que gravas (a peça); tracejado branco = aresta detetada; fino = silhueta derivada para as gémeas. Shift força «é peça», Alt força «não é peça».";
-const CED_SUG_TITLE = "a sugestão vem da aresta pintada da gémea (ou do seu contorno manual antigo), rodada 180° e ajustada a esta peça; a silhueta das gémeas deriva-se dela como de qualquer aresta";
-const CED_LEGENDA = "laranja: a peça (o que gravas) · branco tracejado: aresta detetada sem traços · fino ciano-claro: silhueta derivada (gémeas e buracos) · ciano tracejado: atual";
 
 
 async function cedOpen(pid, host) {
@@ -81,11 +77,6 @@ function cedSugUsar() {
   E.base = { tipo: "gemea", id: E.sug.gemea, t: E.sug.t_gemea };
   E.dirty = true;
   cedSugRender(); cedDraw(); cedSchedule(0);
-}
-function cedSugIgnorar() {
-  const E = S.ced; if (!E) return;
-  E.sugIgnorada = true;
-  cedSugRender(); cedDraw();
 }
 function cedSugVoltar() {
   const E = S.ced; if (!E) return;

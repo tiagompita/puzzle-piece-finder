@@ -420,22 +420,3 @@ def test_cor_das_pecas_is_display_only(f2, browser):
 	after = _tree_hash(path, ["crops", "pieces", "scans"]) + hashlib.sha256(open(os.path.join(path, "log.jsonl"), "rb").read()).hexdigest()
 	assert after == before
 	assert gui.piece_png(placed, "board", 220)[0] == png_before
-
-
-def test_corrigir_recorte_bridge_opens_the_old_editor(f2, browser):
-	"""Decisão d: «Corrigir recorte» abre ``/antiga/?peca=P####&contorno=1`` (era ``/``, F6 passo 1); a GUI antiga abre a peça e o editor do recorte."""
-	url, gui, placed, tw, dec = f2
-	pg = browser.new_page(viewport={"width": 1366, "height": 900})
-	errs = []
-	pg.on("pageerror", lambda e: errs.append(str(e)))
-	try:
-		pg.goto(f"{url}/antiga/?peca={placed}&contorno=1")   # F6 passo 1: a antiga em /antiga/
-		pg.wait_for_selector("body[data-ready='1']", timeout=60_000)
-		pg.wait_for_selector("#ced:not([hidden]) #ced-canvas", timeout=30_000)
-		assert pg.evaluate("S.ced && S.ced.pid") == placed
-		pg.goto(f"{url}/antiga/?peca=nada")                     # anything else: the old GUI as always
-		pg.wait_for_selector("body[data-ready='1']", timeout=60_000)
-		assert pg.evaluate("!S.ced")
-		assert not errs, errs
-	finally:
-		pg.close()

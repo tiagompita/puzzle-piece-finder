@@ -121,7 +121,6 @@ SHEET_MAX_PX = 1400
 JPEG_Q = 86
 REGION_LRU = 24
 PIECE_LRU = 600
-SECTION_LRU = 64
 GRUPO_PPC = 96                 # group PNG (F4 B2): px per cell width of /api/grupos/{gid}.png
 GRUPO_PNG_LRU = 48
 EVENTS_KEEP = 500
@@ -177,27 +176,11 @@ LEGEND = [
 				"peça ainda não passou solta pelo scanner (não há recorte)"},
 	{"id": "borda", "tipo": "svg", "classe": "b-borda-falta", "rotulo": "Borda em falta", "texto": "célula de borda vazia",
 	 "detalhe": "célula de borda ainda vazia"},
-	{"id": "buscar", "tipo": "svg", "classe": "b-buscar", "rotulo": "Vai buscar", "texto": "peça proposta (aceite)",
-	 "detalhe": "há uma peça solta proposta para esta célula, com forma e imagem aceites"},
-	{"id": "buscar_amb", "tipo": "svg", "classe": "b-buscar-ambigua", "rotulo": "Vai buscar (ambígua)",
-	 "texto": "com dúvida", "detalhe": "proposta com dúvida: confirma pela imagem antes de colar"},
-	{"id": "buscar_par", "tipo": "svg", "classe": "b-buscar-par", "rotulo": "Par de soltas", "texto": "célula só provável",
-	 "detalhe": "duas peças soltas gémeas entre si; a célula vem só da imagem e é provável, não certa"},
-	{"id": "conhecida", "tipo": "svg", "classe": "b-conhecida", "rotulo": "Posição conhecida", "texto": "guardada, à espera de vizinha",
-	 "detalhe": "a peça já sabe a sua célula mas está guardada à parte, à espera de uma vizinha montada"},
 	{"id": "fantasma", "tipo": "svg", "classe": "b-fantasma", "rotulo": "Fantasma", "texto": "forma da gémea, rodada {rot}°",
 	 "detalhe": "contorno da gémea já colocada, rodado {rot}° (simetria do perfil): a forma exata da peça que falta nesta célula"},
-	{"id": "sugestao", "tipo": "svg", "classe": "b-sug", "rotulo": "Sugestão segura", "texto": "melhor zona de um grupo (botão Sugestões)",
-	 "detalhe": "melhor zona de um grupo solto cuja margem passa o mínimo do perfil; tocar abre o grupo na aba Mesa"},
-	{"id": "sugestao_fraca", "tipo": "svg", "classe": "b-sug-fraca", "rotulo": "Sugestão a confirmar", "texto": "melhor zona de um grupo, por confirmar",
-	 "detalhe": "melhor zona de um grupo solto cuja margem não passa o mínimo: o programa não decidiu"},
-	{"id": "mesa", "tipo": "svg", "classe": "b-mesa", "rotulo": "Grupo da mesa", "texto": "onde um grupo solto ficaria",
-	 "detalhe": "pré-visualização (separador Mesa) de onde um grupo solto ficaria se disseres «É aqui»"},
 	{"id": "grelha", "tipo": "svg", "classe": "b-grelha", "rotulo": "Grelha", "texto": "linhas das células (com zoom)",
 	 "detalhe": "linhas das células; aparecem quando há zoom suficiente"},
-	{"id": "selecao", "tipo": "svg", "classe": "b-selecionada", "rotulo": "Selecionada", "texto": "célula aberta no painel",
-	 "detalhe": "a célula aberta no painel da direita"},
-	# GUI nova (/novo/, redesenho F1b): só em /api/board?ui=novo; ``curta`` = entra na legenda curta do Montar
+	# redesenho F1b: ``curta`` = entra na legenda curta do Montar
 	{"id": "alvo", "tipo": "svg", "classe": "b-alvo", "rotulo": "Onde vai a peça", "texto": "o lugar da peça atual",
 	 "detalhe": "o lugar da peça do cartão «Próxima peça», a âmbar, com a etiqueta «vai aqui»", "gui": "novo", "curta": True},
 	{"id": "alvo_guardar", "tipo": "svg", "classe": "b-alvo-tracejado", "rotulo": "Lugar provável", "texto": "sem vizinha montada",
@@ -214,15 +197,15 @@ LEGEND = [
 	{"id": "por_montar", "tipo": "raster", "classe": None, "rotulo": "Por montar", "texto": "só a arte da caixa",
 	 "detalhe": "lugar sem peça: vê-se a arte da caixa, esbatida", "gui": "novo", "curta": True},
 ]
-NOVO_UI = "novo"               # a GUI nova (em / desde a F6 passo 1; /?ui=novo, --ui novo; ESPEC §8.7 P14)
+NOVO_UI = "novo"               # a GUI (em /; ``?ui=novo`` e ``--ui novo`` ficam aceites, sem efeito, desde a F6 passo 2)
 
 
-def legend_for(profile, ui: Optional[str] = None):
-	"""The legend table with the profile's symmetry rotation filled in (never a fixed 180°). Rows of the new GUI
-	(``gui: 'novo'``) only with ``ui='novo'``; the old GUI gets exactly the rows it had."""
+def legend_for(profile):
+	"""The legend table with the profile's symmetry rotation filled in (never a fixed 180°). F6 passo 2 (2026-12-06):
+	only the GUI in ``/`` is left, so every row is served (the rows only the old GUI drew are gone)."""
 	rot = f"{profile.twin_rotation_deg():g}"
-	return [{k: (v.replace("{rot}", rot) if isinstance(v, str) else v) for k, v in row.items()} for row in LEGEND
-			if row.get("gui") in (None, ui)]
+	return [{k: (v.replace("{rot}", rot) if isinstance(v, str) else v) for k, v in row.items() if k != "gui"}
+			for row in LEGEND]
 
 ESTADO_TXT = {"solta": "solta", "emparelhada": "emparelhada (par de gémeas soltas)",
 			  "posicao_conhecida": "posição conhecida (guardada à parte)", "colocada": "colocada",
@@ -819,7 +802,6 @@ class Gui:
 		self._detail_seq = {}         # detail client id -> highest seq seen (X-Detail-Client / X-Detail-Seq)
 		self._detail_locks = {}       # detail client id -> Lock: one composition per client at a time
 		self._pieces = collections.OrderedDict()
-		self._sections = collections.OrderedDict()
 		self._grupo_pngs = collections.OrderedDict()   # F4 B2: (gid, rot, ppc, pieces' signature) -> PNG bytes
 		self._ghosts = None           # (ver, list)
 		self._fetch = None            # (mtime, dict)
@@ -2374,55 +2356,6 @@ class Gui:
 		self._sheets[name] = sig
 		return data
 
-	def section_png(self, gid: str, max_px: int = 360) -> bytes:
-		"""Thumbnail of a group: its pieces' crops at their scan positions (the exploded view), on dark grey.
-
-		Crops through the same display pipeline as the cards (:func:`src.render.piece_rgba_for_display`:
-		fringe cleaned, premultiplied resize); kept in a small LRU per (group, size, log version)."""
-		s = self.pr.sections.get(gid)
-		if s is None:
-			raise FileNotFoundError(f"secção desconhecida {gid}")
-		key = (gid, int(max_px), self.version())
-		c = self._sections.get(key)
-		if c is not None:
-			self._sections.move_to_end(key)
-			return c
-		data = self.read(lambda: self._section_png(s, max_px))
-		self._sections[key] = data
-		while len(self._sections) > SECTION_LRU:
-			self._sections.popitem(last=False)
-		return data
-
-	def _section_png(self, s, max_px: int) -> bytes:
-		from src import render
-		items = []
-		for pid in s.cells_local:
-			p = self.pr.piece(pid)
-			if not p.bbox:
-				continue
-			rgba = render.piece_rgba_for_display(self.pr, pid)
-			if rgba is not None:
-				items.append((p.bbox, rgba))
-		if not items:
-			raise FileNotFoundError(f"{s.id}: sem recortes")
-		x0 = min(b[0] for b, _ in items)
-		y0 = min(b[1] for b, _ in items)
-		x1 = max(b[0] + r.shape[1] for b, r in items)
-		y1 = max(b[1] + r.shape[0] for b, r in items)
-		s_ = min(1.0, float(max_px) / max(x1 - x0, y1 - y0))
-		W, H = max(1, int((x1 - x0) * s_)), max(1, int((y1 - y0) * s_))
-		canvas = np.full((H, W, 3), 38, np.float32)
-		for (bx, by, _, _), rgba in items:
-			hh, ww = rgba.shape[:2]
-			nw, nh = max(1, int(round(ww * s_))), max(1, int(round(hh * s_))),
-			r = render.resize_rgba(rgba, (nw, nh)).astype(np.float32)
-			ox, oy = int((bx - x0) * s_), int((by - y0) * s_)
-			nh, nw = min(nh, H - oy), min(nw, W - ox)
-			a = r[:nh, :nw, 3:4] / 255.0
-			canvas[oy:oy + nh, ox:ox + nw] = r[:nh, :nw, 2::-1] * a + canvas[oy:oy + nh, ox:ox + nw] * (1 - a)
-		ok, buf = cv2.imencode(".png", np.clip(canvas + 0.5, 0, 255).astype(np.uint8))
-		return buf.tobytes()
-
 	# ------------------------------------------------------------ JSON views
 	def piece_summary(self, pid: str) -> dict:
 		p = self.pr.piece(pid)
@@ -2447,7 +2380,7 @@ class Gui:
 		except Exception:  # noqa: BLE001 - o desenho cai para o retângulo da célula
 			return None
 
-	def board_json(self, ui: Optional[str] = None) -> dict:
+	def board_json(self) -> dict:
 		pr = self.pr
 		prof = pr.profile
 		rows = [[{"estado": cell["estado"], "peca_id": cell["peca_id"], "fonte": cell["fonte"]}
@@ -2465,7 +2398,7 @@ class Gui:
 			"cells": rows, "posicoes_conhecidas": known, "borda_em_falta": [list(x) for x in pr.missing_border_cells()],
 			"progresso": {"colocadas": n_placed, "ocupadas": n_occ, "total": prof.cell_count(),
 						  "sem_silhueta": n_occ - n_placed},
-			"stats": st, "legend": legend_for(prof, ui), "rotacao_gemea_deg": prof.twin_rotation_deg(),
+			"stats": st, "legend": legend_for(prof), "rotacao_gemea_deg": prof.twin_rotation_deg(),
 			"calibracao": {"t95": ((prof.calibration or {}).get("silhueta_silhueta") or {}).get("t95"),
 						   "margin_min": (prof.calibration or {}).get("margin_min")},
 		}
@@ -3102,34 +3035,6 @@ class Gui:
 			with self._qcond:
 				used += [int(j.get("lote") or 0) for j in self.iq.snapshot() if j["estado"] in ("em_fila", "a_correr")]
 		return 1 + max([0] + used)
-
-	def sections_json(self) -> list:
-		from src.state import section_cell
-		pr = self.pr
-		prof = pr.profile
-		out = []
-		for s in sorted(pr.sections.values(), key=lambda s: s.id):
-			if s.anchor.get("anchored"):
-				continue
-			if s.cells_local and all(pr.piece(pid).same_as for pid in s.cells_local):
-				continue
-			cands = []
-			for k, cd in enumerate(s.candidates[:3], 1):
-				if not cd.get("cell0"):
-					continue
-				a = {"l0": int(cd["cell0"][0]), "c0": int(cd["cell0"][1]), "rot": int(cd.get("rot") or 0),
-					 "mirror": bool(cd.get("mirror"))}
-				fp = [list(section_cell(a, rc)) for rc in s.cells_local.values()]
-				ins = [x for x in fp if prof.in_grid(*x)]
-				occ = sum(1 for x in ins if pr.board[tuple(x)]["estado"] == "colocada")
-				cands.append({"rank": k, "cell0": [a["l0"], a["c0"]], "rot": a["rot"], "mirror": a["mirror"],
-							  "score": cd.get("score"), "margin": cd.get("margin"), "footprint": fp,
-							  "fora": len(ins) < len(fp), "ocupadas": occ})
-			out.append({"id": s.id, "kind": s.kind, "scan_id": s.scan_id, "notes": s.notes, "n": len(s.cells_local),
-						"pecas": [{"id": pid, "rc": list(rc), "n_no_lote": pr.piece(pid).n_no_lote,
-								   "lote": pr.piece(pid).lote} for pid, rc in sorted(s.cells_local.items())],
-						"candidatos": cands, "thumb": f"/api/sections/{s.id}.png"})
-		return out
 
 	# ------------------------------------------------------------ loose groups on the board (F4, B2)
 	def _shown_all(self, index: Optional[dict] = None) -> tuple:
@@ -5166,20 +5071,6 @@ class Gui:
 			raise ValueError("contorno inválido: esperava uma lista de pontos [x, y]")
 		return pts, (x0, y0, w, h)
 
-	def contour_preview(self, pid: str, body: dict) -> bytes:
-		"""``POST /api/pieces/{pid}/contorno/preview``: the crop as RGBA, alpha = the drawn outline (the
-		same validation as the save; nothing is written)."""
-		pts, (x0, y0, w, h) = self._scan_points(pid, body)
-		clean, err = OV.check_override(self.pr, pid, pts)
-		if err:
-			raise ValueError(err)
-		rgb = self._scan_rgb(self.pr.piece(pid).scan_id)
-		al = np.zeros((h, w), np.uint8)
-		cv2.fillPoly(al, [np.round(clean - np.array([x0, y0], float)).astype(np.int32).reshape(-1, 1, 2)], 255)
-		bgra = np.dstack([np.ascontiguousarray(rgb[y0:y0 + h, x0:x0 + w, ::-1]), al])
-		ok, buf = cv2.imencode(".png", bgra)
-		return buf.tobytes()
-
 	def _contour_undo(self, pid: str) -> dict:
 		"""The «Desfazer» of the next contour write of ``pid`` (F5, 2026-11-29e): the state before it, as the body of
 		``POST /api/pieces/{pid}/contorno/repor``. ``{para: "automatico"}`` when the piece has no line or its last line
@@ -5297,7 +5188,6 @@ class Gui:
 				if isinstance(ch, dict) and ch.get("piece"):
 					self.ready.forget(ch["piece"])
 			self._pieces.clear()
-			self._sections.clear()
 			self._sheets.clear()
 			self._ghosts = None
 			memo = getattr(self, "_susp_pl", None)
@@ -5433,7 +5323,6 @@ class Gui:
 			bad = pr.check_invariants(disk=True)
 			self.ready.forget(pid)
 			self._pieces.clear()
-			self._sections.clear()
 			self._sheets.clear()
 			self._ghosts = None
 			memo = getattr(self, "_susp_pl", None)
@@ -5906,15 +5795,15 @@ def create_app(gui: Gui):
 		return JSON(gui.status_json())
 
 	@app.get("/api/board")
-	def board(ui: Optional[str] = None):
+	def board(ui: Optional[str] = None):           # ``ui`` aceite e ignorado (a GUI pede ?ui=novo; F6 passo 2)
 		ready()
 		gui.after_detail()             # P-a: a detail region being composed goes first (at most DETALHE_ESPERA_S)
 		with gui.foreground():         # the reload after a write: the background jobs yield (DETALHE.md §13)
-			return JSON(gui.read(lambda: gui.board_json(ui if ui == NOVO_UI else None)))
+			return JSON(gui.read(gui.board_json))
 
 	@app.get("/api/legend")
-	def legend(ui: Optional[str] = None):
-		return JSON(legend_for(gui.pr.profile, ui if ui == NOVO_UI else None))
+	def legend(ui: Optional[str] = None):          # idem
+		return JSON(legend_for(gui.pr.profile))
 
 	@app.get("/api/testes")
 	def testes():
@@ -5951,7 +5840,7 @@ def create_app(gui: Gui):
 
 	def _page(path: str):
 		"""A página principal de uma GUI: ``Cache-Control: no-cache`` (o browser revalida sempre; o do telemóvel não
-		mostra a GUI antiga guardada em ``/`` depois da F6)."""
+		mostra uma versão guardada da página)."""
 		return FileResponse(path, media_type="text/html", headers={"Cache-Control": "no-cache"})
 
 	def _to(url: str, request: Request):
@@ -5960,7 +5849,7 @@ def create_app(gui: Gui):
 
 	@app.get("/", include_in_schema=False)
 	def root(ui: Optional[str] = None):
-		"""F6 passo 1 (2026-11-30): a GUI nova em ``/`` (``/?ui=novo`` também); a antiga em ``/antiga/``."""
+		"""A GUI (a nova desde a F6; ``/?ui=novo`` também, de marcadores antigos)."""
 		return _page(os.path.join(NOVO_DIR, "index.html"))
 
 	@app.get("/novo", include_in_schema=False)
@@ -5972,14 +5861,11 @@ def create_app(gui: Gui):
 		return _to("/", request)
 
 	@app.get("/antiga", include_in_schema=False)
-	def antiga_redirect(request: Request):
-		return _to("/antiga/", request)
-
 	@app.get("/antiga/", include_in_schema=False)
 	@app.get("/antiga/index.html", include_in_schema=False)
-	def antiga():
-		"""A GUI antiga até ao passo 2 da F6 (os ficheiros dela em ``/antiga/…``, caminhos relativos)."""
-		return _page(os.path.join(WEB_DIR, "index.html"))
+	def antiga_redirect(request: Request):
+		"""F6 passo 2 (2026-12-06): a GUI antiga saiu; marcadores antigos de ``/antiga/`` levam à nova em ``/``."""
+		return _to("/", request)
 
 	@app.get("/api/board.jpg")
 	def board_jpg(ppc: float = BOARD_PPC, region: Optional[str] = None, v: Optional[str] = None,
@@ -6115,25 +6001,6 @@ def create_app(gui: Gui):
 		if pid not in gui.pr.pieces:
 			raise HTTPException(404, detail=f"peça desconhecida {pid}")
 		return img(guard(lambda: gui.contour_png(pid)), "image/png", cache=v is not None)
-
-	@app.post("/api/pieces/{pid}/contorno/preview")
-	async def piece_contour_preview(pid: str, request: Request):
-		ready()
-		if pid not in gui.pr.pieces:
-			raise HTTPException(404, detail=f"peça desconhecida {pid}")
-		try:
-			body = await request.json()
-		except ValueError:
-			raise HTTPException(400, detail="corpo JSON inválido")
-		if not isinstance(body, dict):
-			return JSON({"error": "o corpo deve ser um objeto JSON"}, status_code=400)
-		try:
-			data = await asyncio.to_thread(lambda: gui.contour_preview(pid, body))
-		except ValueError as e:
-			return JSON({"error": str(e)}, status_code=400)
-		except FileNotFoundError as e:
-			raise HTTPException(404, detail=str(e))
-		return img(data, "image/png", cache=False)
 
 	@app.post("/api/pieces/{pid}/contorno/resolver")
 	async def piece_contour_solve(pid: str, request: Request):
@@ -6284,16 +6151,6 @@ def create_app(gui: Gui):
 		gui.after_detail()             # P-a: a detail region being composed goes first (as /api/montar)
 		with gui.foreground():
 			return JSON(gui.read(gui.pecas_json))
-
-	@app.get("/api/sections")
-	def sections():
-		ready()
-		return JSON(gui.read(gui.sections_json))
-
-	@app.get("/api/sections/{gid}.png")
-	def section_png(gid: str, max: int = 360):
-		ready()
-		return img(guard(lambda: gui.read(lambda: gui.section_png(gid, max))), "image/png")
 
 	@app.get("/api/grupos")
 	def grupos_list():
@@ -6747,9 +6604,7 @@ def create_app(gui: Gui):
 		return StreamingResponse(gen(), media_type="text/event-stream",
 								 headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"})
 
-	# F6 passo 1: os ficheiros da antiga também em /antiga/ (o index.html dela usa caminhos relativos); a nova usa
-	# caminhos absolutos (/core.js, /novo/novo.js), servidos pela montagem em /
-	app.mount("/antiga", StaticFiles(directory=WEB_DIR), name="antiga")
+	# os ficheiros da GUI (caminhos absolutos: /core.js, /novo/novo.js)
 	app.mount("/", StaticFiles(directory=WEB_DIR), name="web")
 	return app
 
@@ -6880,8 +6735,8 @@ def _parser() -> argparse.ArgumentParser:
 	ap.add_argument("--no-image", action="store_true", help="reconsultas sem desempate pela imagem (mais rápidas)")
 	ap.add_argument("--no-prepare", action="store_true", help="não regenera recursos em falta no arranque")
 	ap.add_argument("--uploads", default=None, help="pasta onde os scans importados são gravados")
-	ap.add_argument("--ui", choices=("antiga", NOVO_UI), default=NOVO_UI,
-					help="interface a anunciar: novo (/, a de omissão desde a F6) ou antiga (/antiga/)")
+	ap.add_argument("--ui", choices=(NOVO_UI,), default=NOVO_UI,
+					help="obsoleto, só aceita «novo» (a GUI antiga saiu na F6 passo 2; mantido para atalhos que o passam)")
 	ap.add_argument("--gil-intervalo", type=float, default=GIL_SWITCH_S, metavar="S",
 					help=f"sys.setswitchinterval do processo (omissão {GIL_SWITCH_S}; 0 = o do Python, 0,005)")
 	ap.add_argument("--cache-remendo-mb", type=float, default=PATCH_MB, metavar="MB",
@@ -6914,7 +6769,7 @@ def main(argv=None) -> int:
 	host = "0.0.0.0" if args.lan else "127.0.0.1"
 	log.info(f"mesa de montagem: projeto {gui.path} ({len(gui.pr.pieces)} peças, versão do log {gui.version()}; "
 			 f"intervalo do GIL {gil * 1000:g} ms)")
-	page = "/" if args.ui == NOVO_UI else "/antiga/"
+	page = "/"
 	log.info(f"abre http://127.0.0.1:{args.port}{page}; registo em {gui._activity_file()}")
 	if args.lan:
 		for ip in _lan_ips():

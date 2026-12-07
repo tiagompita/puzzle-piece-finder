@@ -7,8 +7,8 @@ solta e o chamariz posto em (2, 4) para haver uma vizinha (folgas).
   Desfazer, Recomeçar (confirmação em página), Mais opções, Guardar (+1 linha em ``overrides.jsonl``), sair com
   alterações (confirmação em página, nunca ``confirm()``), «Voltar ao recorte automático»; o «Desfazer» da faixa
   repõe o estado de antes (ida e volta: npz, classe, cordas e recorte iguais);
-* comparação: os mesmos traços pela interface completa e pela nova, em duas cópias do projeto → linhas de
-  ``overrides.jsonl`` iguais; a mesma pose → eventos ``pose_set`` iguais;
+* gémea: «Usar o recorte da peça gémea» começa do contorno manual da gémea, grava com ``auto_origem: "gemea"``
+  (veio de tests/test_gui_contorno.py, da interface antiga, na F6 passo 2; a comparação antiga = nova saiu com ela);
 * miniaturas: depois de gravar, o ``src`` da miniatura muda em «Peças», no painel e no grupo, sem recarregar;
 * posição: só a peça e a pega por omissão, «Mostrar contornos», limite ±15°, folgas em números, gravar, repor,
   desfazer (ida e volta da pose manual);
@@ -18,7 +18,9 @@ solta e o chamariz posto em (2, 4) para haver uma vizinha (folgas).
 import hashlib
 import json
 import os
-import shutil
+import socket
+import threading
+import time
 
 import numpy as np
 import pytest
@@ -31,10 +33,24 @@ sync_api = pytest.importorskip("playwright.sync_api")
 
 from src import overrides as OV  # noqa: E402
 from src.state import Project  # noqa: E402
-from test_gui_guardadas import _serve  # noqa: E402
+from src import server as S  # noqa: E402
 from test_query import _project  # noqa: E402
 
 SHOTS = os.environ.get("PPF_SHOTS")
+
+
+def _serve(path, uploads):
+	"""A real uvicorn server in a thread (era o de tests/test_gui_guardadas.py, que saiu com a GUI antiga, F6 passo 2)."""
+	import uvicorn
+	gui = S.Gui(path, prepare=False, use_image=False, uploads=uploads, log=None)
+	sk = socket.socket(); sk.bind(("127.0.0.1", 0)); port = sk.getsockname()[1]; sk.close()
+	server = uvicorn.Server(uvicorn.Config(S.create_app(gui), host="127.0.0.1", port=port, log_level="warning"))
+	th = threading.Thread(target=server.run, daemon=True)
+	th.start()
+	t0 = time.time()
+	while not server.started and time.time() - t0 < 30:
+		time.sleep(0.05)
+	return gui, server, th, f"http://127.0.0.1:{port}"
 STROKE = [{"ferramenta": "pincel", "marca": "fundo", "raio_px": 8, "pontos": None}]   # pontos: perto de um canto
 
 
@@ -380,62 +396,58 @@ def test_recorte_pelo_grupo_e_imagem_do_grupo(tmp_path):
 		th.join(timeout=10)
 
 
-# ---------------------------------------------------------------------------------------------- antiga = nova
-def _save_with_strokes(pw, base, old, pid, cell, tracos):
-	br = _launch(pw)
-	pg = br.new_page(viewport={"width": 1366, "height": 768})
-	pg.goto(base + ("/antiga/" if old else "/"))   # F6 passo 1: a antiga em /antiga/
-	pg.wait_for_selector("body[data-ready='1']", timeout=60_000)
-	if old:
-		pg.evaluate(f"openContourEditor({json.dumps(pid)}, {{kind: 'cell', cell: {json.dumps(list(cell))}}})")
-	else:
-		pg.evaluate(f"abrirRecorte({json.dumps(pid)}, {{tipo: 'painel'}})")
-	pg.wait_for_selector("#ced:not([hidden]) #ced-canvas", timeout=30_000)
-	_settled(pg)
-	pg.evaluate(f"(() => {{ const E = S.ced; E.tracos = {json.dumps(tracos)}; E.pos = E.tracos.length; cedStrokesChanged(); }})()")
-	_settled(pg)
-	body = pg.evaluate("cedSaveBody(S.ced)")
-	pg.click("#ced-save")
-	pg.wait_for_selector("#ced[hidden]", state="attached", timeout=60_000)
-	br.close()
-	return body
+# ---------------------------------------------------------------------------------------------- a peça gémea
+def _bump_lasso(d, w=14):
+	"""A ``peca`` lasso (crop px) sticking ``w`` px out of the right side of the current outline."""
+	c = np.asarray(d["denso"], float)
+	x1 = c[:, 0].max()
+	yc = float(np.median(c[:, 1]))
+	return {"ferramenta": "laco", "marca": "peca",
+			"pontos": [[x1 - 10, yc - 12], [x1 + w, yc - 12], [x1 + w, yc + 12], [x1 - 10, yc + 12]]}
 
 
-CAMPOS = ("contour_px", "aresta_px", "mascara_rle", "tracos", "solver", "delta_mm", "base_gemea", "metodo", "convencao",
-		  "origem", "tamanho", "indice", "auto_contour_px", "nota")
-
-
-def test_antiga_e_nova_gravam_o_mesmo(tmp_path):
-	pr, placed, tw, dec = _proj(tmp_path / "a")
-	pb = str(tmp_path / "b" / os.path.basename(pr.path))
-	shutil.copytree(pr.path, pb)
-	ga, sa, ta, base_a = _serve(pr.path, str(tmp_path / "ua"))
-	gb, sb, tb, base_b = _serve(pb, str(tmp_path / "ub"))
+def test_recorte_usar_o_da_gemea(tmp_path):
+	"""Contorno sugerido pela gémea (§18.6c, ED11): com a gémea colocada e com contorno manual, o editor da peça
+	oferece «Usar o recorte da peça gémea»; usar → «Voltar ao recorte desta peça» aparece; gravar leva
+	``auto_origem: "gemea"`` e ``base_gemea``; reabrir já não sugere."""
+	from fastapi.testclient import TestClient
+	from src.query import run_query
+	pr, placed, tw, dec = _project(tmp_path)
+	pr.place(tw, (3, 4), theta_deg=61.0)                 # twin cell of (2, 3) in the synthetic 4 x 6 board
+	pr.save()
+	run_query(pr, use_image=False)
+	gui0 = S.Gui(pr.path, prepare=False, use_image=False, uploads=str(tmp_path / "up0"), log=None)
+	cl = TestClient(S.create_app(gui0))
+	d = cl.get(f"/api/pieces/{placed}/contorno").json()
+	body = {"tracos": [_bump_lasso(d)], "origem": d["origem"], "tamanho": d["tamanho"]}
+	r = cl.post(f"/api/pieces/{placed}/contorno/resolver", json=body).json()
+	w = cl.post(f"/api/pieces/{placed}/contorno", json=dict(body, contour=r["contour"], solver="grabcut", delta_mm=r["delta_mm"]))
+	assert w.status_code == 200, w.text
+	gui, server, th, base = _serve(pr.path, str(tmp_path / "uploads"))
 	try:
 		with sync_api.sync_playwright() as pw:
-			# traços em px do recorte, perto de um canto (o mesmo nas duas)
-			br = _launch(pw)
-			pg = br.new_page(viewport={"width": 1366, "height": 768})
-			pg.goto(base_a + "/novo/")
-			pg.wait_for_selector("body[data-ready='1']", timeout=60_000)
-			pg.evaluate(f"abrirRecorte({json.dumps(placed)}, {{tipo: 'painel'}})")
-			pg.wait_for_selector("#ced:not([hidden]) #ced-canvas", timeout=30_000)
+			br, pg, errs, dialogs = _page(pw, base)
+			_open_from_cell(pg, (3, 4))
+			pg.wait_for_selector("#ced-usar-gemea", state="visible")
+			assert pg.evaluate("S.ced.sug.gemea") == placed
+			assert pg.evaluate("S.ced.base") is None
+			pg.click("#ced-usar-gemea")
 			_settled(pg)
-			c_in, c_edge, centre = _corner(pg)
+			assert pg.evaluate("S.ced.base.tipo") == "gemea" and pg.evaluate("S.ced.res.base") == "gemea"
+			assert pg.evaluate("S.ced.res.contour.length") >= 20
+			pg.wait_for_selector("#ced-voltar-auto", state="visible")
+			pg.click("#ced-save")
+			pg.wait_for_selector("#ced[hidden]", state="attached", timeout=60_000)
+			line = OV.read_overrides(gui.pr)[-1]
+			assert line["piece"] == tw and line["auto_origem"] == "gemea" and line["base_gemea"]["id"] == placed
+			assert line["convencao"] == "aresta+indice" and line["aresta_px"]
+			_open_from_cell(pg, (3, 4))
+			assert pg.evaluate("S.ced.sug") is None
+			assert not dialogs and not errs, (dialogs, errs)
 			br.close()
-			tracos = [{"ferramenta": "pincel", "marca": "fundo", "raio_px": 8, "pontos": [[round(c_in[0], 2), round(c_in[1], 2)], [round(c_edge[0], 2), round(c_edge[1], 2)]]},
-					  {"ferramenta": "laco", "marca": "peca", "raio_px": 1, "pontos": [[round(centre[0] + dx, 2), round(centre[1] + dy, 2)] for dx, dy in ((-6, -6), (6, -6), (6, 6), (-6, 6))]}]
-			ba = _save_with_strokes(pw, base_a, True, placed, (2, 3), tracos)
-			bb = _save_with_strokes(pw, base_b, False, placed, (2, 3), tracos)
-		assert ba == bb
-		la, lb = _lines(pr.path)[-1], _lines(pb)[-1]
-		for k in CAMPOS:
-			assert la.get(k) == lb.get(k), k
-		assert _state(pr.path, placed) == _state(pb, placed)
 	finally:
-		for s, t in ((sa, ta), (sb, tb)):
-			s.should_exit = True
-			t.join(timeout=10)
+		server.should_exit = True
+		th.join(timeout=10)
 
 
 # ---------------------------------------------------------------------------------------------- posição
@@ -566,42 +578,3 @@ def test_posicao_390_toque(tmp_path):
 	finally:
 		server.should_exit = True
 		th.join(timeout=10)
-
-
-def test_antiga_e_nova_gravam_a_mesma_pose(tmp_path):
-	pr, placed, tw, dec = _proj(tmp_path / "a")
-	pb = str(tmp_path / "b" / os.path.basename(pr.path))
-	shutil.copytree(pr.path, pb)
-	ga, sa, ta, base_a = _serve(pr.path, str(tmp_path / "ua"))
-	gb, sb, tb, base_b = _serve(pb, str(tmp_path / "ub"))
-	cand = "{ theta: S.pose.d.automatica.theta_deg + 2.5, dx: 0.3, dy: -0.4 }"
-	try:
-		with sync_api.sync_playwright() as pw:
-			br = _launch(pw)
-			pg = br.new_page(viewport={"width": 1366, "height": 768})
-			pg.goto(base_a + "/antiga/")
-			pg.wait_for_selector("body[data-ready='1']", timeout=60_000)
-			pg.evaluate(f"openCell(2, 3, {{zoom: true}})")
-			pg.wait_for_selector("[data-pose-btn]", timeout=30_000)
-			pg.evaluate(f"openPoseEditor({json.dumps(placed)})")
-			pg.wait_for_function("S.pose && S.pose.res", timeout=30_000)
-			pg.evaluate(f"poseSet({cand})")
-			body_a = pg.evaluate("poseSaveBody(S.pose)")
-			pg.click("#pose-save")
-			pg.wait_for_function("!S.pose", timeout=60_000)
-			pg.goto(base_b + "/novo/")
-			pg.wait_for_selector("body[data-ready='1']", timeout=60_000)
-			_open_pose(pg)
-			pg.evaluate(f"poseSet({cand})")
-			body_b = pg.evaluate("poseSaveBody(S.pose)")
-			pg.click("#pos-gravar")
-			pg.wait_for_function("!S.pose", timeout=60_000)
-			br.close()
-		assert body_a == body_b
-		ea, eb = _pose_events(pr.path)[-1], _pose_events(pb)[-1]
-		strip = lambda e: {k: v for k, v in e.items() if k not in ("t", "ts", "n")}  # noqa: E731
-		assert strip(ea) == strip(eb)
-	finally:
-		for s, t in ((sa, ta), (sb, tb)):
-			s.should_exit = True
-			t.join(timeout=10)

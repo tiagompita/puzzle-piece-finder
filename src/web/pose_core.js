@@ -1,5 +1,5 @@
-/* Núcleo do editor de pose manual, partilhado pela interface completa (pose.js) e pela GUI nova (novo/posicao.js;
- * F5, 2026-11-29e): geometria, camada SVG (#pose-layer: vizinhas, peça, pega de rotação), arrastar / rodar / roda,
+/* Núcleo do editor de pose manual da GUI (novo/posicao.js; F5, 2026-11-29e; até à F6 passo 2 também o pose.js
+ * da interface antiga): geometria, camada SVG (#pose-layer: vizinhas, peça, pega de rotação), arrastar / rodar / roda,
  * teclas de deslocar, limites, avaliação ao vivo (POST /api/pieces/{id}/pose/avaliar, debounce, 1 pedido em voo,
  * respostas antigas descartadas) e o corpo do POST /pose. O estado vive em S.pose; o anfitrião dá
  * ``P.host = {refresh(), render()}`` (o painel). Limite de rotação opcional: ``P.limTheta`` = desvio máximo em graus
@@ -11,7 +11,6 @@ const POSE_DEBOUNCE_MS = 120;
 const POSE_ROT_R = 1.1;             // pega de rotação, em células a partir do pivô
 const POSE_EPS = 1e-6;
 const r3 = (v) => Math.round(v * 1000) / 1000;
-const fz = (v, nd) => fmt(Number(v.toFixed(nd)) + 0, nd);          // no «-0,0»
 const wrap180 = (a) => { let x = ((a + 180) % 360 + 360) % 360 - 180; return x === -180 ? 180 : x; };
 
 // ------------------------------------------------------------ geometria
@@ -72,11 +71,6 @@ function poseSet(patch) {
   P.cand = poseLimit(P, c);
   P.host.refresh();
   poseSchedule(POSE_DEBOUNCE_MS);
-}
-function poseSetFromInput(key, el) {
-  const v = parseFloat(el.value);
-  if (!Number.isFinite(v)) return;
-  poseSet({ [key]: v });
 }
 function poseUseAuto() {
   const P = S.pose; if (!P) return;
