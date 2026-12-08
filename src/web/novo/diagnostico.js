@@ -28,7 +28,7 @@
 "use strict";
 
 const DG_SECS = [["numeros", "Números das sugestões"], ["atividade", "Atividade do programa"], ["reports", "Problemas reportados"],
-  ["suspeitas", "Peças suspeitas"], ["rejeicoes", "Respostas às sugestões"], ["buracos", "Buracos"], ["manutencao", "Manutenção"],
+  ["suspeitas", "Peças suspeitas"], ["rejeicoes", "«Não encaixa» que deste"], ["buracos", "Buracos"], ["manutencao", "Manutenção"],
   ["juntas", "Validar juntas"]];
 const DG_MAX_LINHAS = 300;
 const DG_REP_TIPO = { mal_lida: "o recorte está mal", mal_colocada: "está no lugar errado", nao_encaixa: "não encaixa", outro: "outra coisa" };
@@ -485,9 +485,13 @@ function dgReport(rp) {
   }
   return li;
 }
+/** «Ver no tabuleiro» / «Mostrar no tabuleiro»: o painel do lugar, a vista aproximada e centrada nele (2026-12-08) e
+ *  «Voltar» de regresso a esta secção. */
 function dgMostrar(cell) {
+  const sec = dg().sec;
   showTab("montar");
-  if (typeof openPainel === "function") openPainel(cell[0], cell[1]);
+  focarLugar(cell[0], cell[1]);
+  return openPainel(cell[0], cell[1], null, false, { sec });
 }
 
 // ------------------------------------------------------------ 4. Peças suspeitas
@@ -515,6 +519,12 @@ function suspLado(f) {
 function suspVista(it) {
   const graus = it.rot_alt_deg ? suspGraus(it.rot_alt_deg) : null;
   const lados = (it.falhas || []).map(suspLado).filter(Boolean);
+  if (it.grau === "recorte" && it.excecao && !(it.falhas || []).some((f) => /baía/.test(f))) {
+    // 2026-12-08 (o Tiago, peça (47,33): «a peça do lado é completamente diferente, não é gémea»): numa zona onde o corte
+    // não se repete do lado oposto não há gémea para comparar; a pergunta é só se o recorte segue a peça
+    return { titulo: "O recorte segue bem a peça?", porque: ["Aqui o corte do lado oposto do puzzle é diferente, por isso não há gémea para comparar."],
+      graus: null, semGemea: true };
+  }
   if (it.grau === "recorte") {
     const gem = (it.falhas || []).some((f) => /gémea|cantos/.test(f));
     const porque = [gem ? "A forma não bate com a da gémea (a peça com o mesmo corte no lado oposto do puzzle)." : null,
@@ -541,7 +551,7 @@ function suspBloco(it, ctx) {
     suspImg(pid, t, `${nome}: ${cap}`), h("figcaption", {}, cap));
   if (it.grau === "recorte") {
     el.append(h("div", { class: "susp-figs" }, fig(it.piece, th, "Esta peça"),
-      it.gemea ? fig(it.gemea, it.gemea_theta_deg === null || it.gemea_theta_deg === undefined ? null : it.gemea_theta_deg + 180, "Gémea: mesma forma") : null));
+      it.gemea && !V.semGemea ? fig(it.gemea, it.gemea_theta_deg === null || it.gemea_theta_deg === undefined ? null : it.gemea_theta_deg + 180, "Gémea (lado oposto, rodada)") : null));
   } else if (V.graus !== null && th !== null && th !== undefined) {
     el.append(h("div", { class: "susp-figs" }, fig(it.piece, th, "Agora"), fig(it.piece, th + V.graus, "Sugerido", " sug")));
   } else {
@@ -567,14 +577,54 @@ function suspBloco(it, ctx) {
   } else {
     acoes.append(falso("Não, está bem aqui", "check"));
   }
-  if (ctx.ver) acoes.append(h("button", { class: "btn", type: "button", "data-acao": "ver", onclick: () => ctx.ver(it.cell) }, ico("map-pin"), "Ver no tabuleiro"));
+  const ver = ctx.ver ? h("button", { class: "btn", type: "button", "data-acao": "ver", onclick: () => ctx.ver(it.cell) }, ico("map-pin"), "Ver no tabuleiro") : null;
+  if (ver && !ctx.preview) acoes.append(ver);
   el.append(acoes);
   if (V.graus !== null && !it.rodavel) el.append(h("p", { class: "small muted" }, "Peça do legado: para rodar, tira-a e volta a pô-la."));
   if (V.porque.length || ctx.tecnico) el.append(h("details", { class: "dg-razoes susp-porque" }, h("summary", {}, "Porquê?"),
     V.porque.length ? h("ul", { class: "small susp-lados" }, V.porque.map((x) => h("li", {}, x))) : null,
     ctx.tecnico ? h("div", { class: "small muted" }, `${it.piece} · ${dgCell(it.cell)} · ${DG_GRAU[it.grau] || it.grau}: ${it.texto || ""}`
       + ((it.falhas || []).length ? ` · ${it.falhas.join(" · ")}` : "")) : null));
-  return el;
+  if (!ctx.preview) return el;
+  // 2026-12-08 (o Tiago): à direita, a peça com as vizinhas e, nas rodadas, um deslizador de «Agora» para «Sugerido»;
+  // por baixo, «Ver no tabuleiro»
+  const lado = h("div", { class: "susp-lado" }, it.grau === "recorte" ? null : suspPreview(it, V.graus), ver);
+  return h("div", { class: "susp-2col" }, el, lado);
+}
+/** A peça suspeita e as vizinhas montadas como no tabuleiro (GET /api/pieces/{id}/pose: as poses e o referencial do
+ *  editor de posição), num SVG próprio; com ``graus`` um deslizador roda a peça da pose de agora até à sugerida. Só
+ *  mostra: não grava nada. */
+function suspPreview(it, graus) {
+  const box = h("figure", { class: "susp-prev", "data-prev": it.piece }, h("p", { class: "small muted" }, "A carregar as vizinhas…"));
+  api(`/api/pieces/${it.piece}/pose`).then((d) => {
+    if (!box.isConnected || !d || d.error) { if (box.isConnected) box.replaceChildren(); return; }
+    const hr = d.hr, [l, c] = d.cell, R = 1.55;
+    const x0 = c - 0.5 - R, y0 = (l - 0.5) * hr - R * hr;
+    const svg = s("svg", { class: "susp-prev-svg", viewBox: `${x0} ${y0} ${2 * R} ${2 * R * hr}`, role: "img",
+      "aria-label": "A peça com as vizinhas montadas" });
+    svg.append(s("rect", { class: "susp-prev-cel", x: c - 1, y: (l - 1) * hr, width: 1, height: hr }));
+    const img = (pid) => s("image", { class: "peca-img", href: `/api/pieces/${pid}.png?pose=scan&size=320&desenho=1&v=${pv(pid)}`,
+      x: -0.9, y: -0.9, width: 1.8, height: 1.8 });
+    for (const dir of ["N", "E", "S", "W"]) {
+      const n = d.vizinhas[dir];
+      if (n) svg.append(s("g", { class: "susp-prev-viz", transform: n.svg.transform }, img(n.piece)));
+    }
+    const [tx, ty] = d.svg.translate, th0 = d.efetiva.theta_deg;
+    const delta = graus === null || graus === undefined ? 0 : (graus === 270 ? -90 : graus);
+    const g = s("g", { class: "susp-prev-peca" }, img(it.piece));
+    const pose = (t) => g.setAttribute("transform", `translate(${tx} ${ty}) rotate(${(th0 + t * delta).toFixed(2)})`);
+    pose(0);
+    svg.append(g);
+    box.replaceChildren(svg);
+    if (delta) {
+      const sl = h("input", { type: "range", min: 0, max: 100, value: 0, class: "susp-slider", "aria-label": "De agora para o sugerido" });
+      sl.addEventListener("input", () => pose(sl.value / 100));
+      box.append(h("figcaption", { class: "susp-sl" }, h("span", {}, "Agora"), sl, h("span", {}, "Sugerido")));
+    } else {
+      box.append(h("figcaption", { class: "small muted" }, "Como está agora, com as vizinhas"));
+    }
+  }).catch(() => { if (box.isConnected) box.replaceChildren(); });
+  return box;
 }
 async function dgSuspeitas(box) {
   const r = await api("/api/suspeitas");
@@ -590,8 +640,8 @@ async function dgSuspeitas(box) {
     const nome = suspNome(it);
     ul.append(h("li", { class: "dg-card dg-susp", "data-piece": it.piece, "data-grau": it.grau },
       h("div", { class: "susp-cab" }, h("strong", {}, nome), h("span", { class: "small muted" }, lugarTxt(it.cell))),
-      suspBloco(it, { act: dgAcao, ver: dgMostrar, recorte: (pid) => abrirRecorte(pid, { tipo: "diagnostico" }), tecnico: true,
-        ajustar: async (pid) => { showTab("montar"); await openPainel(it.cell[0], it.cell[1]); abrirPosicao(pid); } })));
+      suspBloco(it, { act: dgAcao, ver: dgMostrar, preview: true, recorte: (pid) => abrirRecorte(pid, { tipo: "diagnostico" }), tecnico: true,
+        ajustar: async (pid) => { await dgMostrar(it.cell); abrirPosicao(pid); } })));
   }
   box.append(ul);
   const fas = r.falsos_alarmes || [];
@@ -619,7 +669,10 @@ async function dgRejeicoes(box) {
   // um cartão por regra (2026-11-30): «alta» e «1 vizinha» têm contador e pausa independentes
   // 2026-12-06 (o Tiago: «é imensa informação que não me diz nada»): uma frase por tipo de sugestão; a tabela fica em
   // «Números» (fechada). O que pede uma ação (pausa → «Reativar», rejeição por engano → «Anular») fica à vista.
-  box.append(h("p", { class: "dg-intro" }, "Só precisas daqui para «Reativar» ou «Anular» um «Não encaixa» dado por engano."));
+  // 2026-12-08 (o Tiago: «não percebo qual é o objetivo desta página»): um só propósito, à vista: anular um «Não encaixa»
+  // dado por engano. Uma pausa (pede «Reativar») aparece no topo; as contagens ficam fechadas no fim.
+  box.append(h("p", { class: "dg-intro" }, "Disseste «Não encaixa» por engano? Toca em «Anular»: a peça volta a ser sugerida para esse lugar."));
+  const contas = h("details", { class: "dg-razoes", id: "dg-contas" }, h("summary", {}, "Quantas sugestões acertaram"));
   const regraCard = (d, id, nome, regra, sufixo) => {
     const c = d && d.contador;
     const ct = h("div", { class: "dg-card", id }, h("strong", {}, `Sugestões ${nome}`));
@@ -641,20 +694,20 @@ async function dgRejeicoes(box) {
     ]), c.pausa_desligada ? h("p", { class: "small muted", id: "dg-sem-pausa" + sufixo },
       "Sem pausa por regra: um lugar com recusas repetidas para sozinho (pausa por lugar).") : null));
     if (d.em_pausa) {
-      ct.append(h("p", { class: "note", id: "dg-pausa" + sufixo }, "Em pausa: falharam muitas seguidas."),
+      ct.classList.add("dg-em-pausa");
+      ct.append(h("p", { class: "note", id: "dg-pausa" + sufixo }, "Em pausa: falharam muitas seguidas. Enquanto não reativares, não aparecem no Montar."),
         h("div", { class: "actions" }, h("button", { class: "btn primary", type: "button", id: "dg-reativar" + sufixo, onclick: () =>
           dgAcao(dgPost("/api/holes/alta/reativar", { nota: "Diagnóstico", regra }), "A reativar…", () => ({ tipo: "reativar", msg: `Sugestões ${nome} reativadas.` })) }, "Reativar")));
     }
     return ct;
   };
-  box.append(regraCard(alta, "dg-alta", "quase certas", "alta", ""), regraCard(uma, "dg-uma", "com 1 peça ao lado", "uma_vizinha", "-uma"));
+  const cards = [regraCard(alta, "dg-alta", "quase certas", "alta", ""), regraCard(uma, "dg-uma", "com 1 peça ao lado", "uma_vizinha", "-uma")];
   // nível «a testar» (2026-12-01): um cartão por faixa ligada, cada uma com o seu contador, pausa e «Reativar»
   ((testar && testar.ordem) || []).forEach((regra, i) => {
     const d = testar.faixas[regra];
-    box.append(regraCard(d, "dg-" + regra, `«a testar» (${i + 1})`, regra, "-" + regra));
+    cards.push(regraCard(d, "dg-" + regra, `«a testar» (${i + 1})`, regra, "-" + regra));
   });
-  {
-  }
+  for (const ct of cards) (ct.classList.contains("dg-em-pausa") ? box : contas).append(ct);
   // 2026-12-03 (C): os lugares em pausa (só com a pausa por lugar ligada)
   const lp = ((buracos && buracos.buracos) || []).filter((x) => x.lugar_em_pausa);
   if (lp.length) {
@@ -664,7 +717,6 @@ async function dgRejeicoes(box) {
     box.append(h("h4", {}, `Lugares em pausa (${lp.length})`), ulp);
   }
   const rs = r.rejeicoes || [];
-  box.append(h("h4", {}, `«Não encaixa» que deste (${rs.length})`));
   const ul = h("ul", { class: "dg-lista", id: "dg-rej" });
   if (!rs.length) ul.append(h("li", { class: "muted", id: "dg-rej-vazio" }, "Nenhuma."));
   for (const x of rs) {
@@ -672,8 +724,10 @@ async function dgRejeicoes(box) {
     const mt = ["rank", "custo", "margem", "confianca", "m", "fit_version"].filter((k) => meta[k] !== undefined).map((k) => `${k} ${typeof meta[k] === "number" ? fmt(meta[k], k === "rank" || k === "m" ? 0 : 2) : meta[k]}`);
     const one = { piece: x.piece, cell: x.cell, origin: x.origin };
     ul.append(h("li", { class: "dg-card dg-rej", "data-piece": x.piece, "data-origin": x.origin || "" },
-      h("div", { class: "dg-rep-top" }, h("img", { class: "dg-thumb peca-img", loading: "lazy", src: `/api/pieces/${x.piece}.png?pose=scan&size=96&v=${pv(x.piece)}`, alt: "", "data-pv": x.piece }),
-        h("div", {}, h("strong", {}, `${dgSaco(x).replace(/^saco/, "Saco")} ✕ ${lugarTxt(x.cell).toLowerCase()}`),
+      h("div", { class: "dg-rep-top" }, h("div", { class: "dg-par-pecas" },
+        h("img", { class: "dg-thumb peca-img", loading: "lazy", src: `/api/pieces/${x.piece}.png?pose=scan&size=96&v=${pv(x.piece)}`, alt: "", "data-pv": x.piece }),
+        x.cell ? h("img", { class: "dg-thumb", loading: "lazy", src: `/api/cell/${x.cell[0]}/${x.cell[1]}/zoom.jpg?side=art&dpi=100`, alt: "", title: "O desenho do lugar" }) : null),
+        h("div", {}, h("strong", {}, `${dgSaco(x).replace(/^saco/, "Saco")}: não encaixa na ${lugarTxt(x.cell).toLowerCase()}`),
           h("div", { class: "small muted" }, dgData(x.t)),
           h("details", { class: "dg-razoes" }, h("summary", {}, "Detalhes"),
             h("div", { class: "small muted" }, `${x.piece} ✕ ${dgCell(x.cell)} · ${DG_ORIGEM[x.origin] || x.origin || "—"}` + (x.motivo ? ` · porquê: ${x.motivo}` : "") + (mt.length ? ` · ${mt.join(", ")}` : ""))))),
@@ -682,7 +736,8 @@ async function dgRejeicoes(box) {
           (res) => ({ tipo: "anular", msg: `${dgSaco(x)}: pode voltar a ser sugerida para ${lugarTxt(x.cell).toLowerCase()}.`, inversa: res.inversa })) }, ico("undo-2"), "Anular"))));
   }
   box.append(ul);
-  dgPares(box, r.pares || []);
+  if ((r.pares || []).length) dgPares(box, r.pares);
+  box.append(contas);
 }
 /** F6 passo 1: os pares de peças soltas rejeitados («não são gémeas uma da outra»), com «Anular» (``undo_reject`` com
  *  ``{pair}``; o «Desfazer» volta a rejeitar o par). Um par cuja peça já não está solta não pode voltar (sem «Anular»). */
@@ -715,24 +770,51 @@ async function dgBuracos(box) {
   if (d.a_calcular) { box.append(h("p", { class: "note" }, "A calcular os moldes dos buracos (a primeira vez demora alguns minutos).")); return; }
   const rr = d.resumo || {};
   if (rr.erro) { box.append(h("p", { class: "note" }, `Sem ranking de buracos: ${rr.erro}`)); return; }
-  box.append(h("p", { class: "dg-intro" }, "Lugares vazios com as peças soltas que podem lá ir. Toca num lugar para ver as candidatas."));
+  // 2026-12-08 (o Tiago: «lista extensa que não se percebe»): cada lugar mostra o desenho do lugar e a melhor peça lado a
+  // lado; só o 1.º grupo vem aberto; cada grupo mostra DG_HOLE_MAX lugares e «Mostrar mais»; o que já está no Montar e o
+  // que não tem peça boa ficam fechados no fim
+  box.append(h("p", { class: "dg-intro" }, "Lugares vazios e a peça solta que mais parece ir lá. Toca num lugar para ver as 3 melhores e responder."));
   const rows = (d.buracos || []).filter((x) => x.candidatas.length || x.confianca !== "sem");
   const groups = new Map();
   for (const x of rows) { const g = holeGroupOf(x, alta); if (!groups.has(g)) groups.set(g, []); groups.get(g).push(x); }
   if (!rows.length) box.append(h("p", { class: "muted" }, "Nenhum buraco com candidatas."));
-  for (const g of ["alta_pausa", "media", "baixa", "sem", "conflito", "alta_buscar"]) {
+  let primeiro = true;
+  for (const g of ["alta_pausa", "media", "baixa", "conflito", "sem", "alta_buscar"]) {     // o que já está no Montar fica no fim
     const xs = groups.get(g);
     if (!xs || !xs.length) continue;
-    const det = h("details", { class: "dg-grupo", "data-group": g, open: g !== "alta_buscar" && g !== "conflito" ? true : null },
+    const fechado = !primeiro;                       // só o 1.º grupo mostrado vem aberto
+    primeiro = false;
+    const det = h("details", { class: "dg-grupo", "data-group": g, open: fechado ? null : true },
       h("summary", {}, h("span", {}, DG_HOLE_TXT[g]), h("b", {}, ` ${xs.length}`)));
-    for (const x of xs) det.append(dgBuracoLinha(x, D));
+    const lista = h("div", { class: "dg-buracos-l" });
+    det.append(lista);
+    let n = 0;
+    const mais = h("button", { class: "btn dg-mais", type: "button", onclick: () => mostrar() });
+    const mostrar = () => {
+      for (const x of xs.slice(n, n + DG_HOLE_MAX)) lista.append(dgBuracoLinha(x, D));
+      n = Math.min(xs.length, n + DG_HOLE_MAX);
+      mais.hidden = n >= xs.length;
+      mais.textContent = `Mostrar mais (${xs.length - n})`;
+    };
+    // um lugar aberto antes (D.holesOpen) fica visível
+    const iAberto = xs.reduce((m, x, i) => (D.holesOpen.has(`${x.cell[0]},${x.cell[1]}`) ? i : m), -1);
+    mostrar();
+    while (n <= iAberto) mostrar();
+    det.append(mais);
     box.append(det);
   }
 }
+const DG_HOLE_MAX = 12;
 function dgBuracoLinha(x, D) {
   const key = `${x.cell[0]},${x.cell[1]}`, c0 = x.candidatas[0];
   const row = h("details", { class: "dg-buraco", "data-cell": key },
-    h("summary", {}, h("strong", {}, lugarTxt(x.cell)), h("span", { class: "small muted" }, c0 ? ` → ${dgSaco(c0).replace(/^saco/, "Saco")}` : " sem candidatas")));
+    h("summary", {}, h("span", { class: "dg-par-pecas" },
+      h("img", { class: "dg-thumb", loading: "lazy", src: `/api/cell/${x.cell[0]}/${x.cell[1]}/zoom.jpg?side=art&dpi=100`, alt: "", title: "O desenho do lugar" }),
+      c0 ? h("img", { class: "dg-thumb peca-img", loading: "lazy", alt: "", "data-pv": c0.piece,
+        src: c0.theta_deg === null || c0.theta_deg === undefined ? `/api/pieces/${c0.piece}.png?pose=scan&size=96&v=${pv(c0.piece)}`
+          : `/api/pieces/${c0.piece}.png?theta=${Number(c0.theta_deg).toFixed(2)}&size=96&v=${pv(c0.piece)}` }) : null),
+    h("span", { class: "dg-buraco-txt" }, h("strong", {}, lugarTxt(x.cell)),
+      h("span", { class: "small muted" }, c0 ? `${dgSaco(c0).replace(/^saco/, "Saco")}` : "sem candidatas"))));
   const body = h("div", { class: "dg-buraco-c" }, h("p", { class: "muted small" }, "A carregar as 3 melhores…"));
   row.append(body);
   row.addEventListener("toggle", () => {

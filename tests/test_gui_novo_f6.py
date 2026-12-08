@@ -113,7 +113,8 @@ def test_ver_encaixe_no_diagnostico_e_voltar(f6, browser, vp):
 	try:
 		_diag(pg, phone, "buracos")
 		row = "#dg-buracos .dg-buraco[data-cell='3,3']"
-		pg.wait_for_selector(row, timeout=90_000)
+		pg.wait_for_selector(row, state="attached", timeout=90_000)
+		pg.evaluate("(s) => { document.querySelector(s).closest('details.dg-grupo').open = true; }", row)   # 2026-12-08: só o 1.º grupo vem aberto
 		_toca(pg, f"{row} > summary", phone)
 		btn = f"{row} .dg-cand [data-ver-encaixe]"
 		pg.wait_for_selector(btn, timeout=30_000)
@@ -144,7 +145,8 @@ def test_pares_rejeitados_anular_e_desfazer(f6, browser, vp):
 		assert " + " in pg.inner_text(par)
 		_sem_scroll(pg)
 		_toca(pg, f"{par} [data-acao=anular]", phone)
-		pg.wait_for_selector("#dg-pares-vazio", timeout=30_000)
+		pg.wait_for_selector("#dg-ultimo[data-tipo='anular_par']", timeout=30_000)
+		pg.wait_for_selector(par, state="detached", timeout=30_000)       # 2026-12-08: sem pares, a secção sai
 		assert Project.open(gui.pr.path).pairs[tid].estado == "proposto"
 		_toca(pg, "#dg-desfazer", phone)
 		pg.wait_for_selector(par, timeout=30_000)

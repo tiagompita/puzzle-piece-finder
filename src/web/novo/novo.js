@@ -347,6 +347,11 @@ function showCell(l, c, force = false) {
   if (!force && cellInView(l, c) && S.vb.w <= 30) return;
   zoomCells(Math.max(1, l - 5), Math.max(1, c - 8), Math.min(S.rows, l + 5), Math.min(S.cols, c + 8), 0.04);
 }
+/** «Ver no tabuleiro» (2026-12-08, o Tiago: «não dá zoom até à peça»): aproxima sempre até ao lugar, centrado, com
+ *  uma peça de contexto à volta, venha a vista de onde vier. */
+function focarLugar(l, c) {
+  zoomCells(Math.max(1, l - 1), Math.max(1, c - 1), Math.min(S.rows, l + 1), Math.min(S.cols, c + 1), 0.15);
+}
 function drawLegend() {
   const L = $("#legend"); L.replaceChildren();
   // «Por confirmar» (F1d) só entra na legenda curta quando há peças assim desenhadas
@@ -1179,15 +1184,17 @@ function pngBotoes(pid, pose, prefixo) {
 function lightboxPeca(src, cap) { lightbox(src, cap); $("#lb-img").classList.add("peca-img"); }
 function lightboxFolha(src, cap) { lightbox(src, cap); $("#lb-img").classList.remove("peca-img"); }
 
-/** ``deCartao`` (F2e): a peça do cartão de onde veio «Ver lugar»; o painel mostra essa sugestão ao lado da arte. */
-async function openPainel(l, c, deCartao = null, dePecas = false) {
+/** ``deCartao`` (F2e): a peça do cartão de onde veio «Ver lugar»; o painel mostra essa sugestão ao lado da arte.
+ *  ``deDiag`` (2026-12-08): ``{sec}``, aberto por «Ver no tabuleiro» do Diagnóstico: o painel mostra «Voltar às
+ *  suspeitas» bem à vista e, depois de responder à suspeita, volta lá sozinho se ainda houver outras. */
+async function openPainel(l, c, deCartao = null, dePecas = false, deDiag = null) {
   if (S.pose) posFechar();                                           // F5: outro lugar abandona o ajuste da posição
   if (S.tab !== "montar") showTab("montar");
   closeLupa();
   if (S.solta && S.solta.onde === "montar") S.solta = null;
   if (S.vista !== "pecas") { S.vista = "pecas"; drawVistaSw(); drawGrupos(); }
   S.modo = "painel"; S.porMao = null;
-  S.painel = { cell: [l, c], d: null, erro: null, seq: (S.painel ? S.painel.seq : 0) + 1, report: null, deCartao, dePecas };
+  S.painel = { cell: [l, c], d: null, erro: null, seq: (S.painel ? S.painel.seq : 0) + 1, report: null, deCartao, dePecas, deDiag };
   renderMontar();
   await refreshPainel();
 }
@@ -1229,8 +1236,24 @@ function painelKind(d) {
   return "vazio";
 }
 function voltarFila() { S.modo = "cartao"; S.painel = null; S.porMao = null; renderMontar(); }
+/** Fecha o painel e volta à secção do Diagnóstico de onde veio (``S.painel.deDiag``). */
+function voltarDiag() {
+  const sec = (S.painel && S.painel.deDiag && S.painel.deDiag.sec) || "suspeitas";
+  voltarFila();
+  if (S.undo && S.undo.painel) S.undo.dg = true;          // a faixa «Desfazer» segue para o Diagnóstico
+  abrirDiag(sec);
+}
+/** Depois de responder à suspeita de ``pid`` num painel aberto pelo Diagnóstico: volta lá se ainda houver outras. */
+async function depoisSuspeita(P, pid) {
+  if (!P || !P.deDiag) return;
+  let n = 0;
+  try { n = ((await api("/api/suspeitas")).items || []).filter((x) => !x.report_aberto && x.piece !== pid).length; } catch (e) { return; }
+  if (n && S.painel === P && S.modo === "painel") voltarDiag();
+}
 function renderPainel(T) {
   const P = S.painel, d = P.d;
+  if (P.deDiag) T.append(h("button", { class: "btn primary volta-diag", type: "button", id: "p-volta-diag", onclick: () => voltarDiag() },
+    ico("arrow-left"), P.deDiag.sec === "suspeitas" ? "Voltar às suspeitas" : "Voltar ao diagnóstico"));
   const box = h("div", { class: "card painel painel-anim", id: "painel" });
   T.append(box);
   if (d && !P.animado) { P.animado = true; box.classList.add("entra"); }          // F2e: a entrada anima-se uma vez por lugar
@@ -1248,8 +1271,8 @@ function renderPainel(T) {
   }
   // F3: aberto a partir de «Peças», volta lá (com o filtro e o scroll de antes)
   box.append(h("div", { class: "links" }, h("button", { class: "linkish", type: "button", id: "p-voltar",
-    onclick: P.dePecas ? () => { voltarFila(); showTab("pecas"); } : voltarFila },
-    ico("arrow-left"), P.dePecas ? "Voltar às peças" : (cartaoDoPainel(P) ? "Voltar ao cartão" : "Voltar à fila")),
+    onclick: P.deDiag ? voltarDiag : (P.dePecas ? () => { voltarFila(); showTab("pecas"); } : voltarFila) },
+    ico("arrow-left"), P.deDiag ? "Voltar ao diagnóstico" : (P.dePecas ? "Voltar às peças" : (cartaoDoPainel(P) ? "Voltar ao cartão" : "Voltar à fila"))),
     // F5 parte 2: os números deste lugar (e da peça) ficam no Diagnóstico
     d ? h("button", { class: "linkish", type: "button", id: "p-numeros", onclick: () => abrirDiag("numeros", { cell: d.cell }) }, ico("stethoscope"), "Ver números") : null));
 }
@@ -1268,7 +1291,8 @@ async function actPainel(req, pend, undo) {
     toastUndo(S.undo.msg);
     await afterWrite();
     await refreshPainel();
-  } catch (e) { S.pendente = null; renderMontar(); toast(e.message, true); } finally { lockButtons(false); }
+    return true;
+  } catch (e) { S.pendente = null; renderMontar(); toast(e.message, true); return false; } finally { lockButtons(false); }
 }
 const confirmReq = (body) => ({ url: "/api/confirm", body });
 function painelPeca(box, d, kind) {
@@ -1287,7 +1311,8 @@ function painelPeca(box, d, kind) {
   box.append(h("div", { class: "estado", id: "p-estado", "data-estado": key }, est));
   const su = kind === "peca" && S.painel && S.painel.susp && S.painel.susp.piece === pc.id ? S.painel.susp : null;
   if (su) box.append(h("div", { class: "susp-painel", id: "p-susp" }, h("span", { class: "kicker" }, "Suspeita"),
-    suspBloco(su, { act: actPainel, ajustar: (pid) => abrirPosicao(pid),
+    suspBloco(su, { act: S.painel.deDiag ? async (req, pend, undo) => { const P = S.painel; if (await actPainel(req, pend, undo)) await depoisSuspeita(P, su.piece); } : actPainel,
+      ajustar: (pid) => abrirPosicao(pid),
       recorte: (pid) => abrirRecorte(pid, { tipo: "painel", foco: "#p-recorte" }) })));
   const folha = pc.scan_id ? h("button", { type: "button", class: "folha-btn", id: "p-folha", "aria-label": "Ampliar a folha que digitalizaste",
     onclick: () => lightboxFolha(`/api/sheets/${pc.scan_id}.jpg?highlight=${pc.id}&max=1400&v=${pv(pc.id)}`,

@@ -1016,3 +1016,22 @@ body[data-pose] #board { cursor: default; }
 .vj-resp { flex-direction: column; align-items: stretch; }
 .vj-resp .btn { justify-content: flex-start; text-align: left; }
 .dg-card.dg-regra-vazia { flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; padding: 8px 14px; }
+/* 2026-12-08: aberto por «Ver no tabuleiro» do Diagnóstico, o regresso fica no topo do painel, bem à vista */
+.volta-diag { width: 100%; justify-content: center; margin-bottom: 8px; }
+/* 2026-12-08: suspeita no Diagnóstico em duas colunas: à direita a pré-visualização com as vizinhas e «Ver no tabuleiro» */
+.susp-2col { display: grid; grid-template-columns: minmax(0, 1fr) minmax(200px, 260px); gap: 14px; align-items: start; }
+.susp-lado { display: flex; flex-direction: column; gap: 8px; align-items: stretch; }
+.susp-lado > .btn { justify-content: center; }
+.susp-prev { margin: 0; display: flex; flex-direction: column; gap: 6px; }
+.susp-prev-svg { width: 100%; aspect-ratio: 1; background: #0b0d10; border: 1px solid var(--line); border-radius: 8px; }
+.susp-prev-cel { fill: none; stroke: var(--amber); stroke-width: 0.02; stroke-dasharray: 0.06 0.05; }
+.susp-sl { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.susp-slider { flex: 1; min-width: 0; accent-color: var(--amber); }
+@media (max-width: 700px) { .susp-2col { grid-template-columns: 1fr; } .susp-lado { max-width: 300px; width: 100%; margin: 0 auto; } }
+/* 2026-12-08: Buracos e «Não encaixa» com o desenho do lugar ao lado da peça */
+.dg-par-pecas { display: flex; gap: 6px; align-items: center; flex: 0 0 auto; }
+.dg-buraco > summary { gap: 10px; padding: 4px 0; }
+.dg-buraco-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.dg-buraco .dg-thumb { width: 52px; height: 52px; border-radius: 6px; }
+.dg-mais { margin: 8px 0 4px; }
+.dg-em-pausa { border-color: var(--amber); }

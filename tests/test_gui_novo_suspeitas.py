@@ -6,7 +6,7 @@ suspeita»). Projeto sintético de ``test_gui_novo_f5._proj``: P0001 em (2, 3) e
   pergunta como está na mesa; P#### e números só em «Detalhes técnicos»;
 * «Está como B: rodar» grava ``piece_rotated`` com os graus sugeridos, e «Desfazer» repõe;
 * «Mostrar no tabuleiro» abre o painel do lugar com o mesmo bloco, «Está como A» e «Nenhuma: ajustar à mão»;
-* «Respostas às sugestões»: uma frase por tipo de sugestão, a tabela fechada em «Números».
+* ««Não encaixa» que deste» (antes «Respostas às sugestões»): «Anular» à vista, as contagens fechadas no fim.
 """
 
 import re
@@ -86,10 +86,11 @@ def test_respostas_as_sugestoes_em_frase(f5b, browser):
 	pg, errs, phone = _abrir(browser, url)
 	try:
 		_diag(pg, phone, "rejeicoes")
-		pg.wait_for_selector("#dg-alta", timeout=30_000)
-		assert "Respostas às sugestões" in pg.inner_text("#dg-nav")
-		assert "Reativar" in pg.inner_text("#dg-rejeicoes .dg-intro")
-		assert not pg.locator("#dg-alta details.dg-razoes").first.evaluate("e => e.open") if pg.locator("#dg-alta details.dg-razoes").count() else True
+		pg.wait_for_selector("#dg-alta", state="attached", timeout=30_000)
+		# 2026-12-08: um só propósito à vista (anular um «Não encaixa»); as contagens fechadas no fim
+		assert "«Não encaixa» que deste" in pg.inner_text("#dg-nav")
+		assert "Anular" in pg.inner_text("#dg-rejeicoes .dg-intro")
+		assert pg.locator("#dg-contas #dg-alta").count() == 1 and not pg.locator("#dg-contas").evaluate("e => e.open")
 		assert not errs, errs
 	finally:
 		pg.close()
@@ -105,7 +106,8 @@ def test_manutencao_sem_null_e_buracos_sem_numeros_a_vista(f5b, browser):
 		assert not re.search(r"\bnull\b", pg.inner_text("#dg-manutencao"))
 		_diag(pg, phone, "buracos")
 		row = "#dg-buracos .dg-buraco[data-cell='3,3']"
-		pg.wait_for_selector(row, timeout=60_000)
+		pg.wait_for_selector(row, state="attached", timeout=60_000)
+		pg.evaluate("(s) => { document.querySelector(s).closest('details.dg-grupo').open = true; }", row)   # 2026-12-08: só o 1.º grupo vem aberto
 		pg.click(f"{row} > summary")
 		pg.wait_for_selector(f"{row} .dg-cand[data-piece='{tw}'] [data-hole-act=rejeitar]", timeout=30_000)
 		t = _visivel_sem_detalhes(pg, "#dg-buracos")
@@ -113,6 +115,85 @@ def test_manutencao_sem_null_e_buracos_sem_numeros_a_vista(f5b, browser):
 		for pat in PROIBIDO:
 			assert not re.search(pat, t), (pat, t)
 		assert "custo" not in t and "margem" not in t
+		assert not errs, errs
+	finally:
+		pg.close()
+
+
+# ---------------------------------------------------------------- 2026-12-08 (feedback do Tiago à página Diagnóstico)
+def test_ver_no_tabuleiro_aproxima_volta_e_regressa_depois_de_responder(f5b, browser):
+	"""«Ver no tabuleiro» aproxima e centra no lugar (mesmo com a vista noutra zona), mostra «Voltar às suspeitas» no topo
+	do painel, e depois de responder à suspeita volta sozinho ao Diagnóstico porque ainda há outra."""
+	url, gui, (placed, tw, dec), _, _ = f5b
+	pg, errs, phone = _abrir(browser, url)
+	try:
+		pg.evaluate("zoomCells(S.rows, S.cols, S.rows, S.cols, 0)")          # a vista num canto, longe do lugar
+		assert not pg.evaluate("cellInView(2, 3)")
+		_diag(pg, phone, "suspeitas")
+		row = f"#dg-susp .dg-susp[data-piece='{placed}']"
+		pg.wait_for_selector(row, timeout=30_000)
+		it = next(x for x in _get(url, "/api/suspeitas")["items"] if x["piece"] == placed)
+		l, c = it["cell"]
+		pg.click(f"{row} [data-acao=ver]")
+		pg.wait_for_selector("#p-volta-diag", timeout=30_000)
+		assert "Voltar às suspeitas" in pg.inner_text("#p-volta-diag")
+		pg.wait_for_function("(lc) => cellInView(lc[0], lc[1])", arg=[l, c], timeout=10_000)
+		# «Voltar às suspeitas»: de novo na secção
+		pg.click("#p-volta-diag")
+		pg.wait_for_selector("#tab-diagnostico.on #dg-main[data-sec='suspeitas'] #dg-susp", timeout=20_000)
+		# responder no painel: volta sozinho (ainda há a outra suspeita)
+		pg.click(f"{row} [data-acao=ver]")
+		pg.wait_for_selector("#p-susp [data-acao=falso]", timeout=30_000)
+		pg.click("#p-susp [data-acao=falso]")
+		pg.wait_for_selector("#tab-diagnostico.on #dg-main[data-sec='suspeitas']", timeout=30_000)
+		assert any(f["piece"] == placed for f in _get(url, "/api/suspeitas")["falsos_alarmes"])
+		pg.wait_for_selector("#dg-desfazer", timeout=30_000)                  # o «Desfazer» seguiu para o Diagnóstico
+		assert not errs, errs
+	finally:
+		pg.close()
+
+
+def test_pre_visualizacao_com_deslizador(f5b, browser):
+	"""À direita da suspeita: a peça com as vizinhas e um deslizador de «Agora» para «Sugerido» que só roda a imagem."""
+	url, gui, (placed, tw, dec), _, _ = f5b
+	pg, errs, phone = _abrir(browser, url)
+	try:
+		_diag(pg, phone, "suspeitas")
+		row = f"#dg-susp .dg-susp[data-piece='{placed}']"
+		pg.wait_for_selector(f"{row} .susp-lado .susp-prev-svg", timeout=30_000)
+		assert pg.locator(f"{row} .susp-lado [data-acao=ver]").count() == 1          # «Ver no tabuleiro» por baixo
+		assert pg.locator(f"{row} .susp-prev-viz").count() >= 1                       # pelo menos uma vizinha
+		t0 = pg.get_attribute(f"{row} .susp-prev-peca", "transform")
+		n0 = len(Project.open(gui.pr.path).events())
+		pg.locator(f"{row} .susp-slider").fill("100")
+		t1 = pg.get_attribute(f"{row} .susp-prev-peca", "transform")
+		r0 = float(re.search(r"rotate\(([-\d.]+)\)", t0).group(1))
+		r1 = float(re.search(r"rotate\(([-\d.]+)\)", t1).group(1))
+		assert abs(abs(r1 - r0) - 90) < 0.01                                          # sugerido: −90° (270)
+		assert len(Project.open(gui.pr.path).events()) == n0                         # não grava nada
+		assert not errs, errs
+	finally:
+		pg.close()
+
+
+def test_recorte_numa_zona_sem_simetria_nao_mostra_gemea(f5b, browser):
+	"""Peça (47,33) do Tiago: numa exceção da simetria não há gémea para comparar (nem imagem, nem «mesma forma»)."""
+	url, gui, _, _, _ = f5b
+	pg, errs, phone = _abrir(browser, url)
+	try:
+		_diag(pg, phone, "suspeitas")
+		pg.wait_for_selector("#dg-susp", timeout=30_000)
+		r = pg.evaluate("""() => { const it = {piece: 'P0001', cell: [2, 3], grau: 'recorte', gemea: 'P0003', gemea_theta_deg: 0,
+			theta_deg: 0, excecao: 'corte não simétrico', falhas: ['gémea local 2,4 mm']};
+			const el = suspBloco(it, {act: () => {}, recorte: () => {}});
+			return {t: el.innerText, figs: el.querySelectorAll('.susp-fig').length, v: suspVista(it)}; }""")
+		assert r["figs"] == 1 and "mesma forma" not in r["t"] and "Gémea" not in r["t"]
+		assert r["v"]["titulo"] == "O recorte segue bem a peça?"
+		# fora da exceção a gémea aparece, rodada
+		r2 = pg.evaluate("""() => { const it = {piece: 'P0001', cell: [2, 3], grau: 'recorte', gemea: 'P0003', gemea_theta_deg: 0,
+			theta_deg: 0, excecao: null, falhas: ['gémea local 2,4 mm']};
+			return suspBloco(it, {act: () => {}}).querySelectorAll('.susp-fig').length; }""")
+		assert r2 == 2
 		assert not errs, errs
 	finally:
 		pg.close()
