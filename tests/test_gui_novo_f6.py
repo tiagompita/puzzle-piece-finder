@@ -299,3 +299,52 @@ def test_ver_encaixe_nao_encaixa(f6, browser):
 		assert not errs, errs
 	finally:
 		pg.close()
+
+
+# ---------------------------------------------------------------- 2026-12-09: «Pôr no tabuleiro» a partir de «Peças»
+@pytest.mark.parametrize("vp", VPS)
+def test_por_no_tabuleiro_a_partir_de_pecas(f6, browser, vp):
+	"""Painel da peça solta › «Pôr no tabuleiro» → Montar com «Toca no lugar…»; um lugar ocupado recusa; o lugar vazio
+	abre «Pôr uma peça à mão» já no passo 2 com a peça; «Pôr aqui» grava."""
+	url, gui, (placed, a, b, tid) = f6
+	pg, errs, phone = _abrir(browser, url, vp)
+	try:
+		_separador(pg, "pecas", phone)
+		tile = f".pc-tile[data-piece='{a}']"
+		pg.wait_for_selector(tile, timeout=30_000)
+		_toca(pg, tile, phone)
+		pg.wait_for_selector("#ps-por-tabuleiro", timeout=30_000)
+		_toca(pg, "#ps-por-tabuleiro", phone)
+		pg.wait_for_selector("#porlugar-bar", timeout=10_000)
+		assert pg.evaluate("S.tab") == "montar"
+		pl = Project.open(gui.pr.path).piece(placed).celula
+		pg.evaluate("(lc) => S.onBoardTap(lc[0], lc[1])", list(pl))            # ocupado: continua à espera
+		pg.wait_for_function("document.querySelector('#toast') && document.querySelector('#toast').innerText.includes('já tem peça')", timeout=10_000)
+		assert pg.locator("#porlugar-bar").count() == 1
+		pg.evaluate("S.onBoardTap(3, 3)")
+		pg.wait_for_selector("#pm-por", timeout=30_000)
+		assert pg.locator("#porlugar-bar").count() == 0 and pg.evaluate("S.porMao.piece") == a
+		_toca(pg, "#pm-por", phone)
+		pg.wait_for_function(f"!S.porMao", timeout=30_000)
+		p = Project.open(gui.pr.path).piece(a)
+		assert tuple(p.celula) == (3, 3) and p.estado in ("colocada", "posicao_conhecida")
+		assert not errs, errs
+	finally:
+		pg.context.close()
+
+
+def test_por_no_tabuleiro_cancelar_com_esc(f6, browser):
+	url, gui, (placed, a, b, tid) = f6
+	pg, errs, phone = _abrir(browser, url)
+	try:
+		_separador(pg, "pecas", phone)
+		pg.wait_for_selector(f".pc-tile[data-piece='{a}']", timeout=30_000)
+		pg.click(f".pc-tile[data-piece='{a}']")
+		pg.click("#ps-por-tabuleiro")
+		pg.wait_for_selector("#porlugar-bar", timeout=10_000)
+		pg.keyboard.press("Escape")
+		pg.wait_for_selector("#porlugar-bar", state="detached", timeout=10_000)
+		assert pg.evaluate("S.porLugar") is None
+		assert not errs, errs
+	finally:
+		pg.close()

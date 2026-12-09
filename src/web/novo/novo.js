@@ -365,6 +365,7 @@ function drawLegend() {
   legendaGrupo(L);
 }
 S.onBoardTap = (l, c) => {
+  if (S.porLugar) { porLugarTap(l, c); return; }          // 2026-12-09: «Pôr no tabuleiro» vindo de «Peças»
   if (S.achado) setAchado(null);          // o destaque da lupa dura até ao próximo toque no tabuleiro
   // F1b: tocar no alvo de uma peça da fila torna-a a peça atual. F2c (decisão do Tiago, 2026-11-16): tocar no alvo do
   // cartão ATUAL mantém o cartão e não abre o painel: centra o lugar e «localizar» pisca (o painel do lugar abre-se pelo
@@ -1498,6 +1499,43 @@ function painelVazio(box, d, kind) {
 // ------------------------------------------------------------ F2: «Pôr uma peça à mão» (ESPEC §4.6, §8.7 P10b)
 // Passo 1: saco e nº (ou a grelha das soltas do saco); passo 2: a peça no lugar, «Rodar», 3 verificações que não
 // bloqueiam. Grava `por_mao`: `place` com uma vizinha montada, senão fica «por confirmar» (decisão g, 2026-11-14).
+// 2026-12-09 (o Tiago: «se sei a posição e o saco da peça, porque não a posso pôr a partir de Peças?»): «Pôr no
+// tabuleiro» no painel da peça solta leva ao Montar com uma faixa «Toca no lugar onde vai…»; o toque num lugar vazio
+// abre «Pôr uma peça à mão» desse lugar já com a peça escolhida (passo 2: Rodar, as 3 verificações e «Pôr aqui»).
+function porLugarInicio(pc) {
+  S.porLugar = { piece: pc.id, lote: pc.lote, n: pc.n_no_lote, nome: nomePeca(pc) };
+  S.solta = null;
+  if (S.modo === "solta") S.modo = "cartao";
+  showTab("montar");
+  renderMontar();
+  drawPorLugarBar();
+}
+function porLugarCancelar() { S.porLugar = null; drawPorLugarBar(); }
+function drawPorLugarBar() {
+  const old = $("#porlugar-bar");
+  if (old) old.remove();
+  const L = S.porLugar;
+  if (!L) return;
+  $("#board-wrap").append(h("div", { class: "encaixe-bar porlugar-bar", id: "porlugar-bar", role: "status" },
+    h("div", { class: "encaixe-l1" }, h("span", {}, h("b", {}, "Toca no lugar "), `onde vai ${L.nome.replace(/^Saco/, "o saco")}.`),
+      h("button", { class: "btn", type: "button", id: "porlugar-cancelar", onclick: porLugarCancelar }, ico("x"), "Cancelar"))));
+}
+async function porLugarTap(l, c) {
+  const L = S.porLugar;
+  let d;
+  try { d = await api(`/api/cell/${l}/${c}`); } catch (e) { toast(e.message, true); return; }
+  if (S.porLugar !== L) return;
+  const k = painelKind(d);
+  if (k === "peca" || k === "por_confirmar") { toast(`A ${lugarTxt([l, c]).toLowerCase()} já tem peça: toca noutro lugar.`, true); return; }
+  S.porLugar = null; drawPorLugarBar();
+  await openPainel(l, c);
+  if (!S.painel || !S.painel.d) return;
+  startPorMao(S.painel.d);
+  const M = S.porMao;
+  M.saco = String(L.lote); M.n = String(L.n);
+  await doLookup();
+  if (S.porMao === M && M.look && M.look.pode_por) goPasso2(); else renderMontar();
+}
 function startPorMao(d) {
   S.porMao = { cell: d.cell, d, passo: 1, saco: sess.saco !== null && sess.saco !== undefined ? String(sess.saco) : "", n: "",
     look: null, lseq: 0, piece: null, theta: null, verif: null, aVerificar: false, vseq: 0, ctrl: null, grade: false, erroVer: null };
@@ -1732,6 +1770,7 @@ function openDefinicoes() {
 const TAB_NOME = { montar: "Montar", testar: "Testar", pecas: "Peças", importar: "Importar scan", diagnostico: "Diagnóstico" };
 function showTab(t) {
   if (S.pose && t !== "montar") posFechar();
+  if (S.porLugar && t !== "montar") porLugarCancelar();
   S.tab = t;
   $("#vista-sw").hidden = t !== "montar";
   $("#vista-tel").hidden = t !== "montar";                       // telemóvel: o ícone dos grupos soltos só no Montar
@@ -2038,7 +2077,8 @@ function onKey(e) {
   if (e.key === "Escape") {
     if (typeof arrasto !== "undefined" && arrasto) { abandonarArrasto(); return; }   // ponto 1: a meio de um arrasto, o grupo volta
     if ($("#ctx-menu")) { closePngMenu(); return; }                  // F6: o menu de copiar / guardar a imagem
-    if (S.encaixe) { fecharEncaixe(); return; }                      // F6: «Ver encaixe» → «Voltar»
+    if (S.encaixe) { fecharEncaixe(); return; }
+    if (S.porLugar) { porLugarCancelar(); return; }                      // F6: «Ver encaixe» → «Voltar»
     if (S.lupa) { closeCaixa(); return; }
     if (menuAberto()) { setMenu(false); return; }
     if (histAberto()) { setHist(false); return; }                       // ponto 5: o histórico
