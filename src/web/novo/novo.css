@@ -935,9 +935,18 @@ body[data-pose] #board { cursor: default; }
   justify-content: space-between; padding: 8px 10px 8px 14px; border-radius: 12px; background: rgba(28, 31, 37, .94); border: 1px solid var(--amber);
   box-shadow: 0 6px 18px rgba(0, 0, 0, .45); }
 .encaixe-bar > span { min-width: 0; flex: 1 1 200px; }
+/* 2026-12-09: duas linhas: o que se vê + «Voltar»; «Peça» (mostrar/esconder), «Rodar», «Encaixa», «Não encaixa» */
+.encaixe-bar { flex-direction: column; align-items: stretch; gap: 6px; }
+.encaixe-l1, .encaixe-l2 { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.encaixe-l1 > span { flex: 1 1 200px; min-width: 0; }
+.encaixe-esp { flex: 1 1 0; }
+.encaixe-sw { display: inline-flex; align-items: center; gap: 6px; min-height: var(--tap); cursor: pointer; }
+.encaixe-sw input { width: 20px; height: 20px; accent-color: var(--amber); }
+#lyr-encaixe .hole-hit { fill: transparent; stroke: none; pointer-events: all; cursor: grab; touch-action: none; }
+#lyr-encaixe .hole-hit.grab { cursor: grabbing; }
 @media (max-width: 900px) {
-  .encaixe-bar { top: 6px; left: 6px; right: 60px; padding: 4px 6px 4px 10px; gap: 6px; font-size: 13px; line-height: 1.25; flex-wrap: nowrap; }
-  .encaixe-bar > span { flex: 1 1 auto; }
+  .encaixe-bar { top: 6px; left: 6px; right: 60px; padding: 4px 6px 4px 10px; gap: 4px; font-size: 13px; line-height: 1.25; }
+  .encaixe-l2 { gap: 6px; }
   .encaixe-bar .encaixe-mais { display: none; }
 }
 .encaixe-bloco { margin-top: 12px; }

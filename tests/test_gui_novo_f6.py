@@ -237,3 +237,65 @@ def test_sem_clipboard_so_guardar(f6, browser):
 		assert not errs, errs
 	finally:
 		pg.context.close()
+
+
+# ---------------------------------------------------------------- 2026-12-09: «Ver encaixe» com controlos e resposta
+@pytest.mark.parametrize("vp", VPS)
+def test_ver_encaixe_mostrar_rodar_arrastar_e_encaixa(f6, browser, vp):
+	"""Na faixa do «Ver encaixe»: «Peça» esconde/mostra, «Rodar» roda 90°, arrastar a peça mexe só a peça (a vista fica),
+	«Encaixa» grava a peça no lugar com a rotação dada e volta ao painel; «Desfazer» tira-a."""
+	url, gui, (placed, a, b, tid) = f6
+	pg, errs, phone = _abrir(browser, url, vp)
+	try:
+		pg.evaluate("openPainel(3, 3)")
+		btn = "#p-encaixe .encaixe-cand [data-ver-encaixe]"
+		pg.wait_for_selector(btn, timeout=90_000)
+		pid = pg.get_attribute(btn, "data-ver-encaixe")
+		_toca(pg, btn, phone)
+		pg.wait_for_selector("#encaixe-bar #encaixe-sim", timeout=20_000)
+		_sem_scroll(pg)
+		_toca(pg, "#encaixe-mostrar", phone)
+		assert pg.evaluate("getComputedStyle(document.querySelector('#hole-piece')).display") == "none"
+		_toca(pg, "#encaixe-mostrar", phone)
+		assert pg.evaluate("getComputedStyle(document.querySelector('#hole-piece')).display") != "none"
+		_toca(pg, "#encaixe-rodar", phone)
+		assert pg.evaluate("S.encaixe.rot") == 90
+		# arrastar a peça: só ela se mexe
+		vb = pg.evaluate("JSON.stringify(S.vb)")
+		box = pg.locator("#hole-hit").bounding_box()
+		x, y = box["x"] + box["width"] / 2, box["y"] + box["height"] / 2
+		if not phone:
+			pg.mouse.move(x, y); pg.mouse.down(); pg.mouse.move(x + 30, y + 10, steps=5); pg.mouse.up()
+			assert pg.evaluate("S.encaixe.dx") > 0 and pg.evaluate("JSON.stringify(S.vb)") == vb
+		_toca(pg, "#encaixe-sim", phone)
+		pg.wait_for_selector("#encaixe-bar", state="detached", timeout=30_000)
+		pr = Project.open(gui.pr.path)
+		assert pr.piece(pid).estado == "colocada" and tuple(pr.piece(pid).celula) == (3, 3)
+		evs = [e for e in pr.events() if e.get("action") == "piece_rotated"]
+		assert len(evs) == 1 and evs[0]["piece"] == pid and evs[0]["graus"] == 90
+		pg.wait_for_function("S.undo && S.undo.tipo === 'encaixa'", timeout=10_000)
+		pg.evaluate("doUndo()")
+		pg.wait_for_function("!S.busy && (!S.undo || S.undo.tipo !== 'encaixa')", timeout=30_000)
+		assert Project.open(gui.pr.path).piece(pid).estado == "solta"
+		assert not errs, errs
+	finally:
+		pg.context.close()
+
+
+def test_ver_encaixe_nao_encaixa(f6, browser):
+	url, gui, (placed, a, b, tid) = f6
+	pg, errs, phone = _abrir(browser, url)
+	try:
+		pg.evaluate("openPainel(3, 3)")
+		btn = "#p-encaixe .encaixe-cand [data-ver-encaixe]"
+		pg.wait_for_selector(btn, timeout=90_000)
+		pid = pg.get_attribute(btn, "data-ver-encaixe")
+		pg.click(btn)
+		pg.wait_for_selector("#encaixe-nao", timeout=20_000)
+		pg.click("#encaixe-nao")
+		pg.wait_for_selector("#encaixe-bar", state="detached", timeout=30_000)
+		assert (pid, (3, 3), "buraco") in Project.open(gui.pr.path).model.rejections
+		assert pg.locator("#painel").count() == 1                          # de volta ao painel do lugar
+		assert not errs, errs
+	finally:
+		pg.close()

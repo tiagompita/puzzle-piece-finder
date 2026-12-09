@@ -12,6 +12,7 @@ Lê isto primeiro numa sessão nova; no fim, atualiza-o e fecha o ficheiro do pr
    3. «Ver no tabuleiro» outra vez e responde à suspeita no painel: volta sozinho ao Diagnóstico se houver mais.
    4. A peça linha 47 · coluna 33: já não mostra a «gémea»; pergunta só se o recorte segue bem a peça.
    5. «"Não encaixa" que deste» (era «Respostas às sugestões») e «Buracos»: percebes para que servem?
+   6. (2026-12-09) Num lugar vazio, «Ver encaixe»: esconde/mostra a peça com «Peça», «Rodar», arrasta a peça; depois «Encaixa» ou «Não encaixa» ali mesmo.
 
 000000000000000000. **Ver: Diagnóstico mais claro** (2026-12-06, `docs/prompts/2026-12-06-diagnostico-compreensivel.md`). Fecha o servidor (Ctrl+C), arranca-o de novo e recarrega a página.
    1. Menu › «Diagnóstico» › «Peças suspeitas». Cada peça diz em palavras o que o programa acha (por exemplo «Pode estar rodada» ou «O recorte pode estar mal lido»), mostra **A) como está no programa** ao lado de **B) como o programa sugere** e pergunta como está a peça na mesa. Responde com «Está como B: rodar» (a peça fica rodada no programa) ou «Está como A: está certa» (o programa deixa de avisar). Ambos têm «Desfazer».
