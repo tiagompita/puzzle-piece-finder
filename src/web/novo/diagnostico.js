@@ -572,8 +572,8 @@ function suspBloco(it, ctx) {
       ico("frame"), "Nenhuma: ajustar à mão"));
   } else if (it.grau === "recorte") {
     if (ctx.recorte) acoes.append(h("button", { class: "btn primary", type: "button", "data-acao": "recorte", onclick: () => ctx.recorte(it.piece) },
-      ico("scissors"), "Sim: corrigir recorte"));
-    acoes.append(falso("Não, está bem", "check"));
+      ico("scissors"), V.semGemea ? "Não: corrigir recorte" : "Sim: corrigir recorte"));
+    acoes.append(falso(V.semGemea ? "Sim, está bem" : "Não, está bem", "check"));   // 2026-12-09: as respostas seguem a pergunta
   } else {
     acoes.append(falso("Não, está bem aqui", "check"));
   }

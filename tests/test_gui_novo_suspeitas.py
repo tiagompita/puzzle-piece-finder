@@ -189,6 +189,7 @@ def test_recorte_numa_zona_sem_simetria_nao_mostra_gemea(f5b, browser):
 			return {t: el.innerText, figs: el.querySelectorAll('.susp-fig').length, v: suspVista(it)}; }""")
 		assert r["figs"] == 1 and "mesma forma" not in r["t"] and "Gémea" not in r["t"]
 		assert r["v"]["titulo"] == "O recorte segue bem a peça?"
+		assert "Não: corrigir recorte" in r["t"] and "Sim, está bem" in r["t"]          # 2026-12-09: respostas certas para a pergunta
 		# fora da exceção a gémea aparece, rodada
 		r2 = pg.evaluate("""() => { const it = {piece: 'P0001', cell: [2, 3], grau: 'recorte', gemea: 'P0003', gemea_theta_deg: 0,
 			theta_deg: 0, excecao: null, falhas: ['gémea local 2,4 mm']};
