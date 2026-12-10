@@ -1077,7 +1077,9 @@ body[data-pose] #board { cursor: default; }
 .rc-sim-abrir { background: none; color: var(--muted); }
 .rc-pincel b { display: inline-flex; align-items: center; }
 .rc-passo button { display: flex; align-items: center; }
-.rc-agora { margin-left: 4px; color: #ffb000; }
+.rc-passo-txt { flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rc-agora { flex: 0 0 auto; margin-left: 8px; padding: 1px 8px; border-radius: 999px; font-size: 12px; white-space: nowrap;
+  color: #ffb000; background: rgba(255, 176, 0, .12); }
 .rc-seta { margin-left: auto; display: inline-flex; transition: transform .15s ease-out; }
 .rc-histp-btn[aria-expanded="true"] .rc-seta, .rc-versoes-btn[aria-expanded="true"] .rc-seta { transform: rotate(180deg); }
 .rc-histp[data-aberto="1"] .rc-histp-btn { width: 100%; }

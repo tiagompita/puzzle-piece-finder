@@ -226,8 +226,9 @@ function rcHistPassos(E) {
     itens.push(h("li", { class: "rc-passo" + (atual ? " atual" : "") + (desfeito ? " desfeito" : ""), "data-pos": String(i) },
       h("button", { type: "button", disabled: atual || E.busy, onclick: () => rcIrPasso(E, i) },
         t ? h("span", { class: `rc-sim rc-sim-${k}`, "aria-hidden": "true" }, RC_SIMB[k]) : h("span", { class: "rc-sim rc-sim-abrir", "aria-hidden": "true" }, "○"),
-        t ? `${i - n0}. ${rcPassoTxt(t)}` : (n0 ? "Ao abrir (o recorte guardado)" : "Ao abrir"),
-        atual ? h("span", { class: "small rc-agora" }, " · agora") : null)));
+        h("span", { class: "rc-passo-txt", title: t ? null : (n0 ? "Como estava ao abrir: o recorte guardado" : "Como estava ao abrir") },
+          t ? `${i - n0}. ${rcPassoTxt(t)}` : "Ao abrir"),
+        atual ? h("span", { class: "rc-agora" }, "agora") : null)));
   }
   ol.replaceChildren(...itens);
 }
