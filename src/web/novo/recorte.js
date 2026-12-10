@@ -15,6 +15,7 @@
 const RC_AJUDA = "Pinta por cima do que está errado. «Tirar» apaga a sombra e o papel que ficaram dentro do recorte; " +
   "«Acrescentar» devolve a parte da peça que ficou cortada. A linha laranja é o recorte que fica guardado. " +
   "Não precisas de desenhar a sombra: o programa trata dela sozinho.";
+const RC_SIMB = { fundo: "−", peca: "+", incerto: "?", borracha: "⌫" };   // 2026-12-10: Tirar / Acrescentar são opostos
 const RC_PINCEIS = [["fundo", "Tirar", "sombra, fundo"], ["peca", "Acrescentar", "peça que ficou cortada"]];
 const RC_FERRS = [["pincel", "Pincel"], ["laco", "Laço"], ["borracha", "Borracha"]];
 const RC_VISTAS = [["scan", "Scan"], ["atual", "Atual"], ["diff", "Diferença"]];
@@ -46,8 +47,9 @@ function rcBuild(E) {
   const d = E.d, root = $("#ced");
   E.semTinta = lsGet("novo-tinta") === "0";
   E.n0 = E.tracos.length;                               // os traços com que abriu (do recorte guardado): o histórico começa aqui
-  const ha = lsGet("novo-hist-recorte");               // o histórico: aberto no PC, fechado no telemóvel (tapa a imagem)
-  E.histAberto = ha === null ? innerWidth >= 900 : ha === "1";            // 2026-12-10: a tinta pintada pode esconder-se (fica a escolha no aparelho)
+  E.semLinhas = lsGet("novo-linhas-recorte") === "0";  // as linhas tracejadas (azul / branco) podem esconder-se
+  E.histAberto = false;                                 // o histórico começa fechado (pedido do Tiago)
+  E.versoesAbertas = false;            // 2026-12-10: a tinta pintada pode esconder-se (fica a escolha no aparelho)
   const b = (txt, fn, attrs = {}) => h("button", Object.assign({ class: "btn", type: "button", onclick: fn }, attrs), ...[].concat(txt));
   const vw = (k, main) => h("div", { class: "ced-vw" + (main ? " main" : ""), "data-vista": k },
     h("canvas", { id: main ? "ced-canvas" : `ced-v-${k}`, tabindex: main ? "0" : null, "aria-label": main ? "A peça no scan: pinta por cima" : `Vista ${k}` }));
@@ -64,7 +66,7 @@ function rcBuild(E) {
     h("p", { class: "small muted rc-leg" }, h("i", { class: "rc-sw laranja" }), "O recorte que fica guardado ", h("i", { class: "rc-sw pintado" }), "O que pintaste"));
   const pinceis = h("div", { class: "rc-pinceis", role: "group", "aria-label": "Pincel" },
     ...RC_PINCEIS.map(([k, t, sub]) => h("button", { type: "button", class: "btn rc-pincel", "data-pincel": k, "aria-pressed": "false",
-      onclick: () => rcPincel(k) }, h("b", {}, t), h("span", { class: "small" }, sub))));
+      onclick: () => rcPincel(k) }, h("b", {}, h("span", { class: `rc-sim rc-sim-${k}`, "aria-hidden": "true" }, RC_SIMB[k]), t), h("span", { class: "small" }, sub))));
   const raio = h("label", { class: "rc-raio" }, h("span", {}, "Tamanho do pincel ", h("b", { id: "ced-raio-v" }, "8")),
     h("input", { id: "ced-raio", type: "range", min: "2", max: "30", step: "1", value: "8", "aria-label": "Tamanho do pincel",
       oninput: (ev) => cedSet({ raio: Number(ev.target.value) }) }));
@@ -88,7 +90,10 @@ function rcBuild(E) {
         b("Recomeçar", () => cedClear(), { id: "ced-clear" })),
       h("label", { class: "menu-check rc-tinta" }, h("input", { type: "checkbox", id: "rc-tinta", checked: !E.semTinta,
         onchange: (ev) => { E.semTinta = !ev.target.checked; lsSet("novo-tinta", ev.target.checked ? "1" : "0"); cedDraw(); } }),
-        "Mostrar o que pintei")),
+        "Mostrar o que pintei"),
+      h("label", { class: "menu-check rc-tinta" }, h("input", { type: "checkbox", id: "rc-linhas", checked: !E.semLinhas,
+        onchange: (ev) => { E.semLinhas = !ev.target.checked; lsSet("novo-linhas-recorte", ev.target.checked ? "1" : "0"); cedDraw(); } }),
+        "Mostrar as linhas tracejadas")),
     h("div", { class: "rc-sug", id: "ced-sug", hidden: true }),
     h("section", { class: "rc-card rc-final" }, h("h3", {}, "Como fica"),
       h("div", { class: "rc-final-c" }, h("canvas", { id: "ced-v-final", "aria-label": "Como fica a peça recortada" })),
@@ -182,36 +187,47 @@ function rcVersaoTxt(v) {
  *  da área da imagem, que não bloqueia o trabalho. Em cima, cada pincelada desta edição (tocar num passo volta a ele;
  *  os passos depois dele ficam a cinzento e voltam com outro toque); em baixo, as versões guardadas da peça. */
 function rcHistPainel(E) {
-  const p = h("section", { class: "rc-histp", id: "rc-histp", "aria-label": "Histórico do recorte", "data-aberto": E.histAberto ? "1" : "0" },
-    h("button", { type: "button", class: "rc-histp-btn", id: "rc-hist", "aria-expanded": String(!!E.histAberto), title: "Histórico do recorte desta peça",
-      onclick: () => rcHistAbrir(E, !E.histAberto) }, ico("history"), h("span", {}, "Histórico")),
+  return h("section", { class: "rc-histp", id: "rc-histp", "aria-label": "Histórico do recorte", "data-aberto": "0" },
+    h("button", { type: "button", class: "rc-histp-btn", id: "rc-hist", "aria-expanded": "false", title: "Abrir ou fechar o histórico do recorte",
+      onclick: () => rcHistAbrir(E, !E.histAberto) }, ico("history"), h("span", {}, "Histórico"), h("span", { class: "rc-seta", "aria-hidden": "true" }, ico("chevron-down"))),
     h("div", { class: "rc-histp-corpo" },
-      h("h4", {}, "Nesta edição"), h("ol", { class: "rc-passos", id: "rc-passos" }),
-      h("h4", {}, "Versões guardadas"), h("ul", { class: "rc-hist-lista", id: "rc-versoes" }, h("li", { class: "small muted" }, "A carregar…"))));
-  if (E.histAberto) setTimeout(() => rcHistVersoes(E), 0);
-  return p;
+      h("ol", { class: "rc-passos", id: "rc-passos" }),
+      h("button", { type: "button", class: "rc-versoes-btn", id: "rc-versoes-btn", "aria-expanded": "false", onclick: () => rcVersoesAbrir(E, !E.versoesAbertas) },
+        h("span", {}, "Versões guardadas"), h("span", { class: "rc-seta", "aria-hidden": "true" }, ico("chevron-down"))),
+      h("ul", { class: "rc-hist-lista", id: "rc-versoes", hidden: true }, h("li", { class: "small muted" }, "A carregar…"))));
+}
+function rcVersoesAbrir(E, on) {
+  E.versoesAbertas = on;
+  const b = $("#rc-versoes-btn"), ul = $("#rc-versoes"); if (!b || !ul) return;
+  b.setAttribute("aria-expanded", String(on)); ul.hidden = !on;
+  if (on && !E.histVersoes) rcHistVersoes(E);
 }
 function rcHistAbrir(E, on) {
-  E.histAberto = on; lsSet("novo-hist-recorte", on ? "1" : "0");
+  E.histAberto = on;
   const p = $("#rc-histp"); if (!p) return;
   p.dataset.aberto = on ? "1" : "0";
   $("#rc-hist").setAttribute("aria-expanded", String(on));
-  if (on) { rcHistPassos(E); if (!E.histVersoes) rcHistVersoes(E); }
+  if (on) rcHistPassos(E);
 }
 const RC_PASSO = { fundo: "Tirar", peca: "Acrescentar", incerto: "Incerto" };
 function rcPassoTxt(t) {
   if (t.ferramenta === "borracha") return "Borracha";
   return `${RC_PASSO[t.marca] || "Traço"}${t.ferramenta === "laco" ? " (laço)" : ""}`;
 }
-/** Os passos desta edição, do mais recente para o primeiro; chamado a cada mudança (rcStatus). */
+const rcPassoSim = (t) => (t.ferramenta === "borracha" ? "borracha" : (t.marca || "fundo"));
+/** Os passos desta edição, de cima para baixo pela ordem em que foram feitos (o 1.º é «Ao abrir»), cada um com o
+ *  símbolo da ação; chamado a cada mudança (rcStatus). */
 function rcHistPassos(E) {
   const ol = $("#rc-passos"); if (!ol || !E.histAberto) return;
   const n0 = Math.min(E.n0 || 0, E.tracos.length), itens = [];
-  for (let i = E.tracos.length; i >= n0; i--) {
-    const atual = i === E.pos, desfeito = i > E.pos;
-    const txt = i === n0 ? (n0 ? "Ao abrir (o recorte guardado)" : "Ao abrir") : `${i - n0}. ${rcPassoTxt(E.tracos[i - 1])}`;
+  for (let i = n0; i <= E.tracos.length; i++) {
+    const atual = i === E.pos, desfeito = i > E.pos, t = i > n0 ? E.tracos[i - 1] : null;
+    const k = t ? rcPassoSim(t) : null;
     itens.push(h("li", { class: "rc-passo" + (atual ? " atual" : "") + (desfeito ? " desfeito" : ""), "data-pos": String(i) },
-      h("button", { type: "button", disabled: atual || E.busy, onclick: () => rcIrPasso(E, i) }, txt, atual ? h("span", { class: "small" }, " · agora") : null)));
+      h("button", { type: "button", disabled: atual || E.busy, onclick: () => rcIrPasso(E, i) },
+        t ? h("span", { class: `rc-sim rc-sim-${k}`, "aria-hidden": "true" }, RC_SIMB[k]) : h("span", { class: "rc-sim rc-sim-abrir", "aria-hidden": "true" }, "○"),
+        t ? `${i - n0}. ${rcPassoTxt(t)}` : (n0 ? "Ao abrir (o recorte guardado)" : "Ao abrir"),
+        atual ? h("span", { class: "small rc-agora" }, " · agora") : null)));
   }
   ol.replaceChildren(...itens);
 }

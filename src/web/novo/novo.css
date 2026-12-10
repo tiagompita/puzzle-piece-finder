@@ -1067,3 +1067,20 @@ body[data-pose] #board { cursor: default; }
 .rc-hv-btn { min-height: 44px; padding: 2px 8px; font-size: 13px; align-self: flex-start; margin-top: 2px; }
 .rc-hv-atual { color: #ffb000; }
 .rc-tinta { margin-top: 8px; }
+/* 2026-12-10 (2.ª ronda): símbolos − / + / ⌫ e setas do histórico */
+.rc-sim { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; margin-right: 6px; border-radius: 50%;
+  font-weight: 700; font-size: 15px; line-height: 1; vertical-align: -3px; flex: 0 0 auto; }
+.rc-sim-fundo { background: rgba(255, 106, 98, .2); color: #ff8a82; }
+.rc-sim-peca { background: rgba(80, 200, 120, .2); color: #6fdc93; }
+.rc-sim-incerto { background: rgba(150, 150, 150, .25); color: #c8c8c8; }
+.rc-sim-borracha { background: rgba(255, 255, 255, .12); color: #ddd; font-size: 12px; }
+.rc-sim-abrir { background: none; color: var(--muted); }
+.rc-pincel b { display: inline-flex; align-items: center; }
+.rc-passo button { display: flex; align-items: center; }
+.rc-agora { margin-left: 4px; color: #ffb000; }
+.rc-seta { margin-left: auto; display: inline-flex; transition: transform .15s ease-out; }
+.rc-histp-btn[aria-expanded="true"] .rc-seta, .rc-versoes-btn[aria-expanded="true"] .rc-seta { transform: rotate(180deg); }
+.rc-histp[data-aberto="1"] .rc-histp-btn { width: 100%; }
+.rc-versoes-btn { display: flex; align-items: center; gap: 6px; width: 100%; min-height: 44px; margin-top: 6px; padding: 0 8px; border: 1px solid var(--line);
+  border-radius: 8px; background: var(--bg3); color: var(--text); font: inherit; font-size: 14px; cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { .rc-seta { transition: none; } }

@@ -247,12 +247,13 @@ function cedDraw() {
   if (!E.semTinta) { ctx.globalAlpha = 0.25; ctx.drawImage(E.layer, 0, 0); ctx.globalAlpha = 1; }
   const A = E.d.denso || [];
   const SG = E.sug && E.sug.utilizavel && !E.sugIgnorada && !E.base ? E.sug.contour : null;
-  if (A.length) { cedPath(ctx, A); ctx.setLineDash([4 * lw, 4 * lw]); ctx.strokeStyle = "rgba(41, 211, 230, .9)"; ctx.lineWidth = 1.2 * lw; ctx.stroke(); ctx.setLineDash([]); }
-  if (SG && SG.length) { cedPath(ctx, SG); ctx.setLineDash([6 * lw, 4 * lw]); ctx.strokeStyle = "rgba(60,220,120,.9)"; ctx.lineWidth = 1.2 * lw; ctx.stroke(); ctx.setLineDash([]); }
+  const LN = !E.semLinhas;                            // 2026-12-10: as linhas tracejadas podem esconder-se
+  if (LN && A.length) { cedPath(ctx, A); ctx.setLineDash([4 * lw, 4 * lw]); ctx.strokeStyle = "rgba(41, 211, 230, .9)"; ctx.lineWidth = 1.2 * lw; ctx.stroke(); ctx.setLineDash([]); }
+  if (LN && SG && SG.length) { cedPath(ctx, SG); ctx.setLineDash([6 * lw, 4 * lw]); ctx.strokeStyle = "rgba(60,220,120,.9)"; ctx.lineWidth = 1.2 * lw; ctx.stroke(); ctx.setLineDash([]); }
   const AR = E.res && E.res.aresta_sem_tracos;
-  if (AR && AR.length >= 3) { cedPath(ctx, AR); ctx.setLineDash([3 * lw, 3 * lw]); ctx.strokeStyle = "rgba(255,255,255,.85)"; ctx.lineWidth = 1 * lw; ctx.stroke(); ctx.setLineDash([]); }
+  if (LN && AR && AR.length >= 3) { cedPath(ctx, AR); ctx.setLineDash([3 * lw, 3 * lw]); ctx.strokeStyle = "rgba(255,255,255,.85)"; ctx.lineWidth = 1 * lw; ctx.stroke(); ctx.setLineDash([]); }
   const IX = E.res && !(E.vt && E.vt.edited) ? E.res.indice : null;      // the derived silhouette (after a retouch: recomputed on save)
-  if (IX && IX.length >= 3) { cedPath(ctx, IX); ctx.setLineDash([2 * lw, 2 * lw]); ctx.strokeStyle = "rgba(170, 240, 255, .9)"; ctx.lineWidth = 0.6 * lw; ctx.stroke(); ctx.setLineDash([]); }
+  if (LN && IX && IX.length >= 3) { cedPath(ctx, IX); ctx.setLineDash([2 * lw, 2 * lw]); ctx.strokeStyle = "rgba(170, 240, 255, .9)"; ctx.lineWidth = 0.6 * lw; ctx.stroke(); ctx.setLineDash([]); }
   const poly = cedFinalPoly();
   if (poly.length) { cedPath(ctx, poly); ctx.fillStyle = "rgba(255, 176, 0, .2)"; ctx.fill(); ctx.strokeStyle = "#ffb000"; ctx.lineWidth = 1.2 * lw; ctx.stroke(); }
   const L = E.live;
