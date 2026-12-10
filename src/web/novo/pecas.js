@@ -369,6 +369,10 @@ function soltaEl(P) {
     box.append(ul);
   }
   const col = h("div", { class: "btn-col" });
+  if (pc.lote !== null && pc.lote !== undefined && ["solta", "emparelhada", "posicao_conhecida"].includes(pc.estado)) {
+    col.append(h("button", { class: "btn primary", type: "button", id: "ps-por-tabuleiro", onclick: () => porLugarInicio(pc) },
+      ico("map-pin"), "Pôr no tabuleiro"));                       // 2026-12-09: escolher o lugar tocando no tabuleiro
+  }
   col.append(h("button", { class: "btn", type: "button", id: "ps-recorte",
     onclick: () => abrirRecorte(pc.id, { tipo: "solta", onde: P.onde, foco: "#ps-recorte" }) }, ico("scissors"), "Corrigir recorte"));
   box.append(col);

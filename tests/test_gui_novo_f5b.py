@@ -143,7 +143,7 @@ def test_diagnostico_seccoes_contadores_e_alvos(f5b, browser, vp):
 		pg.wait_for_function("document.querySelector('#dg-nav [data-n=reports]').textContent === '1'", timeout=30_000)
 		_alvos_44(pg, "#dg-nav .dg-nav-b")
 		esperado = {"numeros": "#dg-f-peca", "atividade": "#dg-act", "reports": "#dg-reps", "suspeitas": "#dg-susp",
-					"rejeicoes": "#dg-alta", "buracos": "#dg-buracos details.dg-grupo", "manutencao": "#dg-manut"}
+					"rejeicoes": "#dg-rejeicoes .dg-intro", "buracos": "#dg-buracos details.dg-grupo", "manutencao": "#dg-manut"}
 		for sec in SECS:
 			_toca(pg, f"#dg-nav [data-sec='{sec}']", phone)
 			pg.wait_for_selector(f"#dg-main[data-sec='{sec}'] {esperado[sec]}", timeout=30_000)
@@ -255,7 +255,8 @@ def test_buraco_nao_encaixa_anular_e_desfazer(f5b, browser):
 	try:
 		_diag(pg, phone, "buracos")
 		row = "#dg-buracos .dg-buraco[data-cell='3,3']"
-		pg.wait_for_selector(row, timeout=60_000)
+		pg.wait_for_selector(row, state="attached", timeout=60_000)
+		pg.evaluate("(s) => { document.querySelector(s).closest('details.dg-grupo').open = true; }", row)   # 2026-12-08: só o 1.º grupo vem aberto
 		pg.click(f"{row} > summary")
 		pg.wait_for_selector(f"{row} .dg-cand[data-piece='{tw}'] [data-hole-act=rejeitar]", timeout=30_000)
 		pg.click(f"{row} .dg-cand[data-piece='{tw}'] [data-hole-act=rejeitar]")
