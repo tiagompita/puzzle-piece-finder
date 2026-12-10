@@ -9,7 +9,7 @@
 
 const S = {
   // interface de board.js (cabeçalho de board.js)
-  board: null, showGrid: true, showGhost: lsGet("novo-fantasmas") === "1", pose: null,
+  board: null, showGrid: true, showGhost: lsGet("novo-fantasmas") === "1", pose: null, contorno: lsGet("novo-contorno") !== "0",
   rows: 47, cols: 64, hr: 1, ppc: 60, ver: 0, vb: { x: 0, y: 0, w: 64, h: 47 }, detailKey: null,
   // casca nova
   ghosts: [], montar: null, erro: null, tab: "montar", modo: "cartao", pick: null, ultimo: null, busy: false,   // undo: o topo da pilha S.hist (ponto 5, ver «desfazer de vários passos»)
@@ -2065,6 +2065,8 @@ function initMenu() {
     el.onchange = () => { S[prop] = el.checked; lsSet(key, el.checked ? "1" : "0"); after(); };
   };
   bind("#m-fantasmas", "novo-fantasmas", "showGhost", () => setView(S.vb));
+  // o contorno escuro das peças (2026-12-10): o tabuleiro vem do servidor com ou sem ele; muda logo o inteiro e o detalhe
+  bind("#m-contorno", "novo-contorno", "contorno", () => { if (S.board) drawRaster(); S.detailKey = null; setView(S.vb); });
   bind("#m-borda", "novo-borda", "showBorda", () => {
     drawLayers();
     if (S.showBorda && S.board && !S.board.borda_em_falta.length) toast("Não falta nenhuma peça de borda.");

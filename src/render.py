@@ -2027,7 +2027,7 @@ def compose_board(project, px_per_cell: float, *, region=None, art_alpha: float 
 				  art_bgr: Optional[np.ndarray] = None, piece_ids=None, clean: bool = True,
 				  depth_priority: bool = True, bleed_mm: float = BLEED_MM, base_bgr=(40, 40, 40),
 				  board_shadow: Optional[bool] = None, ready=None, base_art: Optional[np.ndarray] = None,
-				  return_parts: bool = False):
+				  return_parts: bool = False, outline: Optional[bool] = None, both: bool = False):
 	"""Render the board (BGR uint8).
 
 	``px_per_cell`` = output px per cell width (the height follows ``cell_mm``; ~218.5 = 300 dpi
@@ -2057,6 +2057,9 @@ def compose_board(project, px_per_cell: float, *, region=None, art_alpha: float 
 	the same frame (``return_parts``), used instead of composing the art again (same bytes; not with ``legacy``).
 	``return_parts``: ``{img, art, boxes}`` instead of the image: the base under the pieces and, per piece, the union of
 	the boxes of its two passes (output px), for :func:`compose_patch`.
+	``outline`` (2026-12-10, :mod:`src.contorno`): None = the profile's switch; False = never the outline (the GUI's
+	switch). ``both``: also the image without the outline (``plain``: ``(img, plain)``, or a key of ``return_parts``),
+	from the same drawing; the ``missing_border`` / ``grid`` layers go on ``img`` only.
 	"""
 	if board_shadow is None:
 		board_shadow = BOARD_SHADOW
@@ -2096,12 +2099,18 @@ def compose_board(project, px_per_cell: float, *, region=None, art_alpha: float 
 		acc = img.astype(np.float32)
 		zbuf = np.full((H, W), -np.inf, np.float32)     # depth (mm inside its own silhouette) of the winning piece
 		from src import contorno as CONTORNO
-		cp = CONTORNO.params(project) if clean else None
+		cp = CONTORNO.params(project) if clean and outline is not False else None
 		owner = np.zeros((H, W), np.int32) if cp is not None else None
 		_draw_jobs(acc, zbuf, jobs, prof, ppm, ox, oy, W, H, passes, depth_priority, owner=owner)
+		if both:
+			plain = np.clip(acc + 0.5, 0, 255).astype(np.uint8)
 		if owner is not None:
 			CONTORNO.apply(acc, owner, cp, ppm, w_mm)
 		img = np.clip(acc + 0.5, 0, 255).astype(np.uint8)
+		if both and owner is None:
+			plain = img.copy()
+	elif both:
+		plain = img.copy()
 	if "missing_border" in layers:
 		for l in range(l0, l1 + 1):
 			for c in range(c0, c1 + 1):
@@ -2116,7 +2125,9 @@ def compose_board(project, px_per_cell: float, *, region=None, art_alpha: float 
 			y = int(round((l - 1) * h_mm * ppm - oy))
 			cv2.line(img, (0, y), (W - 1, y), (90, 90, 90), 1)
 	if return_parts:
-		return dict(parts, img=img)
+		return dict(parts, img=img, **({"plain": plain} if both else {}))
+	if both:
+		return img, plain
 	return img
 
 
@@ -2126,7 +2137,8 @@ PATCH_PAD_PX = 2               # the dirty zone of a patch grows by this much (s
 def compose_patch(project, px_per_cell: float, region, *, base_art: np.ndarray, old_img: np.ndarray, old_boxes: dict,
 				  changed, placements: Optional[dict] = None, ready=None, max_frac: float = 0.35,
 				  depth_priority: bool = True, bleed_mm: float = BLEED_MM, clean: bool = True,
-				  board_shadow: Optional[bool] = None, art_alpha: float = 0.34, base_bgr=(40, 40, 40)) -> dict:
+				  board_shadow: Optional[bool] = None, art_alpha: float = 0.34, base_bgr=(40, 40, 40),
+				  outline: Optional[bool] = None) -> dict:
 	"""Redraw only what ``changed`` (piece ids: new, gone, or with another cell / pose / ready piece) altered in a cached
 	composition of the same frame (2026-11-15, DETALHE.md §13.4), layers ``art`` + ``pieces``.
 
@@ -2161,7 +2173,7 @@ def compose_patch(project, px_per_cell: float, region, *, base_art: np.ndarray, 
 		zone = (max(0, zone[0] - PATCH_PAD_PX), max(0, zone[1] - PATCH_PAD_PX), min(W, zone[2] + PATCH_PAD_PX),
 				min(H, zone[3] + PATCH_PAD_PX))
 	from src import contorno as CONTORNO
-	cp = CONTORNO.params(project) if clean else None
+	cp = CONTORNO.params(project) if clean and outline is not False else None     # ``outline``: as compose_board
 	w_mm = float(prof.cell_mm["w"])
 	if not ok or (zone is not None and (zone[2] - zone[0]) * (zone[3] - zone[1]) > max_frac * W * H):
 		art = np.array(base_art, np.uint8, copy=True) if ok else _art_layer(prof, ppm, ox, oy, W, H, art_alpha, None, base_bgr, True)

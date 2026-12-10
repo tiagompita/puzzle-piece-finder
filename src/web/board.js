@@ -125,13 +125,13 @@ function loadDetail() {
   let ppc = Math.min(240, Math.ceil(need / 20) * 20);
   ppc = Math.min(ppc, Math.floor(Math.sqrt(11e6 / n)));
   if (ppc <= S.ppc * 1.1) { abortDetail(); det.setAttribute("visibility", "hidden"); S.detailKey = null; return; }
-  const key = `${l0},${c0},${l1},${c1}@${ppc}#${S.ver}${S.dv || ""}`;
+  const key = `${l0},${c0},${l1},${c1}@${ppc}#${S.ver}${S.dv || ""}${semContorno()}`;
   if (key === S.detailKey) return;
   S.detailKey = key;
   abortDetail();
   const ctl = new AbortController();
   detailCtl = ctl;
-  const url = `/api/board.jpg?ppc=${ppc}&region=${l0},${c0},${l1},${c1}&v=${S.ver}${S.dv || ""}`;
+  const url = `/api/board.jpg?ppc=${ppc}&region=${l0},${c0},${l1},${c1}&v=${S.ver}${S.dv || ""}${semContorno()}`;
   const headers = { "X-Detail-Client": detailClient, "X-Detail-Seq": String(++detailSeq) };
   fetch(url, { signal: ctl.signal, headers })
     .then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.blob(); })
@@ -283,6 +283,9 @@ function initPointer() {
   window.addEventListener("resize", refit);
 }
 
+/** O contorno escuro das peças (2026-12-10): ``S.contorno === false`` pede o tabuleiro sem ele (interruptor do menu). */
+function semContorno() { return S.contorno === false ? "&contorno=0" : ""; }
+
 /** Board geometry from ``S.board`` (/api/board) + the cached full-board raster (#board-bg, #raster). */
 function drawRaster() {
   const b = S.board;
@@ -292,7 +295,7 @@ function drawRaster() {
   $("#board-bg").setAttribute("width", boardW()); $("#board-bg").setAttribute("height", boardH());
   const r = $("#raster");
   r.setAttribute("width", boardW()); r.setAttribute("height", boardH());
-  const url = `/api/board.jpg?ppc=${S.ppc}&v=${S.ver}${S.dv || ""}`;
+  const url = `/api/board.jpg?ppc=${S.ppc}&v=${S.ver}${S.dv || ""}${semContorno()}`;
   if (r.getAttribute("href") !== url) {
     const img = new Image();
     img.onload = () => { r.setAttribute("href", url); document.body.dataset.raster = String(S.ver); };

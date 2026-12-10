@@ -1929,17 +1929,28 @@ class Gui:
 		return r, meta
 
 	# ------------------------------------------------------------ board raster
-	def _compose(self, ppc: float, region=None) -> np.ndarray:
+	def _compose(self, ppc: float, region=None, contorno: bool = True):
+		"""``contorno`` False: without the outline of the pieces (the GUI's switch, :mod:`src.contorno`)."""
 		from src import render
 		ctx = getattr(self._patch_tl, "ctx", None)
-		if ctx is not None and region is not None and ctx["key"] == (float(ppc), tuple(region)):
+		if ctx is not None and region is not None and ctx["key"] == (float(ppc), tuple(region), bool(contorno)):
 			self._patch_tl.ctx = None                      # one use: the detail composition of :meth:`_region_jpg`
 			return self._compose_region(ppc, tuple(region), ctx)
 
 		def go():
 			pr = self.pr
 			return render.compose_board(pr, ppc, region=region, layers=("art", "pieces"), placements=self.placements(),
-										ready=lambda pid: self.ready.get(pr, pid))
+										ready=lambda pid: self.ready.get(pr, pid), outline=None if contorno else False)
+		return self.read(go)
+
+	def _compose_both(self, ppc: float, region=None) -> tuple:
+		"""``(img, plain)``: the full-board raster (or a patch of it) with and without the outline, from one drawing."""
+		from src import render
+
+		def go():
+			pr = self.pr
+			return render.compose_board(pr, ppc, region=region, layers=("art", "pieces"), placements=self.placements(),
+										ready=lambda pid: self.ready.get(pr, pid), both=True)
 		return self.read(go)
 
 	def _compose_region(self, ppc: float, region: tuple, ctx: dict) -> np.ndarray:
@@ -1970,7 +1981,8 @@ class Gui:
 
 		def go():
 			pr = self.pr
-			kw = dict(placements=self.placements(), ready=lambda pid: self.ready.get(pr, pid))
+			kw = dict(placements=self.placements(), ready=lambda pid: self.ready.get(pr, pid),
+					  outline=None if key[2] else False)
 			if changed is None:
 				base = old["art"] if old is not None and why != "arte" else None
 				r = render.compose_board(pr, ppc, region=region, layers=("art", "pieces"), base_art=base, return_parts=True, **kw)
@@ -1994,6 +2006,10 @@ class Gui:
 	def _disk_cache(self, ppc: int) -> tuple:
 		d = self.pr.p("render", "gui")
 		return os.path.join(d, f"board_{ppc}.jpg"), os.path.join(d, f"board_{ppc}.json")
+
+	def _disk_plain(self, ppc: int) -> str:
+		"""The full board without the outline of the pieces (the GUI's switch), next to :meth:`_disk_cache`."""
+		return os.path.join(self.pr.p("render", "gui"), f"board_{ppc}_sem_contorno.jpg")
 
 	def _raster_snapshot(self) -> list:
 		"""Snapshot of what the full-board raster depends on: the log (:func:`board_snapshot`) plus the placement entries
@@ -2020,9 +2036,13 @@ class Gui:
 				with open(mp, encoding="utf-8") as f:
 					meta = json.load(f)
 				img = cv2.imdecode(np.fromfile(jp, np.uint8), cv2.IMREAD_COLOR)
+				pp = self._disk_plain(BOARD_PPC)
+				plain = cv2.imdecode(np.fromfile(pp, np.uint8), cv2.IMREAD_COLOR) if os.path.exists(pp) else None
 				same_rule = meta.get("desenho", [_render.draw_params(self.pr)[0], False]) == draw
-				if img is not None and meta.get("snap") is not None and meta.get("pl_mtime") == plm and same_rule:
-					b = {"ver": meta.get("ver"), "img": img, "snap": [tuple(x) for x in meta["snap"]], "jpg": None}
+				if (img is not None and plain is not None and plain.shape == img.shape and meta.get("snap") is not None
+						and meta.get("pl_mtime") == plm and same_rule):
+					b = {"ver": meta.get("ver"), "img": img, "plain": plain, "snap": [tuple(x) for x in meta["snap"]],
+						 "jpg": None}
 					from_disk = True
 			except (OSError, ValueError):
 				b = None
@@ -2036,26 +2056,30 @@ class Gui:
 			if not ch:
 				how = "sem mudanças"
 			elif len(ch) <= PATCH_MAX_CELLS:
-				img = b["img"]
+				img, plain = b["img"], b["plain"]
 				w, h = float(self.pr.profile.cell_mm["w"]), float(self.pr.profile.cell_mm["h"])
 				ppm = BOARD_PPC / w
 				for (l0, c0, l1, c1) in patch_regions(ch, rows, cols):
-					sub = self._compose(BOARD_PPC, (l0, c0, l1, c1))
+					sub, sub_p = self._compose_both(BOARD_PPC, (l0, c0, l1, c1))
 					x0, y0 = int(round((c0 - 1) * w * ppm)), int(round((l0 - 1) * h * ppm))
 					hh, ww = min(sub.shape[0], img.shape[0] - y0), min(sub.shape[1], img.shape[1] - x0)
 					img[y0:y0 + hh, x0:x0 + ww] = sub[:hh, :ww]
+					plain[y0:y0 + hh, x0:x0 + ww] = sub_p[:hh, :ww]
 				how = f"{len(ch)} células recompostas"
 			else:
 				b = None
 		if b is None:
-			b = {"img": self._compose(BOARD_PPC)}
-		b.update(ver=ver, snap=snap, jpg=_jpeg(b["img"]), desenho=draw)
+			im, pl_ = self._compose_both(BOARD_PPC)
+			b = {"img": im, "plain": pl_}
+		b.update(ver=ver, snap=snap, jpg=_jpeg(b["img"]), jpg_plain=_jpeg(b["plain"]), desenho=draw)
 		self._board = b
 		self._small = {}
 		try:
 			os.makedirs(os.path.dirname(jp), exist_ok=True)
 			with open(jp, "wb") as f:
 				f.write(b["jpg"])
+			with open(self._disk_plain(BOARD_PPC), "wb") as f:
+				f.write(b["jpg_plain"])
 			with open(mp, "w", encoding="utf-8") as f:
 				json.dump({"ver": ver, "ppc": BOARD_PPC, "pl_mtime": self._pl_mtime(), "snap": snap, "desenho": draw}, f)
 		except OSError as e:
@@ -2068,7 +2092,7 @@ class Gui:
 		return b
 
 	def board_jpg(self, ppc: float = BOARD_PPC, region: Optional[tuple] = None, *, client: Optional[str] = None,
-				  seq: Optional[int] = None) -> bytes:
+				  seq: Optional[int] = None, contorno: bool = True) -> bytes:
 		"""JPEG of the board (``region`` = (l0, c0, l1, c1) inclusive) at ``ppc`` px per cell.
 
 		The full board (``region=None``) is composed / patched under ``rlock``. A region is composed OUTSIDE any
@@ -2082,8 +2106,8 @@ class Gui:
 					raise ValueError(f"tabuleiro inteiro só até ppc {MAX_FULL_PPC}; usa region=")
 				b = self._base()
 				if abs(ppc - BOARD_PPC) < 1e-6:
-					return b["jpg"]
-				key = round(ppc, 2)
+					return b["jpg"] if contorno else b["jpg_plain"]
+				key = (round(ppc, 2), bool(contorno))
 				c = self._small.get(key)
 				if c is not None and c[0] == b["ver"]:
 					return c[1]
@@ -2091,14 +2115,14 @@ class Gui:
 				W = int(round(prof.cols * ppc))
 				H = int(round(prof.rows * h / w * ppc))
 				interp = cv2.INTER_AREA if ppc < BOARD_PPC else cv2.INTER_CUBIC
-				data = _jpeg(cv2.resize(b["img"], (W, H), interpolation=interp))
+				data = _jpeg(cv2.resize(b["img"] if contorno else b["plain"], (W, H), interpolation=interp))
 				self._small[key] = (b["ver"], data)
 				return data
 		n_cells = (region[2] - region[0] + 1) * (region[3] - region[1] + 1)
 		ppc = min(ppc, MAX_REGION_PPC)
 		if n_cells * ppc * ppc > MAX_REGION_PX:
 			raise ValueError(f"região grande demais para ppc {ppc:.0f} ({n_cells} células)")
-		return self._region_jpg(ppc, region, client=client, seq=seq)
+		return self._region_jpg(ppc, region, client=client, seq=seq, contorno=contorno)
 
 	def _region_cached(self, key, ver):
 		"""Cached JPEG of ``key`` at log version ``ver`` (moved to the LRU end), else None. Caller holds ``region_lock``."""
@@ -2165,7 +2189,8 @@ class Gui:
 		except OSError:
 			return (f,)
 
-	def _region_jpg(self, ppc: float, region: tuple, *, client: Optional[str] = None, seq: Optional[int] = None) -> bytes:
+	def _region_jpg(self, ppc: float, region: tuple, *, client: Optional[str] = None, seq: Optional[int] = None,
+					contorno: bool = True) -> bytes:
 		"""One region JPEG: LRU hit, or join an equal composition in flight, or compose it (outside every lock).
 
 		``client``/``seq`` (the detail raster of a browser tab, :func:`loadDetail`): compositions of one client run one
@@ -2176,12 +2201,12 @@ class Gui:
 		import hashlib
 		parts = self._region_parts(region)
 		ver = hashlib.sha1(repr(parts).encode("utf-8")).hexdigest()   # the content of the region (DETALHE.md §13)
-		key = (round(ppc, 1), region)
+		key = (round(ppc, 1), region) if contorno else (round(ppc, 1), region, "sem_contorno")
 		jk = (key, ver)
 		with self.region_lock:
 			data = self._region_cached(key, ver)
 			if data is not None:
-				self.patches.touch((float(ppc), tuple(region)))
+				self.patches.touch((float(ppc), tuple(region), bool(contorno)))
 				return data
 			if client is not None and seq is not None:
 				self._detail_seq[client] = max(int(seq), self._detail_seq.get(client, -1))
@@ -2196,7 +2221,7 @@ class Gui:
 		if not owner:
 			job["ev"].wait()
 			if isinstance(job["err"], Superseded):      # the owner's client moved on, not ours: try again
-				return self._region_jpg(ppc, region, client=client, seq=seq)
+				return self._region_jpg(ppc, region, client=client, seq=seq, contorno=contorno)
 			if job["err"] is not None:
 				raise job["err"]
 			return job["data"]
@@ -2212,11 +2237,11 @@ class Gui:
 				else:
 					data = None
 				if data is None:
-					ctx = {"key": (float(ppc), tuple(region)), "parts": parts, "entry": None, "modo": None}   # exact ppc: same frame
+					ctx = {"key": (float(ppc), tuple(region), bool(contorno)), "parts": parts, "entry": None, "modo": None}   # exact ppc: same frame
 					self._patch_tl.ctx = ctx
 					try:
 						with self.foreground():
-							data = _jpeg(self._compose(ppc, region))
+							data = _jpeg(self._compose(ppc, region) if contorno else self._compose(ppc, region, contorno=False))
 					finally:
 						self._patch_tl.ctx = None
 					# kept under its content key only when no write started or ended from the signature to the end of
@@ -5886,13 +5911,13 @@ def create_app(gui: Gui):
 		return _to("/", request)
 
 	@app.get("/api/board.jpg")
-	def board_jpg(ppc: float = BOARD_PPC, region: Optional[str] = None, v: Optional[str] = None,
+	def board_jpg(ppc: float = BOARD_PPC, region: Optional[str] = None, v: Optional[str] = None, contorno: int = 1,
 				  x_detail_client: Optional[str] = Header(None), x_detail_seq: Optional[int] = Header(None)):
 		ready()
 		prof = gui.pr.profile
 		reg = _region_param(region, prof.rows, prof.cols)
 		cid = x_detail_client[:64] if x_detail_client and reg is not None and x_detail_seq is not None else None
-		data = guard(lambda: gui.board_jpg(ppc, reg, client=cid, seq=x_detail_seq if cid else None))
+		data = guard(lambda: gui.board_jpg(ppc, reg, client=cid, seq=x_detail_seq if cid else None, contorno=bool(contorno)))
 		return img(data, "image/jpeg", cache=v is not None)
 
 	@app.get("/api/cell/{l}/{c}")

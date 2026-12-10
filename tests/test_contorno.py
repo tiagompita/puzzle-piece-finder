@@ -83,3 +83,24 @@ def test_ligado_desenha_remendo_igual_e_fit_igual(proj):
 	assert pat["modo"] == "remendo" and pat["img"].tobytes() == whole.tobytes()
 	pr3 = _switch(pr2, rb'{"largura_mm": 0.5}')
 	assert C.params(pr3)["largura_mm"] == 0.5 and C.params(pr3)["opacidade"] == C.OPACIDADE
+
+
+def test_interruptor_do_servidor(proj):
+	"""``/api/board.jpg?contorno=0``: o tabuleiro inteiro e o detalhe sem o contorno; com ``contorno=1`` (omissão) com ele."""
+	pytest.importorskip("fastapi")
+	from fastapi.testclient import TestClient
+	from src import server as SV
+	import cv2
+	pr, *_ = proj
+	pr2 = _switch(pr, rb"true")
+	gui = SV.Gui(pr2.path, prepare=False, use_image=False, log=None)
+	cl = TestClient(SV.create_app(gui))
+	dec = lambda r: cv2.imdecode(np.frombuffer(r.content, np.uint8), cv2.IMREAD_COLOR).astype(int)
+	for q in ("ppc=60", "ppc=30", "ppc=150&region=1,1,4,6"):
+		com, sem, omis = (dec(cl.get(f"/api/board.jpg?{q}{x}")) for x in ("&contorno=1", "&contorno=0", ""))
+		assert np.abs(com - omis).max() == 0
+		assert np.abs(com - sem).max() > (10 if q == "ppc=30" else 40), q   # o contorno escuro só num deles (ténue de longe)
+	gui2 = SV.Gui(_switch(pr2, None).path, prepare=False, use_image=False, log=None)
+	cl2 = TestClient(SV.create_app(gui2))
+	assert cl2.get("/api/board.jpg?ppc=150&region=1,1,4,6&contorno=0").content == \
+		cl2.get("/api/board.jpg?ppc=150&region=1,1,4,6&contorno=1").content   # perfil sem contorno: iguais
