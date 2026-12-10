@@ -44,12 +44,15 @@ function rcHost(volta) {
 // ------------------------------------------------------------ o ecrã
 function rcBuild(E) {
   const d = E.d, root = $("#ced");
+  E.semTinta = lsGet("novo-tinta") === "0";            // 2026-12-10: a tinta pintada pode esconder-se (fica a escolha no aparelho)
   const b = (txt, fn, attrs = {}) => h("button", Object.assign({ class: "btn", type: "button", onclick: fn }, attrs), ...[].concat(txt));
   const vw = (k, main) => h("div", { class: "ced-vw" + (main ? " main" : ""), "data-vista": k },
     h("canvas", { id: main ? "ced-canvas" : `ced-v-${k}`, tabindex: main ? "0" : null, "aria-label": main ? "A peça no scan: pinta por cima" : `Vista ${k}` }));
   const head = h("header", { class: "rc-head" },
     h("button", { type: "button", class: "icon-btn", id: "rc-voltar", "aria-label": "Cancelar e voltar", title: "Cancelar e voltar", onclick: () => cedClose() }, ico("arrow-left")),
-    h("div", { class: "rc-tit" }, h("h2", {}, "Corrigir recorte"), h("span", { class: "rc-quem", id: "rc-quem" }, rcNome(d))));
+    h("div", { class: "rc-tit" }, h("h2", {}, "Corrigir recorte"), h("span", { class: "rc-quem", id: "rc-quem" }, rcNome(d))),
+    h("button", { type: "button", class: "icon-btn", id: "rc-hist", "aria-label": "Histórico do recorte desta peça", title: "Histórico do recorte desta peça",
+      onclick: () => rcHistorico() }, ico("history")));
   const imgCol = h("div", { class: "rc-img" },
     h("div", { id: "ced-views", class: "rc-views" }, vw("scan", true), vw("atual", false), vw("diff", false)),
     h("div", { class: "rc-zoom" },
@@ -81,7 +84,10 @@ function rcBuild(E) {
   const tools = h("aside", { class: "rc-tools", "aria-label": "Ferramentas" },
     h("section", { class: "rc-card" }, h("h3", {}, "Ferramentas"), h("p", { class: "small muted" }, "Pinta por cima do que está errado"), pinceis, raio,
       h("div", { class: "rc-row" }, b([ico("undo-2"), "Desfazer"], () => cedUndo(), { id: "ced-undo", title: "Ctrl+Z" }),
-        b("Recomeçar", () => cedClear(), { id: "ced-clear" }))),
+        b("Recomeçar", () => cedClear(), { id: "ced-clear" })),
+      h("label", { class: "menu-check rc-tinta" }, h("input", { type: "checkbox", id: "rc-tinta", checked: !E.semTinta,
+        onchange: (ev) => { E.semTinta = !ev.target.checked; lsSet("novo-tinta", ev.target.checked ? "1" : "0"); cedDraw(); } }),
+        "Mostrar o que pintei")),
     h("div", { class: "rc-sug", id: "ced-sug", hidden: true }),
     h("section", { class: "rc-card rc-final" }, h("h3", {}, "Como fica"),
       h("div", { class: "rc-final-c" }, h("canvas", { id: "ced-v-final", "aria-label": "Como fica a peça recortada" })),
@@ -162,6 +168,50 @@ function rcConfirmar(txt, sim, nao) {
   });
 }
 rcConfirmar.aberta = null;
+
+// ------------------------------------------------------------ histórico do recorte (2026-12-10)
+const rcData = (t) => { const m = /^\d{4}-(\d\d)-(\d\d)T(\d\d):(\d\d)/.exec(t || ""); return m ? `${m[2]}/${m[1]} às ${m[3]}:${m[4]}` : ""; };
+function rcVersaoTxt(v) {
+  if (v.original) return "Recorte automático (o primeiro)";
+  if (v.tipo === "automatico") return "Recorte automático (reposto)";
+  return v.desfeito ? "Corrigido por ti (versão reposta)" : "Corrigido por ti";
+}
+/** Lista das versões do recorte desta peça, da mais recente para a mais antiga, com «Voltar a esta versão». */
+async function rcHistorico() {
+  const E = S.ced; if (!E) return;
+  const box = $("#rc-conf"); if (!box) return;
+  let H;
+  try { H = await api(`/api/pieces/${E.pid}/contorno/historico`); }
+  catch (e) { toast(e.message, true); return; }
+  if (S.ced !== E) return;
+  const fim = () => { box.hidden = true; box.replaceChildren(); rcConfirmar.aberta = null; };
+  rcConfirmar.aberta = fim;
+  const itens = H.versoes.map((v) => h("li", { class: "rc-hv" + (v.atual ? " atual" : ""), "data-n": String(v.n) },
+    h("img", { src: `/api/pieces/${E.pid}/contorno/historico/${v.n}.png?v=${S.ver}${S.dv || ""}.${H.linhas}`, alt: rcVersaoTxt(v), loading: "lazy" }),
+    h("div", { class: "rc-hv-txt" }, h("b", {}, rcVersaoTxt(v)), h("span", { class: "small muted" }, rcData(v.t)),
+      v.nota ? h("span", { class: "small" }, v.nota) : null),
+    v.atual ? h("span", { class: "chip-line" }, "Atual")
+      : (v.repor ? h("button", { type: "button", class: "btn", onclick: () => rcRepor(E, v, fim) }, "Voltar a esta versão")
+        : h("span", { class: "small muted" }, "Igual à atual"))));
+  box.replaceChildren(h("div", { class: "rc-conf-caixa rc-hist", role: "dialog", "aria-modal": "true", "aria-label": "Histórico do recorte" },
+    h("div", { class: "rc-hist-head" }, h("h3", {}, "Histórico do recorte"),
+      h("button", { type: "button", class: "icon-btn", id: "rc-hist-fechar", "aria-label": "Fechar", onclick: fim }, ico("x"))),
+    h("ul", { class: "rc-hist-lista" }, ...itens)));
+  box.hidden = false;
+  $("#rc-hist-fechar").focus();
+}
+async function rcRepor(E, v, fim) {
+  if (S.ced !== E) return;
+  if (E.dirty && !(await rcConfirmar("Descartar o que pintaste agora e voltar a esta versão?", "Voltar a esta versão", "Cancelar"))) return;
+  if (S.ced !== E) return;
+  fim();
+  try {
+    const r = await post(`/api/pieces/${E.pid}/contorno/repor`, v.repor);
+    E.dirty = false;
+    rcRegistaDesfazer(E, r, `${rcNome(E.d)}: recorte de ${rcData(v.t) || "origem"} reposto.`);
+    if (S.ced === E) cedLeave();
+  } catch (e) { toast(e.message, true); }
+}
 
 // ------------------------------------------------------------ voltar ao recorte automático
 async function rcAuto() {

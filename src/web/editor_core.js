@@ -243,7 +243,7 @@ function cedDraw() {
   cedBegin(ctx, c, xf);
   ctx.drawImage(E.img, 0, 0);
   if (E.layerDirty) cedRenderLayer();
-  ctx.globalAlpha = 0.5; ctx.drawImage(E.layer, 0, 0); ctx.globalAlpha = 1;
+  if (!E.semTinta) { ctx.globalAlpha = 0.5; ctx.drawImage(E.layer, 0, 0); ctx.globalAlpha = 1; }   // 2026-12-10: a tinta pode esconder-se
   const A = E.d.denso || [];
   const SG = E.sug && E.sug.utilizavel && !E.sugIgnorada && !E.base ? E.sug.contour : null;
   if (A.length) { cedPath(ctx, A); ctx.setLineDash([4 * lw, 4 * lw]); ctx.strokeStyle = "rgba(41, 211, 230, .9)"; ctx.lineWidth = 1.2 * lw; ctx.stroke(); ctx.setLineDash([]); }

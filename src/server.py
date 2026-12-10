@@ -5102,6 +5102,65 @@ class Gui:
 		ok, buf = cv2.imencode(".png", np.ascontiguousarray(rgb[y0:y0 + h, x0:x0 + w, ::-1]))
 		return buf.tobytes()
 
+	def _auto_contour(self, pid: str, lines: list) -> np.ndarray:
+		"""The segmentation's contour of ``pid`` (scan px): the stored chain when the index is automatic, else the
+		``auto_contour_px`` of the piece's first line that replaced the segmentation (ValueError when missing)."""
+		pr = self.pr
+		if not OV.has_override(pr, pid):
+			c = pr.contour_px(pid)
+			if c is None:
+				raise ValueError(f"{pid}: contorno em falta")
+			return np.asarray(c, float).reshape(-1, 2)
+		src = next((o for o in lines if o.get("auto_contour_px") and (o.get("auto_origem") or "segmentacao") == "segmentacao"),
+				   next((o for o in lines if o.get("auto_contour_px")), None))
+		if src is None:
+			raise ValueError(f"{pid}: não encontrei o contorno automático original")
+		return np.asarray(src["auto_contour_px"], float).reshape(-1, 2)
+
+	def contour_history(self, pid: str) -> dict:
+		"""``GET /api/pieces/{pid}/contorno/historico`` (2026-12-10): the versions of the piece's cut-out on its current
+		sheet, newest first: every line of ``overrides.jsonl`` (append-only, so the history of every piece is there,
+		old ones included) plus the original automatic one (``n`` -1). ``tipo``: ``automatico`` (the original, or a
+		*reposição* line) / ``manual``; ``atual`` = the one in use; ``repor`` = the body of ``POST …/contorno/repor`` that
+		brings it back (None for the current one); ``linhas`` = the piece's line count (the restore is refused if
+		another write came between)."""
+		lines = OV.lines_of_sheet(self.pr, pid)
+		n_lin = len(lines)
+		cur = n_lin - 1                                  # -1: no line, the automatic cut-out is in use
+		if lines and lines[-1].get("metodo") == OV.REPOSICAO:
+			cur = -1
+		out = []
+		for i, o in enumerate(lines):
+			rep_ = o.get("metodo") == OV.REPOSICAO
+			tipo = "automatico" if rep_ else "manual"
+			repor = None
+			if i != n_lin - 1:
+				repor = {"para": "automatico", "linhas": n_lin} if rep_ else {"para": "registo", "n": i, "linhas": n_lin}
+			out.append({"n": i, "t": o.get("t"), "tipo": tipo, "nota": o.get("nota") or "", "desfeito": o.get("motivo") == "desfazer",
+						"atual": i == n_lin - 1, "repor": None if (i == n_lin - 1 or (rep_ and cur == -1)) else repor})
+		out.insert(0, {"n": -1, "t": None, "tipo": "automatico", "nota": "", "desfeito": False, "original": True,
+					   "atual": cur == -1 and not lines, "repor": None if cur == -1 else {"para": "automatico", "linhas": n_lin}})
+		return {"peca": pid, "linhas": n_lin, "versoes": out[::-1]}
+
+	def contour_history_png(self, pid: str, n: int) -> bytes:
+		"""``GET /api/pieces/{pid}/contorno/historico/{n}.png``: the editor's crop with version ``n`` of the cut-out
+		(the line of :meth:`contour_history`; -1 = the original automatic one) drawn in orange."""
+		lines = OV.lines_of_sheet(self.pr, pid)
+		if n == -1:
+			pts = self._auto_contour(pid, lines)
+		elif 0 <= n < len(lines):
+			o = lines[n]
+			pts = np.asarray(o.get("aresta_px") or o["contour_px"], float).reshape(-1, 2)
+		else:
+			raise ValueError("versão do recorte inexistente")
+		x0, y0, w, h = self._window(pid)
+		bgr = np.ascontiguousarray(self._scan_rgb(self.pr.piece(pid).scan_id)[y0:y0 + h, x0:x0 + w, ::-1])
+		k = max(1, int(round(max(w, h) / 200)))
+		c = np.round(pts - np.array([x0, y0], float)).astype(np.int32).reshape(-1, 1, 2)
+		cv2.polylines(bgr, [c], True, (0, 176, 255), k, cv2.LINE_AA)
+		ok, buf = cv2.imencode(".png", bgr)
+		return buf.tobytes()
+
 	def _scan_points(self, pid: str, body: dict) -> tuple:
 		"""``(points in scan px, (x0, y0, w, h))`` from ``{contour (crop px), origem?, tamanho?}``."""
 		cnt = body.get("contour")
@@ -5141,17 +5200,7 @@ class Gui:
 		if para == "automatico":
 			if not lines or lines[-1].get("metodo") == OV.REPOSICAO:
 				raise ValueError("a peça já está com o recorte automático")
-			if not OV.has_override(pr, pid):
-				c = pr.contour_px(pid)
-				if c is None:
-					raise ValueError(f"{pid}: contorno em falta")
-				auto = np.asarray(c, float).reshape(-1, 2)
-			else:
-				src = next((o for o in lines if o.get("auto_contour_px") and (o.get("auto_origem") or "segmentacao") == "segmentacao"),
-						   next((o for o in lines if o.get("auto_contour_px")), None))
-				if src is None:
-					raise ValueError(f"{pid}: não encontrei o contorno automático original")
-				auto = np.asarray(src["auto_contour_px"], float).reshape(-1, 2)
+			auto = self._auto_contour(pid, lines)
 			return auto, "reposição do contorno automático (GUI nova)", {"metodo": OV.REPOSICAO}
 		if para == "registo":
 			n = body.get("n")
@@ -6044,6 +6093,24 @@ def create_app(gui: Gui):
 		if pid not in gui.pr.pieces:
 			raise HTTPException(404, detail=f"peça desconhecida {pid}")
 		return img(guard(lambda: gui.contour_png(pid)), "image/png", cache=v is not None)
+
+	@app.get("/api/pieces/{pid}/contorno/historico")
+	def piece_contour_history(pid: str):
+		ready()
+		if pid not in gui.pr.pieces:
+			raise HTTPException(404, detail=f"peça desconhecida {pid}")
+		return JSON(gui.read(lambda: gui.contour_history(pid)))
+
+	@app.get("/api/pieces/{pid}/contorno/historico/{n}.png")
+	def piece_contour_history_png(pid: str, n: int, v: Optional[str] = None):
+		ready()
+		if pid not in gui.pr.pieces:
+			raise HTTPException(404, detail=f"peça desconhecida {pid}")
+		try:
+			data = gui.read(lambda: gui.contour_history_png(pid, n))
+		except ValueError as e:
+			raise HTTPException(404, detail=str(e))
+		return img(data, "image/png", cache=v is not None)
 
 	@app.post("/api/pieces/{pid}/contorno/resolver")
 	async def piece_contour_solve(pid: str, request: Request):

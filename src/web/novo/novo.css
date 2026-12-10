@@ -1044,3 +1044,13 @@ body[data-pose] #board { cursor: default; }
 .dg-buraco .dg-thumb { width: 52px; height: 52px; border-radius: 6px; }
 .dg-mais { margin: 8px 0 4px; }
 .dg-em-pausa { border-color: var(--amber); }
+/* 2026-12-10: histórico do recorte e interruptor da tinta */
+.rc-hist { max-width: 560px; width: 100%; max-height: 86vh; display: flex; flex-direction: column; }
+.rc-hist-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.rc-hist-head h3 { margin: 0; }
+.rc-hist-lista { list-style: none; margin: 0; padding: 0; overflow: auto; display: flex; flex-direction: column; gap: 8px; }
+.rc-hv { display: grid; grid-template-columns: 84px 1fr auto; gap: 10px; align-items: center; padding: 6px; border: 1px solid var(--line); border-radius: 10px; }
+.rc-hv.atual { border-color: #ffb000; }
+.rc-hv img { width: 84px; height: 84px; object-fit: contain; background: #000; border-radius: 6px; }
+.rc-hv-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.rc-tinta { margin-top: 8px; }
