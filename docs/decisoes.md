@@ -1447,3 +1447,10 @@ Ressalva (2026-12-03, correção de registo): a afirmação de que a faixa escur
 - Correção: `Gui.draw_version()` (sha1 do arranque do servidor + `render.draw_params`), `desenho_v` em `/api/board`, `S.dv` em `board.js`, acrescentado a todos os `v=${S.ver}` (18 sítios) e à chave do detalhe e ao `pv` das miniaturas. Cada arranque (código novo depois de um `git pull`) e cada regra nova do desenho mudam os URLs. Custo: o browser descarrega o tabuleiro uma vez por arranque.
 - De passagem: `_board_after_fill` gravava o `board_60.json` sem `desenho`, o que obrigava o arranque seguinte a recompor o tabuleiro inteiro (≈ 62 s).
 - Testes `tests/test_versao_imagens.py` (o token muda com o arranque e com a regra; nenhum `v=${S.ver}` sem `S.dv`). Prova: `docs/diagnostico/sombra_desenho/vista_afastada_antes_depois.jpg`. [NT] no browser do Tiago.
+
+## 2026-12-10 — Contorno fino e escuro à volta de cada peça (opção B do Tiago)
+- Provas mostradas antes (versão 1 claro/escuro, recusada; versão 2 só escuro, 0,35 mm; A desaparece / B mais fino e ténue ao afastar): o Tiago escolheu **B**.
+- `src/contorno.py`: o mesmo cinzento (45) em todas as peças, ao longo da fronteira dos píxeis que cada peça ganha no tabuleiro (junta entre vizinhas e peça/arte), só por dentro das peças; 0,35 mm, opacidade 0,8 a partir de 100 px por célula; abaixo, largura e opacidade descem na proporção (60 px/célula, o tabuleiro inteiro: 0,21 mm a 0,48).
+- `render._draw_jobs(owner=)` regista a peça que ganha cada píxel; `compose_board` e `compose_patch` aplicam o contorno; o remendo alarga a zona pelo alcance do contorno (igual byte a byte à composição inteira, `tests/test_contorno.py`).
+- Interruptor `calibration.desenho.contorno` (`true` ou `{largura_mm, opacidade, cinzento, ppc_cheio}`), ligado em `projects/alpes`; fora da chave do fit; entra em `render.draw_params` (caches do tabuleiro e o `desenho_v` dos URLs mudam). Desligado = bytes de antes.
+- Não feito: a imagem dos grupos soltos (`grupos.group_rgba`) não leva contorno. [NT] no browser do Tiago.

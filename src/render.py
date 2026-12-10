@@ -508,8 +508,10 @@ def draw_params(project) -> tuple:
 	drawing rule never reaches the fit."""
 	from src import face as FACE
 	from src import sombra as SOMBRA
+	from src import contorno as CONTORNO
 	# 2026-12-10 (src.sombra): the shadow band taken out and the pieces pushed together; off = the key as before
-	return FACE.draw_token(project) + SOMBRA.draw_token(project)
+	# 2026-12-10 (src.contorno): the thin dark outline (option B); off = the key as before
+	return FACE.draw_token(project) + SOMBRA.draw_token(project) + CONTORNO.draw_token(project)
 
 
 def piece_asset_sig(project, pid: str) -> tuple:
@@ -1965,7 +1967,8 @@ def _job_boxes(jobs: list, prof, ppm: float, ox: float, oy: float, W: int, H: in
 
 
 def _draw_jobs(acc: np.ndarray, zbuf: np.ndarray, jobs: list, prof, ppm: float, ox: float, oy: float, W: int, H: int,
-			   passes, depth_priority: bool, clip=None, alpha: Optional[np.ndarray] = None) -> int:
+			   passes, depth_priority: bool, clip=None, alpha: Optional[np.ndarray] = None,
+			   owner: Optional[np.ndarray] = None) -> int:
 	"""The piece loop of :func:`compose_board` (pure, in place on ``acc`` float32 BGR and ``zbuf``): every pass of every
 	job, in that order (all bleeds, then all pieces). ``clip = (x0, y0, x1, y1)`` (output px): ``acc`` / ``zbuf`` hold
 	only that rectangle of the output; a job is warped over its whole box exactly as without ``clip`` and blended only
@@ -1973,11 +1976,13 @@ def _draw_jobs(acc: np.ndarray, zbuf: np.ndarray, jobs: list, prof, ppm: float, 
 	order, so a clipped draw from the same base gives the same bytes as the whole one there (the patch of a cached
 	region, :func:`compose_patch`). ``alpha`` (float32 H x W, same frame as ``acc``): also accumulates the coverage with
 	the same weights (the transparent image of a loose group, :func:`src.grupos.group_rgba`: ``acc`` from black is then
-	premultiplied); None (the board) changes nothing. Returns the number of (job, pass) blended."""
+	premultiplied); None (the board) changes nothing. ``owner`` (int32 H x W, same frame as ``acc``; 2026-12-10,
+	:mod:`src.contorno`): set to the job's number (1-based) where its pieces pass wins the pixel (weight ≥ 0.5), for the
+	outline. Returns the number of (job, pass) blended."""
 	cx0, cy0, cx1, cy1 = clip if clip is not None else (0, 0, W, H)
 	s_mm = 1.0 / ppm                                   # width of the depth-priority transition (1 output px)
 	n = 0
-	for pas, (pid, pl, rd) in [(q, j) for q in passes for j in jobs]:
+	for pas, (ji, (pid, pl, rd)) in [(q, j) for q in passes for j in enumerate(jobs, 1)]:
 		g = _job_geom(prof, pl, rd, pas, ppm, ox, oy, W, H)
 		if g is None:
 			continue
@@ -2009,6 +2014,9 @@ def _draw_jobs(acc: np.ndarray, zbuf: np.ndarray, jobs: list, prof, ppm: float, 
 		else:
 			wt = a[..., None]
 		acc[out] = col * wt + sub * (1.0 - wt)
+		if owner is not None and pas != "bleed":
+			ow = owner[out]
+			ow[wt[..., 0] >= 0.5] = ji
 		if alpha is not None:
 			alpha[out] = wt[..., 0] + alpha[out] * (1.0 - wt[..., 0])
 	return n
@@ -2087,7 +2095,12 @@ def compose_board(project, px_per_cell: float, *, region=None, art_alpha: float 
 			parts["boxes"] = _job_boxes(jobs, prof, ppm, ox, oy, W, H, passes)
 		acc = img.astype(np.float32)
 		zbuf = np.full((H, W), -np.inf, np.float32)     # depth (mm inside its own silhouette) of the winning piece
-		_draw_jobs(acc, zbuf, jobs, prof, ppm, ox, oy, W, H, passes, depth_priority)
+		from src import contorno as CONTORNO
+		cp = CONTORNO.params(project) if clean else None
+		owner = np.zeros((H, W), np.int32) if cp is not None else None
+		_draw_jobs(acc, zbuf, jobs, prof, ppm, ox, oy, W, H, passes, depth_priority, owner=owner)
+		if owner is not None:
+			CONTORNO.apply(acc, owner, cp, ppm, w_mm)
 		img = np.clip(acc + 0.5, 0, 255).astype(np.uint8)
 	if "missing_border" in layers:
 		for l in range(l0, l1 + 1):
@@ -2147,21 +2160,35 @@ def compose_patch(project, px_per_cell: float, region, *, base_art: np.ndarray, 
 	if zone is not None:
 		zone = (max(0, zone[0] - PATCH_PAD_PX), max(0, zone[1] - PATCH_PAD_PX), min(W, zone[2] + PATCH_PAD_PX),
 				min(H, zone[3] + PATCH_PAD_PX))
+	from src import contorno as CONTORNO
+	cp = CONTORNO.params(project) if clean else None
+	w_mm = float(prof.cell_mm["w"])
 	if not ok or (zone is not None and (zone[2] - zone[0]) * (zone[3] - zone[1]) > max_frac * W * H):
 		art = np.array(base_art, np.uint8, copy=True) if ok else _art_layer(prof, ppm, ox, oy, W, H, art_alpha, None, base_bgr, True)
 		acc = art.astype(np.float32)
 		zbuf = np.full((H, W), -np.inf, np.float32)
-		n = _draw_jobs(acc, zbuf, jobs, prof, ppm, ox, oy, W, H, passes, depth_priority)
+		owner = np.zeros((H, W), np.int32) if cp is not None else None
+		n = _draw_jobs(acc, zbuf, jobs, prof, ppm, ox, oy, W, H, passes, depth_priority, owner=owner)
+		if owner is not None:
+			CONTORNO.apply(acc, owner, cp, ppm, w_mm)
 		return {"img": np.clip(acc + 0.5, 0, 255).astype(np.uint8), "art": art, "boxes": boxes, "modo": "inteira",
 				"zona": None, "n_desenhos": n}
 	img = np.array(old_img, np.uint8, copy=True)
 	n = 0
 	if zone is not None:
-		x0, y0, x1, y1 = zone
+		# the outline (src.contorno) of a pixel depends on the owners up to g px around it: the pixels that can change
+		# grow by g (a neighbour's outline along a changed piece), drawn on a zone g wider still, only the inner kept
+		g = CONTORNO.pad_px(cp, ppm, w_mm)
+		zone = (max(0, zone[0] - g), max(0, zone[1] - g), min(W, zone[2] + g), min(H, zone[3] + g))
+		x0, y0, x1, y1 = (max(0, zone[0] - g), max(0, zone[1] - g), min(W, zone[2] + g), min(H, zone[3] + g))
 		acc = base_art[y0:y1, x0:x1].astype(np.float32)
 		zbuf = np.full((y1 - y0, x1 - x0), -np.inf, np.float32)
-		n = _draw_jobs(acc, zbuf, jobs, prof, ppm, ox, oy, W, H, passes, depth_priority, clip=zone)
-		img[y0:y1, x0:x1] = np.clip(acc + 0.5, 0, 255).astype(np.uint8)
+		owner = np.zeros((y1 - y0, x1 - x0), np.int32) if cp is not None else None
+		n = _draw_jobs(acc, zbuf, jobs, prof, ppm, ox, oy, W, H, passes, depth_priority, clip=(x0, y0, x1, y1), owner=owner)
+		if owner is not None:
+			CONTORNO.apply(acc, owner, cp, ppm, w_mm)
+		zx0, zy0, zx1, zy1 = zone
+		img[zy0:zy1, zx0:zx1] = np.clip(acc[zy0 - y0:zy1 - y0, zx0 - x0:zx1 - x0] + 0.5, 0, 255).astype(np.uint8)
 	return {"img": img, "art": base_art, "boxes": boxes, "modo": "remendo", "zona": zone, "n_desenhos": n}
 
 

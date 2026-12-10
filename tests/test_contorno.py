@@ -1,0 +1,85 @@
+"""2026-12-10: contorno fino e escuro à volta de cada peça no tabuleiro (:mod:`src.contorno`, opção B do Tiago).
+
+Desligado = os mesmos bytes e a mesma chave de desenho de antes. Ligado: o contorno fica só dentro das peças (nunca na
+arte), com o mesmo cinzento em todas; de longe é mais fino e ténue (B); um remendo dá os mesmos bytes que a composição
+inteira; a chave do fit não muda.
+"""
+import re
+
+import numpy as np
+import pytest
+
+from src import contorno as C
+from src import render
+
+
+@pytest.fixture
+def proj(tmp_path):
+	from test_query import _project
+	pr, placed, tw, dec = _project(tmp_path)
+	pr.place(tw, (3, 4))
+	pr.save()
+	from src.state import Project
+	return Project.open(pr.path), placed, tw, dec
+
+
+def _switch(pr, contorno):
+	fp = pr.p(pr.meta.get("puzzle", "puzzle.json"))
+	with open(fp, "rb") as f:
+		raw = f.read()
+	from src.profile import without_drawing
+	raw = without_drawing(raw)
+	if contorno:
+		raw = re.sub(rb'("calibration"[ \t]*:[ \t]*\{)', rb'\1\n    "desenho": {"contorno": ' + contorno + rb'},', raw, count=1)
+	with open(fp, "wb") as f:
+		f.write(raw)
+	from src.state import Project
+	return Project.open(pr.path)
+
+
+def test_apply_so_dentro_das_pecas_e_mais_fino_de_longe():
+	owner = np.zeros((60, 80), np.int32)
+	owner[10:50, 10:40] = 1
+	owner[10:50, 40:70] = 2
+	p = {"largura_mm": C.LARGURA_MM, "opacidade": C.OPACIDADE, "cinzento": C.CINZENTO, "ppc_cheio": C.PPC_CHEIO}
+	perto = np.full((60, 80, 3), 200.0, np.float32)
+	C.apply(perto, owner, p, ppm=10.0, cell_w_mm=18.5)                  # 185 px por célula: largura inteira
+	longe = np.full((60, 80, 3), 200.0, np.float32)
+	C.apply(longe, owner, p, ppm=40 / 18.5, cell_w_mm=18.5)            # 40 px por célula: mais fino e ténue
+	assert (perto[owner == 0] == 200.0).all() and (longe[owner == 0] == 200.0).all()   # a arte nunca é tocada
+	assert perto[30, 40, 0] < 120 and perto[30, 39, 0] < 120          # a junta entre as duas peças, dos dois lados
+	assert perto[30, 25, 0] == 200.0                                  # o meio da peça fica
+	escuro = lambda a: float((200.0 - a[..., 0]).sum())
+	assert 0 < escuro(longe) < 0.25 * escuro(perto)
+	assert np.allclose(perto[perto[..., 0] < 199][..., 0], perto[perto[..., 0] < 199][..., 1])   # cinzento: sem cor
+
+
+def test_desligado_mesmos_bytes_e_chave(proj):
+	pr, *_ = proj
+	assert C.params(pr) is None and C.draw_token(pr) == ()
+	a = render.compose_board(pr, 120, layers=("art", "pieces"))
+	pr_off = _switch(pr, rb"false")
+	assert render.compose_board(pr_off, 120, layers=("art", "pieces")).tobytes() == a.tobytes()
+
+
+def test_ligado_desenha_remendo_igual_e_fit_igual(proj):
+	pr, placed, tw, dec = proj
+	from src import fit
+	sha = fit._profile_sha(pr)
+	a = render.compose_board(pr, 150, layers=("art", "pieces"))
+	pr2 = _switch(pr, rb"true")
+	assert C.params(pr2)["largura_mm"] == C.LARGURA_MM
+	assert render.draw_params(pr2)[-5:] == (C.CONTORNO_VERSION, C.LARGURA_MM, C.OPACIDADE, C.CINZENTO, C.PPC_CHEIO)
+	assert fit._profile_sha(pr2) == sha
+	b = render.compose_board(pr2, 150, layers=("art", "pieces"))
+	assert b.shape == a.shape and (b != a).any()
+	# um remendo depois de mover uma peça = a composição inteira, byte a byte
+	pls = {pid: render.register_piece(pr2, pid, art=None, image=False) for pid in (placed, tw)}
+	parts = render.compose_board(pr2, 150, layers=("art", "pieces"), placements=dict(pls), return_parts=True)
+	e = dict(pls[tw]); e["dx_mm"] = e["dx_mm"] + 0.5; pls[tw] = e
+	whole = render.compose_board(pr2, 150, layers=("art", "pieces"), placements=pls)
+	pat = render.compose_patch(pr2, 150, None, base_art=parts["art"], old_img=parts["img"], old_boxes=parts["boxes"],
+							   changed=[tw], placements=pls, max_frac=1.0)
+	assert pat["modo"] == "remendo" and pat["img"].tobytes() == whole.tobytes()
+	pr3 = _switch(pr2, rb'{"largura_mm": 0.5}')
+	assert C.params(pr3)["largura_mm"] == 0.5 and C.params(pr3)["opacidade"] == C.OPACIDADE
