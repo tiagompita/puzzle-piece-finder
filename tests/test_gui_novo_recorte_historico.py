@@ -69,12 +69,32 @@ def test_historico_e_tinta_no_browser(tmp_path):
 			assert pg.is_checked("#rc-tinta") and pg.evaluate("!S.ced.semTinta")
 			pg.uncheck("#rc-tinta")
 			assert pg.evaluate("S.ced.semTinta && localStorage.getItem('novo-tinta') === '0'")
-			# histórico: voltar ao automático
+			# o histórico é uma janelinha aberta no canto da imagem (não bloqueia): cada pincelada aparece logo
+			assert pg.get_attribute("#rc-histp", "data-aberto") == "1" and pg.locator("#rc-conf:not([hidden])").count() == 0
+			assert pg.locator("#rc-passos .rc-passo").count() == 1                   # só «Ao abrir»
+			_stroke(pg, [centre, c_in])
+			pg.wait_for_function("document.querySelectorAll('#rc-passos .rc-passo').length === 2", timeout=10_000)
+			assert pg.locator("#rc-passos .rc-passo.atual").get_attribute("data-pos") == "2"
+			n0 = pg.evaluate("S.ced.n0")
+			pg.click(f"#rc-passos .rc-passo[data-pos='{n0}'] button")                # voltar ao passo «Ao abrir»
+			pg.wait_for_function("S.ced.pos === S.ced.n0", timeout=10_000)
+			assert pg.locator("#rc-passos .rc-passo.desfeito").count() == 1
+			pg.click(f"#rc-passos .rc-passo[data-pos='{n0 + 1}'] button")            # e outra vez para a frente
+			pg.wait_for_function("S.ced.pos === S.ced.n0 + 1", timeout=10_000)
+			pg.click(f"#rc-passos .rc-passo[data-pos='{n0}'] button")
+			pg.wait_for_function("S.ced.pos === S.ced.n0", timeout=10_000)
+			_settled(pg)
+			# recolher e voltar a abrir
 			pg.click("#rc-hist")
-			pg.wait_for_selector(".rc-hist .rc-hv[data-n='-1'] button", timeout=30_000)
-			assert pg.locator(".rc-hist .rc-hv").count() == 2
-			assert pg.locator(".rc-hist .rc-hv.atual").get_attribute("data-n") == "0"
-			pg.click(".rc-hist .rc-hv[data-n='-1'] button")
+			assert pg.get_attribute("#rc-histp", "data-aberto") == "0"
+			pg.click("#rc-hist")
+			# versões guardadas: voltar ao automático
+			pg.wait_for_selector("#rc-versoes .rc-hv[data-n='-1'] button", timeout=30_000)
+			assert pg.locator("#rc-versoes .rc-hv").count() == 2
+			assert pg.locator("#rc-versoes .rc-hv.atual").get_attribute("data-n") == "0"
+			pg.click("#rc-versoes .rc-hv[data-n='-1'] button")
+			pg.wait_for_selector("#rc-conf:not([hidden]) #rc-conf-sim", timeout=10_000)   # havia pinceladas por guardar
+			pg.click("#rc-conf-sim")
 			pg.wait_for_selector("#ced[hidden]", state="attached", timeout=60_000)
 			pg.wait_for_function("!S.busy", timeout=60_000)
 			assert _lines(path)[-1]["metodo"] == OV.REPOSICAO
@@ -82,9 +102,8 @@ def test_historico_e_tinta_no_browser(tmp_path):
 			# histórico: voltar à versão corrigida (a 1.ª linha)
 			_open_from_cell(pg)
 			assert not pg.is_checked("#rc-tinta")                                     # a escolha ficou no aparelho
-			pg.click("#rc-hist")
-			pg.wait_for_selector(".rc-hist .rc-hv[data-n='0'] button", timeout=30_000)
-			pg.click(".rc-hist .rc-hv[data-n='0'] button")
+			pg.wait_for_selector("#rc-versoes .rc-hv[data-n='0'] button", timeout=30_000)
+			pg.click("#rc-versoes .rc-hv[data-n='0'] button")
 			pg.wait_for_selector("#ced[hidden]", state="attached", timeout=60_000)
 			pg.wait_for_function("!S.busy", timeout=60_000)
 			assert _state(path, placed) == manual1

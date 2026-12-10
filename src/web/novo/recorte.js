@@ -44,17 +44,18 @@ function rcHost(volta) {
 // ------------------------------------------------------------ o ecrã
 function rcBuild(E) {
   const d = E.d, root = $("#ced");
-  E.semTinta = lsGet("novo-tinta") === "0";            // 2026-12-10: a tinta pintada pode esconder-se (fica a escolha no aparelho)
+  E.semTinta = lsGet("novo-tinta") === "0";
+  E.n0 = E.tracos.length;                               // os traços com que abriu (do recorte guardado): o histórico começa aqui
+  const ha = lsGet("novo-hist-recorte");               // o histórico: aberto no PC, fechado no telemóvel (tapa a imagem)
+  E.histAberto = ha === null ? innerWidth >= 900 : ha === "1";            // 2026-12-10: a tinta pintada pode esconder-se (fica a escolha no aparelho)
   const b = (txt, fn, attrs = {}) => h("button", Object.assign({ class: "btn", type: "button", onclick: fn }, attrs), ...[].concat(txt));
   const vw = (k, main) => h("div", { class: "ced-vw" + (main ? " main" : ""), "data-vista": k },
     h("canvas", { id: main ? "ced-canvas" : `ced-v-${k}`, tabindex: main ? "0" : null, "aria-label": main ? "A peça no scan: pinta por cima" : `Vista ${k}` }));
   const head = h("header", { class: "rc-head" },
     h("button", { type: "button", class: "icon-btn", id: "rc-voltar", "aria-label": "Cancelar e voltar", title: "Cancelar e voltar", onclick: () => cedClose() }, ico("arrow-left")),
-    h("div", { class: "rc-tit" }, h("h2", {}, "Corrigir recorte"), h("span", { class: "rc-quem", id: "rc-quem" }, rcNome(d))),
-    h("button", { type: "button", class: "icon-btn", id: "rc-hist", "aria-label": "Histórico do recorte desta peça", title: "Histórico do recorte desta peça",
-      onclick: () => rcHistorico() }, ico("history")));
+    h("div", { class: "rc-tit" }, h("h2", {}, "Corrigir recorte"), h("span", { class: "rc-quem", id: "rc-quem" }, rcNome(d))));
   const imgCol = h("div", { class: "rc-img" },
-    h("div", { id: "ced-views", class: "rc-views" }, vw("scan", true), vw("atual", false), vw("diff", false)),
+    h("div", { id: "ced-views", class: "rc-views" }, vw("scan", true), vw("atual", false), vw("diff", false), rcHistPainel(E)),
     h("div", { class: "rc-zoom" },
       h("button", { type: "button", class: "icon-btn", id: "rc-menos", "aria-label": "Afastar", title: "Afastar", onclick: () => cedZoom(1 / 1.4) }, "−"),
       h("button", { type: "button", class: "icon-btn", id: "rc-mais-zoom", "aria-label": "Aproximar", title: "Aproximar", onclick: () => cedZoom(1.4) }, "+"),
@@ -116,6 +117,7 @@ function rcPincel(k) {
 
 // ------------------------------------------------------------ estado em palavras (o núcleo chama-o a cada mudança)
 function rcStatus(E, v) {
+  rcHistPassos(E);
   for (const el of $$("[data-pincel]")) {
     const on = E.tool !== "borracha" && el.dataset.pincel === E.marca;
     el.classList.toggle("on", on); el.setAttribute("aria-pressed", String(on));
@@ -176,29 +178,62 @@ function rcVersaoTxt(v) {
   if (v.tipo === "automatico") return "Recorte automático (reposto)";
   return v.desfeito ? "Corrigido por ti (versão reposta)" : "Corrigido por ti";
 }
-/** Lista das versões do recorte desta peça, da mais recente para a mais antiga, com «Voltar a esta versão». */
-async function rcHistorico() {
-  const E = S.ced; if (!E) return;
-  const box = $("#rc-conf"); if (!box) return;
+/** O histórico (2026-12-10, pedido do Tiago: «como no Photoshop»): uma janelinha recolhível no canto superior direito
+ *  da área da imagem, que não bloqueia o trabalho. Em cima, cada pincelada desta edição (tocar num passo volta a ele;
+ *  os passos depois dele ficam a cinzento e voltam com outro toque); em baixo, as versões guardadas da peça. */
+function rcHistPainel(E) {
+  const p = h("section", { class: "rc-histp", id: "rc-histp", "aria-label": "Histórico do recorte", "data-aberto": E.histAberto ? "1" : "0" },
+    h("button", { type: "button", class: "rc-histp-btn", id: "rc-hist", "aria-expanded": String(!!E.histAberto), title: "Histórico do recorte desta peça",
+      onclick: () => rcHistAbrir(E, !E.histAberto) }, ico("history"), h("span", {}, "Histórico")),
+    h("div", { class: "rc-histp-corpo" },
+      h("h4", {}, "Nesta edição"), h("ol", { class: "rc-passos", id: "rc-passos" }),
+      h("h4", {}, "Versões guardadas"), h("ul", { class: "rc-hist-lista", id: "rc-versoes" }, h("li", { class: "small muted" }, "A carregar…"))));
+  if (E.histAberto) setTimeout(() => rcHistVersoes(E), 0);
+  return p;
+}
+function rcHistAbrir(E, on) {
+  E.histAberto = on; lsSet("novo-hist-recorte", on ? "1" : "0");
+  const p = $("#rc-histp"); if (!p) return;
+  p.dataset.aberto = on ? "1" : "0";
+  $("#rc-hist").setAttribute("aria-expanded", String(on));
+  if (on) { rcHistPassos(E); if (!E.histVersoes) rcHistVersoes(E); }
+}
+const RC_PASSO = { fundo: "Tirar", peca: "Acrescentar", incerto: "Incerto" };
+function rcPassoTxt(t) {
+  if (t.ferramenta === "borracha") return "Borracha";
+  return `${RC_PASSO[t.marca] || "Traço"}${t.ferramenta === "laco" ? " (laço)" : ""}`;
+}
+/** Os passos desta edição, do mais recente para o primeiro; chamado a cada mudança (rcStatus). */
+function rcHistPassos(E) {
+  const ol = $("#rc-passos"); if (!ol || !E.histAberto) return;
+  const n0 = Math.min(E.n0 || 0, E.tracos.length), itens = [];
+  for (let i = E.tracos.length; i >= n0; i--) {
+    const atual = i === E.pos, desfeito = i > E.pos;
+    const txt = i === n0 ? (n0 ? "Ao abrir (o recorte guardado)" : "Ao abrir") : `${i - n0}. ${rcPassoTxt(E.tracos[i - 1])}`;
+    itens.push(h("li", { class: "rc-passo" + (atual ? " atual" : "") + (desfeito ? " desfeito" : ""), "data-pos": String(i) },
+      h("button", { type: "button", disabled: atual || E.busy, onclick: () => rcIrPasso(E, i) }, txt, atual ? h("span", { class: "small" }, " · agora") : null)));
+  }
+  ol.replaceChildren(...itens);
+}
+function rcIrPasso(E, i) {
+  if (S.ced !== E || i === E.pos) return;
+  E.pos = Math.max(0, Math.min(i, E.tracos.length));
+  cedStrokesChanged();
+}
+async function rcHistVersoes(E) {
   let H;
   try { H = await api(`/api/pieces/${E.pid}/contorno/historico`); }
-  catch (e) { toast(e.message, true); return; }
+  catch (e) { const ul = $("#rc-versoes"); if (ul) ul.replaceChildren(h("li", { class: "small muted" }, "Não consegui ler o histórico.")); return; }
   if (S.ced !== E) return;
-  const fim = () => { box.hidden = true; box.replaceChildren(); rcConfirmar.aberta = null; };
-  rcConfirmar.aberta = fim;
-  const itens = H.versoes.map((v) => h("li", { class: "rc-hv" + (v.atual ? " atual" : ""), "data-n": String(v.n) },
+  E.histVersoes = H;
+  const ul = $("#rc-versoes"); if (!ul) return;
+  ul.replaceChildren(...H.versoes.map((v) => h("li", { class: "rc-hv" + (v.atual ? " atual" : ""), "data-n": String(v.n) },
     h("img", { src: `/api/pieces/${E.pid}/contorno/historico/${v.n}.png?v=${S.ver}${S.dv || ""}.${H.linhas}`, alt: rcVersaoTxt(v), loading: "lazy" }),
     h("div", { class: "rc-hv-txt" }, h("b", {}, rcVersaoTxt(v)), h("span", { class: "small muted" }, rcData(v.t)),
-      v.nota ? h("span", { class: "small" }, v.nota) : null),
-    v.atual ? h("span", { class: "chip-line" }, "Atual")
-      : (v.repor ? h("button", { type: "button", class: "btn", onclick: () => rcRepor(E, v, fim) }, "Voltar a esta versão")
-        : h("span", { class: "small muted" }, "Igual à atual"))));
-  box.replaceChildren(h("div", { class: "rc-conf-caixa rc-hist", role: "dialog", "aria-modal": "true", "aria-label": "Histórico do recorte" },
-    h("div", { class: "rc-hist-head" }, h("h3", {}, "Histórico do recorte"),
-      h("button", { type: "button", class: "icon-btn", id: "rc-hist-fechar", "aria-label": "Fechar", onclick: fim }, ico("x"))),
-    h("ul", { class: "rc-hist-lista" }, ...itens)));
-  box.hidden = false;
-  $("#rc-hist-fechar").focus();
+      v.nota ? h("span", { class: "small" }, v.nota) : null,
+      v.atual ? h("span", { class: "small rc-hv-atual" }, "Guardada agora")
+        : (v.repor ? h("button", { type: "button", class: "btn rc-hv-btn", onclick: () => rcRepor(E, v, () => {}) }, "Voltar a esta versão")
+          : h("span", { class: "small muted" }, "Igual à guardada"))))));
 }
 async function rcRepor(E, v, fim) {
   if (S.ced !== E) return;

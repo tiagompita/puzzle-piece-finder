@@ -243,7 +243,8 @@ function cedDraw() {
   cedBegin(ctx, c, xf);
   ctx.drawImage(E.img, 0, 0);
   if (E.layerDirty) cedRenderLayer();
-  if (!E.semTinta) { ctx.globalAlpha = 0.5; ctx.drawImage(E.layer, 0, 0); ctx.globalAlpha = 1; }   // 2026-12-10: a tinta pode esconder-se
+  // 2026-12-10 (Tiago): a tinta mais leve (0,25, era 0,5) e pode esconder-se (E.semTinta)
+  if (!E.semTinta) { ctx.globalAlpha = 0.25; ctx.drawImage(E.layer, 0, 0); ctx.globalAlpha = 1; }
   const A = E.d.denso || [];
   const SG = E.sug && E.sug.utilizavel && !E.sugIgnorada && !E.base ? E.sug.contour : null;
   if (A.length) { cedPath(ctx, A); ctx.setLineDash([4 * lw, 4 * lw]); ctx.strokeStyle = "rgba(41, 211, 230, .9)"; ctx.lineWidth = 1.2 * lw; ctx.stroke(); ctx.setLineDash([]); }
@@ -256,7 +257,7 @@ function cedDraw() {
   if (poly.length) { cedPath(ctx, poly); ctx.fillStyle = "rgba(255, 176, 0, .2)"; ctx.fill(); ctx.strokeStyle = "#ffb000"; ctx.lineWidth = 1.2 * lw; ctx.stroke(); }
   const L = E.live;
   if (L) {
-    ctx.globalAlpha = 0.5;
+    ctx.globalAlpha = E.semTinta ? 0.2 : 0.3;
     ctx.fillStyle = ctx.strokeStyle = L.ferramenta === "borracha" ? "rgb(255,70,70)" : `rgb(${CED_RGB[L.marca]})`;
     cedPaint(ctx, L);
     ctx.globalAlpha = 1;

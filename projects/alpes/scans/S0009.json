@@ -248,29 +248,29 @@
     "touches_strip": false,
     "is_cluster": false,
     "objeto_duplo": false,
-    "recuperado_mm2": 12.36
+    "manual_override": true
    },
-   "area_mm2": 363.5,
+   "area_mm2": 368.3,
    "cls": "BFBT",
    "n_flat": 1,
    "chords_mm": [
-    19.052,
-    17.95,
-    18.216,
-    18.531
+    19.019,
+    17.886,
+    18.283,
+    18.589
    ],
    "shape_ok": true,
    "bbox": [
     2100,
     138,
-    297,
+    302,
     253
    ],
    "crop_path": "crops/P0199.png",
    "mean_lab": [
-    27.12,
-    -8.76,
-    12.21
+    27.77,
+    -9.13,
+    12.57
    ]
   },
   {
@@ -1497,29 +1497,30 @@
     "touches_frame": false,
     "touches_strip": false,
     "is_cluster": false,
-    "objeto_duplo": false
+    "objeto_duplo": false,
+    "manual_override": true
    },
-   "area_mm2": 402.86,
+   "area_mm2": 408.01,
    "cls": "FTTT",
    "n_flat": 1,
    "chords_mm": [
-    16.449,
-    18.213,
-    17.439,
-    18.872
+    16.586,
+    18.179,
+    17.431,
+    18.942
    ],
    "shape_ok": true,
    "bbox": [
     1685,
-    2284,
-    309,
-    327
+    2283,
+    310,
+    328
    ],
    "crop_path": "crops/P0228.png",
    "mean_lab": [
-    43.79,
-    -16.94,
-    26.87
+    44.18,
+    -17.09,
+    26.93
    ]
   },
   {
