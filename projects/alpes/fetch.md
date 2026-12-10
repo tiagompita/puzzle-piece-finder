@@ -1,7 +1,7 @@
-# Lista «ir buscar» — 2026-12-06T04:08:33
+# Lista «ir buscar» — 2026-12-09T02:29:50
 
-Projeto `alpes`; 1492 peças; por estado {'solta': 31, 'emparelhada': 0, 'posicao_conhecida': 0, 'colocada': 1268, 'em_seccao': 188, 'descartada': 5}; tabuleiro 1268 ocupadas / 3008.
-p_twin_placed = 0.357 (len(pending_twins) / n_por_colocar = 622 / 1740).
+Projeto `alpes`; 1492 peças; por estado {'solta': 28, 'emparelhada': 0, 'posicao_conhecida': 0, 'colocada': 1271, 'em_seccao': 188, 'descartada': 5}; tabuleiro 1271 ocupadas / 3008.
+p_twin_placed = 0.360 (len(pending_twins) / n_por_colocar = 625 / 1737).
 
 | ordem | lote | nº no lote | id | célula | pose | origem | decisão | margem | ΔE | razões | encaixe |
 |---:|---:|---:|---|---|---:|---|---|---:|---:|---|---|
@@ -37,4 +37,4 @@ pose = rotação (graus, positiva no sentido dos ponteiros do relógio) que leva
 
 encaixe = custo conjunto contra as vizinhas montadas (molde do buraco, pose prevista ou melhor das 4 rotações): «ok» <= T_abs, «incomp.» = lado impossível ou custo > T_abs (a decisão desce para ambígua); «—» = não testado (sem vizinha montada).
 
-Ficam na memória: 31 soltas sem proposta.
+Ficam na memória: 28 soltas sem proposta.
