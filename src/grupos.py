@@ -73,7 +73,9 @@ def png_rule(project) -> str:
 	drawing rule when it is on (2026-12-03, :func:`src.render.draw_params`: the group is drawn as the board)."""
 	from src import render
 	dp = render.draw_params(project)
-	return PNG_REGRA if not dp[1] else f"{PNG_REGRA}+{dp[0]}"
+	tag = PNG_REGRA if not dp[1] else f"{PNG_REGRA}+{dp[0]}"
+	# 2026-12-10 (src.sombra): the shadow band out of the group image too
+	return tag if len(dp) < 4 else f"{tag}+{dp[3]}"
 
 
 def margin_min(profile) -> float:

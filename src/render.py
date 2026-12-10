@@ -507,7 +507,9 @@ def draw_params(project) -> tuple:
 	face centre). Kept apart from :func:`display_params`, which also keys the fit strips (``fit.strip_key``): the
 	drawing rule never reaches the fit."""
 	from src import face as FACE
-	return FACE.draw_token(project)
+	from src import sombra as SOMBRA
+	# 2026-12-10 (src.sombra): the shadow band taken out and the pieces pushed together; off = the key as before
+	return FACE.draw_token(project) + SOMBRA.draw_token(project)
 
 
 def piece_asset_sig(project, pid: str) -> tuple:
@@ -1734,7 +1736,8 @@ def _bleed_rgba(rgba: np.ndarray, r_px: int, deep_px: float = 0.0):
 
 
 def piece_ready(project, pid: str, *, clean: bool = True, board_shadow: Optional[bool] = None,
-				bleed_mm: float = BLEED_MM, face: Optional[bool] = None) -> Optional[tuple]:
+				bleed_mm: float = BLEED_MM, face: Optional[bool] = None,
+				sem_sombra: Optional[bool] = None) -> Optional[tuple]:
 	"""The part of drawing ``pid`` on the board that does not depend on its pose or on the output (2026-11-15, part E
 	of the performance phase): ``(rgba, ext, pad, mmpp, origin_px)`` = the crop :func:`compose_board` warps (cleaned,
 	the shadow rim and paper pockets dropped when ``board_shadow``), the bleed crop (:func:`_bleed_rgba` of it, ``None``
@@ -1749,7 +1752,11 @@ def piece_ready(project, pid: str, *, clean: bool = True, board_shadow: Optional
 	face and keeps its alpha). A 7th field (face-2, 2026-12-03 «juntas-posicao»): None, or ``(P4, F4)`` the corners of
 	the silhouette and of the face (scan mm), from which :func:`draw_pose` places the face. With the face, the bleed
 	covers the same extent as without it (the cleaned silhouette + ``bleed_mm``) but in the colour of the face's interior
-	(the rule of the shadow rim above): no shadow is drawn and no gap opens where the silhouettes touched. Drawing only."""
+	(the rule of the shadow rim above): no shadow is drawn and no gap opens where the silhouettes touched. Drawing only.
+
+	``sem_sombra`` (2026-12-10, default the profile switch :func:`src.sombra.enabled`; only without the face): the
+	scanner's shadow band (:func:`src.sombra.shadow_mask`) is made transparent, never painted, and there is no bleed
+	(``ext`` None): where the faces do not meet, the board shows through. A painted edge is not cut."""
 	if board_shadow is None:
 		board_shadow = BOARD_SHADOW
 	if face is None:
@@ -1793,8 +1800,18 @@ def piece_ready(project, pid: str, *, clean: bool = True, board_shadow: Optional
 				ext_a = rb[..., 3].copy()
 				rb = _fill_transparent(fa, BAND_MM / mmpp)
 				rb[..., 3] = np.maximum(ext_a, fa[..., 3])
+	if sem_sombra is None:
+		from src import sombra as SOMBRA
+		sem_sombra = SOMBRA.enabled(project)
+	sem_sombra = bool(sem_sombra) and not face and clean
+	if sem_sombra and not has_aresta(project, pid):
+		from src import sombra as SOMBRA
+		m = SOMBRA.shadow_mask(rgba, mmpp)
+		if m.any():
+			rgba = np.array(rgba, np.uint8, copy=True)
+			rgba[..., 3][m] = 0
 	ext, pad = None, 0
-	if bleed_mm and bleed_mm > 0:
+	if bleed_mm and bleed_mm > 0 and not sem_sombra:
 		ext, pad = _bleed_rgba(rb, max(1, int(round(bleed_mm / mmpp))), BAND_MM / mmpp)
 	if not face:
 		return rgba, ext, pad, mmpp, np.asarray(p.bbox[:2], float), s
@@ -1860,12 +1877,22 @@ def _piece_jobs(project, reg: tuple, placements: dict, piece_ids, ready, use_rea
 	ids = [pid for pid, cel in cells.items() if l0 - 1 <= cel[0] <= l1 + 1 and c0 - 1 <= cel[1] <= c1 + 1]
 	ids.sort(key=lambda pid: cells[pid])
 	jobs = []
+	offs = {}
+	from src import sombra as SOMBRA
+	if clean and ids and SOMBRA.enabled(project):
+		# 2026-12-10: the pieces pushed against their neighbours once the shadow band is out (src.sombra)
+		def rdy(pid):
+			return ready(pid) if use_ready else piece_ready(project, pid, clean=clean, board_shadow=board_shadow,
+															bleed_mm=bleed_mm)
+		offs = SOMBRA.offsets(project, placements, rdy)
 	for pid in ids:
 		pl = placements.get(pid)
 		if pl is None or not _manual_entry_ok(project, pid, pl):
 			pl = register_piece(project, pid, art=None, image=False)
 			if "error" in pl:
 				continue
+		else:
+			pl = SOMBRA.apply(pl, offs.get(pid))
 		rd = ready(pid) if use_ready else piece_ready(project, pid, clean=clean, board_shadow=board_shadow, bleed_mm=bleed_mm)
 		if rd is None:
 			continue
@@ -1906,6 +1933,8 @@ def _job_geom(prof, pl: dict, rd: tuple, pas: str, ppm: float, ox: float, oy: fl
 	s = rd[5] if len(rd) > 5 else None
 	geo = rd[6] if len(rd) > 6 else None
 	if pas == "bleed":
+		if ext is None:                                # no bleed (src.sombra: the shadow is removed, never painted)
+			return None
 		rgba = ext
 		origin = origin - pad
 	# the face (src.face): the face centre, not the silhouette's, lands on the cell centre + d (draw_pose)

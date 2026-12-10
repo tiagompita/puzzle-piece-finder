@@ -1,0 +1,149 @@
+"""2026-12-10: a sombra do scanner sai do desenho das peças (nunca pintada) e as peças encostam às vizinhas (:mod:`src.sombra`).
+
+Sintéticos: a faixa preta do lado S sai e a do lado N (onde o scanner não faz sombra) fica; uma peça escura não é
+cortada; os pontos escuros de uma textura não são faixa; duas peças afastadas por uma fresta encostam e uma pose do
+Tiago não se mexe. No projeto: desligado = os mesmos bytes de antes e a mesma chave de desenho; ligado, a peça perde a
+faixa, não há sangria (nada pintado) e as deslocações ficam guardadas e voltam iguais; a chave do fit não muda.
+"""
+import re
+
+import numpy as np
+import pytest
+
+from src import render
+from src import sombra as S
+
+MMPP = 25.4 / 300.0
+
+
+def _piece(L_face=80.0, band_s_mm=1.0, band_n_mm=0.0, size=240, pad=20, dots=False):
+	"""RGBA crop of a square piece (scan orientation): a light face, a black band on the S side (and optionally on N)."""
+	import cv2
+	H = W = size + 2 * pad
+	lab = np.zeros((H, W, 3), np.float32) + np.array([L_face, -5.0, -20.0], np.float32)
+	if dots:
+		rng = np.random.default_rng(0)
+		m = rng.random((H, W)) < 0.04
+		lab[m] = (15.0, 0.0, 0.0)
+	b = int(round(band_s_mm / MMPP))
+	lab[pad + size - b:pad + size, pad:pad + size] = (8.0, -3.0, 3.0)
+	if band_n_mm:
+		bn = int(round(band_n_mm / MMPP))
+		lab[pad:pad + bn, pad:pad + size] = (8.0, -3.0, 3.0)
+	rgb = (np.clip(cv2.cvtColor(lab, cv2.COLOR_LAB2RGB), 0, 1) * 255).round().astype(np.uint8)
+	a = np.zeros((H, W), np.uint8)
+	a[pad:pad + size, pad:pad + size] = 255
+	return np.dstack([rgb, a]), pad, size, b
+
+
+def test_s_band_out_n_band_kept():
+	rgba, pad, size, b = _piece(band_s_mm=1.0, band_n_mm=1.0)
+	m = S.shadow_mask(rgba, MMPP)
+	rows = m[:, pad + size // 2]
+	s_removed = rows[pad + size - b:pad + size].mean()
+	n_removed = rows[pad:pad + b].mean()
+	assert s_removed > 0.95, s_removed
+	assert n_removed == 0.0                                # the scanner casts no shadow to the N
+	assert not m[pad + 3 * b:pad + size - 2 * b, pad + 3 * b:pad + size - 3 * b].any()   # the face is never cut
+
+
+def test_dark_piece_is_not_cut():
+	rgba, *_ = _piece(L_face=30.0, band_s_mm=1.0)
+	assert not S.shadow_mask(rgba, MMPP).any()
+
+
+def test_texture_dots_are_not_a_band():
+	rgba, pad, size, b = _piece(band_s_mm=0.0, dots=True)
+	m = S.shadow_mask(rgba, MMPP)
+	assert m.sum() < 0.002 * (size * size), m.sum()
+
+
+def _square(x0, y0, w, h):
+	t = np.linspace(0, 1, 60, endpoint=False)
+	top = np.c_[x0 + t * w, np.full(60, y0)]
+	right = np.c_[np.full(60, x0 + w), y0 + t * h]
+	bot = np.c_[x0 + w - t * w, np.full(60, y0 + h)]
+	left = np.c_[np.full(60, x0), y0 + h - t * h]
+	return np.vstack([top, right, bot, left])
+
+
+def test_relax_closes_a_gap_and_keeps_tiago_pose():
+	cw, ch = 18.5, 17.9
+	# two cells side by side, (1,1) and (1,2); each face 0.4 mm short of its cell on the shared side
+	base = {"A": _square(0.0, 0.0, cw - 0.4, ch), "B": _square(cw + 0.4, 0.0, cw - 0.4, ch)}
+	cells = {"A": (1, 1), "B": (1, 2)}
+
+	def outline(pid, o):
+		return base[pid] + np.asarray(o, float)
+	g0 = S.seam_gap(outline("A", (0, 0)), outline("B", (0, 0)), (1, 1), "E", cw, ch)
+	assert abs(g0 - 0.8) < 0.02
+	off = S.relax_offsets(cells, outline, {"A", "B"}, {}, cw, ch, iters=20)
+	g1 = S.seam_gap(outline("A", off["A"]), outline("B", off["B"]), (1, 1), "E", cw, ch)
+	assert abs(g1) < 0.05, g1
+	assert off["A"][0] > 0 and off["B"][0] < 0                      # each moves towards the other
+	off2 = S.relax_offsets(cells, outline, {"A", "B"}, {}, cw, ch, fixed={"A"}, iters=20)
+	assert off2["A"] == (0.0, 0.0)                                  # a pose set by Tiago never moves
+	g2 = S.seam_gap(outline("A", off2["A"]), outline("B", off2["B"]), (1, 1), "E", cw, ch)
+	assert abs(g2) < 0.05, g2
+
+
+# ---------------------------------------------------------------- project level
+@pytest.fixture
+def proj(tmp_path):
+	from test_query import _project
+	pr, placed, tw, dec = _project(tmp_path)
+	pr.place(tw, (3, 4))
+	pr.save()
+	from src.state import Project
+	S.forget()
+	return Project.open(pr.path), placed, tw, dec
+
+
+def _switch(pr, on):
+	fp = pr.p(pr.meta.get("puzzle", "puzzle.json"))
+	with open(fp, "rb") as f:
+		raw = f.read()
+	from src.profile import without_drawing
+	raw = without_drawing(raw)
+	if on:
+		raw = re.sub(rb'("calibration"[ \t]*:[ \t]*\{)', rb'\1\n    "desenho": {"sem_sombra": true},', raw, count=1)
+	with open(fp, "wb") as f:
+		f.write(raw)
+	from src.state import Project
+	S.forget()
+	return Project.open(pr.path)
+
+
+def test_off_by_default_draws_the_same_bytes(proj):
+	pr, placed, tw, dec = proj
+	assert not S.enabled(pr)
+	from src import face as F
+	assert render.draw_params(pr) == (F.FACE_VERSION, False)       # the key of before
+	a = render.compose_board(pr, 120, layers=("art", "pieces"))
+	b = render.compose_board(pr, 120, layers=("art", "pieces"),
+							 ready=lambda pid: render.piece_ready(pr, pid, sem_sombra=False))
+	assert a.tobytes() == b.tobytes()
+	assert S.offsets(pr, render.load_placements(pr)["placements"]) == {}
+
+
+def test_on_cuts_without_painting_and_keeps_offsets(proj):
+	pr, placed, tw, dec = proj
+	from src import fit
+	sha = fit._profile_sha(pr)
+	a = render.compose_board(pr, 120, layers=("art", "pieces"))
+	pr2 = _switch(pr, True)
+	assert S.enabled(pr2) and render.draw_params(pr2)[2:] == ("sem_sombra", S.SOMBRA_VERSION)
+	assert fit._profile_sha(pr2) == sha                               # the fit never sees the drawing rule
+	rd = render.piece_ready(pr2, placed)
+	assert rd[1] is None                                              # no bleed: nothing is painted
+	c = render.compose_board(pr2, 120, layers=("art", "pieces"))
+	assert c.shape == a.shape
+	pls = render.load_placements(pr2)["placements"]
+	o1 = S.offsets(pr2, pls)
+	assert set(o1) == set(pls)
+	assert all(np.hypot(*o) <= S.MOVE_MAX_MM + 1e-9 for o in o1.values())
+	S.forget()
+	o2 = S.offsets(pr2, pls)                                          # read back from render/encosto.json
+	assert all(np.allclose(o1[k], o2[k], atol=1e-3) for k in o1)
+	pr3 = _switch(pr2, False)
+	assert render.compose_board(pr3, 120, layers=("art", "pieces")).tobytes() == a.tobytes()

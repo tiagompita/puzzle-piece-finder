@@ -2128,6 +2128,9 @@ class Gui:
 			if p.estado == "colocada" and cel is not None and l0 - 1 <= cel[0] <= l1 + 1 and c0 - 1 <= cel[1] <= c1 + 1:
 				cells[pid] = tuple(cel)
 		parts = [self._art_file_sig()]
+		# 2026-12-10 (src.sombra): each piece is drawn moved against its neighbours; the move is part of its pose
+		from src import sombra as SOMBRA
+		offs = SOMBRA.offsets(pr, pl, lambda pid: self.ready.get(pr, pid)) if (cells and SOMBRA.enabled(pr)) else {}
 		for pid in sorted(cells, key=lambda q: cells[q]):
 			e = pl.get(pid)
 			if e is not None and render._manual_entry_ok(pr, pid, e):
@@ -2135,6 +2138,8 @@ class Gui:
 						e.get("dx_mm"), e.get("dy_mm"))
 			else:
 				pose = ("na_hora", render._entry_key(pr, pid))
+			if offs:
+				pose = pose + (("encosto",) + tuple(round(v, 4) for v in offs.get(pid, (0.0, 0.0))),)
 			parts.append((pid, cells[pid], pose, ReadyCache.key(pr, pid)))
 		return parts
 

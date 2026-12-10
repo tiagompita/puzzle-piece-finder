@@ -1,0 +1,359 @@
+"""The scanner's shadow taken OUT of the drawing of each piece, and the pieces pushed against their neighbours (2026-12-10).
+
+Tiago's rule (2026-12-06, again 2026-12-10): the dark band between pieces on the board is removed, never painted over
+with the colour of the piece. The flatbed scanner lights the pieces from one side, so the silhouette that
+:func:`src.segmentation.segment_scan` keeps carries, on the S side of the scan (and a thin band on the W side), a
+near-black band (L* 3–20 out to ≈ 1.0–1.2 mm, measured 2026-12-10 on sky, cloud and grass pieces) plus a thin dark
+green fringe of shaded paper. Drawn as part of the piece it is the black line between pieces.
+
+* :func:`shadow_mask` (pure): the pixels of a cleaned crop that are that band. A «core» = pixels near the outline
+  (≤ ``CORE_MM`` where the outward normal points S, ≤ ``CORE_W_MM`` where it points W; never on the N / E sides, where
+  the scanner casts no shadow), dark (L* below ``CORE_L`` and below ``CORE_FRAC`` × the piece's own interior L*) and
+  grey (chroma < ``CORE_C``), opened by 3 × 3 (the dark dots of a printed texture are not a band) and connected to the
+  outline. Everything the core cuts off from the face (the core and the shaded paper beyond it) is removed, plus a
+  thin transition (≤ ``TRANS_MM`` from the cut, darker than ``TRANS_FRAC`` × interior). Only a piece whose interior
+  L* is at least ``LIGHT_MIN`` is cut (on dark grass the band does not show and cutting it opens holes). A piece that would lose more
+  than ``1 − MIN_KEEP`` of its area keeps its drawing (a safety, never seen on the 1233 placed pieces of 2026-12-10).
+* :func:`offsets`: with the band gone, the faces of two neighbours no longer touch where the silhouettes did. Each
+  placed piece is moved (≤ ``MOVE_MAX_MM``, translation only) so that the mean gap to its placed neighbours across
+  each shared side goes to zero (Jacobi iterations, half steps, as :func:`src.render.relax`). A pose set by Tiago is
+  never moved; a border piece keeps its flat side on the frame line. Kept in ``render/encosto.json`` per piece, keyed
+  by its placement entry, and updated locally (the changed pieces and two rings around them) when the board changes.
+
+Drawing only: never the index, the log, ``render/placements.json``, the fit or the suggestions. A piece with a painted
+edge (Tiago's manual outline) is already drawn without the shadow and is not cut (it still moves with its neighbours).
+Switch: ``calibration.desenho.sem_sombra`` of ``puzzle.json`` (off when absent: the board is then byte for byte as
+before).
+"""
+import json
+import os
+import threading
+from typing import Optional
+
+import cv2
+import numpy as np
+
+__all__ = ["SOMBRA_VERSION", "CORE_L", "CORE_FRAC", "CORE_C", "CORE_MM", "CORE_W_MM", "SEED_MM", "TRANS_MM",
+		   "TRANS_FRAC", "MIN_KEEP", "LIGHT_MIN", "ANG_LO", "ANG_HI", "ANG_S_HI", "MOVE_MAX_MM", "ITERS", "RING", "enabled",
+		   "draw_token", "shadow_mask", "seam_gap", "relax_offsets", "offsets", "apply", "forget"]
+
+SOMBRA_VERSION = "sem-sombra-1"
+CORE_L = 28.0          # core: L* below this ...
+CORE_FRAC = 0.55       # ... and below this fraction of the piece's interior L* (median, deeper than 2.5 mm)
+CORE_C = 22.0          # core: chroma below this (the band is grey-black; the shaded paper is green, the art coloured)
+CORE_MM = 1.6          # core: depth from the outline where the outward normal points S (45°–140°, image y down)
+CORE_W_MM = 0.6        # core: depth elsewhere in the shadow sectors (W side: the band is thin there)
+ANG_LO, ANG_S_HI, ANG_HI = 35.0, 140.0, 235.0   # shadow sectors of the outward normal (0° = E, 90° = S, 180° = W)
+SEED_MM = 0.5          # the core must reach this close to the outline
+TRANS_MM = 0.30        # transition: within this of the removed part ...
+TRANS_FRAC = 0.65      # ... and darker than this fraction of the interior L*
+MIN_KEEP = 0.80        # safety: a piece keeps at least this fraction of its area, else nothing is removed
+INTERIOR_MM = 2.5      # interior of a piece for its L*
+LIGHT_MIN = 45.0       # only a piece whose interior L* is at least this is cut: on dark grass the band does not show
+					   # and the cut opens holes (2026-12-10, the images of docs/diagnostico/sombra_desenho/)
+MOVE_MAX_MM = 1.0      # offsets: at most this far from the registered pose
+ITERS = 10             # offsets: Jacobi iterations
+RING = 2               # offsets: a local update moves the changed pieces and the pieces this many cells around them
+SEAM_HALF = 0.55       # seam_gap: contour points within this fraction of the half side from the side's middle ...
+SEAM_BAND_MM = 2.0     # ... and within this of the shared edge
+SEAM_STEP = 3          # seam_gap: every this-th contour point
+
+
+def enabled(project) -> bool:
+	"""``calibration.desenho.sem_sombra`` of the profile (False when absent)."""
+	cal = getattr(project.profile, "calibration", None) or {}
+	d = cal.get("desenho") or {}
+	return bool(d.get("sem_sombra", False))
+
+
+def draw_token(project) -> tuple:
+	"""The part of the drawing rule for cache keys: ``()`` when off (keys as before), else ``("sem_sombra", version)``."""
+	return ("sem_sombra", SOMBRA_VERSION) if enabled(project) else ()
+
+
+# ---------------------------------------------------------------- the band (pure)
+def _depth_mm(alpha: np.ndarray, mmpp: float) -> np.ndarray:
+	a = np.pad(alpha.astype(np.uint8), 1)
+	return cv2.distanceTransform(a, cv2.DIST_L2, 5)[1:-1, 1:-1] * float(mmpp)
+
+
+def shadow_mask(rgba: np.ndarray, mmpp: float) -> np.ndarray:
+	"""Bool mask (crop px) of the scanner's shadow band of a cleaned crop (``rgba`` uint8, alpha > 0 = piece)."""
+	rgba = np.asarray(rgba)
+	a = rgba[..., 3] > 0
+	none = np.zeros(a.shape, bool)
+	if not a.any():
+		return none
+	d = _depth_mm(a, mmpp)
+	lab = cv2.cvtColor(np.ascontiguousarray(rgba[..., :3]).astype(np.float32) / 255.0, cv2.COLOR_RGB2LAB)
+	L = lab[..., 0]
+	C = np.hypot(lab[..., 1], lab[..., 2])
+	deep = d > INTERIOR_MM
+	Lint = float(np.median(L[deep])) if deep.sum() > 100 else float(np.median(L[a]))
+	if Lint < LIGHT_MIN:
+		return none
+	thr = min(CORE_L, CORE_FRAC * Lint)
+	gy, gx = np.gradient(cv2.GaussianBlur(d.astype(np.float32), (0, 0), 3))
+	ang = np.degrees(np.arctan2(-gy, -gx)) % 360.0             # outward normal
+	dmax = np.where((ang >= 45.0) & (ang <= ANG_S_HI), CORE_MM, CORE_W_MM)
+	core = a & (ang >= ANG_LO) & (ang <= ANG_HI) & (d <= dmax) & (L < thr) & (C < CORE_C)
+	core = cv2.morphologyEx(core.astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3), np.uint8)) > 0
+	if not core.any():
+		return none
+	n, lab_c = cv2.connectedComponents(core.astype(np.uint8), connectivity=8)
+	seed = a & (d <= SEED_MM)
+	keep = np.zeros(n, bool)
+	keep[np.unique(lab_c[seed & core])] = True
+	keep[0] = False
+	core = keep[lab_c]
+	if not core.any():
+		return none
+	rest = (a & ~core).astype(np.uint8)
+	_, lab_r = cv2.connectedComponents(rest, connectivity=4)
+	yx = np.unravel_index(int(np.argmax(np.where(rest > 0, d, -1.0))), d.shape)
+	face = lab_r == lab_r[yx]
+	cut = a & ~face
+	near = cv2.distanceTransform((~cut).astype(np.uint8), cv2.DIST_L2, 5) * float(mmpp) <= TRANS_MM
+	cut = cut | (face & near & (L < TRANS_FRAC * Lint))
+	if (a & ~cut).sum() < MIN_KEEP * a.sum():
+		return none
+	return cut
+
+
+# ---------------------------------------------------------------- pushing the pieces together
+def seam_gap(pa: np.ndarray, pb: np.ndarray, cell, side: str, cell_w: float, cell_h: float) -> Optional[float]:
+	"""Signed gap (mm, > 0 = apart) across the side ``side`` (``E`` | ``S``) of ``cell`` between the drawn outlines
+	``pa`` (the piece in ``cell``) and ``pb`` (its neighbour), both board mm: the mean of the two medians of the
+	distances of each one's facing points to the other's outline (outside = +). None without enough facing points."""
+	if side == "E":
+		mid = np.array([cell[1] * cell_w, (cell[0] - 0.5) * cell_h])
+		ed, n, half = np.array([0.0, 1.0]), np.array([1.0, 0.0]), cell_h / 2
+	else:
+		mid = np.array([(cell[1] - 0.5) * cell_w, cell[0] * cell_h])
+		ed, n, half = np.array([1.0, 0.0]), np.array([0.0, 1.0]), cell_w / 2
+
+	def facing(p):
+		t, u = (p - mid) @ ed, (p - mid) @ n
+		return p[(np.abs(t) < SEAM_HALF * half) & (np.abs(u) < SEAM_BAND_MM)][::SEAM_STEP]
+
+	def signed(q, poly):
+		c = poly.reshape(-1, 1, 2).astype(np.float32)
+		dist = np.sqrt(((q[:, None, :] - poly[None, ::2, :]) ** 2).sum(-1)).min(1)
+		inside = np.array([cv2.pointPolygonTest(c, (float(x), float(y)), False) > 0 for x, y in q])
+		return np.where(inside, -dist, dist)
+
+	qa, qb = facing(pa), facing(pb)
+	if len(qa) < 3 or len(qb) < 3:
+		return None
+	return 0.5 * (float(np.median(signed(qa, pb))) + float(np.median(signed(qb, pa))))
+
+
+def relax_offsets(cells: dict, outline, moving: set, start: dict, cell_w: float, cell_h: float, *, fixed=(),
+				  f_normal=None, iters: int = ITERS, max_mm: float = MOVE_MAX_MM) -> dict:
+	"""Pure Jacobi relaxation. ``cells`` {pid: (l, c)} of every piece that counts; ``outline(pid, (ox, oy))`` the drawn
+	outline (board mm) of ``pid`` moved by the offset (None = no outline); ``moving`` the pieces that may move;
+	``start`` {pid: (ox, oy)} the offsets to start from (others 0); ``fixed`` pieces never moved (Tiago's poses);
+	``f_normal(pid, v)`` drops the components of a step that would take a flat border side off the frame. Returns
+	{pid: (ox, oy)} for every piece of ``cells``."""
+	off = {k: np.asarray(start.get(k, (0.0, 0.0)), float) for k in cells}
+	by = {tuple(v): k for k, v in cells.items()}
+	pairs = []
+	for cell, a in by.items():
+		for side, (dl, dc) in (("E", (0, 1)), ("S", (1, 0))):
+			b = by.get((cell[0] + dl, cell[1] + dc))
+			if b is not None and (a in moving or b in moving):
+				pairs.append((a, b, cell, side))
+	movers = [k for k in moving if k in cells and k not in fixed]
+	for _ in range(int(iters)):
+		push = {k: [] for k in movers}
+		memo = {}
+
+		def ol(k):
+			if k not in memo:
+				memo[k] = outline(k, tuple(off[k]))
+			return memo[k]
+		for a, b, cell, side in pairs:
+			pa, pb = ol(a), ol(b)
+			if pa is None or pb is None:
+				continue
+			g = seam_gap(pa, pb, cell, side, cell_w, cell_h)
+			if g is None:
+				continue
+			u = np.array([1.0, 0.0]) if side == "E" else np.array([0.0, 1.0])
+			if a in push:
+				push[a].append(0.5 * g * u)
+			if b in push:
+				push[b].append(-0.5 * g * u)
+		for k, v in push.items():
+			if not v:
+				continue
+			step = 0.5 * np.mean(v, axis=0)
+			if f_normal is not None:
+				step = f_normal(k, step)
+			cur = off[k] + step
+			nn = float(np.linalg.norm(cur))
+			if nn > max_mm:
+				cur = cur * (max_mm / nn)
+			off[k] = cur
+	return {k: (float(v[0]), float(v[1])) for k, v in off.items()}
+
+
+_LOCK = threading.Lock()
+_MEMO: dict = {}          # abs project path -> (keys, offsets)
+_OUTLINES: dict = {}      # (abs path, pid, entry key) -> outline in scan mm
+
+
+def forget(project=None) -> None:
+	"""Drop the in-memory offsets and outlines (all, or of ``project``)."""
+	with _LOCK:
+		if project is None:
+			_MEMO.clear()
+			_OUTLINES.clear()
+			return
+		root = os.path.abspath(project.path)
+		_MEMO.pop(root, None)
+		for k in [k for k in _OUTLINES if k[0] == root]:
+			_OUTLINES.pop(k, None)
+
+
+def _entry_key(pl: dict) -> str:
+	return repr((tuple(pl.get("cell") or ()), round(float(pl.get("theta_deg") or 0.0), 6),
+				 tuple(round(float(x), 6) for x in (pl.get("pivot_mm") or ())), round(float(pl.get("dx_mm") or 0.0), 6),
+				 round(float(pl.get("dy_mm") or 0.0), 6), bool(pl.get("manual")), repr(pl.get("key"))))
+
+
+def _path(project) -> str:
+	return project.p("render", "encosto.json")
+
+
+def _load(project) -> dict:
+	try:
+		with open(_path(project), encoding="utf-8") as f:
+			d = json.load(f)
+		if d.get("version") == SOMBRA_VERSION:
+			return d.get("pieces") or {}
+	except (OSError, ValueError):
+		pass
+	return {}
+
+
+def _save(project, pieces: dict) -> None:
+	from src.state import write_atomic
+	fp = _path(project)
+	os.makedirs(os.path.dirname(fp), exist_ok=True)
+
+	def w(tmp):
+		with open(tmp, "w", encoding="utf-8") as f:
+			json.dump({"version": SOMBRA_VERSION, "pieces": pieces}, f, separators=(",", ":"))
+	write_atomic(fp, w)
+
+
+def _scan_outline(project, pid: str, ready) -> Optional[tuple]:
+	"""``(outline, s, geo)`` of ``pid``: the outer contour (scan mm) of the alpha of ``ready(pid)`` (the crop without
+	the band) and the face fields of the ready value (:func:`src.render.draw_pose`), or None."""
+	rd = ready(pid)
+	if rd is None:
+		return None
+	a = (np.asarray(rd[0])[..., 3] > 127).astype(np.uint8)
+	cs, _ = cv2.findContours(a, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+	if not cs:
+		return None
+	c = max(cs, key=cv2.contourArea).reshape(-1, 2).astype(float)
+	s = rd[5] if len(rd) > 5 else None
+	geo = rd[6] if len(rd) > 6 else None
+	return (c + np.asarray(rd[4], float)) * float(rd[3]), s, geo
+
+
+def offsets(project, placements: dict, ready=None) -> dict:
+	"""{pid: (ox, oy)} board mm added to the pose of every placed piece of ``placements`` (only when the switch is on;
+	{} when off). ``ready(pid)`` gives the drawn crop (:func:`src.render.piece_ready`); default the render's own.
+	Up to date with ``placements``: pieces whose entry is new or changed, or that lost or gained a neighbour, and the
+	pieces ``RING`` cells around them are relaxed again (the others keep their stored offset)."""
+	if not enabled(project) or not placements:
+		return {}
+	from src import render as R
+	if ready is None:
+		def ready(pid):
+			return R.piece_ready(project, pid)
+	prof = project.profile
+	cw, ch = float(prof.cell_mm["w"]), float(prof.cell_mm["h"])
+	root = os.path.abspath(project.path)
+	ents = {pid: e for pid, e in placements.items() if e and e.get("cell") is not None}
+	keys = {pid: _entry_key(e) for pid, e in ents.items()}
+	with _LOCK:
+		m = _MEMO.get(root)
+		if m is not None and m[0] == keys:
+			return m[1]
+		stored = _load(project)
+		cells = {pid: tuple(int(x) for x in e["cell"]) for pid, e in ents.items()}
+		by = {c: pid for pid, c in cells.items()}
+		changed = set()
+		for pid in ents:
+			s = stored.get(pid)
+			if s is None or s.get("k") != keys[pid]:
+				changed.add(pid)
+		gone_cells = [tuple(s.get("cell") or ()) for pid, s in stored.items() if pid not in ents and s.get("cell")]
+		centres = [cells[p] for p in changed] + [c for c in gone_cells if len(c) == 2]
+		moving = set()
+		for (l, c) in centres:
+			for dl in range(-RING, RING + 1):
+				for dc in range(-RING, RING + 1):
+					q = by.get((l + dl, c + dc))
+					if q is not None:
+						moving.add(q)
+		start = {pid: tuple(stored[pid].get("o") or (0.0, 0.0)) for pid in ents if pid in stored and pid not in changed}
+		result = dict(start)
+		if moving:
+			fixed = {pid for pid, e in ents.items() if e.get("method") == "manual" or e.get("manual")}
+
+			def outline(pid, o):
+				k = (root, pid, keys[pid])
+				if k not in _OUTLINES:
+					_OUTLINES[k] = _scan_outline(project, pid, ready)
+				got = _OUTLINES[k]
+				if got is None:
+					return None
+				sc, s, geo = got
+				e = ents[pid]
+				th, piv = R.draw_pose(prof, e, s, geo)
+				A = R.pose_matrix(th, piv, R.cell_centre_mm(prof, *e["cell"]),
+								  (float(e["dx_mm"]) + o[0], float(e["dy_mm"]) + o[1]))
+				return R._apply(A, sc)
+
+			def f_normal(pid, v):
+				return R._drop_f_normal(v, ents[pid].get("f_offset"))
+			# the pieces that count: the moving ones and their neighbours
+			near = set(moving)
+			for pid in moving:
+				l, c = cells[pid]
+				for dl, dc in ((0, 1), (1, 0), (0, -1), (-1, 0)):
+					q = by.get((l + dl, c + dc))
+					if q is not None:
+						near.add(q)
+			res = relax_offsets({p: cells[p] for p in near}, outline, moving, start, cw, ch, fixed=fixed,
+								f_normal=f_normal)
+			for p in moving:
+				result[p] = res[p]
+		result = {pid: tuple(result.get(pid, (0.0, 0.0))) for pid in ents}
+		if moving or set(stored) != set(ents):
+			try:
+				_save(project, {pid: {"k": keys[pid], "cell": list(cells[pid]), "o": [round(v, 4) for v in result[pid]]}
+								for pid in ents})
+			except OSError:
+				pass
+		# outlines of pieces no longer placed (or with another entry) are dropped
+		live = {(root, pid, keys[pid]) for pid in ents}
+		for k in [k for k in _OUTLINES if k[0] == root and k not in live]:
+			_OUTLINES.pop(k, None)
+		_MEMO[root] = (keys, result)
+		return result
+
+
+def apply(pl: dict, o) -> dict:
+	"""A copy of the placement entry ``pl`` moved by the offset ``o`` (board mm); ``pl`` itself when ``o`` is 0."""
+	if not o or (abs(o[0]) < 1e-9 and abs(o[1]) < 1e-9):
+		return pl
+	q = dict(pl)
+	q["dx_mm"] = float(pl["dx_mm"]) + float(o[0])
+	q["dy_mm"] = float(pl["dy_mm"]) + float(o[1])
+	return q

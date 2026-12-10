@@ -4,6 +4,7 @@ Atualizado no fim de cada ronda (regra de 2026-11-28 no `CLAUDE.md`, «Sessões�
 
 ## Pronto
 
+- Tabuleiro sem a sombra do scanner (2026-12-10): nas peças claras a faixa preta entre as peças sai (não é pintada) e cada peça encosta às vizinhas.
 - Digitalizar um saco de peças (folhas ou PDF) e o programa separa cada peça, dá-lhe um número dentro do saco e guarda-a.
 - Fila de importação: várias folhas de uma vez, com progresso, cancelar, repetir e mudar a ordem (setas para cima e para baixo, também na interface nova).
 - Mesa de montagem (interface nova, também no telemóvel): o tabuleiro com as peças já postas e a lista «Vai buscar» com a peça seguinte, o saco e o número.
