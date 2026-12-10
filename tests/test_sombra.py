@@ -147,3 +147,39 @@ def test_on_cuts_without_painting_and_keeps_offsets(proj):
 	assert all(np.allclose(o1[k], o2[k], atol=1e-3) for k in o1)
 	pr3 = _switch(pr2, False)
 	assert render.compose_board(pr3, 120, layers=("art", "pieces")).tobytes() == a.tobytes()
+
+
+def test_face_by_shift_tira_a_sombra_trasladada():
+	"""Uma silhueta = face ∪ (face − v) (a sombra é a peça deslocada): a face volta inteira, a faixa da sombra sai."""
+	import cv2
+	mm = MMPP
+	v = (1.0, -1.0)
+	H = W = 300
+	face = np.zeros((H, W), np.uint8)
+	cv2.circle(face, (150, 150), 80, 1, -1)
+	sh = np.float32([[1, 0, -v[0] / mm], [0, 1, -v[1] / mm]])
+	shadow = cv2.warpAffine(face, sh, (W, H), flags=cv2.INTER_NEAREST)
+	sil = (face | shadow) > 0
+	got = S.face_by_shift(sil, mm, v)
+	f = face > 0
+	assert (got & ~f).sum() < 0.01 * f.sum()                  # quase nada fora da face
+	assert (f & ~got).sum() < 0.01 * f.sum()                  # a face fica inteira
+	assert (sil & ~f).sum() > 0.05 * f.sum()                   # havia mesmo uma faixa de sombra
+
+
+def test_corte_mm_entra_na_chave_do_desenho(proj):
+	pr, placed, *_ = proj
+	pr2 = _switch(pr, True)
+	assert S.corte_mm(pr2) is None
+	fp = pr2.p(pr2.meta.get("puzzle", "puzzle.json"))
+	with open(fp, "rb") as f:
+		raw = f.read()
+	raw = raw.replace(b'"sem_sombra": true', b'"sem_sombra": true, "corte_mm": [1.0, -1.0]')
+	with open(fp, "wb") as f:
+		f.write(raw)
+	from src.state import Project
+	pr3 = Project.open(pr2.path)
+	assert S.corte_mm(pr3) == (1.0, -1.0)
+	assert render.draw_params(pr3)[-3:] == ("corte", 1.0, -1.0)
+	rd = render.piece_ready(pr3, placed)
+	assert rd[5] is not None and np.allclose(rd[5], (0.5, -0.5))     # a face, não a silhueta, vai ao centro da célula

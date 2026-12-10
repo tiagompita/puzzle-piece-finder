@@ -33,11 +33,11 @@ from typing import Optional
 import cv2
 import numpy as np
 
-__all__ = ["SOMBRA_VERSION", "CORE_L", "CORE_FRAC", "CORE_C", "CORE_MM", "CORE_W_MM", "SEED_MM", "TRANS_MM",
+__all__ = ["SOMBRA_VERSION", "corte_mm", "face_by_shift", "CORE_L", "CORE_FRAC", "CORE_C", "CORE_MM", "CORE_W_MM", "SEED_MM", "TRANS_MM",
 		   "TRANS_FRAC", "MIN_KEEP", "LIGHT_MIN", "ANG_LO", "ANG_HI", "ANG_S_HI", "MOVE_MAX_MM", "ITERS", "RING", "enabled",
 		   "draw_token", "shadow_mask", "seam_gap", "relax_offsets", "offsets", "apply", "forget"]
 
-SOMBRA_VERSION = "sem-sombra-1"
+SOMBRA_VERSION = "sem-sombra-2"
 CORE_L = 28.0          # core: L* below this ...
 CORE_FRAC = 0.55       # ... and below this fraction of the piece's interior L* (median, deeper than 2.5 mm)
 CORE_C = 22.0          # core: chroma below this (the band is grey-black; the shaded paper is green, the art coloured)
@@ -47,6 +47,13 @@ ANG_LO, ANG_S_HI, ANG_HI = 35.0, 140.0, 235.0   # shadow sectors of the outward 
 SEED_MM = 0.5          # the core must reach this close to the outline
 TRANS_MM = 0.30        # transition: within this of the removed part ...
 TRANS_FRAC = 0.65      # ... and darker than this fraction of the interior L*
+GREEN_MM = 1.2         # green fringe (2026-12-10, -2): within this of the outline, in the shadow sectors ...
+GREEN_A = -8.0         # ... a* below this (green) ...
+GREEN_DA = 14.0        # ... and this much greener than the piece's interior ...
+GREEN_C = 12.0         # ... with some colour (chroma above this); never on a piece green inside (a* < GREEN_INT_A)
+GREEN_INT_A = -9.0
+GREEN_HUE = 120.0      # hue angle of (a*, b*) at least this (the paper is green, the yellow-green art is not)
+GREEN_DARK = 0.62      # the dark rest of the band next to what left: L* below this fraction of the interior, ≤ 0.3 mm away
 MIN_KEEP = 0.80        # safety: a piece keeps at least this fraction of its area, else nothing is removed
 INTERIOR_MM = 2.5      # interior of a piece for its L*
 LIGHT_MIN = 45.0       # only a piece whose interior L* is at least this is cut: on dark grass the band does not show
@@ -66,9 +73,37 @@ def enabled(project) -> bool:
 	return bool(d.get("sem_sombra", False))
 
 
+def corte_mm(project):
+	"""``calibration.desenho.corte_mm`` (2026-12-10): ``[vx, vy]``, the translation (scan mm, x right, y down) from the
+	scanner's shadow to the piece: the cut-out holds the face and its shadow cast as a translated copy, so the face is
+	the silhouette AND the silhouette moved by v (:func:`face_by_shift`). None when absent."""
+	cal = getattr(project.profile, "calibration", None) or {}
+	v = (cal.get("desenho") or {}).get("corte_mm")
+	try:
+		return (float(v[0]), float(v[1])) if v else None
+	except (TypeError, ValueError, IndexError):
+		return None
+
+
+def face_by_shift(sil: np.ndarray, mmpp: float, v_mm) -> np.ndarray:
+	"""The true cut of a piece from its silhouette (bool, scan orientation): ``sil`` AND ``sil`` moved by ``v_mm`` (the
+	shadow band on the far side of the light goes in one piece, the other sides stay). Measured 2026-12-10 against
+	Tiago's 12 painted edges: the best v of every piece is (0.9–1.2, −0.9 to −1.2) mm, with v = (1.0, −1.0) the
+	boundary is 0.15 mm from his line on average (p95 0.50) against 0.53 mm for the silhouette and 0.36 mm for
+	:func:`shadow_mask`, grass included."""
+	sil = np.asarray(sil, bool)
+	M = np.float32([[1, 0, v_mm[0] / mmpp], [0, 1, v_mm[1] / mmpp]])
+	moved = cv2.warpAffine(sil.astype(np.uint8) * 255, M, (sil.shape[1], sil.shape[0]), flags=cv2.INTER_LINEAR) > 127
+	return sil & moved
+
+
 def draw_token(project) -> tuple:
-	"""The part of the drawing rule for cache keys: ``()`` when off (keys as before), else ``("sem_sombra", version)``."""
-	return ("sem_sombra", SOMBRA_VERSION) if enabled(project) else ()
+	"""The part of the drawing rule for cache keys: ``()`` when off (keys as before), else ``("sem_sombra", version)``
+	(plus the translation of :func:`corte_mm` when it is set)."""
+	if not enabled(project):
+		return ()
+	v = corte_mm(project)
+	return ("sem_sombra", SOMBRA_VERSION) + (("corte", v[0], v[1]) if v else ())
 
 
 # ---------------------------------------------------------------- the band (pure)
@@ -98,23 +133,65 @@ def shadow_mask(rgba: np.ndarray, mmpp: float) -> np.ndarray:
 	dmax = np.where((ang >= 45.0) & (ang <= ANG_S_HI), CORE_MM, CORE_W_MM)
 	core = a & (ang >= ANG_LO) & (ang <= ANG_HI) & (d <= dmax) & (L < thr) & (C < CORE_C)
 	core = cv2.morphologyEx(core.astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3), np.uint8)) > 0
-	if not core.any():
+	cut = np.zeros(a.shape, bool)
+	if core.any():
+		n, lab_c = cv2.connectedComponents(core.astype(np.uint8), connectivity=8)
+		seed = a & (d <= SEED_MM)
+		keep = np.zeros(n, bool)
+		keep[np.unique(lab_c[seed & core])] = True
+		keep[0] = False
+		core = keep[lab_c]
+	if core.any():
+		rest = (a & ~core).astype(np.uint8)
+		_, lab_r = cv2.connectedComponents(rest, connectivity=4)
+		yx = np.unravel_index(int(np.argmax(np.where(rest > 0, d, -1.0))), d.shape)
+		face = lab_r == lab_r[yx]
+		cut = a & ~face
+		near = cv2.distanceTransform((~cut).astype(np.uint8), cv2.DIST_L2, 5) * float(mmpp) <= TRANS_MM
+		cut = cut | (face & near & (L < TRANS_FRAC * Lint))
+	# 2026-12-10 (-2): the green of the shaded paper left on the S / W sides (Tiago: «verde visível» on 8/65, 7/68,
+	# 4/69), and the dark rest of the band next to it; only pieces that are not green inside
+	A = lab[..., 1]
+	a_int = float(np.median(A[deep])) if deep.sum() > 100 else float(np.median(A[a]))
+	if a_int >= GREEN_INT_A:
+		sect = (ang >= ANG_LO) & (ang <= ANG_HI)
+		edge = a & (d <= 0.25)
+		# the colour to compare with is the piece's own just inside (1.5–3 mm deep, the nearest such pixel): a green
+		# part of the art at the edge has green art behind it and stays
+		ring = a & (d > 1.5) & (d <= 3.0)
+		if ring.sum() > 50:
+			_, lbl = cv2.distanceTransformWithLabels((~ring).astype(np.uint8), cv2.DIST_L2, 5, labelType=cv2.DIST_LABEL_PIXEL)
+			ys, xs = np.nonzero(ring)
+			ref = np.zeros(int(lbl.max()) + 1, np.float32)
+			ref[lbl[ys, xs]] = A[ys, xs]
+			a_ref = ref[lbl]
+		else:
+			a_ref = np.full(A.shape, a_int, np.float32)
+		hue = np.degrees(np.arctan2(lab[..., 2], lab[..., 1])) % 360.0        # the paper's green, not yellow-green art
+		g = (a & ~cut & sect & (d <= GREEN_MM) & (A < GREEN_A) & (A < a_ref - GREEN_DA) & (C > GREEN_C)
+			 & (hue >= GREEN_HUE) & (hue <= 200.0))
+		n, lb = cv2.connectedComponents(g.astype(np.uint8), connectivity=8)
+		keep = np.zeros(n, bool)
+		keep[np.unique(lb[edge & g])] = True
+		keep[0] = False
+		g = keep[lb]
+		for _ in range(3):
+			gone = cut | g | ~a
+			near = cv2.distanceTransform((~gone).astype(np.uint8), cv2.DIST_L2, 5) * float(mmpp) <= TRANS_MM
+			add = a & ~gone & near & sect & (d <= GREEN_MM) & (L < GREEN_DARK * Lint)
+			add = cv2.morphologyEx(add.astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3), np.uint8)) > 0   # not texture dots
+			if not add.any():
+				break
+			g = g | add
+		g = cv2.morphologyEx(g.astype(np.uint8), cv2.MORPH_OPEN, np.ones((2, 2), np.uint8)) > 0
+		both = g | cut
+		n, lb = cv2.connectedComponents(both.astype(np.uint8), connectivity=8)
+		keep = np.zeros(n, bool)
+		keep[np.unique(lb[both & edge])] = True
+		keep[0] = False
+		cut = cut | (g & keep[lb])
+	if not cut.any():
 		return none
-	n, lab_c = cv2.connectedComponents(core.astype(np.uint8), connectivity=8)
-	seed = a & (d <= SEED_MM)
-	keep = np.zeros(n, bool)
-	keep[np.unique(lab_c[seed & core])] = True
-	keep[0] = False
-	core = keep[lab_c]
-	if not core.any():
-		return none
-	rest = (a & ~core).astype(np.uint8)
-	_, lab_r = cv2.connectedComponents(rest, connectivity=4)
-	yx = np.unravel_index(int(np.argmax(np.where(rest > 0, d, -1.0))), d.shape)
-	face = lab_r == lab_r[yx]
-	cut = a & ~face
-	near = cv2.distanceTransform((~cut).astype(np.uint8), cv2.DIST_L2, 5) * float(mmpp) <= TRANS_MM
-	cut = cut | (face & near & (L < TRANS_FRAC * Lint))
 	if (a & ~cut).sum() < MIN_KEEP * a.sum():
 		return none
 	return cut
@@ -226,11 +303,18 @@ def _path(project) -> str:
 	return project.p("render", "encosto.json")
 
 
+def _version(project) -> str:
+	"""What the stored moves depend on beyond each placement entry (2026-12-10): this module's version and the whole
+	drawing rule (the cut, the smoothing, the face), so a new rule is never drawn with the moves of the old one."""
+	from src import render
+	return repr((SOMBRA_VERSION, tuple(render.draw_params(project))))
+
+
 def _load(project) -> dict:
 	try:
 		with open(_path(project), encoding="utf-8") as f:
 			d = json.load(f)
-		if d.get("version") == SOMBRA_VERSION:
+		if d.get("version") == _version(project):
 			return d.get("pieces") or {}
 	except (OSError, ValueError):
 		pass
@@ -244,7 +328,7 @@ def _save(project, pieces: dict) -> None:
 
 	def w(tmp):
 		with open(tmp, "w", encoding="utf-8") as f:
-			json.dump({"version": SOMBRA_VERSION, "pieces": pieces}, f, separators=(",", ":"))
+			json.dump({"version": _version(project), "pieces": pieces}, f, separators=(",", ":"))
 	write_atomic(fp, w)
 
 
@@ -280,9 +364,10 @@ def offsets(project, placements: dict, ready=None) -> dict:
 	root = os.path.abspath(project.path)
 	ents = {pid: e for pid, e in placements.items() if e and e.get("cell") is not None}
 	keys = {pid: _entry_key(e) for pid, e in ents.items()}
+	ver = _version(project)
 	with _LOCK:
 		m = _MEMO.get(root)
-		if m is not None and m[0] == keys:
+		if m is not None and m[0] == keys and (len(m) < 3 or m[2] == ver):
 			return m[1]
 		stored = _load(project)
 		cells = {pid: tuple(int(x) for x in e["cell"]) for pid, e in ents.items()}
@@ -307,7 +392,7 @@ def offsets(project, placements: dict, ready=None) -> dict:
 			fixed = {pid for pid, e in ents.items() if e.get("method") == "manual" or e.get("manual")}
 
 			def outline(pid, o):
-				k = (root, pid, keys[pid])
+				k = (root, pid, keys[pid], ver)
 				if k not in _OUTLINES:
 					_OUTLINES[k] = _scan_outline(project, pid, ready)
 				got = _OUTLINES[k]
@@ -342,10 +427,10 @@ def offsets(project, placements: dict, ready=None) -> dict:
 			except OSError:
 				pass
 		# outlines of pieces no longer placed (or with another entry) are dropped
-		live = {(root, pid, keys[pid]) for pid in ents}
+		live = {(root, pid, keys[pid], ver) for pid in ents}
 		for k in [k for k in _OUTLINES if k[0] == root and k not in live]:
 			_OUTLINES.pop(k, None)
-		_MEMO[root] = (keys, result)
+		_MEMO[root] = (keys, result, ver)
 		return result
 
 

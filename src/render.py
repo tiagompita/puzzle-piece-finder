@@ -1808,7 +1808,20 @@ def piece_ready(project, pid: str, *, clean: bool = True, board_shadow: Optional
 	sem_sombra = bool(sem_sombra) and not face and clean
 	if sem_sombra and not has_aresta(project, pid):
 		from src import sombra as SOMBRA
-		m = SOMBRA.shadow_mask(rgba, mmpp)
+		v = SOMBRA.corte_mm(project)
+		cnt = project.contour_px(pid) if v is not None else None
+		if cnt is not None:
+			# 2026-12-10 (calibration.desenho.corte_mm): the true cut traced in one go, the silhouette AND the silhouette
+			# moved by v (the shadow is the piece cast aside); everything outside it goes (src.sombra.face_by_shift)
+			sil = np.zeros(rgba.shape[:2], np.uint8)
+			c = np.asarray(cnt, float).reshape(-1, 2) - np.asarray(p.bbox[:2], float)
+			cv2.fillPoly(sil, [np.round(c).astype(np.int32)], 1)
+			m = ~SOMBRA.face_by_shift(sil > 0, mmpp, v)
+			# the face's centre is v/2 from the silhouette's (the band left on one side): with ``s`` (the 6th field,
+			# :func:`draw_pose`) the face, not the silhouette with its shadow, lands on the cell centre
+			s = np.asarray(v, float) / 2.0
+		else:
+			m = SOMBRA.shadow_mask(rgba, mmpp)
 		if m.any():
 			rgba = np.array(rgba, np.uint8, copy=True)
 			rgba[..., 3][m] = 0
