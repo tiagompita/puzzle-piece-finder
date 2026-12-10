@@ -1086,3 +1086,8 @@ body[data-pose] #board { cursor: default; }
 .rc-versoes-btn { display: flex; align-items: center; gap: 6px; width: 100%; min-height: 44px; margin-top: 6px; padding: 0 8px; border: 1px solid var(--line);
   border-radius: 8px; background: var(--bg3); color: var(--text); font: inherit; font-size: 14px; cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { .rc-seta { transition: none; } }
+/* 2026-12-10: Diagnóstico › Validar recortes */
+.vr-fig { margin: 8px 0; }
+.vr-fig figcaption { margin-bottom: 6px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.vr-fig img { width: 100%; max-width: 1100px; height: auto; display: block; border-radius: 8px; background: #464646; }
+.vr-manual { color: #ffb000; }

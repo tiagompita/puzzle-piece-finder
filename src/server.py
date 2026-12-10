@@ -3686,6 +3686,27 @@ class Gui:
 		self.emit("validacao_changed", {"item": item, "versao": versao})
 		return r
 
+	def recortes_json(self) -> dict:
+		"""``GET /api/validacao_recortes`` (2026-12-10): a ronda de peças difíceis (:func:`src.validacao_recortes.estado`)."""
+		from src import validacao_recortes as VR
+		return VR.estado(self.pr)
+
+	def recortes_responder(self, body: dict) -> dict:
+		"""``POST /api/validacao_recortes/responder`` {pid, resposta: bem | mal | nao_sei | null}: uma linha em
+		``validacao_recortes.jsonl`` sob ``val_lock`` (o log não se toca); ``inversa`` = o mesmo POST com a resposta anterior."""
+		from src import validacao_recortes as VR
+		pid = body.get("pid")
+		if not isinstance(pid, str):
+			return {"error": "pid é obrigatório", "_http": 400}
+		with self.val_lock:
+			try:
+				r = VR.responder(self.pr, pid, body.get("resposta"))
+			except ValueError as e:
+				return {"error": str(e), "_http": 400}
+		r["inversa"] = {"url": "/api/validacao_recortes/responder", "body": {"pid": pid, "resposta": r["anterior"]}}
+		self.emit("validacao_changed", {"pid": pid, "recortes": True})
+		return r
+
 	def previsoes_json(self) -> dict:
 		"""``GET /api/previsoes``: the labelled predictions report (:func:`src.previsoes.report`) for the Diagnóstico,
 		cached per (log size, file size). Derived from the log and ``previsoes.jsonl``; writes nothing."""
@@ -6406,6 +6427,28 @@ def create_app(gui: Gui):
 	@app.post("/api/validacao_juntas/responder")
 	async def post_validacao_responder(request: Request):
 		return await _grupo_post(request, gui.validacao_responder)
+
+	@app.get("/api/validacao_recortes")
+	def get_validacao_recortes():
+		ready()
+		return JSON(gui.read(gui.recortes_json))
+
+	@app.get("/api/validacao_recortes/img/{pid}.jpg")
+	def get_validacao_recortes_img(pid: str, v: Optional[str] = None):
+		from src import validacao_recortes as VR
+		ready()
+		am = VR.ler_amostra(gui.pr)
+		if am is None or pid not in {x["pid"] for x in am["pecas"]}:
+			raise HTTPException(404, detail="peça fora da amostra")
+		try:
+			data = gui.read(lambda: VR.imagem(gui.pr, pid))
+		except ValueError as e:
+			raise HTTPException(404, detail=str(e))
+		return img(data, "image/jpeg", cache=v is not None)
+
+	@app.post("/api/validacao_recortes/responder")
+	async def post_validacao_recortes(request: Request):
+		return await _grupo_post(request, gui.recortes_responder)
 
 	@app.get("/api/previsoes")
 	def get_previsoes():

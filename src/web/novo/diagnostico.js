@@ -22,6 +22,7 @@
  * 7. Manutenção: GET /api/status (ativos, registos das peças, caches). Reconstruir os ativos desatualizados é automático no
  *    arranque do servidor (não há outro caminho no servidor).
  * 8. Validar juntas (ronda 2026-12-03): validacao.js (dgJuntas).
+ * 9. Validar recortes (2026-12-10): recortes_val.js (dgRecortes).
  * Usa core.js, holes_core.js, importar.js (impFilaLinhas) e novo.js (S, h, ico, api, post, toast, plural, showTab,
  * parsePeca, parsePosicao, lugarTxt, nomePeca, lightbox, doUndo, afterWrite, openPainel, setMenu).
  */
@@ -29,7 +30,7 @@
 
 const DG_SECS = [["numeros", "Números das sugestões"], ["atividade", "Atividade do programa"], ["reports", "Problemas reportados"],
   ["suspeitas", "Peças suspeitas"], ["rejeicoes", "«Não encaixa» que deste"], ["buracos", "Buracos"], ["manutencao", "Manutenção"],
-  ["juntas", "Validar juntas"]];
+  ["juntas", "Validar juntas"], ["recortes", "Validar recortes"]];
 const DG_MAX_LINHAS = 300;
 const DG_REP_TIPO = { mal_lida: "o recorte está mal", mal_colocada: "está no lugar errado", nao_encaixa: "não encaixa", outro: "outra coisa" };
 const DG_REP_ESTADO = { aberto: "aberto", fechado: "fechado", eliminado: "eliminado" };
@@ -72,7 +73,7 @@ function renderDiagnostico() {
     }
     T.append(h("div", { class: "largo-cont dg" },
       h("div", { class: "dg-head" }, h("h2", { class: "dg-titulo" }, "Diagnóstico"),
-        h("p", { class: "muted", id: "dg-sub" }, "Só «Peças suspeitas», «Problemas reportados» e «Validar juntas» precisam de ti.")),
+        h("p", { class: "muted", id: "dg-sub" }, "Só «Peças suspeitas», «Problemas reportados», «Validar juntas» e «Validar recortes» precisam de ti.")),
       h("div", { class: "dg-corpo" }, nav, h("div", { class: "dg-main", id: "dg-main", "aria-live": "polite" }))));
   }
   drawDgNav();
@@ -97,6 +98,7 @@ async function dgContar() {
   api("/api/suspeitas").then((r) => set("suspeitas", (r.items || []).filter((x) => !x.report_aberto).length)).catch(() => {});
   api("/api/rejeicoes").then((r) => set("rejeicoes", r.n + (r.n_pares || 0))).catch(() => {});
   api("/api/validacao_juntas").then((r) => set("juntas", r.amostra ? (r.progresso.n_itens - r.progresso.completos) || "" : "")).catch(() => {});
+  api("/api/validacao_recortes").then((r) => set("recortes", r.amostra ? (r.progresso.n - r.progresso.feitas) || "" : "")).catch(() => {});
   api("/api/holes").then((r) => set("buracos", r.a_calcular ? "…" : ((r.resumo || {}).n_buracos ?? (r.buracos || []).length))).catch(() => {});
 }
 /** A faixa «Desfazer» do Diagnóstico (o mesmo S.undo de um nível das outras ações). */
@@ -120,7 +122,7 @@ function drawDg() {
   const box = h("div", { class: "dg-sec", id: `dg-${D.sec}` });
   M.append(box);
   const fn = { numeros: dgNumeros, atividade: dgAtividade, reports: dgReports, suspeitas: dgSuspeitas, rejeicoes: dgRejeicoes,
-    buracos: dgBuracos, manutencao: dgManutencao, juntas: dgJuntas }[D.sec];
+    buracos: dgBuracos, manutencao: dgManutencao, juntas: dgJuntas, recortes: dgRecortes }[D.sec];
   Promise.resolve(fn(box)).catch((e) => { if (box.isConnected) box.replaceChildren(h("p", { class: "note" }, `Não consegui ler: ${e.message}`)); });
 }
 /** Uma escrita do Diagnóstico: «A gravar…», depois a faixa «Desfazer» com o pedido inverso; a secção recarrega. */

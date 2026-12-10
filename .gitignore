@@ -130,3 +130,5 @@ Claude outputs/
 # (src/validacao.py); fora do git como previsoes.jsonl, o resultado da análise vai para docs/
 projects/*/validacao_juntas/
 projects/*/validacao_juntas.jsonl
+projects/*/validacao_recortes/
+projects/*/validacao_recortes.jsonl
