@@ -104,3 +104,33 @@ def test_interruptor_do_servidor(proj):
 	cl2 = TestClient(SV.create_app(gui2))
 	assert cl2.get("/api/board.jpg?ppc=150&region=1,1,4,6&contorno=0").content == \
 		cl2.get("/api/board.jpg?ppc=150&region=1,1,4,6&contorno=1").content   # perfil sem contorno: iguais
+
+
+def test_liso_tira_o_serrilhado_e_guarda_a_forma():
+	"""O contorno alisado de um quadrado serrilhado: o perímetro desce para perto do do quadrado e a área quase não muda."""
+	import cv2
+	rng = np.random.default_rng(1)
+	H = W = 260
+	a = np.zeros((H, W), np.uint8)
+	a[30:230, 30:230] = 255
+	for y in range(30, 230, 3):                                  # dentes de 1-2 px ao longo do lado esquerdo e do de baixo
+		d = int(rng.integers(0, 3))
+		a[y:y + 3, 30:30 + d] = 0
+		a[227:230, y:y + 3] = 0 if d == 2 else 255
+	rgba = np.dstack([np.full((H, W, 3), 120, np.uint8), a])
+	per = lambda m: sum(cv2.arcLength(c, True) for c in cv2.findContours((m > 127).astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)[0])
+	out = C.smooth_alpha(rgba, 25.4 / 300, C.LISO_MM, lambda x: x.copy())
+	assert per(out[..., 3]) < per(a)
+	assert abs(int((out[..., 3] > 127).sum()) - int((a > 127).sum())) < 0.01 * (a > 127).sum()
+	assert (out[..., :3] == rgba[..., :3]).all()
+
+
+def test_liso_desligado_e_ligado(proj):
+	pr, *_ = proj
+	assert C.liso_mm(pr) == 0.0 and C.draw_token(pr) == ()
+	a = render.compose_board(pr, 150, layers=("art", "pieces"))
+	pr2 = _switch(pr, rb'false, "liso": true')
+	assert C.liso_mm(pr2) == C.LISO_MM and C.draw_token(pr2) == (C.LISO_VERSION, C.LISO_MM)
+	b = render.compose_board(pr2, 150, layers=("art", "pieces"))
+	assert b.shape == a.shape and (b != a).any()
+	assert render.compose_board(_switch(pr2, rb"false"), 150, layers=("art", "pieces")).tobytes() == a.tobytes()

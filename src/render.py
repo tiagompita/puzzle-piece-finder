@@ -1812,6 +1812,12 @@ def piece_ready(project, pid: str, *, clean: bool = True, board_shadow: Optional
 		if m.any():
 			rgba = np.array(rgba, np.uint8, copy=True)
 			rgba[..., 3][m] = 0
+	# 2026-12-10 (src.contorno, calibration.desenho.liso): the outline of the silhouette drawn smooth, without the small
+	# bumps of the cut-out; never a painted edge (Tiago's manual outline is drawn as he drew it)
+	from src import contorno as CONTORNO
+	sg = CONTORNO.liso_mm(project)
+	if sg > 0 and clean and not face and not has_aresta(project, pid):
+		rgba = CONTORNO.smooth_alpha(rgba, mmpp, sg, lambda x: _fill_transparent(x, 0.3 / mmpp))
 	ext, pad = None, 0
 	if bleed_mm and bleed_mm > 0 and not sem_sombra:
 		ext, pad = _bleed_rgba(rb, max(1, int(round(bleed_mm / mmpp))), BAND_MM / mmpp)

@@ -13,14 +13,16 @@ from typing import Optional
 import cv2
 import numpy as np
 
-__all__ = ["CONTORNO_VERSION", "LARGURA_MM", "OPACIDADE", "CINZENTO", "PPC_CHEIO", "params", "draw_token", "pad_px",
-		   "apply"]
+__all__ = ["CONTORNO_VERSION", "LARGURA_MM", "OPACIDADE", "CINZENTO", "PPC_CHEIO", "LISO_MM", "LISO_VERSION", "params",
+		   "draw_token", "pad_px", "apply", "liso_mm", "smooth_alpha"]
 
 CONTORNO_VERSION = "contorno-1"
 LARGURA_MM = 0.35       # width of the line on the piece, at PPC_CHEIO px per cell and above
 OPACIDADE = 0.8         # its opacity there
 CINZENTO = 45           # its grey (0-255, the same for every piece)
 PPC_CHEIO = 100.0       # below this many px per cell, width and opacity go down in proportion (option B)
+LISO_MM = 0.25          # the silhouette drawn: Gaussian smoothing along the outline (sigma, mm of arc)
+LISO_VERSION = "liso-1"
 
 
 def params(project) -> Optional[dict]:
@@ -35,12 +37,57 @@ def params(project) -> Optional[dict]:
 	return d
 
 
+def liso_mm(project) -> float:
+	"""``calibration.desenho.liso`` (2026-12-10): ``true`` = :data:`LISO_MM`, a number = that sigma (mm); 0 = off."""
+	cal = getattr(project.profile, "calibration", None) or {}
+	v = (cal.get("desenho") or {}).get("liso")
+	if v is True:
+		return LISO_MM
+	try:
+		return max(0.0, float(v or 0.0))
+	except (TypeError, ValueError):
+		return 0.0
+
+
 def draw_token(project) -> tuple:
-	"""The part of the drawing rule for cache keys: ``()`` when off, else the version and the values."""
+	"""The part of the drawing rule for cache keys: ``()`` when both are off, else the versions and the values."""
 	p = params(project)
-	if p is None:
-		return ()
-	return (CONTORNO_VERSION, p["largura_mm"], p["opacidade"], p["cinzento"], p["ppc_cheio"])
+	t = () if p is None else (CONTORNO_VERSION, p["largura_mm"], p["opacidade"], p["cinzento"], p["ppc_cheio"])
+	sg = liso_mm(project)
+	return t + ((LISO_VERSION, sg) if sg > 0 else ())
+
+
+def _smooth_closed(x: np.ndarray, s: float) -> np.ndarray:
+	"""Circular Gaussian filter (sigma ``s`` samples) of a closed sequence."""
+	r = int(3 * s) + 1
+	k = np.exp(-0.5 * (np.arange(-r, r + 1) / s) ** 2)
+	k /= k.sum()
+	xp = np.concatenate([x[-r:], x, x[:r]]) if len(x) > r else np.resize(x, len(x) + 2 * r)
+	return np.convolve(xp, k, mode="valid")
+
+
+def smooth_alpha(rgba: np.ndarray, mmpp: float, sig_mm: float, fill_colour, ss: int = 4) -> np.ndarray:
+	"""Copy of a piece crop whose alpha is its silhouette with the outline smoothed (sigma ``sig_mm`` of arc, the
+	small bumps of the cut-out gone, the knobs kept; corners round by ≈ 0.8 sigma), anti-aliased (``ss`` × supersampling).
+	``fill_colour(rgba)``: the crop with a colour under alpha 0 (a pixel the smoothing adds must not show the paper).
+	Drawing only."""
+	a = rgba[..., 3] > 127
+	if not a.any() or sig_mm <= 0:
+		return rgba
+	cs, _ = cv2.findContours(a.astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+	H, W = a.shape
+	big = np.zeros((H * ss, W * ss), np.uint8)
+	s = sig_mm / mmpp
+	for c in cs:
+		c = c[:, 0, :].astype(float)
+		if len(c) < 20:
+			cv2.fillPoly(big, [np.round((c + 0.5) * ss - 0.5).astype(np.int32)], 255)
+			continue
+		cc = np.stack([_smooth_closed(c[:, 0], s), _smooth_closed(c[:, 1], s)], 1)
+		cv2.fillPoly(big, [np.round((cc + 0.5) * ss - 0.5).astype(np.int32)], 255)
+	out = fill_colour(rgba)
+	out[..., 3] = cv2.resize(big, (W, H), interpolation=cv2.INTER_AREA)
+	return out
 
 
 def _scaled(p: dict, ppm: float, cell_w_mm: float) -> tuple:
