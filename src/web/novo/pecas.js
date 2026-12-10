@@ -211,7 +211,7 @@ function pcFim(T) {
   T.dataset.ready = "1";
 }
 function pcFolha(b, f, i) {
-  lightboxFolha(`/api/sheets/${f.scan_id}.jpg?max=1400&v=${S.ver}`, `${b.titulo}: folha ${i + 1}`);
+  lightboxFolha(`/api/sheets/${f.scan_id}.jpg?max=1400&v=${S.ver}${S.dv || ""}`, `${b.titulo}: folha ${i + 1}`);
 }
 /** O filtro só esconde por CSS (``data-f`` na lista) e os blocos que ficariam vazios; não redesenha os mosaicos. */
 function pcAplicaFiltro() {

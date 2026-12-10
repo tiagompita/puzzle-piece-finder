@@ -133,7 +133,7 @@ function deslocar(el, dl, dc) {
 }
 /** O endereço da imagem de um grupo (F4b b): com a versão do tabuleiro, como sempre. */
 // F5: mais o contador das peças do grupo (S.pecaV): um recorte gravado numa peça muda só a imagem dos grupos dela
-const pngUrl = (g) => `${g.imagem.url}&v=${S.ver}` + ((g.pecas || []).some((p) => S.pecaV[p.id]) ? `.${(g.pecas || []).reduce((a, p) => a + (S.pecaV[p.id] || 0), 0)}` : "");
+const pngUrl = (g) => `${g.imagem.url}&v=${S.ver}${S.dv || ""}` + ((g.pecas || []).some((p) => S.pecaV[p.id]) ? `.${(g.pecas || []).reduce((a, p) => a + (S.pecaV[p.id] || 0), 0)}` : "");
 /** F5: uma peça mudou: os grupos que a têm redesenham-se e as imagens deles pedem-se de novo (as outras ficam). */
 function gruposPecaMudou(pid) {
   const gs = ((S.grupos && S.grupos.grupos) || []).filter((g) => (g.pecas || []).some((p) => p.id === pid));
@@ -838,7 +838,7 @@ function propostaEl(p) {
   const dif = S.propDif && S.propDif.id === p.id ? S.propDif : null;
   const box = h("div", { class: "card prop-card", "data-proposta": p.id, role: "listitem" });
   box.append(h("div", { class: "prop-cab" },
-    h("img", { class: "prop-img", src: `${p.png}&v=${S.ver}`, alt: `O grupo de ${plural(p.n, "peça", "peças")} como o montaste`, loading: "lazy" }),
+    h("img", { class: "prop-img", src: `${p.png}&v=${S.ver}${S.dv || ""}`, alt: `O grupo de ${plural(p.n, "peça", "peças")} como o montaste`, loading: "lazy" }),
     h("div", { class: "prop-txt" }, h("strong", {}, `Grupo de ${plural(p.n, "peça", "peças")}`),
       h("span", { class: "small muted" }, dif ? "Marca as peças que estão juntas na mesa." : "Tens este grupo montado assim na mesa?"))));
   const grade = h("div", { class: "prop-pecas" });
@@ -955,7 +955,7 @@ function grupoCartao(cur, q) {
     "aria-label": "Mostrar o lugar no tabuleiro", onclick: () => showCell(cur.cell[0], cur.cell[1], true) }, ico("locate-fixed"));
   card.append(h("div", { class: "card-head" }, h("span", { class: "kicker" }, "Grupo que montaste"),
     h("span", { class: "count", id: "m-count" }, `${k} de ${nG} ${nG === 1 ? "grupo" : "grupos"} · ${q.length} no total`), botaoMais(cur, loc)));
-  const u = `${cur.png}&v=${S.ver}`;
+  const u = `${cur.png}&v=${S.ver}${S.dv || ""}`;
   const im = h("img", { class: "grp-cartao-png", "data-url": u, alt: `O grupo de ${plural(cur.n_pecas, "peça", "peças")}, rodado como vai no tabuleiro` });
   if (pngsOk().has(u)) im.setAttribute("src", u);           // senão chega em fundo, depois do 1.º detalhe (carregarPngs)
   const img = h("button", { type: "button", class: "pimg grp-cartao-img", "aria-label": "Ver o grupo maior",

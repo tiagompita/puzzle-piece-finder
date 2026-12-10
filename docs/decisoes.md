@@ -1441,3 +1441,9 @@ Ressalva (2026-12-03, correção de registo): a afirmação de que a faixa escur
 - `src/face.py` (face-2) continua desligado e é exclusivo: com `face` ligado, `sem_sombra` não corta.
 - Não toca no índice, no log, em `placements.json`, no fit nem nas sugestões (o molde com a sombra tirada piorou rotações a 2026-12-06).
 - Imagens: `docs/diagnostico/sombra_desenho/antes_depois.jpg`. [NT] no browser do Tiago.
+
+## 2026-12-10 (frente 1) — A vista afastada mostrava os recortes antigos: o browser guardava a imagem
+- Causa: o `v=` das imagens (`/api/board.jpg`, regiões, PNG das peças e grupos, folhas) era só a versão do log (tamanho do `log.jsonl`), servidas com `max-age=3600`; a página reutiliza a imagem pelo URL. Depois da regra «sem sombra» o log ficou igual (5148427 desde as 02:12), o URL também, e o browser continuou com o tabuleiro inteiro desenhado pelo servidor antigo. O raster do servidor já estava certo: `render/gui/board_60.jpg` (10:32) igual à composição atual em 3 regiões (> 40 níveis em 0,01–0,6 % dos píxeis, só as 3 peças do `3f53c47`) [V].
+- Correção: `Gui.draw_version()` (sha1 do arranque do servidor + `render.draw_params`), `desenho_v` em `/api/board`, `S.dv` em `board.js`, acrescentado a todos os `v=${S.ver}` (18 sítios) e à chave do detalhe e ao `pv` das miniaturas. Cada arranque (código novo depois de um `git pull`) e cada regra nova do desenho mudam os URLs. Custo: o browser descarrega o tabuleiro uma vez por arranque.
+- De passagem: `_board_after_fill` gravava o `board_60.json` sem `desenho`, o que obrigava o arranque seguinte a recompor o tabuleiro inteiro (≈ 62 s).
+- Testes `tests/test_versao_imagens.py` (o token muda com o arranque e com a regra; nenhum `v=${S.ver}` sem `S.dv`). Prova: `docs/diagnostico/sombra_desenho/vista_afastada_antes_depois.jpg`. [NT] no browser do Tiago.

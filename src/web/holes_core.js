@@ -48,7 +48,7 @@ function holeDraw(lay, hd, idx, opacidade = 0.88) {
   const cand = dr.candidatas && dr.candidatas[idx];
   if (!cand) return false;
   const g = s("g", { transform: cand.svg.transform, id: "hole-piece" });
-  g.append(s("image", { href: `${cand.img}&v=${S.ver}`, x: -HOLE_SPAN / 2, y: -HOLE_SPAN / 2, width: HOLE_SPAN, height: HOLE_SPAN, opacity: opacidade, "pointer-events": "none" }));
+  g.append(s("image", { href: `${cand.img}&v=${S.ver}${S.dv || ""}`, x: -HOLE_SPAN / 2, y: -HOLE_SPAN / 2, width: HOLE_SPAN, height: HOLE_SPAN, opacity: opacidade, "pointer-events": "none" }));
   g.append(s("path", { class: "hole-cand", d: holePath(cand.contorno) }));
   lay.append(g);
   return true;

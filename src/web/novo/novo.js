@@ -50,7 +50,7 @@ Object.defineProperty(S, "busy", {
 
 // ------------------------------------------------------------ F5: miniaturas vivas
 /** A versão das imagens de uma peça: a do tabuleiro mais o contador da peça (sobe com «piece_changed»). */
-const pv = (pid) => `${S.ver}.${S.pecaV[pid] || 0}`;
+const pv = (pid) => `${S.ver}${S.dv || ""}.${S.pecaV[pid] || 0}`;
 /** Uma peça mudou (recorte gravado, reposto ou desfeito; pose): as imagens dela e dos grupos dela descarregam de novo,
  *  sem recarregar a página nem as outras imagens. */
 function pecaMudou(pid) {
@@ -222,7 +222,7 @@ function porConfirmarEl(k) {
   const [l, c] = k.cell, span = S.board.span_cells || 1.8;
   const g = s("g", { class: "por-confirmar", "data-piece": k.piece, "data-cell": `${l},${c}` });
   if (k.theta_deg !== null && k.theta_deg !== undefined) {
-    g.append(s("image", { href: `/api/pieces/${k.piece}.png?pose=board&size=240&v=${S.ver}`, class: "por-confirmar-img",
+    g.append(s("image", { href: `/api/pieces/${k.piece}.png?pose=board&size=240&v=${S.ver}${S.dv || ""}`, class: "por-confirmar-img",
       x: c - 0.5 - span / 2, y: (l - 0.5) * S.hr - span / 2, width: span, height: span, preserveAspectRatio: "xMidYMid meet" }));
   }
   // contorno tracejado da própria peça (o mesmo pivô e rotação da imagem); sem rotação, o da célula
@@ -401,12 +401,12 @@ const passes = (it) => (it.tracos || []).filter((t) => t.tracos >= 2).length;
 function pieceImg(it, size = 220) {
   const pose = it.pose_known ? "board" : "scan";
   const box = h("button", { type: "button", class: "pimg", "aria-label": "Ver a peça na folha", onclick: () => openSheet(it) },
-    h("img", { src: `/api/pieces/${it.piece}.png?pose=${pose}&size=${size * 2}&v=${S.ver}`, alt: `${quem(it)}` }));
+    h("img", { src: `/api/pieces/${it.piece}.png?pose=${pose}&size=${size * 2}&v=${S.ver}${S.dv || ""}`, alt: `${quem(it)}` }));
   return box;
 }
 function openSheet(it) {
   if (!it.scan_id) return;
-  lightbox(`/api/sheets/${it.scan_id}.jpg?highlight=${it.piece}&max=1400&v=${S.ver}`,
+  lightbox(`/api/sheets/${it.scan_id}.jpg?highlight=${it.piece}&max=1400&v=${S.ver}${S.dv || ""}`,
     `Folha do saco ${it.lote ?? "—"}: a peça nº ${it.n_no_lote ?? "?"} está marcada a âmbar`);
 }
 // ------------------------------------------------------------ indicador de trabalho (F2b, ponto 4)
@@ -1443,7 +1443,7 @@ function painelVazio(box, d, kind) {
   box.append(h("span", { class: "kicker" }, kind === "marcado" ? "Lugar marcado por ti" : "Lugar vazio"), h("h3", { id: "p-lugar" }, lugarLongo(d.cell)));
   if (kind === "marcado") box.append(h("p", { class: "estado", id: "p-estado", "data-estado": "marcado" }, "Marcaste este lugar como montado, mas a peça ainda não foi digitalizada."));
   else if (d.estado === "ocupada_legado") box.append(h("p", { class: "small muted", id: "p-foto" }, "Na foto do tabuleiro parece cheio: por confirmar."));
-  const arte = h("div", { class: "arte-box" }, h("img", { id: "p-arte", src: `/api/cell/${l}/${c}/zoom.jpg?side=art&dpi=150&v=${S.ver}`, alt: "" }),
+  const arte = h("div", { class: "arte-box" }, h("img", { id: "p-arte", src: `/api/cell/${l}/${c}/zoom.jpg?side=art&dpi=150&v=${S.ver}${S.dv || ""}`, alt: "" }),
     h("span", {}, "A arte da caixa neste sítio, com o que fica à volta"));
   // F2e: vindo de «Ver lugar», a sugestão do cartão fica ao lado da arte (os mesmos botões do cartão)
   const doCartao = cartaoDoPainel(S.painel);
@@ -1585,7 +1585,7 @@ function gradeEl(M) {
   for (const p of pcs) {
     g.append(h("button", { type: "button", "data-piece": p.id, class: M.look && M.look.piece === p.id ? "on" : "", "aria-label": `nº ${p.n_no_lote}`,
       onclick: () => { M.n = String(p.n_no_lote); $("#pm-n").value = M.n; scheduleLookup(true); } },
-    h("img", { src: `/api/pieces/${p.id}.png?pose=scan&size=112&v=${S.ver}`, alt: "", loading: "lazy" }), `nº ${p.n_no_lote}`));
+    h("img", { src: `/api/pieces/${p.id}.png?pose=scan&size=112&v=${S.ver}${S.dv || ""}`, alt: "", loading: "lazy" }), `nº ${p.n_no_lote}`));
   }
   return g;
 }
@@ -1640,11 +1640,11 @@ function previewEl(M) {
   const [l0, c0, l1, c1] = reg, hr = S.hr, span = (S.board && S.board.span_cells) || 1.8;
   const x0 = c0 - 1, y0 = (l0 - 1) * hr, w = c1 - c0 + 1, hh = (l1 - l0 + 1) * hr;
   const th = M.theta;
-  const src = th === null || th === undefined ? `/api/pieces/${M.piece}.png?pose=board&size=360&v=${S.ver}`
-    : `/api/pieces/${M.piece}.png?theta=${Number(th).toFixed(2)}&size=360&v=${S.ver}`;
+  const src = th === null || th === undefined ? `/api/pieces/${M.piece}.png?pose=board&size=360&v=${S.ver}${S.dv || ""}`
+    : `/api/pieces/${M.piece}.png?theta=${Number(th).toFixed(2)}&size=360&v=${S.ver}${S.dv || ""}`;
   return s("svg", { class: "pm-preview", id: "pm-preview", viewBox: `${x0} ${y0} ${w} ${hh}`, role: "img",
     "aria-label": "A peça no lugar, com as peças à volta", "data-theta": th === null || th === undefined ? "" : Number(th).toFixed(2) },
-  s("image", { href: `/api/cell/${l}/${c}/zoom.jpg?side=render&dpi=150&v=${S.ver}`, x: x0, y: y0, width: w, height: hh, preserveAspectRatio: "none" }),
+  s("image", { href: `/api/cell/${l}/${c}/zoom.jpg?side=render&dpi=150&v=${S.ver}${S.dv || ""}`, x: x0, y: y0, width: w, height: hh, preserveAspectRatio: "none" }),
   s("image", { class: "pm-peca", href: src, x: c - 0.5 - span / 2, y: (l - 0.5) * hr - span / 2, width: span, height: span, preserveAspectRatio: "xMidYMid meet" }),
   rectEl(l, c, "pm-cell", 0.02));
 }
@@ -1754,7 +1754,7 @@ function openDefinicoes() {
     h("h3", { id: "def-titulo" }, "Definições"),
     h("h2", {}, "Cor das peças"),
     h("p", { class: "small muted" }, "Só muda como as peças aparecem neste aparelho (cartões, painéis e tabuleiro). Os scans e o que o programa compara ficam iguais."),
-    amostra ? h("div", { class: "cor-amostra" }, h("img", { class: "peca-img", src: `/api/pieces/${amostra.piece}.png?pose=scan&size=240&v=${S.ver}`, alt: "" })) : null,
+    amostra ? h("div", { class: "cor-amostra" }, h("img", { class: "peca-img", src: `/api/pieces/${amostra.piece}.png?pose=scan&size=240&v=${S.ver}${S.dv || ""}`, alt: "" })) : null,
     h("div", { class: "slider" }, ico("sun"), b),
     h("div", { class: "slider-ends" }, h("span", {}, "mais escuro"), h("span", {}, "mais claro")),
     h("div", { class: "slider" }, ico("droplet"), sa),

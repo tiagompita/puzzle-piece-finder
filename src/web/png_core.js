@@ -16,7 +16,7 @@
  */
 "use strict";
 
-const piecePngUrl = (pid, pose) => `/api/pieces/${pid}.png?pose=${pose}&size=600&v=${S.ver}`;
+const piecePngUrl = (pid, pose) => `/api/pieces/${pid}.png?pose=${pose}&size=600&v=${S.ver}${S.dv || ""}`;
 const canCopyPng = () => !!(window.isSecureContext && navigator.clipboard && navigator.clipboard.write && window.ClipboardItem);
 const COPY_NA = "Copiar não disponível neste browser/endereço (precisa de localhost ou https): usa Guardar PNG";
 const PNG_OPTS_ANTIGA = { copiar: "Copiar imagem (PNG)", guardar: "Guardar PNG", rotulo: (pid) => `Imagem de ${pid}`,

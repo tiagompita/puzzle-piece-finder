@@ -772,6 +772,9 @@ class Gui:
 		self.path = os.path.abspath(project_path)
 		self.pr = Project.open(self.path)
 		self.use_image = use_image
+		# 2026-12-10: the browser keeps images by URL (``v=``); the log version alone does not change when the drawing
+		# does (another drawing rule, new code after a git pull): this start stamp goes into every image URL
+		self.boot = f"{time.time_ns():x}"
 		self.uploads = uploads or os.path.join(REPO, "images", "pieces", "lotes")
 		# ``log``: "activity" (default) routes every line to :mod:`src.activity` (silent until ``activity.setup``);
 		# a callable gets the line as before; None = silent.
@@ -957,6 +960,15 @@ class Gui:
 			return os.stat(fp).st_mtime_ns
 		except OSError:
 			return 0
+
+	def draw_version(self) -> str:
+		"""Short token of what the board images depend on beyond the log (2026-12-10): this server start and the drawing
+		rule (:func:`src.render.draw_params`). The GUI appends it to the ``v=`` of every image URL, so a browser that kept
+		``/api/board.jpg?v=<log version>`` from a server with the old drawing (the zoomed-out board with the scanner's
+		shadow after the change of 2026-12-10, same log) asks again."""
+		import hashlib
+		from src import render as _render
+		return hashlib.sha1(repr((self.boot, tuple(_render.draw_params(self.pr)))).encode("utf-8")).hexdigest()[:8]
 
 	def render_version(self) -> tuple:
 		"""What a drawing of the board depends on beyond the log: ``(log size, mtime of render/placements.json)``.
@@ -2399,7 +2411,7 @@ class Gui:
 		return {
 			"projeto": pr.meta.get("id"), "puzzle": prof.name or prof.id,
 			"rows": prof.rows, "cols": prof.cols, "cell_mm": prof.cell_mm, "hr": float(prof.cell_mm["h"]) / float(prof.cell_mm["w"]),
-			"versao": self.version(), "board_ppc": BOARD_PPC, "span_cells": SPAN_CELLS,
+			"versao": self.version(), "desenho_v": self.draw_version(), "board_ppc": BOARD_PPC, "span_cells": SPAN_CELLS,
 			"cells": rows, "posicoes_conhecidas": known, "borda_em_falta": [list(x) for x in pr.missing_border_cells()],
 			"progresso": {"colocadas": n_placed, "ocupadas": n_occ, "total": prof.cell_count(),
 						  "sem_silhueta": n_occ - n_placed},
@@ -4009,7 +4021,8 @@ class Gui:
 			try:
 				if os.path.exists(jp):
 					with open(mp, "w", encoding="utf-8") as f:
-						json.dump({"ver": b["ver"], "ppc": BOARD_PPC, "pl_mtime": self._pl_mtime(), "snap": b["snap"]}, f)
+						json.dump({"ver": b["ver"], "ppc": BOARD_PPC, "pl_mtime": self._pl_mtime(), "snap": b["snap"],
+							   "desenho": b.get("desenho")}, f)
 			except OSError as e:
 				self.log(f"[servidor] cache do tabuleiro não atualizada: {e}")
 
