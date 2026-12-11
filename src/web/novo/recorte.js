@@ -56,7 +56,8 @@ function rcBuild(E) {
   E.semTinta = lsGet("novo-tinta") === "0";
   E.fundoFinal = RC_FUNDOS.some((x) => x[0] === lsGet("novo-fundo-recorte")) ? lsGet("novo-fundo-recorte") : "transparente";
   E.n0 = E.tracos.length;                               // os traços com que abriu (do recorte guardado): o histórico começa aqui
-  E.semLinhas = lsGet("novo-linhas-recorte") === "0";  // as linhas tracejadas (azul / branco) podem esconder-se
+  E.semLinhas = lsGet("novo-linhas-recorte") === "0";
+  E.vetor = lsGet("novo-vetor-recorte") !== "0";           // 2026-12-11: a linha em vetor, ligada por omissão  // as linhas tracejadas (azul / branco) podem esconder-se
   E.histAberto = false;                                 // o histórico começa fechado (pedido do Tiago)
   E.versoesAbertas = false;            // 2026-12-10: a tinta pintada pode esconder-se (fica a escolha no aparelho)
   const b = (txt, fn, attrs = {}) => h("button", Object.assign({ class: "btn", type: "button", onclick: fn }, attrs), ...[].concat(txt));
@@ -102,7 +103,10 @@ function rcBuild(E) {
         "Mostrar o que pintei"),
       h("label", { class: "menu-check rc-tinta" }, h("input", { type: "checkbox", id: "rc-linhas", checked: !E.semLinhas,
         onchange: (ev) => { E.semLinhas = !ev.target.checked; lsSet("novo-linhas-recorte", ev.target.checked ? "1" : "0"); cedDraw(); } }),
-        "Mostrar as linhas tracejadas")),
+        "Mostrar as linhas tracejadas"),
+      h("label", { class: "menu-check rc-tinta" }, h("input", { type: "checkbox", id: "rc-vetor", checked: !!E.vetor,
+        onchange: (ev) => { E.vetor = ev.target.checked; lsSet("novo-vetor-recorte", ev.target.checked ? "1" : "0"); E.maskA = null; cedDraw(); cedDrawViews(); cedSyncUI(); } }),
+        "Linha em vetor (cantos, retas e curvas)")),
     h("div", { class: "rc-sug", id: "ced-sug", hidden: true }),
     h("section", { class: "rc-card rc-final" }, h("h3", {}, "Como fica"),
       h("div", { class: "rc-final-c" }, h("canvas", { id: "ced-v-final", "aria-label": "Como fica a peça recortada" })),

@@ -231,6 +231,8 @@ function cedRenderLayer() {
 function cedFinalPoly() {
   const E = S.ced;
   if (E.vt && E.vt.edited) return cedVExpanded(E.vt);
+  // 2026-12-11: a linha em vetor (cantos, retas e curvas) quando a opção está ligada e o servidor a mandou
+  if (E.vetor && E.res && E.res.contour_vetor && E.res.contour_vetor.length >= 3) return E.res.contour_vetor;
   return (E.res && E.res.contour) || [];
 }
 function cedRaf() {

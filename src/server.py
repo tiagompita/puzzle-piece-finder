@@ -4942,6 +4942,21 @@ class Gui:
 					"identidade": False, "indice_igual": False, "tracos_ignorados": [], "convencao": OV.CONVENCAO_ARESTA}
 		org = np.array([x0, y0], float)
 		cnt, icnt = s["aresta"], s["indice"]
+		# 2026-12-11 (pedido do Tiago): a mesma linha em vetor (cantos fixos, retas e curvas), que o editor mostra e grava
+		# quando a opção «Linha em vetor» está ligada
+		from src import vetor as VETOR
+		from src import render as _render
+		try:
+			vet = VETOR.poligono(cnt, _render._scan_mmpp(self.pr, self.pr.piece(pid).scan_id))
+		except Exception:  # noqa: BLE001 - a linha normal serve sempre
+			vet = None
+		if vet is not None:
+			# a gravação lê a linha como máscara (``_solve_a2`` com ``aresta_cliente``): só se oferece o vetor se essa
+			# leitura der um contorno válido (uma forma muito fina pode tocar-se a si própria em píxeis)
+			vchain = ST.mascara_poligono(_fill_mask(np.asarray(vet, float), (h, w)))
+			if (vchain is None or len(vchain) < 3 or OV.check_override(pr, pid, np.asarray(vchain, float) + org)[1] is not None
+					or OV.check_override(pr, pid, np.round(np.asarray(vet, float), 2) + org)[1] is not None):
+				vet = None
 		_, err = OV.check_override(pr, pid, cnt + org)
 		if err is None:
 			_, err = OV.check_override(pr, pid, icnt + org)
@@ -4949,7 +4964,8 @@ class Gui:
 		mm2 = s["mmpp"] ** 2
 		ref = s["aresta_gravada"] if s["aresta_gravada"] is not None else s["aresta0"]
 		d_ar = float((s["mask_aresta"] ^ ref).sum()) * mm2
-		return {"contour": cnt.astype(int).tolist(), "area_mm2": round(float(s["mask_aresta"].sum()) * mm2, 3),
+		return {"contour": cnt.astype(int).tolist(), "contour_vetor": None if vet is None else np.round(vet, 2).tolist(),
+				"area_mm2": round(float(s["mask_aresta"].sum()) * mm2, 3),
 				"valido": err is None, "erro": err, "solver": name, "params": params,
 				"mascara_rle": ST.rle_encode(s["mask_indice"]), "n_pontos": int(len(cnt)),
 				"origem": [int(x0), int(y0)], "tamanho": [int(w), int(h)], "ms_solver": round(s["ms"], 1), "ms": ms,

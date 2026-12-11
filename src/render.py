@@ -511,7 +511,8 @@ def draw_params(project) -> tuple:
 	from src import contorno as CONTORNO
 	# 2026-12-10 (src.sombra): the shadow band taken out and the pieces pushed together; off = the key as before
 	# 2026-12-10 (src.contorno): the thin dark outline (option B); off = the key as before
-	return FACE.draw_token(project) + SOMBRA.draw_token(project) + CONTORNO.draw_token(project)
+	from src import vetor as VETOR
+	return FACE.draw_token(project) + SOMBRA.draw_token(project) + CONTORNO.draw_token(project) + VETOR.draw_token(project)
 
 
 def piece_asset_sig(project, pid: str) -> tuple:
@@ -1829,7 +1830,16 @@ def piece_ready(project, pid: str, *, clean: bool = True, board_shadow: Optional
 	# bumps of the cut-out; never a painted edge (Tiago's manual outline is drawn as he drew it)
 	from src import contorno as CONTORNO
 	sg = CONTORNO.liso_mm(project)
-	if sg > 0 and clean and not face and not has_aresta(project, pid):
+	from src import vetor as VETOR
+	vm = None
+	if VETOR.ligado(project) and clean and not face and not has_aresta(project, pid):
+		# 2026-12-11 (calibration.desenho.vetor): a peça desenhada em vetor (cantos fixos, lados lisos retos, ombros retos,
+		# cabeça suave); a cor por baixo de um píxel que o vetor acrescenta vem da peça mais perto (nunca do papel)
+		vm = VETOR.mascara(rgba[..., 3] > 127, mmpp)
+		if vm is not None:
+			rgba = _fill_transparent(rgba, 0.3 / mmpp)
+			rgba[..., 3] = vm
+	if vm is None and sg > 0 and clean and not face and not has_aresta(project, pid):
 		rgba = CONTORNO.smooth_alpha(rgba, mmpp, sg, lambda x: _fill_transparent(x, 0.3 / mmpp))
 	ext, pad = None, 0
 	if bleed_mm and bleed_mm > 0 and not sem_sombra:

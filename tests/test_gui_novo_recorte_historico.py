@@ -154,3 +154,29 @@ def test_roda_com_shift_ctrl_e_fundo_da_previsualizacao(tmp_path):
 	finally:
 		server.should_exit = True
 		th.join(timeout=10)
+
+
+@pytest.mark.slow
+def test_linha_em_vetor_no_editor(tmp_path):
+	"""«Linha em vetor» ligada por omissão: o resolver manda a linha em vetor e é ela que se mostra e grava; desligada,
+	volta a linha de píxeis."""
+	pr, placed, tw, dec = _proj(tmp_path)
+	gui, server, th, base = _serve(pr.path, str(tmp_path / "uploads"))
+	try:
+		with sync_api.sync_playwright() as pw:
+			br, pg, errs, dialogs = _page(pw, base)
+			_open_from_cell(pg)
+			c_in, c_edge, centre = _corner(pg)
+			_stroke(pg, [c_in, c_edge])
+			_settled(pg)
+			assert pg.is_checked("#rc-vetor")
+			assert pg.evaluate("Array.isArray(S.ced.res.contour_vetor) && S.ced.res.contour_vetor.length > 10")
+			assert pg.evaluate("JSON.stringify(cedFinalPoly()) === JSON.stringify(S.ced.res.contour_vetor)")
+			assert pg.evaluate("JSON.stringify(cedSaveBody(S.ced).contour) === JSON.stringify(S.ced.res.contour_vetor.map((p) => [p[0], p[1]]))")
+			pg.uncheck("#rc-vetor")
+			assert pg.evaluate("JSON.stringify(cedFinalPoly()) === JSON.stringify(S.ced.res.contour)")
+			assert not errs and not dialogs, (errs, dialogs)
+			br.close()
+	finally:
+		server.should_exit = True
+		th.join(timeout=10)
