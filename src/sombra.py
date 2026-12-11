@@ -33,7 +33,7 @@ from typing import Optional
 import cv2
 import numpy as np
 
-__all__ = ["SOMBRA_VERSION", "corte_mm", "face_by_shift", "suporte", "CORE_L", "CORE_FRAC", "CORE_C", "CORE_MM", "CORE_W_MM", "SEED_MM", "TRANS_MM",
+__all__ = ["SOMBRA_VERSION", "corte_mm", "corte_extra", "face_by_shift", "suporte", "CORE_L", "CORE_FRAC", "CORE_C", "CORE_MM", "CORE_W_MM", "SEED_MM", "TRANS_MM",
 		   "TRANS_FRAC", "MIN_KEEP", "LIGHT_MIN", "ANG_LO", "ANG_HI", "ANG_S_HI", "MOVE_MAX_MM", "ITERS", "RING", "enabled",
 		   "draw_token", "shadow_mask", "seam_gap", "relax_offsets", "offsets", "apply", "forget"]
 
@@ -85,25 +85,48 @@ def corte_mm(project):
 		return None
 
 
-def face_by_shift(sil: np.ndarray, mmpp: float, v_mm) -> np.ndarray:
+def corte_extra(project) -> tuple:
+	"""``calibration.desenho.corte_extra_mm`` (2026-12-11): more translations ``[[vx, vy], ...]`` cut together with
+	:func:`corte_mm` (the face is the silhouette AND the silhouette moved by each one). The scanner's shadow is not one
+	translation: it falls more straight down the sheet than to the side (Tiago's remark; measured on 561 light pieces,
+	band by the outward normal: S 1.6, SW 1.5, W 1.3, SE 0.6, NW 0.4, N / E 0.0 mm), so the diagonal v alone leaves
+	shadow on the edges that look down and to the right. ``()`` when absent or without :func:`corte_mm`."""
+	if corte_mm(project) is None:
+		return ()
+	cal = getattr(project.profile, "calibration", None) or {}
+	out = []
+	for v in (cal.get("desenho") or {}).get("corte_extra_mm") or ():
+		try:
+			out.append((float(v[0]), float(v[1])))
+		except (TypeError, ValueError, IndexError):
+			continue
+	return tuple(out)
+
+
+def face_by_shift(sil: np.ndarray, mmpp: float, v_mm, extra=()) -> np.ndarray:
 	"""The true cut of a piece from its silhouette (bool, scan orientation): ``sil`` AND ``sil`` moved by ``v_mm`` (the
 	shadow band on the far side of the light goes in one piece, the other sides stay). Measured 2026-12-10 against
 	Tiago's 12 painted edges: the best v of every piece is (0.9–1.2, −0.9 to −1.2) mm, with v = (1.0, −1.0) the
 	boundary is 0.15 mm from his line on average (p95 0.50) against 0.53 mm for the silhouette and 0.36 mm for
-	:func:`shadow_mask`, grass included."""
+	:func:`shadow_mask`, grass included. ``extra`` (:func:`corte_extra`): more translations, all cut (2026-12-11:
+	with (0.4, −0.9) added the boundary is 0.136 mm from his line against 0.149, closer on 38 of 39 painted edges)."""
 	sil = np.asarray(sil, bool)
-	M = np.float32([[1, 0, v_mm[0] / mmpp], [0, 1, v_mm[1] / mmpp]])
-	moved = cv2.warpAffine(sil.astype(np.uint8) * 255, M, (sil.shape[1], sil.shape[0]), flags=cv2.INTER_LINEAR) > 127
-	return sil & moved
+	face = sil
+	for v in (tuple(v_mm),) + tuple(extra or ()):
+		M = np.float32([[1, 0, v[0] / mmpp], [0, 1, v[1] / mmpp]])
+		moved = cv2.warpAffine(sil.astype(np.uint8) * 255, M, (sil.shape[1], sil.shape[0]), flags=cv2.INTER_LINEAR) > 127
+		face = face & moved
+	return face
 
 
-def suporte(sil: np.ndarray, mmpp: float, v_mm, k_mm: float = 0.5, tol: float = 0.3) -> Optional[np.ndarray]:
+def suporte(sil: np.ndarray, mmpp: float, v_mm, k_mm: float = 0.5, tol: float = 0.3, extra=()) -> Optional[np.ndarray]:
 	"""Distance (px, float32, the frame of ``sil``) to the border actually SEEN in the scan (2026-12-11, the marks of
 	Tiago on P0048/P0670): the silhouette's edge where it faces the light (or runs along the shadow) and, where it faces
 	the shadow, that edge moved back by ``v_mm`` (the shadow is the piece cast aside). :func:`face_by_shift` is only an
 	upper bound: in a pocket of the cut whose opening faces across the shadow (the neck of a tab), the body's edge moved
 	by v lands inside the shadow and a block of shadow stays in the face; no point of such a block is near a seen
-	border, so a fit that weights points by this distance (:func:`src.vetor.poligono`) leaves it out. None without a
+	border, so a fit that weights points by this distance (:func:`src.vetor.poligono`) leaves it out. With ``extra``
+	(:func:`corte_extra`) each point of the edge goes with the translation that cuts deepest there. None without a
 	silhouette."""
 	sil = np.asarray(sil, bool)
 	cs, _ = cv2.findContours(sil.astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
@@ -123,10 +146,12 @@ def suporte(sil: np.ndarray, mmpp: float, v_mm, k_mm: float = 0.5, tol: float = 
 	inside[ok] = sil[probe[ok, 1], probe[ok, 0]]
 	if inside.mean() > 0.5:                       # the normal must point out of the silhouette
 		n = -n
-	v = np.asarray(v_mm, float)
-	sdir = -v / (np.linalg.norm(v) or 1.0)
-	d = n @ sdir
-	pts = np.vstack([c[d <= tol], c[d >= -tol] + v / float(mmpp)])
+	vs = np.asarray([tuple(v_mm)] + [tuple(e) for e in (extra or ())], float)
+	deep = -(n @ vs.T)                                        # mm each translation cuts at each point
+	i = np.argmax(deep, axis=1)
+	v = vs[i]
+	d = deep[np.arange(len(c)), i] / (np.linalg.norm(v, axis=1) + 1e-12)
+	pts = np.vstack([c[d <= tol], (c + v / float(mmpp))[d >= -tol]])
 	q = np.round(pts).astype(int)
 	q = q[(q[:, 0] >= 0) & (q[:, 0] < W) & (q[:, 1] >= 0) & (q[:, 1] < H)]
 	img = np.full((H, W), 255, np.uint8)
@@ -140,7 +165,8 @@ def draw_token(project) -> tuple:
 	if not enabled(project):
 		return ()
 	v = corte_mm(project)
-	return ("sem_sombra", SOMBRA_VERSION) + (("corte", v[0], v[1]) if v else ())
+	ex = corte_extra(project)
+	return ("sem_sombra", SOMBRA_VERSION) + (("corte", v[0], v[1]) if v else ()) + ((("extra",) + ex) if ex else ())
 
 
 # ---------------------------------------------------------------- the band (pure)

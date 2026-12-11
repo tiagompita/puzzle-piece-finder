@@ -7,6 +7,7 @@ faixa, não há sangria (nada pintado) e as deslocações ficam guardadas e volt
 """
 import re
 
+import cv2
 import numpy as np
 import pytest
 
@@ -183,3 +184,39 @@ def test_corte_mm_entra_na_chave_do_desenho(proj):
 	assert render.draw_params(pr3)[-3:] == ("corte", 1.0, -1.0)
 	rd = render.piece_ready(pr3, placed)
 	assert rd[5] is not None and np.allclose(rd[5], (0.5, -0.5))     # a face, não a silhueta, vai ao centro da célula
+
+
+def test_corte_extra_tira_tambem_a_sombra_mais_a_direito_para_baixo(proj):
+	"""2026-12-11: a sombra cai mais para baixo do que para o lado; um 2.º deslocamento corta-se junto com o 1.º, entra
+	na chave do desenho e sem ele o corte é o de antes, bit a bit."""
+	mm = 25.4 / 300
+	sil = np.zeros((200, 200), bool)
+	sil[50:150, 50:150] = True
+	v, ex = (1.0, -1.0), ((0.4, -0.9),)
+	a = S.face_by_shift(sil, mm, v)
+	b = S.face_by_shift(sil, mm, v, ex)
+	assert np.array_equal(a, S.face_by_shift(sil, mm, v, ()))
+	assert not (b & ~a).any()                                   # nunca acrescenta
+	assert np.array_equal(a, b)                                 # num quadrado direito o 1.º já tira tudo o que o 2.º tira
+	# uma aresta virada a sudeste (normal para baixo e para a direita): o 1.º deslocamento corre ao longo dela e não
+	# lhe tira nada, o 2.º tira uma faixa
+	tri = np.zeros((300, 300), np.uint8)
+	cv2.fillPoly(tri, [np.array([[50, 50], [250, 50], [50, 250]], np.int32)], 1)
+	tri = tri > 0
+	a, b = S.face_by_shift(tri, mm, v), S.face_by_shift(tri, mm, v, ex)
+	faixa = a & ~b
+	ys, xs = np.nonzero(faixa)
+	assert faixa.sum() > 200 and np.all(xs + ys > 280)           # só junto à hipotenusa
+	sa, sb = S.suporte(tri, mm, v), S.suporte(tri, mm, v, extra=ex)
+	assert sa.shape == sb.shape and not np.array_equal(sa, sb)
+	pr = _switch(proj[0], True)
+	cal = pr.profile.calibration.setdefault("desenho", {})
+	cal.update(sem_sombra=True, corte_mm=[1.0, -1.0])
+	cal.pop("corte_extra_mm", None)
+	t0 = S.draw_token(pr)
+	assert S.corte_extra(pr) == ()
+	cal["corte_extra_mm"] = [[0.4, -0.9]]
+	assert S.corte_extra(pr) == ((0.4, -0.9),)
+	assert S.draw_token(pr) != t0 and S.draw_token(pr)[:len(t0)] == t0
+	cal.pop("corte_mm")
+	assert S.corte_extra(pr) == ()                              # sem o 1.º não há 2.º

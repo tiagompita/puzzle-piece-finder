@@ -1818,8 +1818,9 @@ def piece_ready(project, pid: str, *, clean: bool = True, board_shadow: Optional
 			sil = np.zeros(rgba.shape[:2], np.uint8)
 			c = np.asarray(cnt, float).reshape(-1, 2) - np.asarray(p.bbox[:2], float)
 			cv2.fillPoly(sil, [np.round(c).astype(np.int32)], 1)
-			m = ~SOMBRA.face_by_shift(sil > 0, mmpp, v)
-			sup = SOMBRA.suporte(sil > 0, mmpp, v)
+			ex = SOMBRA.corte_extra(project)          # 2026-12-11: the shadow falls more down the sheet than sideways
+			m = ~SOMBRA.face_by_shift(sil > 0, mmpp, v, ex)
+			sup = SOMBRA.suporte(sil > 0, mmpp, v, extra=ex)
 			# the face's centre is v/2 from the silhouette's (the band left on one side): with ``s`` (the 6th field,
 			# :func:`draw_pose`) the face, not the silhouette with its shadow, lands on the cell centre
 			s = np.asarray(v, float) / 2.0
