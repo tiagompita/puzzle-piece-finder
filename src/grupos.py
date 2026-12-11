@@ -45,7 +45,7 @@ __all__ = [
 	"count_loose", "place_calibrated", "auto_positions", "AUTO_ORIGEM", "margin_min", "rotation_check", "verdict", "confidence", "VIZINHAS", "NAO_CABE_RODADO",
 	"AVISO_DISCORDAM", "aviso_discordam", "MARGIN_ROUND", "group_theta", "group_frame", "group_placements", "group_rgba", "PNG_MARGIN_CELLS", "PNG_REGRA", "png_rule",
 	"lying_rotation", "LYING_TURN", "LYING_MIN_MM",
-	"is_tiago", "tiago_member", "group_candidates", "member_anchor", "implied_anchor", "ORIGEM_GRUPO", "IMPLIED_TOL_DEG",
+	"is_tiago", "tiago_member", "loose_member", "group_candidates", "member_anchor", "implied_anchor", "ORIGEM_GRUPO", "IMPLIED_TOL_DEG",
 ]
 
 ORIGEM_GRUPO = "grupo"         # origin of the anchors / rejections of a group card of the Montar (F4b, track record apart)
@@ -614,14 +614,40 @@ def _turn(dr: int, dc: int, q: int) -> tuple:
 	return dr, dc
 
 
-def member_anchor(project, gid: str, pid: str, cell, rot: int) -> dict:
+def member_anchor(project, gid: str, pid: str, cell, rot: int) -> Optional[dict]:
 	"""The anchor that puts member ``pid`` on ``cell`` with the fit rotation ``rot`` (side k faces ``DIRS[(k - rot) %
 	4]``, :func:`src.fit.theta_for` with sigma +1): group turn ``q = rot_local[pid] - rot`` quarter turns, ``(l0, c0)`` =
-	``cell`` minus the member's local cell turned by ``q``. ``{l0, c0, rot (deg), mirror: False}``."""
+	``cell`` minus the member's local cell turned by ``q``. ``{l0, c0, rot (deg), mirror: False}``.
+
+	A group without ``rot_local`` (2026-12-11: a legacy group of one sheet, its pieces also in the hole ranking): the
+	quarter turn whose pose for the piece (:func:`group_theta`) is nearest the pose of the fit rotation
+	(:func:`src.render.layout_theta`), within :data:`IMPLIED_TOL_DEG`, and the ``(l0, c0)`` that puts the piece on
+	``cell`` at that turn; None without a shape or outside the tolerance."""
 	s = project.sections[gid]
-	q = (int(s.rot_local[pid]) - int(rot)) % 4
+	if s.rot_local and pid in s.rot_local:
+		q = (int(s.rot_local[pid]) - int(rot)) % 4
+		dr, dc = _turn(int(s.cells_local[pid][0]), int(s.cells_local[pid][1]), q)
+		return {"l0": int(cell[0]) - dr, "c0": int(cell[1]) - dc, "rot": 90 * q, "mirror": False}
+	from src.locate import wrap_deg
+	from src.render import layout_theta
+	th = layout_theta(project.shape(pid), int(rot))
+	if th is None:
+		return None
+	d = {q: abs(float(wrap_deg(group_theta(project, pid, 90 * q) - th))) for q in range(4)}
+	q = min(d, key=lambda k: (d[k], k))
+	if d[q] > IMPLIED_TOL_DEG:
+		return None
 	dr, dc = _turn(int(s.cells_local[pid][0]), int(s.cells_local[pid][1]), q)
 	return {"l0": int(cell[0]) - dr, "c0": int(cell[1]) - dc, "rot": 90 * q, "mirror": False}
+
+
+def loose_member(project, pid: str) -> Optional[str]:
+	"""The loose (not anchored, visible) group ``pid`` belongs to as a piece still ``em_seccao``, or None (2026-12-11:
+	any loose group, also the legacy ones; :func:`tiago_member` only the ones the user confirmed among loose pieces)."""
+	p = project.pieces.get(pid)
+	if p is None or p.estado != "em_seccao" or not p.seccao_id or p.seccao_id not in project.sections:
+		return None
+	return p.seccao_id if mesa.is_loose(project, p.seccao_id) else None
 
 
 def implied_anchor(project, gid: str) -> Optional[dict]:

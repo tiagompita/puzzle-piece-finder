@@ -1613,7 +1613,7 @@ class Gui:
 			return False
 		if p.estado not in ("solta", "emparelhada"):
 			from src import grupos as GR
-			if not (p.estado == "em_seccao" and GR.tiago_member(pr, pid)):
+			if not (p.estado == "em_seccao" and GR.loose_member(pr, pid)):
 				return False
 		if pr.board[cell]["estado"] != "vazia" or any(q.estado == "posicao_conhecida" and q.celula == cell for q in pr.pieces.values()):
 			return False
@@ -1898,7 +1898,7 @@ class Gui:
 			return {"error": f"peça desconhecida {pid}"}, {}
 		if not pr.profile.in_grid(l, c):
 			return {"error": f"célula ({l},{c}) fora da grelha"}, {}
-		if GR.tiago_member(pr, pid):
+		if GR.loose_member(pr, pid):
 			return {"error": "Esta peça está num grupo que montaste: usa o cartão do grupo no Montar (o grupo vai inteiro)."}, {}
 		if h is None or "error" in h:
 			return {"error": (h or {}).get("error", "sem ranking")}, {}
@@ -2733,7 +2733,7 @@ class Gui:
 				continue
 			for e in b.get("entries") or []:
 				pid = e.get("piece")
-				gid = GR.tiago_member(pr, pid) if pid else None
+				gid = GR.loose_member(pr, pid) if pid else None           # 2026-12-11: any loose group, legacy ones too
 				if gid is None or gid in done or not e.get("cell"):
 					continue
 				cell = (int(e["cell"][0]), int(e["cell"][1]))
@@ -2744,6 +2744,10 @@ class Gui:
 				except (KeyError, TypeError, ValueError, IndexError):
 					continue
 				anchor = GR.member_anchor(pr, gid, pid, cell, rot)
+				if anchor is None:
+					drop.append({"gid": gid, "piece": pid, "cell": list(cell), "regra": regra,
+								 "motivo": "A rotação da peça no lugar não é uma das quatro do grupo."})
+					continue
 				chk, why = check(gid, anchor)
 				if why:
 					drop.append({"gid": gid, "piece": pid, "cell": list(cell), "regra": regra, "motivo": why})
@@ -2801,11 +2805,13 @@ class Gui:
 		pecas = [{"piece": q, "lote": pr.piece(q).lote, "n_no_lote": pr.piece(q).n_no_lote, "cell": list(cl),
 				  "colocada": pr.piece(q).estado == "colocada"} for q, cl in zip(sorted(s.cells_local), fp)]
 		p = pr.piece(pid)
-		quem = f"saco {p.lote} · nº {p.n_no_lote}" if p.lote is not None else pid
+		# a legacy piece has no bag: the card shows the group's image, the text does not name the piece (2026-12-11)
+		quem = f"A peça saco {p.lote} · nº {p.n_no_lote} do grupo" if p.lote is not None else "Uma peça do grupo"
+		quem2 = f"a peça saco {p.lote} · nº {p.n_no_lote}" if p.lote is not None else "uma peça do grupo"
 		l, c = int(cell[0]), int(cell[1])
-		frase = {"alta": f"A peça {quem} do grupo encaixa na linha {l}, coluna {c}, com as peças ao lado: o grupo inteiro vai aqui.",
-				 "uma_vizinha": f"A peça {quem} do grupo encaixa na linha {l}, coluna {c}, com só uma peça ao lado: experimenta na mesa antes de o deixar.",
-				 "colocadas": f"Já puseste a peça {quem} na linha {l}, coluna {c}: o resto do grupo vai à volta dela.",
+		frase = {"alta": f"{quem} encaixa na linha {l}, coluna {c}, com as peças ao lado: o grupo inteiro vai aqui.",
+				 "uma_vizinha": f"{quem} encaixa na linha {l}, coluna {c}, com só uma peça ao lado: experimenta na mesa antes de o deixar.",
+				 "colocadas": f"Já puseste {quem2} na linha {l}, coluna {c}: o resto do grupo vai à volta dela.",
 				 "lugar_provavel": "Pela imagem, o grupo fica aqui, ao lado de peças já montadas."}[regra]
 		viz = chk.get("vizinhas")
 		txt = [frase]

@@ -291,8 +291,10 @@ def test_pool_keeps_the_members_of_user_groups_as_individuals(proj):
 	a, b, c, d, e = _add(proj, 5)
 	before = F.pool_ids(proj)
 	assert before == sorted([a, b, c, d, e])
-	proj.register_section(None, "blocos", {d: (0, 0), e: (0, 1)})                    # legacy: out of the pool
+	g2 = proj.register_section(None, "blocos", {d: (0, 0), e: (0, 1)})               # legacy: in the pool too (2026-12-11)
 	gid = proj.register_section(None, "seccao", {a: (0, 0), b: (0, 1)}, rot_local={a: 0, b: 0}, fonte="tiago")
-	assert F.pool_ids(proj) == sorted([a, b, c])
+	assert F.pool_ids(proj) == sorted([a, b, c, d, e])
 	proj.anchor_section(gid, 2, 2, 0)
+	assert F.pool_ids(proj) == sorted([c, d, e])
+	proj.anchor_section(g2, 3, 2, 0)
 	assert F.pool_ids(proj) == [c]

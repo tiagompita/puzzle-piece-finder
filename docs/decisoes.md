@@ -1516,3 +1516,8 @@ Ressalva (2026-12-03, correção de registo): a afirmação de que a faixa escur
 - Contra as 39 arestas pintadas: nenhum vetor único (constante ou pela posição) bate (1,0; −1,0) (0,149 mm) [F]; o erro que sobra está nas bordas viradas a SE (+0,27 mm). Com (0,4; −0,9) cortado junto: 0,136 mm, melhor em 38/39; em vetor 0,130 → 0,125 mm [V].
 - Ligado: `calibration.desenho.corte_extra_mm: [[0.4, -0.9]]` (`sombra.corte_extra`, `face_by_shift(extra=)`, `suporte(extra=)`). Só desenho. Não ligado: vx pela posição, 3.º deslocamento, limpeza por cor. Por fazer: preto nos pescoços dos encaixes.
 
+## 2026-12-11 — Grupos antigos no ranking dos lugares (`docs/prompts/2026-12-11-grupos-antigos-no-ranking.md`)
+- O céu tinha 23 casas vazias e 0 cartões: as peças delas estão nos 27 grupos soltos do legado (55 peças), que `fit.pool_ids` deixava fora (só entravam os grupos `fonte == 'tiago'`). Passam a entrar todos os grupos não fixados; um lugar ganho por um membro dá o cartão do grupo inteiro (`grupos.member_anchor` sem `rot_local`: a volta do grupo mais perto da pose do encaixe, ≤ 30°; `grupos.loose_member`).
+- Numa cópia: 12 `alta` + 7 `uma_vizinha`, 14 cartões de grupo, `ausente_provavel` 19 → 0; 4 membros do G0080 concordam na mesma âncora; «Encaixa» / «Desfazer» de ponta a ponta [V]. [NT] na mesa.
+- Soltas por saco: 4: 1; 5: 7; 7: 1; 9: 3 (nenhuma de céu). Não ligado: cartões de 1 vizinha na montanha.
+

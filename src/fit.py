@@ -1432,12 +1432,14 @@ def hole_queries(project, *, cells=None, min_neighbours: int = 1, cache: Optiona
 def pool_ids(project, lote: Optional[int] = None) -> list:
 	"""Ids of the pool of the hole ranking, sorted: the loose pieces (``solta`` / ``emparelhada``, not re-scans) plus,
 	as individual pieces exactly as before they were grouped (F4b, fallback of Tiago 2026-12-01: no rotation
-	restriction, no footprint reserved), the ``em_seccao`` members of the loose groups the user assembled
-	(``fonte == 'tiago'`` with ``rot_local``, not anchored); the server turns a hole won by one of them into the
-	group's anchor. Without such groups: the loose pieces only, as before."""
+	restriction, no footprint reserved), the ``em_seccao`` members of every loose group (a section that is not
+	anchored); the server turns a hole won by one of them into the group's anchor. Until 2026-12-11 only the groups
+	the user assembled among loose pieces (``fonte == 'tiago'``): the legacy groups (pieces scanned already joined)
+	stayed out, and with them the pieces of 19 of the 23 empty sky cells (4 members of one group of 8 then agreed on
+	one place for the group). Without loose groups: the loose pieces only, as before."""
 	ids = {p.id for p in project.loose_pieces(lote)}
 	for _gid, s in project.sections.items():
-		if s.fonte != "tiago" or not s.rot_local or s.anchor.get("anchored"):
+		if s.anchor.get("anchored"):
 			continue
 		for pid in s.cells_local:
 			p = project.piece(pid)

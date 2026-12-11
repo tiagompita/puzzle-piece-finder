@@ -5,6 +5,7 @@ Atualizado no fim de cada ronda (regra de 2026-11-28 no `CLAUDE.md`, «Sessões�
 ## Pronto
 
 - O céu é reconhecido pela imagem do puzzle (2026-12-11), não pelo número da fila: o céu amarelo entre e acima das montanhas também recebe sugestões com uma só peça ao lado, «a testar» e «fim do céu»; a encosta iluminada do canto de cima à esquerda deixa de contar como céu.
+- Grupos antigos com cartão no «Montar» (2026-12-11): os grupos pequenos digitalizados já montados são experimentados nos lugares vazios; quando uma peça do grupo encaixa, o cartão propõe o grupo inteiro.
 - Sombra a direito para baixo (2026-12-11): o tabuleiro tira também a faixa fina de sombra que ficava nas bordas viradas para baixo e para a direita.
 - Tabuleiro sem a sombra do scanner (2026-12-10): nas peças claras a faixa preta entre as peças sai (não é pintada) e cada peça encosta às vizinhas.
 - Digitalizar um saco de peças (folhas ou PDF) e o programa separa cada peça, dá-lhe um número dentro do saco e guarda-a.

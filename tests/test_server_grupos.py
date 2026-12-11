@@ -777,3 +777,31 @@ def test_group_png_seam_has_no_transparent_stripe(env):
 			run = run + 1 if v else 0
 			worst = max(worst, run)
 	assert worst / ppm < 0.1
+
+
+def test_pecas_de_um_grupo_antigo_entram_no_ranking_e_dao_o_lugar_do_grupo(tmp_path):
+	"""2026-12-11: as peças de um grupo solto do legado (sem ``rot_local``) entram no ranking dos lugares como peças
+	sozinhas, e um lugar ganho por uma delas dá a âncora do grupo: a rotação do grupo cuja pose para a peça é a da
+	rotação do encaixe, e o (l0, c0) que põe a peça nesse lugar."""
+	from src import fit as F
+	from src import grupos as GR
+	from src.locate import wrap_deg
+	from src.render import layout_theta
+	pr, ids = _board_project(tmp_path)
+	assert set(F.pool_ids(pr)) == {ids["W"], ids["X"], ids["Y"], ids["Z"]}
+	assert GR.loose_member(pr, ids["Y"]) == ids["G2"] and GR.tiago_member(pr, ids["Y"]) is None
+	assert GR.loose_member(pr, ids["W"]) is None and GR.loose_member(pr, ids["A"]) is None
+	s = pr.sections[ids["G2"]]
+	vistos = set()
+	for pid in (ids["Y"], ids["Z"]):
+		for rot in range(4):
+			a = GR.member_anchor(pr, ids["G2"], pid, (2, 2), rot)
+			assert a is not None and a["rot"] % 90 == 0 and a["mirror"] is False
+			d = abs(float(wrap_deg(GR.group_theta(pr, pid, a["rot"]) - layout_theta(pr.shape(pid), rot))))
+			assert d <= 45.0
+			fp = dict(zip(sorted(s.cells_local), GR.footprint(s, a)))
+			assert tuple(fp[pid]) == (2, 2)
+			vistos.add((pid, a["rot"]))
+	assert len(vistos) == 8                                  # cada rotação do encaixe dá uma rotação diferente do grupo
+	pr.anchor_section(ids["G2"], 3, 1, 0, fonte="manual")
+	assert set(F.pool_ids(pr)) == {ids["W"], ids["X"]} and GR.loose_member(pr, ids["Y"]) is None
