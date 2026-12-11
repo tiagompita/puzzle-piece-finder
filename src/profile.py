@@ -18,16 +18,21 @@ from __future__ import annotations
 
 import copy
 import json
+import os
 import re
 from dataclasses import dataclass, field
 from typing import Optional
 
 import numpy as np
 
-__all__ = ["PuzzleProfile", "SCHEMA_VERSION", "SYMMETRY_TYPES", "without_drawing", "with_face_switch"]
+__all__ = ["PuzzleProfile", "SCHEMA_VERSION", "SYMMETRY_TYPES", "ZONE_MAP_FILE", "without_drawing", "with_face_switch"]
 
 SCHEMA_VERSION = 1
 SYMMETRY_TYPES = ("rot180", "none", "translate")
+# The per-cell zone map of a profile (2026-12-11): a file next to ``puzzle.json`` written by :mod:`src.zonas` from the art
+# (the sky is what the art shows, not a band of rows). Kept out of ``puzzle.json`` so the fit cache key (its sha1) does not
+# change with it: the zones only gate the rules, they are not part of any cost.
+ZONE_MAP_FILE = "zonas.json"
 _KEY_ORDER = ("id", "name", "schema_version", "grid", "cell_mm", "symmetry", "background_lab", "dpi", "art",
 			  "calibration", "image_zones", "modalities")
 
@@ -114,6 +119,7 @@ class PuzzleProfile:
 	image_zones: dict = field(default_factory=dict)
 	modalities: list = field(default_factory=list)
 	schema_version: int = SCHEMA_VERSION
+	cell_zones: Optional[list] = field(default=None, repr=False, compare=False)
 
 	def __post_init__(self) -> None:
 		t = self.symmetry.get("type")
@@ -148,7 +154,7 @@ class PuzzleProfile:
 						   for r in rows)):
 				raise ValueError(f"symmetry.excecoes[{i}].rows must be a list of [first, last], got {rows!r}")
 
-	# ------------------------------------------------------------ image zones (row bands)
+	# ------------------------------------------------------------ image zones (row bands or a per-cell map)
 	def zones(self) -> dict:
 		"""The zone entries of ``image_zones`` (dict values only; a ``'nota'`` string is skipped)."""
 		return {k: v for k, v in (self.image_zones or {}).items() if isinstance(v, dict)}
@@ -169,10 +175,36 @@ class PuzzleProfile:
 					raise ValueError(f"image_zones {k2!r} and {k!r} overlap (rows {a2}-{b2} / {a}-{b})")
 			spans.append((k, a, b))
 
+	def set_cell_zones(self, doc: Optional[dict]) -> None:
+		"""Install (or with None remove) a per-cell zone map: ``doc = {'codigos': {code: zone key}, 'linhas': [rows
+		strings of cols codes]}`` (the format of :data:`ZONE_MAP_FILE`, written by :mod:`src.zonas`); a code may map to
+		None (no zone). Every zone key must be a zone of ``image_zones``. Raises ``ValueError``."""
+		if doc is None:
+			self.cell_zones = None
+			return
+		codes, lines = doc.get("codigos"), doc.get("linhas")
+		if not isinstance(codes, dict) or not isinstance(lines, list):
+			raise ValueError("zone map needs 'codigos' (object) and 'linhas' (list)")
+		zones = self.zones()
+		for k, z in codes.items():
+			if not isinstance(k, str) or len(k) != 1:
+				raise ValueError(f"zone map code {k!r} must be one character")
+			if z is not None and z not in zones:
+				raise ValueError(f"zone map code {k!r} -> {z!r}: not a zone of image_zones {sorted(zones)}")
+		if len(lines) != self.rows or any(not isinstance(t, str) or len(t) != self.cols for t in lines):
+			raise ValueError(f"zone map must have {self.rows} lines of {self.cols} codes")
+		bad = {ch for t in lines for ch in t} - set(codes)
+		if bad:
+			raise ValueError(f"zone map has unknown codes {sorted(bad)}")
+		self.cell_zones = [[codes[ch] for ch in t] for t in lines]
+
 	def zone_of(self, l: int, c: int) -> Optional[str]:
-		"""Key of the first zone of ``image_zones`` whose ``rows`` contain row ``l`` (None if no zone has
-		``rows`` or none contains ``l``). ``c`` is accepted for a future column-aware zoning."""
+		"""Zone key of cell ``(l, c)``: from the per-cell map when there is one (:meth:`set_cell_zones`, 2026-12-11: the
+		zone is what the art shows at that cell), else the first zone of ``image_zones`` whose ``rows`` contain row ``l``
+		(None if no zone has ``rows`` or none contains ``l``)."""
 		self._check(l, c)
+		if self.cell_zones is not None:
+			return self.cell_zones[l - 1][c - 1]
 		for k, v in self.zones().items():
 			r = v.get("rows")
 			if r is not None and int(r[0]) <= l <= int(r[1]):
@@ -180,8 +212,9 @@ class PuzzleProfile:
 		return None
 
 	def has_zone_rows(self) -> bool:
-		"""True if at least one zone of ``image_zones`` has ``rows`` (zones are row bands of this profile)."""
-		return any(v.get("rows") is not None for v in self.zones().values())
+		"""True if this profile has zones: a per-cell map (:meth:`set_cell_zones`) or at least one zone of
+		``image_zones`` with ``rows`` (row bands)."""
+		return self.cell_zones is not None or any(v.get("rows") is not None for v in self.zones().values())
 
 	def zone_label(self, zone: Optional[str]) -> Optional[str]:
 		"""Readable name of a zone (its ``rotulo``, else the key); None for None."""
@@ -208,9 +241,14 @@ class PuzzleProfile:
 
 	@classmethod
 	def load(cls, path: str) -> "PuzzleProfile":
-		"""Read a ``puzzle.json`` (UTF-8)."""
+		"""Read a ``puzzle.json`` (UTF-8) and, when it exists next to it, its per-cell zone map :data:`ZONE_MAP_FILE`."""
 		with open(path, encoding="utf-8") as f:
-			return cls.from_dict(json.load(f))
+			prof = cls.from_dict(json.load(f))
+		zp = os.path.join(os.path.dirname(os.path.abspath(path)), ZONE_MAP_FILE)
+		if os.path.exists(zp):
+			with open(zp, encoding="utf-8") as f:
+				prof.set_cell_zones(json.load(f))
+		return prof
 
 	def save(self, path: str) -> None:
 		"""Write a ``puzzle.json`` (UTF-8, indented, non-ASCII kept)."""

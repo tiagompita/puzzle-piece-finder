@@ -64,8 +64,12 @@ def test_alpes_profile_zones_match_fit_bands():
     assert p.zone_of(41, 62) == "relva" and p.zone_of(4, 63) == "ceu"
     assert p.image_zones["ceu"]["dE_p90"] == 50.0
     assert all(p.image_zones[z]["dE_p90"] is None for z in ("montanha", "vale", "relva"))
-    for l in range(1, p.rows + 1):
-        assert fit.zone_of((l, 10), p) == fit.zone_of((l, 10)), l     # same labels as the fixed ZONES
+    # 2026-12-11: the sky comes from the art (projects/alpes/zonas.json, src/zonas.py), the other zones from the rows
+    assert p.cell_zones is not None
+    assert p.zone_of(16, 36) == "ceu" and p.zone_of(15, 37) == "ceu"     # sunset sky between / above the peaks
+    assert p.zone_of(12, 2) == "montanha" and p.zone_of(16, 10) == "montanha"   # the lit hill / the rocks
+    for l in range(19, p.rows + 1):
+        assert fit.zone_of((l, 10), p) == fit.zone_of((l, 10)), l     # below the skyline: same labels as the fixed ZONES
     assert fit.zone_of(None, p) == "sem posição"
     # a profile without row zones falls back to the fixed bands
     assert fit.zone_of((45, 2), _prof({"ceu": {"dE_p90": 50.0}}, rows=47, cols=64)) == "relva"

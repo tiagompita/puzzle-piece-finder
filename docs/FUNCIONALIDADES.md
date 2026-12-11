@@ -4,6 +4,7 @@ Atualizado no fim de cada ronda (regra de 2026-11-28 no `CLAUDE.md`, «Sessões�
 
 ## Pronto
 
+- O céu é reconhecido pela imagem do puzzle (2026-12-11), não pelo número da fila: o céu amarelo entre e acima das montanhas também recebe sugestões com uma só peça ao lado, «a testar» e «fim do céu»; a encosta iluminada do canto de cima à esquerda deixa de contar como céu.
 - Tabuleiro sem a sombra do scanner (2026-12-10): nas peças claras a faixa preta entre as peças sai (não é pintada) e cada peça encosta às vizinhas.
 - Digitalizar um saco de peças (folhas ou PDF) e o programa separa cada peça, dá-lhe um número dentro do saco e guarda-a.
 - Fila de importação: várias folhas de uma vez, com progresso, cancelar, repetir e mudar a ordem (setas para cima e para baixo, também na interface nova).
@@ -49,7 +50,7 @@ Atualizado no fim de cada ronda (regra de 2026-11-28 no `CLAUDE.md`, «Sessões�
 - O programa guarda, sem atrasar nada, o que previa para cada lugar antes de a peça lá ser posta (por qualquer via: cartão, à mão, gémea, grupo) e compara depois com a mesa; em Diagnóstico › Números das sugestões › «Previsões guardadas» vês quantas acertou por tipo de sugestão e se a ideia de «pensar à frente» já tem dados para decidir («ainda a juntar dados: N erros de 20»). Nada disto muda as sugestões sozinho.
 - Gémeas com a cor claramente errada para o lugar (por exemplo uma peça de céu proposta para o vale) já não aparecem no «Montar».
 - No telemóvel, o botão «localizar» do cartão fica junto da seta: ao lado dela na faixa e por baixo dela com o cartão aberto.
-- «Fim do céu» (interface nova, «Montar», só no céu de cima, até à linha 14): como todas as peças dessa zona estão digitalizadas, os lugares onde a melhor peça fica quase empatada com outras voltam a ter cartões «a testar» (hoje 49), primeiro os mais prováveis; «Não encaixa» passa à peça seguinte. Falta o teu teste na mesa de pelo menos 20.
+- «Fim do céu» (interface nova, «Montar», só no céu; desde 2026-12-11 também o céu do horizonte): como todas as peças dessa zona estão digitalizadas, os lugares onde a melhor peça fica quase empatada com outras voltam a ter cartões «a testar» (hoje 49), primeiro os mais prováveis; «Não encaixa» passa à peça seguinte. Falta o teu teste na mesa de pelo menos 20.
 
 ## Em curso
 
