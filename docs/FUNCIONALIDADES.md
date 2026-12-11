@@ -71,6 +71,7 @@ Atualizado no fim de cada ronda (regra de 2026-11-28 no `CLAUDE.md`, «Sessões�
 - Lugar provável dos grupos soltos: hoje nenhum grupo tem lugar; há propostas para usar também a forma.
 
 ## Planeado
+- Encaixe das sugestões com o contorno sem a sombra (medido às cegas em 2026-12-11: melhora os cartões com uma só peça ao lado, de 58 para 64 em 100; com todas as vizinhas fica igual; o vetor não acrescenta). À espera da decisão do Tiago; pede uma ronda de recalibração.
 
 - Grupos antigos das folhas de blocos sugeridos peça a peça (proposta B de 2026-12-03): não escolhida; fica aqui se a quiseres mais tarde.
 - «Digitalizei esta peça de novo»: substituir a folha de uma peça (mesmo lugar, saco e número; recorte novo; com desfazer). Proposta para uma ronda própria (saco 7 · nº 1).

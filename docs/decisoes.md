@@ -1521,3 +1521,6 @@ Ressalva (2026-12-03, correção de registo): a afirmação de que a faixa escur
 - Numa cópia: 12 `alta` + 7 `uma_vizinha`, 14 cartões de grupo, `ausente_provavel` 19 → 0; 4 membros do G0080 concordam na mesma âncora; «Encaixa» / «Desfazer» de ponta a ponta [V]. [NT] na mesa.
 - Soltas por saco: 4: 1; 5: 7; 7: 1; 9: 3 (nenhuma de céu). Não ligado: cartões de 1 vizinha na montanha.
 
+## 2026-12-11 — Teste às cegas: encaixe com a face sem sombra e em vetor (`docs/prompts/2026-12-11-teste-as-cegas-vetor.md`)
+- Leave-one-out das 1287 colocadas contra um pool com todas (`tools/diagnostico/vetor_cego/`), erosão afinada por forma em 300 peças, medido nas outras 987 (3586 ligações): ligação sozinha 57,8 % (índice) / 63,9 % (face) / 62,5 % (vetor), índice → face 492 ganhas / 270 perdidas [V]; lugar inteiro 96,7 / 97,9 / 97,5 %, diferença não significativa (p 0,06 e 0,22); rotação certa ≈ 99 % nas três [V].
+- O ganho é de tirar a sombra, não do vetor (face → vetor 244 / 294, p 0,035) e está no céu. Não ligado no encaixe: mede a 1.ª do ranking, não a confiança dos cartões; ligar a face (erosão ≈ 0,2) pede recalibração de `calibration.buraco` e medição dos falsos «alta», com plano.
