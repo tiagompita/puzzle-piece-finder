@@ -19,7 +19,8 @@ const CED_HIT_TOUCH = 14;
 const CED_DEBOUNCE_MS = 150;
 const CED_RGB = { peca: "255,255,255", fundo: "0,0,0", incerto: "150,150,150" };
 const CED_MARCAS = [["peca", "É peça", "1"], ["fundo", "Não é peça", "2"], ["incerto", "Incerto", "3"]];
-const CED_FERRS = [["laco", "Laço", "L"], ["pincel", "Pincel", "P"], ["borracha", "Borracha", "B"]];
+const CED_FERRS = [["laco", "Laço", "L"], ["pincel", "Pincel", "P"], ["borracha", "Borracha", "B"], ["linha", "Ajustar a linha", "V"]];
+const CED_RGB_LINHA = "255,64,200";       // 2026-12-11: o pincel da linha em vetor (rosa: não é tinta de píxeis)
 
 
 async function cedOpen(pid, host) {
@@ -118,6 +119,12 @@ function cedOnResize() {
 function cedSet(patch) {
   const E = S.ced; if (!E) return;
   Object.assign(E, patch);
+  if (patch.tool === "linha" && !E.vetor) {           // o pincel da linha só existe com a linha em vetor
+    E.vetor = true; E.maskA = null;
+    const cb = $("#rc-vetor"); if (cb) cb.checked = true;
+    lsSet("novo-vetor-recorte", "1");
+    cedDrawViews();
+  }
   if (patch.raio !== undefined) E.raio = Math.max(2, Math.min(60, Math.round(E.raio)));
   cedSyncUI(); cedDraw();
 }
@@ -125,7 +132,7 @@ function cedSyncUI() {
   const E = S.ced; if (!E) return;
   $$("[data-ferr]").forEach((el) => { el.classList.toggle("on", el.dataset.ferr === E.tool); el.setAttribute("aria-pressed", String(el.dataset.ferr === E.tool)); });
   $$("[data-marca]").forEach((el) => {
-    el.classList.toggle("on", el.dataset.marca === E.marca && E.tool !== "borracha");
+    el.classList.toggle("on", el.dataset.marca === E.marca && E.tool !== "borracha" && E.tool !== "linha");
     el.setAttribute("aria-pressed", String(el.dataset.marca === E.marca));
     el.disabled = E.tool === "borracha";
   });
@@ -135,7 +142,7 @@ function cedSyncUI() {
   if (rg && Number(rg.value) !== E.raio) rg.value = String(E.raio);
   if (rg) rg.disabled = E.tool === "laco";
   const fn = CED_FERRS.find((x) => x[0] === E.tool)[1];
-  const mn = E.tool === "borracha" ? "apaga marcas" : CED_MARCAS.find((x) => x[0] === E.marca)[1];
+  const mn = E.tool === "borracha" ? "apaga marcas" : E.tool === "linha" ? "dentro: para fora · fora: para dentro" : CED_MARCAS.find((x) => x[0] === E.marca)[1];
   const act = $("#ced-active");
   if (act) act.textContent = `Ativo: ${fn} · ${mn}` + (E.retouch ? " · modo vértices" : "");
   const u = $("#ced-undo"), r = $("#ced-redo"), cl = $("#ced-clear");
@@ -219,7 +226,7 @@ function cedRenderLayer() {
   ctx.clearRect(0, 0, E.layer.width, E.layer.height);
   E.tracos.slice(0, E.pos).forEach((t, i) => {
     ctx.globalCompositeOperation = t.ferramenta === "borracha" ? "destination-out" : "source-over";
-    const col = t.marca ? CED_RGB[t.marca] : "0,0,0";        // every stroke counts for the edge (A2)
+    const col = t.ferramenta === "linha" ? CED_RGB_LINHA : t.marca ? CED_RGB[t.marca] : "0,0,0";        // every stroke counts for the edge (A2)
     ctx.globalAlpha = 1;
     ctx.fillStyle = ctx.strokeStyle = `rgb(${col})`;
     cedPaint(ctx, t);
@@ -261,7 +268,7 @@ function cedDraw() {
   const L = E.live;
   if (L) {
     ctx.globalAlpha = E.semTinta ? 0.2 : 0.3;
-    ctx.fillStyle = ctx.strokeStyle = L.ferramenta === "borracha" ? "rgb(255,70,70)" : `rgb(${CED_RGB[L.marca]})`;
+    ctx.fillStyle = ctx.strokeStyle = L.ferramenta === "borracha" ? "rgb(255,70,70)" : L.ferramenta === "linha" ? `rgb(${CED_RGB_LINHA})` : `rgb(${CED_RGB[L.marca]})`;
     cedPaint(ctx, L);
     ctx.globalAlpha = 1;
     if (L.ferramenta === "laco") { ctx.strokeStyle = "#fff"; ctx.lineWidth = lw; ctx.setLineDash([3 * lw, 3 * lw]); ctx.stroke(); ctx.setLineDash([]); }
@@ -282,8 +289,17 @@ function cedDraw() {
     const r = E.raio * xf.s;
     ctx.beginPath(); ctx.arc(E.cur[0], E.cur[1], r, 0, 2 * Math.PI);
     ctx.lineWidth = 3; ctx.strokeStyle = "rgba(0,0,0,.6)"; ctx.stroke();
-    ctx.lineWidth = 1.2; ctx.strokeStyle = E.tool === "borracha" ? "#ff6a62" : "#fff"; ctx.stroke();
+    ctx.lineWidth = 1.2; ctx.strokeStyle = E.tool === "borracha" ? "#ff6a62" : E.tool === "linha" ? `rgb(${CED_RGB_LINHA})` : "#fff"; ctx.stroke();
   }
+}
+/** ``p`` dentro do polígono ``poly`` (px do recorte; regra par-ímpar). */
+function cedDentro(poly, p) {
+  let d = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const a = poly[i], b = poly[j];
+    if ((a[1] > p[1]) !== (b[1] > p[1]) && p[0] < (b[0] - a[0]) * (p[1] - a[1]) / (b[1] - a[1]) + a[0]) d = !d;
+  }
+  return d;
 }
 function cedMaskAlpha(poly, w, h) {
   const c = document.createElement("canvas"); c.width = w; c.height = h;
@@ -438,7 +454,7 @@ async function cedFire() {
   }
   E.busy = false; E.again = false;
   if (err) { E.res = { contour: [], area_mm2: 0, valido: false, erro: err, n_pontos: 0, ms: 0 }; toast(err, true); }
-  else E.res = r;
+  else { E.res = r; if (r.vetor_erro && E.vetor) toast(r.vetor_erro, true); }
   E.layerDirty = true;
   E.vt = null;
   if (E.retouch) cedVInit();
@@ -578,7 +594,9 @@ function cedBind(c) {
     }
     const pt = cedToImg(x, y, xf).map((v) => Math.round(v * 100) / 100);
     const tool = E.tool;
-    const marca = tool === "borracha" ? null : (e.shiftKey ? "peca" : e.altKey ? "fundo" : E.marca);
+    // o pincel da linha empurra: começar dentro da linha laranja empurra-a para fora, começar fora empurra para dentro
+    const marca = tool === "borracha" ? null : (e.shiftKey ? "peca" : e.altKey ? "fundo"
+      : tool === "linha" ? (cedDentro(cedFinalPoly(), pt) ? "peca" : "fundo") : E.marca);
     E.live = { ferramenta: tool, marca, raio_px: E.raio, pontos: [pt], pid: e.pointerId };
     cedDraw();
   });
@@ -652,6 +670,7 @@ function cedKey(e) {
   if (mod && k === "y") { e.preventDefault(); cedRedo(); return; }
   if (mod) return;
   if (k === "l") cedSet({ tool: "laco" });
+  else if (k === "v") cedSet({ tool: "linha" });
   else if (k === "p") cedSet({ tool: "pincel" });
   else if (k === "b") cedSet({ tool: "borracha" });
   else if (k === "1") cedSet({ marca: "peca" });
@@ -667,7 +686,9 @@ function cedKey(e) {
 function cedSaveBody(E) {
   const poly = cedFinalPoly().map((p) => [p[0], p[1]]);
   const nota = $("#ced-nota");
-  return { contour: poly, origem: E.d.origem, tamanho: E.d.tamanho, nota: nota ? nota.value : (E.d.nota || ""),
+  // 2026-12-11: a linha em vetor vai marcada (o servidor grava o seu próprio vetor destes traços; o índice é o dos traços)
+  const vetor = !!(E.vetor && E.res && E.res.contour_vetor && E.res.contour_vetor.length >= 3 && !(E.vt && E.vt.edited));
+  return { contour: poly, origem: E.d.origem, tamanho: E.d.tamanho, nota: nota ? nota.value : (E.d.nota || ""), vetor: vetor || undefined,
     tracos: E.tracos.slice(0, E.pos), solver: (E.res && E.res.solver) || E.d.solver_omissao || "grabcut",
     delta_mm: E.res ? E.res.delta_mm : undefined, base: E.base || undefined };
 }

@@ -4,6 +4,13 @@ Lê isto primeiro numa sessão nova; no fim, atualiza-o e fecha o ficheiro do pr
 
 ## Para o Tiago testar / decidir
 
+0000000000000000000000. **Testar: «Ajustar a linha» no Corrigir recorte** (2026-12-11, ronda do vetor). `git pull` no main, fecha o servidor e arranca-o de novo.
+   1. Numa peça, «Corrigir recorte» › «Ajustar a linha»: carrega dentro da linha laranja perto da borda e arrasta para fora; depois começa fora da linha e arrasta para dentro, num pescoço com sombra.
+   2. Vê se só a parte onde passaste muda e se a linha continua lisa (sem bicos nem ondinhas).
+   3. Abre o «Histórico»: os passos aparecem como «Linha para fora» / «Linha para dentro»; «Desfazer» volta atrás.
+   4. Guarda e vê a peça no tabuleiro.
+   5. No tabuleiro, nos pescoços dos encaixes, a linha já não apanha tanto do bloco de sombra.
+
 000000000000000000000. **Testar: cartões para o céu do horizonte** (2026-12-11, `docs/prompts/2026-12-11-ceu-pela-imagem.md`). `git pull` no main, fecha o servidor e arranca-o de novo.
    1. «Montar»: aparecem cartões para peças claras (sacos 3, 4, 5, 8, 9 e 10) em lugares das filas 15 e 16, logo por baixo do céu já montado.
    2. Para cada cartão, vai buscar a peça e experimenta na mesa; responde «Encaixa» ou «Não encaixa» (esta regra nunca foi testada no céu amarelo: as tuas respostas são a medição).

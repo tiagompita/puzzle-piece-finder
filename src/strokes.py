@@ -75,7 +75,8 @@ __all__ = [
 
 FUNDO_CERTO, FUNDO_PROV, INCERTO, PECA_PROV, PECA_CERTA = 0, 1, 2, 3, 4
 MARCAS = {"peca": PECA_CERTA, "fundo": FUNDO_CERTO, "incerto": INCERTO}
-FERRAMENTAS = ("laco", "pincel", "borracha")
+FERRAMENTAS = ("laco", "pincel", "borracha", "linha")   # «linha» (2026-12-11): o pincel da linha em vetor
+														  # (src.vetor.empurrar); o resolver de píxeis ignora-o
 BANDA_MM = 1.0          # half-width of the uncertain band around the current contour (TRACOS.md §3)
 LIMPEZA_MM = 0.3        # closing / opening of the solved mask (kernel side, odd px)
 MAX_TRACOS = 2000       # payload guards
@@ -134,12 +135,14 @@ def validar_tracos(tracos, w: Optional[int] = None, h: Optional[int] = None) -> 
 			return None, f"traço {i}: deve ser um objeto"
 		f = t.get("ferramenta")
 		if f not in FERRAMENTAS:
-			return None, f"traço {i}: ferramenta desconhecida {f!r} (laco, pincel, borracha)"
+			return None, f"traço {i}: ferramenta desconhecida {f!r} (laco, pincel, borracha, linha)"
 		m = t.get("marca")
 		if f == "borracha":
 			if m not in (None, ""):
 				return None, f"traço {i}: a borracha não leva marca"
 			m = None
+		elif f == "linha" and m not in ("peca", "fundo"):
+			return None, f"traço {i}: o pincel da linha leva marca peca (para fora) ou fundo (para dentro)"
 		elif m not in MARCAS:
 			return None, f"traço {i}: marca desconhecida {m!r} (peca, fundo, incerto)"
 		try:
@@ -489,6 +492,9 @@ def resolver(rgb_crop: np.ndarray, auto_mask: np.ndarray, tracos, mm_per_px: flo
 	t0 = time.perf_counter()
 	if solver not in SOLVERS:
 		return {"error": f"solver desconhecido {solver!r} ({', '.join(SOLVERS)})"}
+	# os traços do pincel da linha (ferramenta «linha») não são píxeis: agem sobre a linha em vetor (src.vetor.empurrar)
+	orig = [i for i, t in enumerate(tracos) if t.get("ferramenta") != "linha"]
+	tracos = [tracos[i] for i in orig]
 	try:
 		pr = parametros(solver, params)
 	except ValueError as e:
@@ -528,7 +534,7 @@ def resolver(rgb_crop: np.ndarray, auto_mask: np.ndarray, tracos, mm_per_px: flo
 			"solver": solver, "params": pr, "aresta": aresta, "mask_aresta": mask_aresta,
 			"area_aresta_mm2": float(mask_aresta.sum()) * mm_per_px * mm_per_px, "mask_bruta": m_i,
 			"delta_mm": delta["delta_mm"], "identidade": identidade, "indice_automatico": bool(np.array_equal(fill, auto)),
-			"influencia": infl, "tracos_ignorados": ignorados}
+			"influencia": infl, "tracos_ignorados": [orig[i] for i in ignorados]}
 
 
 def _fill(poly: np.ndarray, shape: tuple) -> np.ndarray:

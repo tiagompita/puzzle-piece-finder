@@ -56,7 +56,8 @@ def test_a_write_asks_the_new_detail_at_once_in_parallel_with_the_reload(base, b
 		pg.evaluate("window.__tr.length = 0")
 		_post(url, {"acao": "place", "piece": tw, "cell": [3, 4]})
 		v = gui.version()
-		pg.wait_for_function(f"S.detailKey && S.detailKey.endsWith('#{v}') && document.body.dataset.detail === S.detailKey", timeout=30_000)
+		# a chave acaba em #<versão do log>.<versão do desenho> (S.dv, 2026-12-10)
+		pg.wait_for_function(f"S.detailKey && S.detailKey.endsWith('#{v}' + (S.dv || '')) && document.body.dataset.detail === S.detailKey", timeout=30_000)
 		pg.wait_for_timeout(900)                          # the reload ends (a second region request would show here)
 		tr = pg.evaluate("window.__tr")
 		sse = [e for e in tr if e["ev"] == "sse2" and e["v"] == v]

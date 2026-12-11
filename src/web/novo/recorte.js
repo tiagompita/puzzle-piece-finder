@@ -14,7 +14,9 @@
 
 const RC_AJUDA = "Pinta por cima do que está errado. «Tirar» apaga a sombra e o papel que ficaram dentro do recorte; " +
   "«Acrescentar» devolve a parte da peça que ficou cortada. A linha laranja é o recorte que fica guardado. " +
-  "Não precisas de desenhar a sombra: o programa trata dela sozinho.";
+  "Não precisas de desenhar a sombra: o programa trata dela sozinho. «Ajustar a linha» mexe na linha em vetor: " +
+  "carrega dentro da linha e arrasta para a empurrar para fora, ou fora dela para a empurrar para dentro; " +
+  "a linha continua feita de retas, cantos e curvas lisas.";
 // 2026-12-10 (Tiago): o fundo de «Como fica» (o quadriculado = transparente; cores de alto contraste para ver falhas)
 const RC_FUNDOS = [["transparente", "Transparente", null], ["#ffffff", "Branco", "#ffffff"], ["#000000", "Preto", "#000000"],
   ["#ff00ff", "Magenta", "#ff00ff"], ["#00b4ff", "Azul", "#00b4ff"], ["#ffd400", "Amarelo", "#ffd400"]];
@@ -23,7 +25,7 @@ function rcFundo(E, k) {
   for (const b of document.querySelectorAll(".rc-fundo")) { const on = b.dataset.fundo === k; b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); }
   cedDrawViews();
 }
-const RC_SIMB = { fundo: "−", peca: "+", incerto: "?", borracha: "⌫" };   // 2026-12-10: Tirar / Acrescentar são opostos
+const RC_SIMB = { fundo: "−", peca: "+", incerto: "?", borracha: "⌫", linha: "↔", linha_fora: "↗", linha_dentro: "↙" };   // 2026-12-10: Tirar / Acrescentar são opostos
 const RC_PINCEIS = [["fundo", "Tirar", "sombra, fundo"], ["peca", "Acrescentar", "peça que ficou cortada"]];
 const RC_FERRS = [["pincel", "Pincel"], ["laco", "Laço"], ["borracha", "Borracha"]];
 const RC_VISTAS = [["scan", "Scan"], ["atual", "Atual"], ["diff", "Diferença"]];
@@ -76,7 +78,12 @@ function rcBuild(E) {
     h("p", { class: "small muted rc-leg" }, h("i", { class: "rc-sw laranja" }), "O recorte que fica guardado ", h("i", { class: "rc-sw pintado" }), "O que pintaste"));
   const pinceis = h("div", { class: "rc-pinceis", role: "group", "aria-label": "Pincel" },
     ...RC_PINCEIS.map(([k, t, sub]) => h("button", { type: "button", class: "btn rc-pincel", "data-pincel": k, "aria-pressed": "false",
-      onclick: () => rcPincel(k) }, h("b", {}, h("span", { class: `rc-sim rc-sim-${k}`, "aria-hidden": "true" }, RC_SIMB[k]), t), h("span", { class: "small" }, sub))));
+      onclick: () => rcPincel(k) }, h("b", {}, h("span", { class: `rc-sim rc-sim-${k}`, "aria-hidden": "true" }, RC_SIMB[k]), t), h("span", { class: "small" }, sub))),
+    // 2026-12-11 (pedido do Tiago): um pincel próprio para a linha em vetor; empurra-a sem a deformar
+    h("button", { type: "button", class: "btn rc-pincel rc-pincel-linha", "data-ferr": "linha", "aria-pressed": "false",
+      title: "Carrega dentro da linha e arrasta para a empurrar para fora; fora dela, para dentro (tecla V)",
+      onclick: () => cedSet({ tool: "linha" }) }, h("b", {}, h("span", { class: "rc-sim rc-sim-linha", "aria-hidden": "true" }, RC_SIMB.linha), "Ajustar a linha"),
+      h("span", { class: "small" }, "empurra a linha laranja")));
   const raio = h("label", { class: "rc-raio" }, h("span", {}, "Tamanho do pincel ", h("b", { id: "ced-raio-v" }, "8")),
     h("input", { id: "ced-raio", type: "range", min: "2", max: "30", step: "1", value: "8", "aria-label": "Tamanho do pincel",
       oninput: (ev) => cedSet({ raio: Number(ev.target.value) }) }));
@@ -105,7 +112,9 @@ function rcBuild(E) {
         onchange: (ev) => { E.semLinhas = !ev.target.checked; lsSet("novo-linhas-recorte", ev.target.checked ? "1" : "0"); cedDraw(); } }),
         "Mostrar as linhas tracejadas"),
       h("label", { class: "menu-check rc-tinta" }, h("input", { type: "checkbox", id: "rc-vetor", checked: !!E.vetor,
-        onchange: (ev) => { E.vetor = ev.target.checked; lsSet("novo-vetor-recorte", ev.target.checked ? "1" : "0"); E.maskA = null; cedDraw(); cedDrawViews(); cedSyncUI(); } }),
+        onchange: (ev) => { E.vetor = ev.target.checked; lsSet("novo-vetor-recorte", ev.target.checked ? "1" : "0"); E.maskA = null;
+          if (!E.vetor && E.tool === "linha") E.tool = "pincel";
+          cedDraw(); cedDrawViews(); cedSyncUI(); } }),
         "Linha em vetor (cantos, retas e curvas)")),
     h("div", { class: "rc-sug", id: "ced-sug", hidden: true }),
     h("section", { class: "rc-card rc-final" }, h("h3", {}, "Como fica"),
@@ -134,14 +143,14 @@ function rcAjustarDuplo(E) {
 }
 function rcPincel(k) {
   const E = S.ced; if (!E) return;
-  cedSet({ marca: k, tool: E.tool === "borracha" ? "pincel" : E.tool });
+  cedSet({ marca: k, tool: E.tool === "borracha" || E.tool === "linha" ? "pincel" : E.tool });
 }
 
 // ------------------------------------------------------------ estado em palavras (o núcleo chama-o a cada mudança)
 function rcStatus(E, v) {
   rcHistPassos(E);
   for (const el of $$("[data-pincel]")) {
-    const on = E.tool !== "borracha" && el.dataset.pincel === E.marca;
+    const on = E.tool !== "borracha" && E.tool !== "linha" && el.dataset.pincel === E.marca;
     el.classList.toggle("on", on); el.setAttribute("aria-pressed", String(on));
   }
   const el = $("#rc-estado"); if (!el) return;
@@ -229,9 +238,10 @@ function rcHistAbrir(E, on) {
 const RC_PASSO = { fundo: "Tirar", peca: "Acrescentar", incerto: "Incerto" };
 function rcPassoTxt(t) {
   if (t.ferramenta === "borracha") return "Borracha";
+  if (t.ferramenta === "linha") return t.marca === "peca" ? "Linha para fora" : "Linha para dentro";
   return `${RC_PASSO[t.marca] || "Traço"}${t.ferramenta === "laco" ? " (laço)" : ""}`;
 }
-const rcPassoSim = (t) => (t.ferramenta === "borracha" ? "borracha" : (t.marca || "fundo"));
+const rcPassoSim = (t) => (t.ferramenta === "borracha" ? "borracha" : t.ferramenta === "linha" ? (t.marca === "peca" ? "linha_fora" : "linha_dentro") : (t.marca || "fundo"));
 /** Os passos desta edição, de cima para baixo pela ordem em que foram feitos (o 1.º é «Ao abrir»), cada um com o
  *  símbolo da ação; chamado a cada mudança (rcStatus). */
 function rcHistPassos(E) {

@@ -1810,16 +1810,17 @@
     "touches_frame": false,
     "touches_strip": false,
     "is_cluster": false,
-    "objeto_duplo": false
+    "objeto_duplo": false,
+    "manual_override": true
    },
-   "area_mm2": 408.36,
+   "area_mm2": 410.68,
    "cls": "BFTT",
    "n_flat": 1,
    "chords_mm": [
-    18.658,
-    19.211,
-    18.053,
-    18.128
+    18.677,
+    19.231,
+    18.014,
+    18.108
    ],
    "shape_ok": true,
    "bbox": [
@@ -1830,9 +1831,9 @@
    ],
    "crop_path": "crops/P0669.png",
    "mean_lab": [
-    47.82,
-    -15.76,
-    29.3
+    48.0,
+    -15.82,
+    29.34
    ]
   },
   {
@@ -1853,16 +1854,18 @@
     "touches_frame": false,
     "touches_strip": false,
     "is_cluster": false,
-    "objeto_duplo": false
+    "objeto_duplo": false,
+    "manual_override": true,
+    "manual_nota": "regravado: o índice dos teus traços (a gravação em vetor de 02:13 tinha-o calculado mal)"
    },
-   "area_mm2": 379.53,
+   "area_mm2": 382.96,
    "cls": "FFTT",
    "n_flat": 2,
    "chords_mm": [
-    16.167,
-    20.067,
+    16.313,
+    20.04,
     17.02,
-    17.703
+    17.832
    ],
    "shape_ok": true,
    "bbox": [
@@ -1873,9 +1876,9 @@
    ],
    "crop_path": "crops/P0670.png",
    "mean_lab": [
-    40.26,
-    -17.66,
-    23.94
+    40.55,
+    -17.8,
+    24.01
    ]
   },
   {

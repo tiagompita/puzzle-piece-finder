@@ -1807,6 +1807,7 @@ def piece_ready(project, pid: str, *, clean: bool = True, board_shadow: Optional
 		from src import sombra as SOMBRA
 		sem_sombra = SOMBRA.enabled(project)
 	sem_sombra = bool(sem_sombra) and not face and clean
+	sup = None
 	if sem_sombra and not has_aresta(project, pid):
 		from src import sombra as SOMBRA
 		v = SOMBRA.corte_mm(project)
@@ -1818,6 +1819,7 @@ def piece_ready(project, pid: str, *, clean: bool = True, board_shadow: Optional
 			c = np.asarray(cnt, float).reshape(-1, 2) - np.asarray(p.bbox[:2], float)
 			cv2.fillPoly(sil, [np.round(c).astype(np.int32)], 1)
 			m = ~SOMBRA.face_by_shift(sil > 0, mmpp, v)
+			sup = SOMBRA.suporte(sil > 0, mmpp, v)
 			# the face's centre is v/2 from the silhouette's (the band left on one side): with ``s`` (the 6th field,
 			# :func:`draw_pose`) the face, not the silhouette with its shadow, lands on the cell centre
 			s = np.asarray(v, float) / 2.0
@@ -1835,7 +1837,7 @@ def piece_ready(project, pid: str, *, clean: bool = True, board_shadow: Optional
 	if VETOR.ligado(project) and clean and not face and not has_aresta(project, pid):
 		# 2026-12-11 (calibration.desenho.vetor): a peça desenhada em vetor (cantos fixos, lados lisos retos, ombros retos,
 		# cabeça suave); a cor por baixo de um píxel que o vetor acrescenta vem da peça mais perto (nunca do papel)
-		vm = VETOR.mascara(rgba[..., 3] > 127, mmpp)
+		vm = VETOR.mascara(rgba[..., 3] > 127, mmpp, suporte=sup)
 		if vm is not None:
 			rgba = _fill_transparent(rgba, 0.3 / mmpp)
 			rgba[..., 3] = vm

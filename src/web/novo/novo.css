@@ -1075,6 +1075,9 @@ body[data-pose] #board { cursor: default; }
 .rc-sim-incerto { background: rgba(150, 150, 150, .25); color: #c8c8c8; }
 .rc-sim-borracha { background: rgba(255, 255, 255, .12); color: #ddd; font-size: 12px; }
 .rc-sim-abrir { background: none; color: var(--muted); }
+.rc-sim-linha, .rc-sim-linha_fora, .rc-sim-linha_dentro { background: rgba(255, 64, 200, .2); color: #ff7ad9; }
+.rc-pincel-linha { grid-column: 1 / -1; }
+.rc-pincel-linha.on { border-color: #ff40c8; }
 .rc-pincel b { display: inline-flex; align-items: center; }
 .rc-passo button { display: flex; align-items: center; }
 .rc-passo-txt { flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

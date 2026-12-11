@@ -18,10 +18,12 @@
  *                           gesto, quando o ponteiro único passa o limiar de movimento (6 px) desde ``{x, y}`` (onde pousou,
  *                           px de ecrã); true = o gesto é da casca: sem pan nem toque até ao fim dele. Um 2.º dedo faz a
  *                           pinça como sempre (a casca larga o seu arrasto). Depois de uma pinça não se pergunta. Opcional.
+ *   opção    S.contorno      false = imagens do tabuleiro sem o contorno escuro (2026-12-10; ``&contorno=0``). Opcional.
  * Campos de S que este ficheiro escreve e lê (a casca só lhes dá o valor inicial, se quiser): rows, cols, hr, ppc,
  * ver, rotGemea (drawRaster), vb (setView; {x, y, w, h} antes do primeiro fitBoard), detailKey, gesto (true entre o
  * 1.º pointerdown e o último pointerup/pointercancel no tabuleiro: arrastar ou pinça) e saltoPendente (um salto pedido
- * por zoomCells durante um gesto fica aqui e faz-se no fim do gesto; 2026-11-15, P0 da fase de desempenho).
+ * por zoomCells durante um gesto fica aqui e faz-se no fim do gesto; 2026-11-15, P0 da fase de desempenho) e dv (a
+ * versão do desenho de /api/board, ``.desenho_v``, que entra no ``v=`` das imagens; 2026-12-10).
  * Precisa de core.js ($, s) e destes elementos: svg#board com #board-bg, #raster, #detail, #lyr-grelha e
  * #lyr-fantasma; botões #z-in, #z-out, #z-fit. Escreve body.dataset.raster / .detail (os testes esperam por eles).
  * Nada fora disto: nenhuma função ou variável global da casca.

@@ -180,3 +180,39 @@ def test_linha_em_vetor_no_editor(tmp_path):
 	finally:
 		server.should_exit = True
 		th.join(timeout=10)
+
+
+@pytest.mark.slow
+def test_pincel_da_linha_no_editor(tmp_path):
+	"""«Ajustar a linha» (2026-12-11): liga a linha em vetor; um traço que começa dentro da linha empurra-a para fora
+	(o vetor cresce), fica no histórico como «Linha para fora» e o desfazer volta à linha de antes."""
+	pr, placed, tw, dec = _proj(tmp_path)
+	gui, server, th, base = _serve(pr.path, str(tmp_path / "uploads"))
+	try:
+		with sync_api.sync_playwright() as pw:
+			br, pg, errs, dialogs = _page(pw, base)
+			_open_from_cell(pg)
+			_settled(pg)
+			pg.uncheck("#rc-vetor")
+			pg.click("[data-ferr=linha]")
+			assert pg.is_checked("#rc-vetor") and pg.evaluate("S.ced.tool === 'linha'")
+			area = "(() => { const P = S.ced.res.contour_vetor; let a = 0; for (let i = 0, j = P.length - 1; i < P.length; j = i++) a += (P[j][0] + P[i][0]) * (P[j][1] - P[i][1]); return Math.abs(a / 2); })()"
+			a0 = pg.evaluate(area)
+			antes = pg.evaluate("JSON.stringify(S.ced.res.contour_vetor)")
+			# o ponto mais à direita da linha (um lado ou a cabeça de um encaixe): de 6 px para dentro até 6 px para fora
+			p = pg.evaluate("S.ced.res.contour_vetor.reduce((b, q) => (q[0] > b[0] ? q : b))")
+			_stroke(pg, [[p[0] - 6, p[1]], [p[0] + 6, p[1]]])
+			_settled(pg)
+			assert pg.evaluate("S.ced.tracos[S.ced.pos - 1].ferramenta === 'linha' && S.ced.tracos[S.ced.pos - 1].marca === 'peca'")
+			assert pg.evaluate("Array.isArray(S.ced.res.contour_vetor) && S.ced.res.contour_vetor.length > 10")
+			assert pg.evaluate(area) > a0 + 5
+			pg.click("#rc-hist")
+			assert "Linha para fora" in pg.inner_text("#rc-passos")
+			pg.click("#ced-undo")
+			_settled(pg)
+			assert pg.evaluate("JSON.stringify(S.ced.res.contour_vetor)") == antes
+			assert not errs and not dialogs, (errs, dialogs)
+			br.close()
+	finally:
+		server.should_exit = True
+		th.join(timeout=10)

@@ -33,7 +33,7 @@ from typing import Optional
 import cv2
 import numpy as np
 
-__all__ = ["SOMBRA_VERSION", "corte_mm", "face_by_shift", "CORE_L", "CORE_FRAC", "CORE_C", "CORE_MM", "CORE_W_MM", "SEED_MM", "TRANS_MM",
+__all__ = ["SOMBRA_VERSION", "corte_mm", "face_by_shift", "suporte", "CORE_L", "CORE_FRAC", "CORE_C", "CORE_MM", "CORE_W_MM", "SEED_MM", "TRANS_MM",
 		   "TRANS_FRAC", "MIN_KEEP", "LIGHT_MIN", "ANG_LO", "ANG_HI", "ANG_S_HI", "MOVE_MAX_MM", "ITERS", "RING", "enabled",
 		   "draw_token", "shadow_mask", "seam_gap", "relax_offsets", "offsets", "apply", "forget"]
 
@@ -95,6 +95,43 @@ def face_by_shift(sil: np.ndarray, mmpp: float, v_mm) -> np.ndarray:
 	M = np.float32([[1, 0, v_mm[0] / mmpp], [0, 1, v_mm[1] / mmpp]])
 	moved = cv2.warpAffine(sil.astype(np.uint8) * 255, M, (sil.shape[1], sil.shape[0]), flags=cv2.INTER_LINEAR) > 127
 	return sil & moved
+
+
+def suporte(sil: np.ndarray, mmpp: float, v_mm, k_mm: float = 0.5, tol: float = 0.3) -> Optional[np.ndarray]:
+	"""Distance (px, float32, the frame of ``sil``) to the border actually SEEN in the scan (2026-12-11, the marks of
+	Tiago on P0048/P0670): the silhouette's edge where it faces the light (or runs along the shadow) and, where it faces
+	the shadow, that edge moved back by ``v_mm`` (the shadow is the piece cast aside). :func:`face_by_shift` is only an
+	upper bound: in a pocket of the cut whose opening faces across the shadow (the neck of a tab), the body's edge moved
+	by v lands inside the shadow and a block of shadow stays in the face; no point of such a block is near a seen
+	border, so a fit that weights points by this distance (:func:`src.vetor.poligono`) leaves it out. None without a
+	silhouette."""
+	sil = np.asarray(sil, bool)
+	cs, _ = cv2.findContours(sil.astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+	if not cs:
+		return None
+	c = max(cs, key=cv2.contourArea)[:, 0, :].astype(float)
+	if len(c) < 10:
+		return None
+	k = max(2, int(round(k_mm / mmpp)))
+	t = np.roll(c, -k, 0) - np.roll(c, k, 0)
+	n = np.stack([t[:, 1], -t[:, 0]], 1)
+	n /= np.linalg.norm(n, axis=1, keepdims=True) + 1e-12
+	H, W = sil.shape
+	probe = np.round(c + 2.0 * n).astype(int)
+	ok = (probe[:, 0] >= 0) & (probe[:, 0] < W) & (probe[:, 1] >= 0) & (probe[:, 1] < H)
+	inside = np.zeros(len(c), bool)
+	inside[ok] = sil[probe[ok, 1], probe[ok, 0]]
+	if inside.mean() > 0.5:                       # the normal must point out of the silhouette
+		n = -n
+	v = np.asarray(v_mm, float)
+	sdir = -v / (np.linalg.norm(v) or 1.0)
+	d = n @ sdir
+	pts = np.vstack([c[d <= tol], c[d >= -tol] + v / float(mmpp)])
+	q = np.round(pts).astype(int)
+	q = q[(q[:, 0] >= 0) & (q[:, 0] < W) & (q[:, 1] >= 0) & (q[:, 1] < H)]
+	img = np.full((H, W), 255, np.uint8)
+	img[q[:, 1], q[:, 0]] = 0
+	return cv2.distanceTransform(img, cv2.DIST_L2, 5)
 
 
 def draw_token(project) -> tuple:

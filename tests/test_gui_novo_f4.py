@@ -1676,11 +1676,11 @@ def test_lista_de_grupos_com_miniaturas_carregadas_em_fundo(gr, browser):
 		pg.wait_for_function("document.querySelectorAll('#tab-montar img.grp-thumb[src]').length === 2", timeout=30_000)
 		for i in range(2):
 			src = pg.locator("#tab-montar img.grp-thumb").nth(i).get_attribute("src")
-			assert re.fullmatch(r"/api/grupos/G\d{4}\.png\?rot=\d+&r=[\w-]+&v=\d+", src), src   # r = regra da imagem (2026-11-29b)
+			assert re.fullmatch(r"/api/grupos/G\d{4}\.png\?rot=\d+&r=[\w-]+&v=\d+(\.[0-9a-f]+)?", src), src   # r = regra da imagem (2026-11-29b)
 			assert pg.evaluate("(i) => document.querySelectorAll('#tab-montar img.grp-thumb')[i].naturalWidth", i) > 0
 			bb = pg.locator("#tab-montar img.grp-thumb").nth(i).bounding_box()
 			assert bb["width"] <= 64 and bb["height"] <= 64                                     # pequena
-		assert not any(not r.endswith(tuple("0123456789")) for r in reqs)
+		assert all(re.search(r"v=\d+(\.[0-9a-f]+)?$", r) for r in reqs), reqs          # todos com a versão (+ a do desenho, 2026-12-10)
 		assert not errs, errs
 	finally:
 		pg.close()

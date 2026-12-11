@@ -4922,6 +4922,21 @@ class Gui:
 			raise ValueError(err)
 		return tr, (x0, y0, w, h)
 
+	def _vetor_linha(self, pid: str, cnt, tr, shape: tuple):
+		"""``(vetor, erro)``: a linha em vetor (px do recorte) da aresta ``cnt`` dos traços de píxeis, com os traços do
+		pincel da linha (``linha``) aplicados (:func:`src.vetor.empurrar`); ``vetor`` None quando não há vetor (então
+		``erro`` diz porquê se havia traços da linha)."""
+		from src import vetor as VETOR
+		from src import render as _render
+		mm = _render._scan_mmpp(self.pr, self.pr.piece(pid).scan_id)
+		linha = [t for t in tr if t["ferramenta"] == "linha"]
+		try:
+			vet = VETOR.empurrar(cnt, linha, shape, mm) if linha else VETOR.poligono(cnt, mm)
+		except Exception:  # noqa: BLE001 - a linha normal serve sempre
+			vet = None
+		erro = "Não consegui ajustar a linha assim: desfaz o último traço da linha." if (vet is None and linha) else None
+		return vet, erro
+
 	def contour_solve(self, pid: str, body: dict) -> dict:
 		"""``POST /api/pieces/{pid}/contorno/resolver``: strokes -> trimap -> solver -> the two silhouettes of
 		A2 on the editor crop (:meth:`_solve_a2`): ``contour`` = the EDGE (what the user paints, orange in the
@@ -4943,13 +4958,9 @@ class Gui:
 		org = np.array([x0, y0], float)
 		cnt, icnt = s["aresta"], s["indice"]
 		# 2026-12-11 (pedido do Tiago): a mesma linha em vetor (cantos fixos, retas e curvas), que o editor mostra e grava
-		# quando a opção «Linha em vetor» está ligada
-		from src import vetor as VETOR
-		from src import render as _render
-		try:
-			vet = VETOR.poligono(cnt, _render._scan_mmpp(self.pr, self.pr.piece(pid).scan_id))
-		except Exception:  # noqa: BLE001 - a linha normal serve sempre
-			vet = None
+		# quando a opção «Linha em vetor» está ligada, com os traços do pincel da linha
+		linha = [t for t in tr if t["ferramenta"] == "linha"]
+		vet, vetor_erro = self._vetor_linha(pid, cnt, tr, (h, w))
 		if vet is not None:
 			# a gravação lê a linha como máscara (``_solve_a2`` com ``aresta_cliente``): só se oferece o vetor se essa
 			# leitura der um contorno válido (uma forma muito fina pode tocar-se a si própria em píxeis)
@@ -4957,6 +4968,8 @@ class Gui:
 			if (vchain is None or len(vchain) < 3 or OV.check_override(pr, pid, np.asarray(vchain, float) + org)[1] is not None
 					or OV.check_override(pr, pid, np.round(np.asarray(vet, float), 2) + org)[1] is not None):
 				vet = None
+				if linha:
+					vetor_erro = "Não consegui ajustar a linha assim: desfaz o último traço da linha."
 		_, err = OV.check_override(pr, pid, cnt + org)
 		if err is None:
 			_, err = OV.check_override(pr, pid, icnt + org)
@@ -4965,6 +4978,7 @@ class Gui:
 		ref = s["aresta_gravada"] if s["aresta_gravada"] is not None else s["aresta0"]
 		d_ar = float((s["mask_aresta"] ^ ref).sum()) * mm2
 		return {"contour": cnt.astype(int).tolist(), "contour_vetor": None if vet is None else np.round(vet, 2).tolist(),
+				"vetor_erro": vetor_erro,
 				"area_mm2": round(float(s["mask_aresta"].sum()) * mm2, 3),
 				"valido": err is None, "erro": err, "solver": name, "params": params,
 				"mascara_rle": ST.rle_encode(s["mask_indice"]), "n_pontos": int(len(cnt)),
@@ -4977,7 +4991,8 @@ class Gui:
 				"tracos_ignorados": [int(i) for i in s["tracos_ignorados"]], "convencao": OV.CONVENCAO_ARESTA,
 				"base": s["base"]}
 
-	def _solve_a2(self, pid: str, body: dict, tr: list, win: tuple, name: str, params: dict, aresta_cliente=None) -> dict:
+	def _solve_a2(self, pid: str, body: dict, tr: list, win: tuple, name: str, params: dict, aresta_cliente=None,
+				  vetor: bool = False) -> dict:
 		"""The two silhouettes of a stroke edit (A2, ``src.strokes``), in crop px: ``aresta`` / ``mask_aresta``
 		(the edge: the raw solver with every stroke, or ``aresta_cliente`` when the client retouched it) and
 		``indice`` / ``mask_indice`` (derived from the edge against the piece's CURRENT outline ``auto``: the
@@ -5023,7 +5038,12 @@ class Gui:
 				return {"error": r["error"], "delta_mm": delta["delta_mm"]}
 			am, idx = r["mask_aresta"], r["mask"]
 			editado = not r["identidade"] or (cli is not None and not np.array_equal(cli, am))
-			if cli is not None and not np.array_equal(cli, am):        # a vertex retouch of the edge
+			if cli is not None and not np.array_equal(cli, am) and vetor:
+				# 2026-12-11: the vector line of these strokes (the server's own, :meth:`_save_extra`) is only the edge:
+				# the index stays the strokes' one (below, with the edge whole inside it). Read as a vertex retouch it
+				# was re-derived along the whole outline (P0670: corners rounded, one chord 17.70 -> 19.39 mm)
+				am = cli
+			elif cli is not None and not np.array_equal(cli, am):        # a vertex retouch of the edge
 				idx = ST.indice_de_aresta(cli, am, auto, delta, mmpp, raio, raw=r["mask_bruta"], infl=r["influencia"],
 										  tri=r["trimap_indice"])
 				am = cli
@@ -5104,10 +5124,21 @@ class Gui:
 			got = ST.rle_decode(cm)
 			if got.shape != (h, w):
 				raise ValueError(f"mascara_rle com {got.shape[1]} x {got.shape[0]} px; o recorte tem {w} x {h}")
-		s = self._solve_a2(pid, body, tr, win2, name, params, aresta_cliente=pts)
+		org = np.array([x0, y0], float)
+		vetor = bool(body.get("vetor"))
+		if vetor:
+			# «Linha em vetor» (2026-12-11): the edge saved is the server's vector of these strokes (never a client
+			# polygon taken as a retouch), and the index stays the strokes' own
+			s0 = self._solve_a2(pid, body, tr, win2, name, params)
+			if "error" in s0:
+				raise ValueError(s0["error"])
+			vet, verro = self._vetor_linha(pid, s0["aresta"], tr, (h, w))
+			if vet is None:
+				raise ValueError(verro or "a linha em vetor não é válida: desliga «Linha em vetor» para gravar a linha de píxeis")
+			pts = np.round(np.asarray(vet, float), 2) + org
+		s = self._solve_a2(pid, body, tr, win2, name, params, aresta_cliente=pts, vetor=vetor)
 		if "error" in s:
 			raise ValueError(s["error"])
-		org = np.array([x0, y0], float)
 		idx_pts = np.asarray(s["dense_atual"], float) if s["indice_igual"] else s["indice"] + org
 		extra.update(metodo="tracos", tracos=ST.traduzir_tracos(tr, 0.0, 0.0), origem=[int(x0), int(y0)],
 					 tamanho=[int(w), int(h)], solver={"nome": name, "params": params},

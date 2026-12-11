@@ -46,3 +46,47 @@ def test_forma_guardada_e_sem_cantos():
 	cv2.circle(circ, (100, 100), 60, 1, -1)
 	cc = cv2.findContours(circ, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)[0][0][:, 0, :].astype(float)
 	assert V.poligono(cc, MM) is None or len(V.poligono(cc, MM)) > 0
+
+
+def _contorno(m):
+	cs, _ = cv2.findContours(m, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+	return max(cs, key=cv2.contourArea)[:, 0, :].astype(float)
+
+
+def test_pincel_da_linha_empurra_e_continua_reta():
+	"""O pincel da linha (ferramenta «linha»): um traço que começa dentro e passa ao longo do lado liso da esquerda
+	empurra-o para fora até à borda do traço, e o lado continua uma reta; um traço de fora empurra para dentro."""
+	m = _peca()
+	m[120:200, 60:66] = 0
+	v = V.poligono(_contorno(m), MM)
+	assert v is not None
+	x0 = float(np.median(v[(v[:, 1] > 110) & (v[:, 1] < 250) & (v[:, 0] < 120), 0]))
+	t = {"ferramenta": "linha", "marca": "peca", "raio_px": 8.0, "pontos": [[x0, 90.0], [x0, 270.0]]}
+	v2 = V.empurrar(v, [t], m.shape, MM)
+	assert v2 is not None
+	esq = v2[(v2[:, 1] > 110) & (v2[:, 1] < 250) & (v2[:, 0] < 120)]
+	assert len(esq) and abs(float(np.median(esq[:, 0])) - (x0 - 8.0)) < 1.5       # para fora, até à borda do traço
+	assert np.ptp(esq[:, 0]) < 2.0                                                   # e reto
+	t2 = {"ferramenta": "linha", "marca": "fundo", "raio_px": 6.0, "pontos": [[x0 - 4.0, 90.0], [x0 - 4.0, 270.0]]}
+	v3 = V.empurrar(v, [t2], m.shape, MM)
+	assert v3 is not None
+	esq3 = v3[(v3[:, 1] > 110) & (v3[:, 1] < 250) & (v3[:, 0] < 120)]
+	assert abs(float(np.median(esq3[:, 0])) - (x0 + 2.0)) < 1.5                      # para dentro
+
+
+def test_borda_vista_ignora_o_bloco_de_sombra():
+	"""Com ``suporte`` (src.sombra.suporte) os pontos longe da borda vista não puxam a linha: um bloco de 1 mm de
+	«sombra adivinhada» colado ao lado liso da esquerda não a desloca."""
+	m = _peca()
+	m[120:200, 60:66] = 0
+	c = _contorno(m)
+	bloco = m.copy()
+	bloco[130:190, 48:60] = 1
+	cb = _contorno(bloco)
+	sup = np.full(m.shape, 0.0, np.float32)
+	sup[130:190, 40:59] = 50.0                                # o bloco não está perto de nenhuma borda vista
+	v = V.poligono(cb, MM, suporte=sup)
+	v0 = V.poligono(c, MM)
+	assert v is not None and v0 is not None
+	esq = lambda p: float(np.median(p[(p[:, 1] > 110) & (p[:, 1] < 210) & (p[:, 0] < 120), 0]))
+	assert abs(esq(v) - esq(v0)) < 1.0
