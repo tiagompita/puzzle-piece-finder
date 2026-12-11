@@ -440,7 +440,7 @@ def aresta_px(project, piece: str) -> Optional[np.ndarray]:
 	return np.asarray(o["aresta_px"], float).reshape(-1, 2)
 
 
-def index_contour_from(ov: dict, rgb: Optional[np.ndarray], mm_per_px: float) -> tuple:
+def index_contour_from(ov: dict, rgb: Optional[np.ndarray], mm_per_px: float, shadow_v_mm=None) -> tuple:
 	"""``(polygon, info)``: the index silhouette the program reads from the override line ``ov`` (pure).
 
 	The painted edge ``aresta_px`` is the user's and is exact (D5, 2026-11-25); the stored index ``contour_px`` is the
@@ -453,6 +453,11 @@ def index_contour_from(ov: dict, rgb: Optional[np.ndarray], mm_per_px: float) ->
 	  automatic outside the strokes' influence and drops small gains): the index is ``contour_px`` ∪ edge
 	  (:func:`src.strokes.indice_com_aresta`; geometric, no scan needed);
 	* otherwise ``ov["contour_px"]`` itself (the same object, so everything stays bit for bit).
+
+	With ``shadow_v_mm`` (2026-12-11; the profile's scanner-shadow translation, :func:`src.sombra.corte_mm`): a piece of
+	the stored index beyond the edge AND its shadow (the edge moved by −v, dilated by ``PONTE_TOL_PX``) larger than
+	:data:`PONTE_MIN_MM2` is paper the editor's derivation took in (a bridge across a blank: P0074, P0388 read a flat side
+	on an interior piece), and goes; the edge is never touched.
 
 	The polygon is the outer pixel chain of the result (scan px). Nothing is written: the line stays as saved.
 	``info`` = ``{limitado, unido, fora_mm2, aresta_fora_px}`` (``fora_mm2`` = stored index area beyond the band,
@@ -484,7 +489,7 @@ def index_contour_from(ov: dict, rgb: Optional[np.ndarray], mm_per_px: float) ->
 	mi, ma = fill(ci), fill(ca)
 	fora = ST.indice_fora_mm2(mi, ma, mm_per_px)
 	n_fora = int((ma & ~mi).sum())
-	info = {"limitado": False, "unido": False, "fora_mm2": round(fora, 3), "aresta_fora_px": n_fora}
+	info = {"limitado": False, "unido": False, "fora_mm2": round(fora, 3), "aresta_fora_px": n_fora, "pontes_mm2": 0.0}
 	if fora > ST.INDICE_FORA_MIN_MM2:
 		if rgb is None:
 			return idx, info
@@ -495,8 +500,36 @@ def index_contour_from(ov: dict, rgb: Optional[np.ndarray], mm_per_px: float) ->
 		out = ST.indice_com_aresta(mi, ma)
 		info["unido"] = True
 	else:
+		out = None
+	if shadow_v_mm is not None:
+		base = mi if out is None else out
+		cut = _bridges(base, ma, mm_per_px, shadow_v_mm)
+		if cut.any():
+			out = base & ~cut
+			info["pontes_mm2"] = round(float(cut.sum()) * mm_per_px * mm_per_px, 3)
+	if out is None:
 		return idx, info
 	return ST.mascara_poligono(out) + org, info
+
+
+PONTE_MIN_MM2 = 3.0      # a piece of the index beyond edge ∪ shadow larger than this is a bridge (paper), not halo
+PONTE_TOL_PX = 2         # tolerance (px) of the edge ∪ shadow region
+
+
+def _bridges(idx_mask, edge_mask, mm_per_px: float, v_mm) -> np.ndarray:
+	"""Bool mask of the parts of ``idx_mask`` outside ``edge ∪ (edge − v)`` (dilated by ``PONTE_TOL_PX``) whose connected
+	pieces are larger than ``PONTE_MIN_MM2`` (pure)."""
+	import cv2
+	h, w = edge_mask.shape
+	M = np.float32([[1, 0, -float(v_mm[0]) / mm_per_px], [0, 1, -float(v_mm[1]) / mm_per_px]])
+	sh = cv2.warpAffine(edge_mask.astype(np.uint8), M, (w, h), flags=cv2.INTER_NEAREST) > 0
+	k = 2 * PONTE_TOL_PX + 1
+	allow = cv2.dilate((edge_mask | sh).astype(np.uint8), np.ones((k, k), np.uint8)) > 0
+	extra = (idx_mask & ~allow & ~edge_mask).astype(np.uint8)
+	n, lb, st, _ = cv2.connectedComponentsWithStats(extra, connectivity=4)
+	big = np.zeros(n, bool)
+	big[1:] = st[1:, cv2.CC_STAT_AREA] * mm_per_px * mm_per_px > PONTE_MIN_MM2
+	return big[lb]
 
 
 _INDEX_CACHE = {}
@@ -511,14 +544,16 @@ def index_contour(project, ov: dict, rgb: Optional[np.ndarray] = None) -> np.nda
 		return ov["contour_px"]
 	sid = ov.get("scan_id")
 	mmpp = _mmpp(project, sid)
-	key = (os.path.abspath(project.path), ov.get("piece"), ov.get("t"), scan_file(project, sid), len(ov["contour_px"]))
+	from src import sombra as SB
+	v = SB.corte_mm(project)                                  # 2026-12-11: the bridges across blanks (index_contour_from)
+	key = (os.path.abspath(project.path), ov.get("piece"), ov.get("t"), scan_file(project, sid), len(ov["contour_px"]), v)
 	hit = _INDEX_CACHE.get(key)
 	if hit is not None:
 		return hit if hit is not True else ov["contour_px"]
-	idx, info = index_contour_from(ov, None, mmpp)            # the geometric test (and the union) needs no scan
+	idx, info = index_contour_from(ov, None, mmpp, v)         # the geometric test (and the union) needs no scan
 	if info["fora_mm2"] > ST.INDICE_FORA_MIN_MM2:
-		idx, info = index_contour_from(ov, rgb if rgb is not None else load_scan_rgb(project, sid), mmpp)
-	_INDEX_CACHE[key] = idx if (info["limitado"] or info["unido"]) else True
+		idx, info = index_contour_from(ov, rgb if rgb is not None else load_scan_rgb(project, sid), mmpp, v)
+	_INDEX_CACHE[key] = idx if (info["limitado"] or info["unido"] or info["pontes_mm2"]) else True
 	return idx
 
 

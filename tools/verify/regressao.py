@@ -126,6 +126,31 @@ def _centro(c: np.ndarray) -> np.ndarray:
 	return np.asarray(c, float).reshape(-1, 2).mean(0)
 
 
+def _redigitalizadas_fora(pr) -> dict:
+	"""``{folha de origem: n}`` das peças que um ``piece_rescanned`` em vigor tirou da folha onde foram digitalizadas
+	primeiro (a origem = o ``antes.scan_id`` do primeiro evento da peça; em vigor = a folha atual da peça é outra)."""
+	import json
+	origem = {}
+	try:
+		with open(pr.log_path, encoding="utf-8") as f:
+			for ln in f:
+				if '"piece_rescanned"' not in ln:
+					continue
+				ev = json.loads(ln)
+				pid = ev.get("piece")
+				ant = (ev.get("antes") or {}).get("scan_id")
+				if pid and ant and pid not in origem:
+					origem[pid] = ant
+	except (OSError, ValueError):
+		return {}
+	out = {}
+	for pid, sid0 in origem.items():
+		p = pr.pieces.get(pid)
+		if p is not None and p.scan_id != sid0:
+			out[sid0] = out.get(sid0, 0) + 1
+	return out
+
+
 def segmentacao(pr, man: dict, sids: list) -> dict:
 	"""Passos 1 e 2 sobre as folhas ``sids``. ``{folhas: {sid: {n_pecas, n_guardadas, segundos}},
 	pecas: {pid: {sid, iou, d_max_mm, cls, cordas_mm, n_f, f_esperado}}, excluidas_manual: [pid]}``."""
@@ -139,6 +164,10 @@ def segmentacao(pr, man: dict, sids: list) -> dict:
 	n_guard = {}
 	for p in pr.pieces.values():
 		n_guard[p.scan_id] = n_guard.get(p.scan_id, 0) + 1
+	# 2026-12-11: uma peça redigitalizada («Digitalizei esta peça de novo», piece_rescanned) passou a viver noutra
+	# folha, mas continua no papel da folha de origem: a segmentação dessa folha encontra-a na mesma (P1184, S0034)
+	for sid0, n in _redigitalizadas_fora(pr).items():
+		n_guard[sid0] = n_guard.get(sid0, 0) + n
 	for sid in sids:
 		sc = pr.model.scans[sid]
 		t0 = time.time()

@@ -117,16 +117,17 @@
     "touches_frame": false,
     "touches_strip": false,
     "is_cluster": false,
-    "objeto_duplo": false
+    "objeto_duplo": false,
+    "manual_override": true
    },
-   "area_mm2": 364.11,
+   "area_mm2": 368.2,
    "cls": "BFBT",
    "n_flat": 1,
    "chords_mm": [
-    16.891,
-    20.925,
-    17.943,
-    19.092
+    16.85,
+    20.932,
+    17.887,
+    19.024
    ],
    "shape_ok": true,
    "bbox": [
@@ -137,9 +138,9 @@
    ],
    "crop_path": "crops/P0347.png",
    "mean_lab": [
-    36.11,
-    -19.4,
-    23.05
+    36.46,
+    -19.51,
+    23.15
    ]
   },
   {
@@ -1819,29 +1820,30 @@
     "touches_frame": false,
     "touches_strip": false,
     "is_cluster": false,
-    "objeto_duplo": false
+    "objeto_duplo": false,
+    "manual_override": true
    },
-   "area_mm2": 350.75,
+   "area_mm2": 355.92,
    "cls": "BTBT",
    "n_flat": 0,
    "chords_mm": [
-    16.745,
-    17.607,
-    18.03,
-    17.327
+    16.775,
+    17.556,
+    18.01,
+    17.33
    ],
    "shape_ok": true,
    "bbox": [
     1261,
     2765,
-    357,
+    358,
     238
    ],
    "crop_path": "crops/P0388.png",
    "mean_lab": [
-    33.31,
-    -15.26,
-    19.32
+    33.79,
+    -15.55,
+    19.53
    ]
   },
   {
@@ -2031,29 +2033,30 @@
     "touches_frame": false,
     "touches_strip": false,
     "is_cluster": false,
-    "objeto_duplo": false
+    "objeto_duplo": false,
+    "manual_override": true
    },
-   "area_mm2": 339.59,
+   "area_mm2": 341.65,
    "cls": "BBBT",
    "n_flat": 0,
    "chords_mm": [
-    20.357,
-    17.755,
-    20.51,
-    17.348
+    20.316,
+    17.765,
+    20.43,
+    17.409
    ],
    "shape_ok": true,
    "bbox": [
     1194,
-    3069,
-    238,
-    327
+    3068,
+    239,
+    328
    ],
    "crop_path": "crops/P0393.png",
    "mean_lab": [
-    32.22,
-    -16.97,
-    19.08
+    32.41,
+    -17.03,
+    19.15
    ]
   },
   {

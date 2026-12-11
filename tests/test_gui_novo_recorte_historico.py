@@ -124,3 +124,33 @@ def test_historico_e_tinta_no_browser(tmp_path):
 	finally:
 		server.should_exit = True
 		th.join(timeout=10)
+
+
+@pytest.mark.slow
+def test_roda_com_shift_ctrl_e_fundo_da_previsualizacao(tmp_path):
+	"""Shift + roda anda na vertical e Ctrl + roda na horizontal, sem zoom; o fundo de «Como fica» escolhe-se e fica."""
+	pr, placed, tw, dec = _proj(tmp_path)
+	gui, server, th, base = _serve(pr.path, str(tmp_path / "uploads"))
+	try:
+		with sync_api.sync_playwright() as pw:
+			br, pg, errs, dialogs = _page(pw, base)
+			_open_from_cell(pg)
+			box = pg.locator("#ced-canvas").bounding_box()
+			pg.mouse.move(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
+			v0 = pg.evaluate("({...S.ced.view})")
+			pg.keyboard.down("Shift"); pg.mouse.wheel(0, 120); pg.keyboard.up("Shift")
+			v1 = pg.evaluate("({...S.ced.view})")
+			assert v1["z"] == v0["z"] and v1["cy"] != v0["cy"] and v1["cx"] == v0["cx"]
+			pg.keyboard.down("Control"); pg.mouse.wheel(0, 120); pg.keyboard.up("Control")
+			v2 = pg.evaluate("({...S.ced.view})")
+			assert v2["z"] == v0["z"] and v2["cx"] != v1["cx"] and v2["cy"] == v1["cy"]
+			pg.mouse.wheel(0, -120)
+			assert pg.evaluate("S.ced.view.z") != v0["z"]                        # sem tecla: zoom, como antes
+			assert pg.locator(".rc-fundo").count() == 6
+			pg.click(".rc-fundo[data-fundo='#ff00ff']")
+			assert pg.evaluate("S.ced.fundoFinal === '#ff00ff' && localStorage.getItem('novo-fundo-recorte') === '#ff00ff'")
+			assert not errs and not dialogs, (errs, dialogs)
+			br.close()
+	finally:
+		server.should_exit = True
+		th.join(timeout=10)

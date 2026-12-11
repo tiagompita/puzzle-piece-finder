@@ -1091,3 +1091,8 @@ body[data-pose] #board { cursor: default; }
 .vr-fig figcaption { margin-bottom: 6px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .vr-fig img { width: 100%; max-width: 1100px; height: auto; display: block; border-radius: 8px; background: #464646; }
 .vr-manual { color: #ffb000; }
+/* 2026-12-10: fundo da pré-visualização «Como fica» */
+.rc-fundos { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0; }
+.rc-fundo { width: 44px; height: 44px; border-radius: 8px; border: 2px solid var(--line); cursor: pointer; padding: 0;
+  background: var(--c, repeating-conic-gradient(#3a3d42 0 25%, #2a2c30 0 50%) 0 0 / 12px 12px); }
+.rc-fundo.on { border-color: #ffb000; box-shadow: 0 0 0 2px rgba(255, 176, 0, .35); }

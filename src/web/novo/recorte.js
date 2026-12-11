@@ -15,6 +15,14 @@
 const RC_AJUDA = "Pinta por cima do que está errado. «Tirar» apaga a sombra e o papel que ficaram dentro do recorte; " +
   "«Acrescentar» devolve a parte da peça que ficou cortada. A linha laranja é o recorte que fica guardado. " +
   "Não precisas de desenhar a sombra: o programa trata dela sozinho.";
+// 2026-12-10 (Tiago): o fundo de «Como fica» (o quadriculado = transparente; cores de alto contraste para ver falhas)
+const RC_FUNDOS = [["transparente", "Transparente", null], ["#ffffff", "Branco", "#ffffff"], ["#000000", "Preto", "#000000"],
+  ["#ff00ff", "Magenta", "#ff00ff"], ["#00b4ff", "Azul", "#00b4ff"], ["#ffd400", "Amarelo", "#ffd400"]];
+function rcFundo(E, k) {
+  E.fundoFinal = k; lsSet("novo-fundo-recorte", k);
+  for (const b of document.querySelectorAll(".rc-fundo")) { const on = b.dataset.fundo === k; b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); }
+  cedDrawViews();
+}
 const RC_SIMB = { fundo: "−", peca: "+", incerto: "?", borracha: "⌫" };   // 2026-12-10: Tirar / Acrescentar são opostos
 const RC_PINCEIS = [["fundo", "Tirar", "sombra, fundo"], ["peca", "Acrescentar", "peça que ficou cortada"]];
 const RC_FERRS = [["pincel", "Pincel"], ["laco", "Laço"], ["borracha", "Borracha"]];
@@ -46,6 +54,7 @@ function rcHost(volta) {
 function rcBuild(E) {
   const d = E.d, root = $("#ced");
   E.semTinta = lsGet("novo-tinta") === "0";
+  E.fundoFinal = RC_FUNDOS.some((x) => x[0] === lsGet("novo-fundo-recorte")) ? lsGet("novo-fundo-recorte") : "transparente";
   E.n0 = E.tracos.length;                               // os traços com que abriu (do recorte guardado): o histórico começa aqui
   E.semLinhas = lsGet("novo-linhas-recorte") === "0";  // as linhas tracejadas (azul / branco) podem esconder-se
   E.histAberto = false;                                 // o histórico começa fechado (pedido do Tiago)
@@ -97,6 +106,10 @@ function rcBuild(E) {
     h("div", { class: "rc-sug", id: "ced-sug", hidden: true }),
     h("section", { class: "rc-card rc-final" }, h("h3", {}, "Como fica"),
       h("div", { class: "rc-final-c" }, h("canvas", { id: "ced-v-final", "aria-label": "Como fica a peça recortada" })),
+      h("div", { class: "rc-fundos", role: "group", "aria-label": "Fundo da pré-visualização" },
+        ...RC_FUNDOS.map(([k, t, cor]) => h("button", { type: "button", class: "rc-fundo" + (E.fundoFinal === k ? " on" : ""), "data-fundo": k,
+          title: t, "aria-label": `Fundo ${t.toLowerCase()}`, "aria-pressed": String(E.fundoFinal === k), style: cor ? `--c:${cor}` : null,
+          onclick: () => rcFundo(E, k) }))),
       h("p", { class: "small muted" }, "Só a peça, sem sombra.")),
     h("p", { class: "rc-estado", id: "rc-estado", role: "status", "aria-live": "polite" }),
     h("div", { class: "rc-acoes" },

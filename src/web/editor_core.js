@@ -326,7 +326,8 @@ function cedDrawViews() {
         const q = p.getContext("2d"); q.fillStyle = "#3a3d42"; q.fillRect(0, 0, 16, 16); q.fillStyle = "#2a2c30"; q.fillRect(0, 0, 8, 8); q.fillRect(8, 8, 8, 8);
         cedViews.checker = ctx.createPattern(p, "repeat");
       }
-      ctx.fillStyle = cedViews.checker; ctx.fillRect(0, 0, w, hh);
+      ctx.fillStyle = E.fundoFinal && E.fundoFinal !== "transparente" ? E.fundoFinal : cedViews.checker;   // 2026-12-10: fundo escolhível
+      ctx.fillRect(0, 0, w, hh);
       if (poly.length) { ctx.save(); cedPath(ctx, poly); ctx.clip(); ctx.drawImage(E.img, 0, 0); ctx.restore(); }
     }
   }
@@ -521,6 +522,14 @@ function cedBind(c) {
   const local = (e) => { const r = c.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
   c.addEventListener("wheel", (e) => {
     e.preventDefault();
+    const E = S.ced;
+    // 2026-12-10 (Tiago): Shift + roda anda na vertical, Ctrl + roda na horizontal, sem zoom
+    if (E && (e.shiftKey || e.ctrlKey)) {
+      const d = (e.deltaY || e.deltaX) * (e.deltaMode === 1 ? 16 : 1), s = cedXf().s;
+      if (e.shiftKey) E.view.cy += d / s; else E.view.cx += d / s;
+      cedDraw(); cedDrawViews();
+      return;
+    }
     const [x, y] = local(e);
     cedZoom(Math.exp(-e.deltaY * (e.deltaMode === 1 ? 0.05 : 0.0025)), x, y);
   }, { passive: false });

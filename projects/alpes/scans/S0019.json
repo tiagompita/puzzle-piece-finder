@@ -859,29 +859,30 @@
     "touches_frame": false,
     "touches_strip": false,
     "is_cluster": false,
-    "objeto_duplo": false
+    "objeto_duplo": false,
+    "manual_override": true
    },
-   "area_mm2": 345.11,
+   "area_mm2": 345.07,
    "cls": "BBTF",
    "n_flat": 1,
    "chords_mm": [
-    19.029,
-    16.778,
-    19.308,
-    17.137
+    18.922,
+    16.876,
+    19.362,
+    17.224
    ],
    "shape_ok": true,
    "bbox": [
     109,
-    1651,
+    1650,
     228,
-    323
+    324
    ],
    "crop_path": "crops/P0610.png",
    "mean_lab": [
-    38.69,
+    38.71,
     -18.43,
-    21.69
+    21.72
    ]
   },
   {
