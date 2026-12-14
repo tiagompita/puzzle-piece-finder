@@ -3,7 +3,6 @@
 Atualizado no fim de cada ronda (regra de 2026-11-28 no `CLAUDE.md`, «Sessões»). Uma linha por funcionalidade.
 
 ## Pronto
-- Menos preto nas curvas dos encaixes (2026-12-14): nas peças claras e lisas o tabuleiro tira o preto da sombra que ficava agarrado às curvas dos encaixes e dos buracos virados para baixo; peças com desenho escuro ficam como estavam.
 
 - O céu é reconhecido pela imagem do puzzle (2026-12-11), não pelo número da fila: o céu amarelo entre e acima das montanhas também recebe sugestões com uma só peça ao lado, «a testar» e «fim do céu»; a encosta iluminada do canto de cima à esquerda deixa de contar como céu.
 - Grupos antigos com cartão no «Montar» (2026-12-11): os grupos pequenos digitalizados já montados são experimentados nos lugares vazios; quando uma peça do grupo encaixa, o cartão propõe o grupo inteiro.
@@ -57,6 +56,7 @@ Atualizado no fim de cada ronda (regra de 2026-11-28 no `CLAUDE.md`, «Sessões�
 - «Fim do céu» (interface nova, «Montar», só no céu; desde 2026-12-11 também o céu do horizonte): como todas as peças dessa zona estão digitalizadas, os lugares onde a melhor peça fica quase empatada com outras voltam a ter cartões «a testar» (hoje 49), primeiro os mais prováveis; «Não encaixa» passa à peça seguinte. Falta o teu teste na mesa de pelo menos 20.
 
 ## Em curso
+- «Escolher recortes» no Diagnóstico: por peça, 3 a 5 recortes do mais suave ao mais agressivo; escolhes o mais parecido com a peça real. Os votos servem para afinar o recorte (à espera dos teus votos).
 
 - Validar o desenho das juntas (2026-12-03, textos explicados a 2026-12-06; Diagnóstico › «Validar juntas»): 33 imagens com o desenho de hoje e duas maneiras novas (A tira a faixa escura recortando a peça; B pinta-a com a cor da peça); respondes a cada uma e o programa diz depois, por tipo de peça, se alguma ganha. Nada muda no tabuleiro; à espera das tuas respostas.
 - Regras novas no «Montar» (2026-12-03, escolhidas por ti, por testar na mesa): (A) num lugar com 3 ou 4 peças à volta onde nada encaixava, a melhor peça aparece «a testar» com «um lado não mede o que devia»; (C) um lugar com 2 recusas desde a última peça ao lado fica em pausa sozinho (o painel do lugar diz porquê) e o «fim do céu» e o «3 peças à volta» já não param tudo; (D) uma peça recusada volta uma vez, com aviso, quando o lugar ganha peças à volta e ela passa a ser a melhor.

@@ -3713,6 +3713,35 @@ class Gui:
 		self.emit("validacao_changed", {"pid": pid, "recortes": True})
 		return r
 
+	def recortes_voto_json(self) -> dict:
+		"""``GET /api/recortes_voto`` (2026-12-14): a ronda da votação dos recortes (:func:`src.recortes_voto.estado`);
+		a amostra cria-se sozinha no 1.º pedido (barata: não desenha nada)."""
+		from src import recortes_voto as RV
+		if RV.disponivel(self.pr) and RV.ler_amostra(self.pr) is None:
+			with self.val_lock:
+				if RV.ler_amostra(self.pr) is None:
+					RV.gerar_amostra(self.pr)
+		return RV.estado(self.pr)
+
+	def recortes_voto_votar(self, body: dict) -> dict:
+		"""``POST /api/recortes_voto/votar`` {pid, voto: letra | nível | "nenhum" | null}: uma linha em
+		``recortes_voto.jsonl`` sob ``val_lock`` (o log não se toca); ``inversa`` = o mesmo POST com o voto anterior."""
+		from src import recortes_voto as RV
+		pid = body.get("pid")
+		if not isinstance(pid, str):
+			return {"error": "pid é obrigatório", "_http": 400}
+		voto = body.get("voto")
+		if voto is not None and not isinstance(voto, str):
+			return {"error": "voto inválido", "_http": 400}
+		with self.val_lock:
+			try:
+				r = RV.votar(self.pr, pid, voto)
+			except ValueError as e:
+				return {"error": str(e), "_http": 400}
+		r["inversa"] = {"url": "/api/recortes_voto/votar", "body": {"pid": pid, "voto": r["anterior"]}}
+		self.emit("validacao_changed", {"pid": pid, "recortes_voto": True})
+		return r
+
 	def previsoes_json(self) -> dict:
 		"""``GET /api/previsoes``: the labelled predictions report (:func:`src.previsoes.report`) for the Diagnóstico,
 		cached per (log size, file size). Derived from the log and ``previsoes.jsonl``; writes nothing."""
@@ -6502,6 +6531,35 @@ def create_app(gui: Gui):
 	@app.post("/api/validacao_recortes/responder")
 	async def post_validacao_recortes(request: Request):
 		return await _grupo_post(request, gui.recortes_responder)
+
+	@app.get("/api/recortes_voto")
+	def get_recortes_voto():
+		ready()
+		return JSON(gui.read(gui.recortes_voto_json))
+
+	@app.get("/api/recortes_voto/img/{pid}/{letra}.jpg")
+	def get_recortes_voto_img(pid: str, letra: str, v: Optional[str] = None):
+		from src import recortes_voto as RV
+		ready()
+		if pid not in {x for x, _ in RV.pecas(gui.pr)}:
+			raise HTTPException(404, detail="peça fora da ronda")
+		try:
+			data = gui.read(lambda: RV.imagem(gui.pr, pid, letra))
+		except ValueError as e:
+			raise HTTPException(404, detail=str(e))
+		return img(data, "image/jpeg", cache=v is not None)
+
+	@app.post("/api/recortes_voto/votar")
+	async def post_recortes_voto(request: Request):
+		return await _grupo_post(request, gui.recortes_voto_votar)
+
+	@app.get("/api/recortes_voto/{pid}")
+	def get_recortes_voto_peca(pid: str):
+		from src import recortes_voto as RV
+		ready()
+		if pid not in {x for x, _ in RV.pecas(gui.pr)}:
+			raise HTTPException(404, detail="peça fora da ronda")
+		return JSON(gui.read(lambda: RV.peca(gui.pr, pid)))
 
 	@app.get("/api/previsoes")
 	def get_previsoes():

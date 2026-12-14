@@ -1540,3 +1540,8 @@ Ressalva (2026-12-03, correção de registo): a afirmação de que a faixa escur
 - A zona própria para as filas 15–17 (proposta de 2026-12-06) já não é precisa: o mapa por casa tirou o céu de lá. Resta um ponto mais fraco nas encostas claras junto ao céu (N2 11 % nas casas de montanha das filas ≤ 17), que os contadores da zona vão medir na mesa.
 - `zonas_efeito.py` tira as chaves `rank_*` da base em memória (o `puzzle.json` já as tem).
 
+- 2026-12-14 (tarde): o Tiago viu o antes/depois e diz que as peças ficam com cor comida: `corte_cor` desligado em `projects/alpes` (o código fica, atrás do interruptor). Próximo passo: teste visual de recortes no Diagnóstico (ele vota o recorte mais próximo da peça) para afinar com as respostas dele.
+
+## 2026-12-14 — «Escolher recortes»: votação às cegas de níveis de recorte (`docs/prompts/2026-12-14-escolher-recortes.md`)
+- Os votos do Tiago passam a ser a medida para afinar o corte do desenho (o corte pela cor foi desligado por comer cor). Cinco níveis = variações de `calibration.desenho` (`src/recortes_voto.py`, `NIVEIS`), desenhados por `render.piece_ready` sobre uma vista do projeto; níveis iguais numa peça juntam-se; letras baralhadas por peça.
+- Votos em `projects/<id>/recortes_voto.jsonl` (fora do log e do git, só acrescentar, com `inversa`); amostra criada no 1.º pedido; peças com report aberto `mal_lida` à frente. Nenhum voto liga nada sozinho: ler com `python -m src.recortes_voto` e decidir numa ronda própria.
