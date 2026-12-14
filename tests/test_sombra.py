@@ -220,3 +220,82 @@ def test_corte_extra_tira_tambem_a_sombra_mais_a_direito_para_baixo(proj):
 	assert S.draw_token(pr) != t0 and S.draw_token(pr)[:len(t0)] == t0
 	cal.pop("corte_mm")
 	assert S.corte_extra(pr) == ()                              # sem o 1.º não há 2.º
+
+
+def _peca_com_preto(L_face=85.0, textura=False):
+	"""Um quadrado claro com um bloco quase preto de 0,8 mm colado por dentro à borda de baixo (o que o corte traçado
+	deixa num pescoço virado para a sombra): ``(rgb, face, bloco)``."""
+	H = W = 300
+	lab = np.zeros((H, W, 3), np.float32) + np.array([L_face, -5.0, -20.0], np.float32)
+	if textura:
+		rng = np.random.default_rng(1)
+		lab[cv2.dilate((rng.random((H, W)) < 0.02).astype(np.uint8), np.ones((5, 5), np.uint8)) > 0] = (12.0, 0.0, 0.0)
+	face = np.zeros((H, W), bool)
+	face[30:270, 30:270] = True
+	bloco = np.zeros((H, W), bool)
+	bloco[270 - int(round(0.8 / MMPP)):270, 100:200] = True
+	lab[bloco] = (8.0, -3.0, 3.0)
+	rgb = (np.clip(cv2.cvtColor(lab, cv2.COLOR_LAB2RGB), 0, 1) * 255).round().astype(np.uint8)
+	return rgb, face, bloco
+
+
+def test_corte_cor_tira_o_preto_que_o_corte_tracado_deixa():
+	"""2026-12-14: numa peça clara e lisa o bloco quase preto colado à borda virada para a sombra sai (nunca pintado:
+	sai da face), a borda nova vem marcada como vista e o resto da face fica inteiro; só na zona dada."""
+	rgb, face, bloco = _peca_com_preto()
+	f2, edge = S.corte_cor(rgb, face, MMPP)
+	assert not (f2 & ~face).any()                                # nunca acrescenta
+	assert (f2 & bloco).sum() < 0.05 * bloco.sum()               # o preto saiu
+	assert (face & ~f2 & ~bloco).sum() < 0.6 * bloco.sum()       # e pouco mais do que ele (a transição fina)
+	assert edge is not None and edge.any() and not (edge & ~f2).any()
+	zona = np.zeros(face.shape, bool)
+	zona[:, :150] = True
+	f3, _ = S.corte_cor(rgb, face, MMPP, zona)
+	assert not (face & ~f3 & ~zona).any()                        # fora da zona nada é cortado
+	assert (f3 & bloco & zona).sum() < 0.1 * (bloco & zona).sum()
+
+
+def test_corte_cor_nao_corta_pecas_escuras_nem_com_impressao_escura():
+	"""A cor não distingue a sombra da impressão escura: uma peça escura, ou clara com preto no interior (relva,
+	rocha), fica com o corte traçado."""
+	for kw in ({"L_face": 30.0}, {"textura": True}):
+		rgb, face, _ = _peca_com_preto(**kw)
+		f2, edge = S.corte_cor(rgb, face, MMPP)
+		assert edge is None and np.array_equal(f2, face), kw
+
+
+def test_cor_aceite_so_um_desenho_que_tira_uma_faixa_fina():
+	a = np.zeros((200, 200), bool)
+	a[40:160, 40:160] = True
+	b = a.copy()
+	b[150:160, 60:120] = False                                   # 0,85 mm tirados à borda: aceite
+	assert S.cor_aceite(a, b, MMPP)
+	c = a.copy()
+	c[120:160, 60:120] = False                                   # 3,4 mm para dentro: recusado
+	assert not S.cor_aceite(a, c, MMPP)
+	d = a.copy()
+	d[160:170, 60:120] = True                                    # 0,85 mm para fora: recusado
+	assert not S.cor_aceite(a, d, MMPP)
+
+
+def test_corte_cor_entra_na_chave_do_desenho_e_sem_ele_fica_como_antes(proj):
+	pr, placed, *_ = proj
+	pr2 = _switch(pr, True)
+	fp = pr2.p(pr2.meta.get("puzzle", "puzzle.json"))
+	with open(fp, "rb") as f:
+		raw = f.read()
+	with open(fp, "wb") as f:
+		f.write(raw.replace(b'"sem_sombra": true', b'"sem_sombra": true, "corte_mm": [1.0, -1.0]'))
+	from src.state import Project
+	pr3 = Project.open(pr2.path)
+	assert S.corte_cor_modo(pr3) is None
+	antes = render.draw_params(pr3)
+	rd0 = render.piece_ready(pr3, placed)
+	with open(fp, "wb") as f:
+		f.write(raw.replace(b'"sem_sombra": true', b'"sem_sombra": true, "corte_mm": [1.0, -1.0], "corte_cor": "formas"'))
+	pr4 = Project.open(pr2.path)
+	assert S.corte_cor_modo(pr4) == "formas"
+	assert render.draw_params(pr4) == antes + ("cor", "formas", S.COR_VERSION)
+	rd1 = render.piece_ready(pr4, placed)
+	a0, a1 = rd0[0][..., 3] > 127, rd1[0][..., 3] > 127
+	assert S.cor_aceite(a0, a1, rd0[3])                          # com o corte pela cor o desenho nunca cresce

@@ -35,7 +35,7 @@ import numpy as np
 
 __all__ = ["VETOR_VERSION", "OMBRO_INI", "OMBRO_TOL_MM", "N_CABECA", "DENTRO_MM", "DENTRO_PESO", "CANTO_MAX_MM",
 		   "CANTO_R_MIN", "CANTO_R_MAX", "SUPORTE_PX", "SUAVE", "PUXADO_PESO", "ligado", "draw_token", "modelo",
-		   "desenhar", "poligono", "mascara", "empurrar"]
+		   "desenhar", "poligono", "mascara", "empurrar", "zona_formas", "cantos_de", "CANTO_DADO_MM"]
 
 VETOR_VERSION = "vetor-8"
 OMBRO_INI = 0.10          # a reta de um ombro começa nos primeiros 10 % do lado ...
@@ -51,6 +51,7 @@ PUXADO_PESO = 3.0         # um ponto que o Tiago empurrou com o pincel da linha 
 CANTO_MAX_MM = 2.0        # o cruzamento das retas só conta perto do canto detetado
 CANTO_R_MIN, CANTO_R_MAX = 0.1, 1.5
 BRACO_MIN_MM = 0.30      # o primeiro ponto de controlo da curva fica pelo menos isto ao longo do ombro (sem quinas)
+CANTO_DADO_MM = 1.0       # um canto dado (``cantos``) tem de ter um ponto do contorno a menos disto
 PASSO_MM = 0.05           # espaçamento dos pontos do polígono de saída
 
 
@@ -249,22 +250,42 @@ def _orienta(d, ref):
 	return d if d @ ref >= 0 else -d
 
 
-def modelo(contorno_px, mm_per_px: float, suporte=None) -> Optional[dict]:
+def modelo(contorno_px, mm_per_px: float, suporte=None, cantos=None) -> Optional[dict]:
 	"""O modelo da peça em vetor (mm): por canto ``q`` (e se é o cruzamento das retas) e o raio do arco; por lado a reta
 	do início ``(m0, e0)`` (``e0`` do canto para o lado) e a do fim ``(m1, e1)`` (do canto seguinte para o lado; num
 	lado liso as duas são a mesma reta) e, num lado com encaixe ou buraco, os pontos de controlo ``P`` da curva (de
 	``n0`` = P[0] na reta do início a ``n1`` = P[-1] na do fim). None sem 4 cantos. :func:`desenhar` dá o polígono.
 
 	``suporte`` (:func:`src.sombra.suporte`, o referencial dos píxeis de ``contorno_px``): a distância à borda vista;
-	os pontos a mais de ``SUPORTE_PX`` dela não contam (sem ele contam todos: uma aresta pintada é toda vista)."""
+	os pontos a mais de ``SUPORTE_PX`` dela não contam (sem ele contam todos: uma aresta pintada é toda vista).
+	``cantos`` (:func:`cantos_de`): os 4 cantos (mm) e o tipo do lado que sai de cada um, de outro contorno da mesma
+	peça; os cantos deste contorno são os pontos dele mais perto (a menos de ``CANTO_DADO_MM``, senão None)."""
 	from src.shape import analyse
 	c0 = np.asarray(contorno_px, float).reshape(-1, 2)
 	if len(c0) < 20:
 		return None
 	sh = analyse(c0, mm_per_px)
-	if not sh.ok or len(sh.corners) != 4:
+	tipos_dados = None
+	if cantos is not None:
+		# 2026-12-14: os cantos e o tipo de cada lado vêm de outro contorno da mesma peça (o corte antes da cor): um
+		# contorno a que se tirou sombra num pescoço não pode mudar de cantos
+		c = np.asarray(sh.c, float)
+		if len(c) < 20:
+			return None
+		pts = np.asarray(cantos[0], float).reshape(4, 2)
+		dd = np.linalg.norm(c[None, :, :] - pts[:, None, :], axis=2)
+		ix = np.argmin(dd, axis=1)
+		if dd[np.arange(4), ix].max() > CANTO_DADO_MM or len(set(int(i) for i in ix)) != 4:
+			return None
+		ordem = np.argsort(ix)
+		if [int((ordem[k + 1] - ordem[k]) % 4) for k in range(3)] != [1, 1, 1]:
+			return None                      # o contorno corre ao contrário do de referência
+		idx = [int(ix[j]) for j in ordem]
+		tipos_dados = [str(cantos[1][int(j)]) for j in ordem]
+	elif not sh.ok or len(sh.corners) != 4:
 		return None
-	c, idx = sh.c, [int(i) for i in sh.corners]
+	else:
+		c, idx = sh.c, [int(i) for i in sh.corners]
 	passo = float(np.mean(np.linalg.norm(np.diff(c, axis=0), axis=1)))
 	ctr = c.mean(0)
 	vis = np.ones(len(c), bool)
@@ -281,7 +302,7 @@ def modelo(contorno_px, mm_per_px: float, suporte=None) -> Optional[dict]:
 		ix = np.arange(i0, i1 + 1) if i1 > i0 else np.r_[np.arange(i0, len(c)), np.arange(0, i1 + 1)]
 		segs.append(c[ix])
 		oks.append(vis[ix])
-		tipos.append(sh.sides[j].kind)
+		tipos.append(sh.sides[j].kind if tipos_dados is None else tipos_dados[j])
 	# as retas de cada ponta de cada lado: (m, d, k) no início e no fim (k = pontos do ombro)
 	ini, fim = [], []
 	for s, ok, tp in zip(segs, oks, tipos):
@@ -391,26 +412,62 @@ def desenhar(M, rotulos: bool = False):
 	return (v, e, t) if rotulos else v
 
 
-def poligono(contorno_px, mm_per_px: float, suporte=None) -> Optional[np.ndarray]:
+def cantos_de(alpha_bool: np.ndarray, mm_per_px: float) -> Optional[tuple]:
+	"""``(cantos_mm (4, 2), tipos)`` da máscara (:func:`src.shape.analyse` do contorno dela), para dar a :func:`modelo`
+	de outro contorno da mesma peça; None sem 4 cantos."""
+	from src.shape import analyse
+	cs, _ = cv2.findContours(np.asarray(alpha_bool, np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+	if not cs:
+		return None
+	sh = analyse(max(cs, key=cv2.contourArea)[:, 0, :].astype(float), mm_per_px)
+	if not sh.ok or len(sh.corners) != 4:
+		return None
+	return np.asarray(sh.c, float)[[int(i) for i in sh.corners]], [s.kind for s in sh.sides]
+
+
+def poligono(contorno_px, mm_per_px: float, suporte=None, cantos=None) -> Optional[np.ndarray]:
 	"""O contorno em vetor (píxeis, denso, fechado), ou None (sem 4 cantos, ou um polígono que se cruza):
 	:func:`desenhar` de :func:`modelo`."""
-	M = modelo(contorno_px, mm_per_px, suporte)
+	M = modelo(contorno_px, mm_per_px, suporte, cantos)
 	return None if M is None else desenhar(M)
 
 
-def mascara(alpha_bool: np.ndarray, mm_per_px: float, ss: int = 4, suporte=None) -> Optional[np.ndarray]:
+def mascara(alpha_bool: np.ndarray, mm_per_px: float, ss: int = 4, suporte=None, cantos=None) -> Optional[np.ndarray]:
 	"""Alfa (uint8, anti-aliasing por ``ss`` × sobreamostragem) da peça em vetor a partir da sua máscara, ou None."""
 	cs, _ = cv2.findContours(np.asarray(alpha_bool, np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
 	if not cs:
 		return None
 	c = max(cs, key=cv2.contourArea)[:, 0, :].astype(float)
-	v = poligono(c, mm_per_px, suporte)
+	v = poligono(c, mm_per_px, suporte, cantos)
 	if v is None:
 		return None
 	H, W = alpha_bool.shape
 	big = np.zeros((H * ss, W * ss), np.uint8)
 	cv2.fillPoly(big, [np.round((v + 0.5) * ss - 0.5).astype(np.int32)], 255)
 	return cv2.resize(big, (W, H), interpolation=cv2.INTER_AREA)
+
+
+def zona_formas(alpha_bool: np.ndarray, mm_per_px: float, raio_mm: float, suporte=None) -> Optional[np.ndarray]:
+	"""Bool (o referencial de ``alpha_bool``): os píxeis a menos de ``raio_mm`` da curva de um encaixe ou de um buraco
+	do vetor desta máscara (2026-12-14: onde o corte pela cor de :func:`src.sombra.corte_cor` pode cortar). None sem
+	vetor (sem 4 cantos, ou um polígono que se cruza)."""
+	a = np.asarray(alpha_bool, bool)
+	cs, _ = cv2.findContours(a.astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+	if not cs:
+		return None
+	M = modelo(max(cs, key=cv2.contourArea)[:, 0, :].astype(float), mm_per_px, suporte)
+	r = None if M is None else desenhar(M, rotulos=True)
+	if r is None:
+		return None
+	v, el, _ = r
+	H, W = a.shape
+	q = np.round(v[el % 4 == 2]).astype(int)
+	q = q[(q[:, 0] >= 0) & (q[:, 0] < W) & (q[:, 1] >= 0) & (q[:, 1] < H)]
+	if not len(q):
+		return np.zeros(a.shape, bool)
+	img = np.full((H, W), 255, np.uint8)
+	img[q[:, 1], q[:, 0]] = 0
+	return cv2.distanceTransform(img, cv2.DIST_L2, 5) * float(mm_per_px) <= float(raio_mm)
 
 
 def _aplicar(M: dict, t: dict, shape: tuple) -> Optional[dict]:

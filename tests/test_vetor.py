@@ -90,3 +90,23 @@ def test_borda_vista_ignora_o_bloco_de_sombra():
 	assert v is not None and v0 is not None
 	esq = lambda p: float(np.median(p[(p[:, 1] > 110) & (p[:, 1] < 210) & (p[:, 0] < 120), 0]))
 	assert abs(esq(v) - esq(v0)) < 1.0
+
+
+def test_cantos_dados_ficam_onde_estavam():
+	"""2026-12-14: com ``cantos`` (os do contorno antes de um corte pela cor) o vetor de um contorno a que se tirou um
+	bocado num pescoço tem os mesmos cantos e os mesmos tipos de lado; um canto dado longe do contorno dá None."""
+	m = _peca()
+	ca = V.cantos_de(m > 0, MM)
+	assert ca is not None and sorted(ca[1]) == ["B", "F", "F", "T"]
+	corte = m.copy()
+	corte[262:270, 150:168] = 0                              # um bocado tirado junto à boca do buraco
+	M = V.modelo(_contorno(corte), MM, cantos=ca)
+	assert M is not None
+	q = np.array([c["q"] for c in M["cantos"]])
+	for p in ca[0]:
+		assert np.linalg.norm(q - p, axis=1).min() < 0.5
+	assert sorted(L["tipo"] for L in M["lados"]) == ["B", "F", "F", "T"]
+	longe = (ca[0] + np.array([5.0, 5.0]), ca[1])
+	assert V.modelo(_contorno(corte), MM, cantos=longe) is None
+	z = V.zona_formas(m > 0, MM, 2.0)
+	assert z is not None and z[14, 180] and z[262, 180] and not z[180, 62]     # à volta do encaixe e do buraco, não no lado liso

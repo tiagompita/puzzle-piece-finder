@@ -1808,6 +1808,7 @@ def piece_ready(project, pid: str, *, clean: bool = True, board_shadow: Optional
 		sem_sombra = SOMBRA.enabled(project)
 	sem_sombra = bool(sem_sombra) and not face and clean
 	sup = None
+	antes_cor = None
 	if sem_sombra and not has_aresta(project, pid):
 		from src import sombra as SOMBRA
 		v = SOMBRA.corte_mm(project)
@@ -1819,8 +1820,21 @@ def piece_ready(project, pid: str, *, clean: bool = True, board_shadow: Optional
 			c = np.asarray(cnt, float).reshape(-1, 2) - np.asarray(p.bbox[:2], float)
 			cv2.fillPoly(sil, [np.round(c).astype(np.int32)], 1)
 			ex = SOMBRA.corte_extra(project)          # 2026-12-11: the shadow falls more down the sheet than sideways
-			m = ~SOMBRA.face_by_shift(sil > 0, mmpp, v, ex)
+			fc = SOMBRA.face_by_shift(sil > 0, mmpp, v, ex)
 			sup = SOMBRA.suporte(sil > 0, mmpp, v, extra=ex)
+			cor = SOMBRA.corte_cor_modo(project)
+			if cor is not None:
+				# 2026-12-14 (calibration.desenho.corte_cor): the near-black block the traced cut leaves in a neck that
+				# looks at the shadow, cut by its colour (smooth light pieces only); the new border counts as seen
+				from src import vetor as VT
+				zona = VT.zona_formas(fc, mmpp, SOMBRA.COR_ZONA_MM, sup) if cor == "formas" else None
+				if cor == "tudo" or zona is not None:
+					fc2, edge = SOMBRA.corte_cor(rgba, fc, mmpp, zona)
+					if edge is not None and sup is not None:
+						antes_cor = (fc, sup, np.where(fc, rgba[..., 3], 0).astype(np.uint8))
+						fc = fc2
+						sup = np.minimum(sup, cv2.distanceTransform((~edge).astype(np.uint8), cv2.DIST_L2, 5))
+			m = ~fc
 			# the face's centre is v/2 from the silhouette's (the band left on one side): with ``s`` (the 6th field,
 			# :func:`draw_pose`) the face, not the silhouette with its shadow, lands on the cell centre
 			s = np.asarray(v, float) / 2.0
@@ -1838,7 +1852,18 @@ def piece_ready(project, pid: str, *, clean: bool = True, board_shadow: Optional
 	if VETOR.ligado(project) and clean and not face and not has_aresta(project, pid):
 		# 2026-12-11 (calibration.desenho.vetor): a peça desenhada em vetor (cantos fixos, lados lisos retos, ombros retos,
 		# cabeça suave); a cor por baixo de um píxel que o vetor acrescenta vem da peça mais perto (nunca do papel)
-		vm = VETOR.mascara(rgba[..., 3] > 127, mmpp, suporte=sup)
+		if antes_cor is None:
+			vm = VETOR.mascara(rgba[..., 3] > 127, mmpp, suporte=sup)
+		else:
+			# the colour cut never moves a corner nor adds to the drawing: the vector of the cut face keeps the corners
+			# of the traced one and is used only when it stays inside it (else the drawing of before the colour cut)
+			vm0 = VETOR.mascara(antes_cor[2] > 127, mmpp, suporte=antes_cor[1])
+			cantos = VETOR.cantos_de(antes_cor[2] > 127, mmpp)
+			vm = VETOR.mascara(rgba[..., 3] > 127, mmpp, suporte=sup, cantos=cantos) if cantos is not None else None
+			ref = (vm0 > 127) if vm0 is not None else (antes_cor[2] > 127)      # no vector before: against the traced cut
+			if vm is None or not SOMBRA.cor_aceite(ref, vm > 127, mmpp):
+				vm = vm0
+				rgba[..., 3] = antes_cor[2]               # the drawing of before the colour cut, whole
 		if vm is not None:
 			rgba = _fill_transparent(rgba, 0.3 / mmpp)
 			rgba[..., 3] = vm

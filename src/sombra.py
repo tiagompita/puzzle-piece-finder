@@ -33,7 +33,8 @@ from typing import Optional
 import cv2
 import numpy as np
 
-__all__ = ["SOMBRA_VERSION", "corte_mm", "corte_extra", "face_by_shift", "suporte", "CORE_L", "CORE_FRAC", "CORE_C", "CORE_MM", "CORE_W_MM", "SEED_MM", "TRANS_MM",
+__all__ = ["SOMBRA_VERSION", "corte_mm", "corte_extra", "face_by_shift", "suporte", "corte_cor_modo", "corte_cor", "cor_aceite", "COR_VERSION", "COR_MAIS_MM", "COR_FUNDO_MM",
+		   "COR_MM", "COR_ESCURO_MAX", "COR_MIN_KEEP", "COR_ZONA_MM", "CORE_L", "CORE_FRAC", "CORE_C", "CORE_MM", "CORE_W_MM", "SEED_MM", "TRANS_MM",
 		   "TRANS_FRAC", "MIN_KEEP", "LIGHT_MIN", "ANG_LO", "ANG_HI", "ANG_S_HI", "MOVE_MAX_MM", "ITERS", "RING", "enabled",
 		   "draw_token", "shadow_mask", "seam_gap", "relax_offsets", "offsets", "apply", "forget"]
 
@@ -61,6 +62,13 @@ LIGHT_MIN = 45.0       # only a piece whose interior L* is at least this is cut:
 MOVE_MAX_MM = 1.0      # offsets: at most this far from the registered pose
 ITERS = 10             # offsets: Jacobi iterations
 RING = 2               # offsets: a local update moves the changed pieces and the pieces this many cells around them
+COR_VERSION = "cor-1"   # the colour cut on top of the traced cut (2026-12-14, :func:`corte_cor`)
+COR_MM = 1.6           # ... black at most this deep from the traced cut, where the outward normal looks at the shadow
+COR_ESCURO_MAX = 0.01  # ... only a piece with at most this fraction of such black in its interior (no dark print)
+COR_MIN_KEEP = 0.90    # ... and that keeps at least this fraction of the traced face
+COR_MAIS_MM = 0.4      # :func:`cor_aceite`: the drawing after the colour cut goes at most this outside the one before
+COR_FUNDO_MM = 2.0     # ... and removes nothing deeper than this from the border of the drawing before it
+COR_ZONA_MM = 2.0      # mode ``formas``: only within this of the curve of a tab or a blank (:func:`src.vetor.zona_formas`)
 SEAM_HALF = 0.55       # seam_gap: contour points within this fraction of the half side from the side's middle ...
 SEAM_BAND_MM = 2.0     # ... and within this of the shared edge
 SEAM_STEP = 3          # seam_gap: every this-th contour point
@@ -159,6 +167,96 @@ def suporte(sil: np.ndarray, mmpp: float, v_mm, k_mm: float = 0.5, tol: float = 
 	return cv2.distanceTransform(img, cv2.DIST_L2, 5)
 
 
+def corte_cor_modo(project) -> Optional[str]:
+	"""``calibration.desenho.corte_cor`` (2026-12-14): ``"formas"`` (the colour cut only around the curves of the tabs
+	and blanks) or ``"tudo"`` (the whole outline); None when absent, unknown or without :func:`corte_mm`."""
+	if corte_mm(project) is None:
+		return None
+	cal = getattr(project.profile, "calibration", None) or {}
+	m = (cal.get("desenho") or {}).get("corte_cor")
+	return m if m in ("formas", "tudo") else None
+
+
+def corte_cor(rgb: np.ndarray, face: np.ndarray, mmpp: float, zona: Optional[np.ndarray] = None) -> tuple:
+	"""The black that :func:`face_by_shift` leaves in the face, cut by its colour (2026-12-14, Tiago: «um recorte mais
+	agressivo nas curvas dos encaixes e dos buracos viradas para a sombra: apanha preto que não faz parte da peça»).
+	The traced cut is an upper bound: in the neck of a tab or the mouth of a blank that looks at the shadow, the body's
+	edge moved by v lands inside the shadow and a near-black block stays. ``(face2, edge)``: the face without it and the
+	pixels of ``face2`` on the new border (the border SEEN by colour: :func:`suporte` should count them), or
+	``(face, None)`` when nothing is cut.
+
+	Cut: pixels at most ``COR_MM`` from the border of ``face`` where the outward normal points into the shadow sectors
+	(``ANG_LO``–``ANG_HI``), near-black and grey (L* below ``CORE_L`` and ``CORE_FRAC`` × the L* of the piece just
+	inside, 1.5–3 mm deep; chroma below ``CORE_C``), opened 3 × 3, connected to the border, plus everything they cut off
+	and a thin transition (the rule of :func:`shadow_mask`). ``zona`` (bool): only there. Colour cannot tell the shadow
+	from dark print, so only a piece that is light inside (``LIGHT_MIN``) and has no such black in its interior (at most
+	``COR_ESCURO_MAX``) is cut: sky and cloud; grass, rock and trees keep the traced cut (measured on Tiago's painted
+	edges: without this gate the cut eats 3.3 mm² of piece for 1.3 mm² of shadow per piece)."""
+	a = np.asarray(face, bool)
+	d = _depth_mm(a, mmpp)
+	deep = a & (d > INTERIOR_MM)
+	if deep.sum() < 100:
+		return a, None
+	lab = cv2.cvtColor(np.ascontiguousarray(rgb[..., :3]).astype(np.float32) / 255.0, cv2.COLOR_RGB2LAB)
+	L = lab[..., 0]
+	C = np.hypot(lab[..., 1], lab[..., 2])
+	Lint = float(np.median(L[deep]))
+	if Lint < LIGHT_MIN:
+		return a, None
+	if float(((L < min(CORE_L, CORE_FRAC * Lint)) & (C < CORE_C))[deep].mean()) > COR_ESCURO_MAX:
+		return a, None
+	ring = a & (d > 1.5) & (d <= 3.0)
+	if ring.sum() < 50:
+		return a, None
+	Lm = cv2.medianBlur(L, 5)
+	_, lbl = cv2.distanceTransformWithLabels((~ring).astype(np.uint8), cv2.DIST_L2, 5, labelType=cv2.DIST_LABEL_PIXEL)
+	ys, xs = np.nonzero(ring)
+	ref = np.zeros(int(lbl.max()) + 1, np.float32)
+	ref[lbl[ys, xs]] = Lm[ys, xs]
+	Lref = ref[lbl]                                              # the piece's own L* just inside, the nearest such pixel
+	gy, gx = np.gradient(cv2.GaussianBlur(d.astype(np.float32), (0, 0), 3))
+	ang = np.degrees(np.arctan2(-gy, -gx)) % 360.0               # outward normal
+	core = (a & (ang >= ANG_LO) & (ang <= ANG_HI) & (d <= COR_MM) & (Lref >= LIGHT_MIN)
+			& (L < np.minimum(CORE_L, CORE_FRAC * Lref)) & (C < CORE_C))
+	if zona is not None:
+		core &= np.asarray(zona, bool)
+	core = cv2.morphologyEx(core.astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3), np.uint8)) > 0
+	n, lb = cv2.connectedComponents(core.astype(np.uint8), connectivity=8)
+	keep = np.zeros(n, bool)
+	keep[np.unique(lb[core & (d <= SEED_MM)])] = True
+	keep[0] = False
+	core = keep[lb]
+	if not core.any():
+		return a, None
+	n, lr, st, _ = cv2.connectedComponentsWithStats((a & ~core).astype(np.uint8), connectivity=4)
+	if n < 2:
+		return a, None
+	f2 = lr == (1 + int(np.argmax(st[1:, cv2.CC_STAT_AREA])))
+	cut = a & ~f2
+	near = cv2.distanceTransform((~cut).astype(np.uint8), cv2.DIST_L2, 5) * float(mmpp) <= TRANS_MM
+	tr = f2 & near & (L < TRANS_FRAC * Lref) & (Lref >= LIGHT_MIN)
+	if zona is not None:
+		tr &= np.asarray(zona, bool)
+	f2 = f2 & ~tr
+	if f2.sum() < COR_MIN_KEEP * a.sum():
+		return a, None
+	edge = f2 & (cv2.dilate((a & ~f2).astype(np.uint8), np.ones((3, 3), np.uint8)) > 0)
+	return f2, (edge if edge.any() else None)
+
+
+def cor_aceite(antes: np.ndarray, depois: np.ndarray, mmpp: float) -> bool:
+	"""Whether the drawing ``depois`` (bool, after :func:`corte_cor`) may replace ``antes`` (the same piece without the
+	colour cut): nothing of it is more than ``COR_MAIS_MM`` outside ``antes`` and it takes nothing deeper than
+	``COR_FUNDO_MM`` from the border of ``antes`` (a colour cut only removes a thin band; anything else is a vector
+	that went wrong)."""
+	antes, depois = np.asarray(antes, bool), np.asarray(depois, bool)
+	mais = depois & ~antes
+	if mais.any() and float(_depth_mm(~antes, mmpp)[mais].max()) > COR_MAIS_MM:
+		return False
+	fora = antes & ~depois
+	return (not fora.any()) or float(_depth_mm(antes, mmpp)[fora].max()) <= COR_FUNDO_MM
+
+
 def draw_token(project) -> tuple:
 	"""The part of the drawing rule for cache keys: ``()`` when off (keys as before), else ``("sem_sombra", version)``
 	(plus the translation of :func:`corte_mm` when it is set)."""
@@ -166,7 +264,9 @@ def draw_token(project) -> tuple:
 		return ()
 	v = corte_mm(project)
 	ex = corte_extra(project)
-	return ("sem_sombra", SOMBRA_VERSION) + (("corte", v[0], v[1]) if v else ()) + ((("extra",) + ex) if ex else ())
+	cor = corte_cor_modo(project)
+	return (("sem_sombra", SOMBRA_VERSION) + (("corte", v[0], v[1]) if v else ()) + ((("extra",) + ex) if ex else ())
+			+ (("cor", cor, COR_VERSION) if cor else ()))
 
 
 # ---------------------------------------------------------------- the band (pure)
