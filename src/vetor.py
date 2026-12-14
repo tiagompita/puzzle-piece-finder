@@ -34,10 +34,10 @@ import cv2
 import numpy as np
 
 __all__ = ["VETOR_VERSION", "OMBRO_INI", "OMBRO_TOL_MM", "N_CABECA", "DENTRO_MM", "DENTRO_PESO", "CANTO_MAX_MM",
-		   "CANTO_R_MIN", "CANTO_R_MAX", "SUPORTE_PX", "SUAVE", "PUXADO_PESO", "ligado", "draw_token", "modelo",
+		   "CANTO_R_MIN", "CANTO_R_MAX", "JUNTA_RECUO_MM", "SUPORTE_PX", "SUAVE", "PUXADO_PESO", "ligado", "draw_token", "modelo",
 		   "desenhar", "poligono", "mascara", "empurrar", "zona_formas", "cantos_de", "CANTO_DADO_MM"]
 
-VETOR_VERSION = "vetor-8"
+VETOR_VERSION = "vetor-9"
 OMBRO_INI = 0.10          # a reta de um ombro começa nos primeiros 10 % do lado ...
 OMBRO_TOL_MM = 0.20       # ... e cresce enquanto os pontos ficam a menos disto dela (sustentado por OMBRO_SUST_MM)
 OMBRO_SUST_MM = 0.6
@@ -51,6 +51,7 @@ PUXADO_PESO = 3.0         # um ponto que o Tiago empurrou com o pincel da linha 
 CANTO_MAX_MM = 2.0        # o cruzamento das retas só conta perto do canto detetado
 CANTO_R_MIN, CANTO_R_MAX = 0.1, 1.5
 BRACO_MIN_MM = 0.30      # o primeiro ponto de controlo da curva fica pelo menos isto ao longo do ombro (sem quinas)
+JUNTA_RECUO_MM = 0.6      # o ombro acaba isto antes do último ponto colado à reta (a curva faz a volta)
 CANTO_DADO_MM = 1.0       # um canto dado (``cantos``) tem de ter um ponto do contorno a menos disto
 PASSO_MM = 0.05           # espaçamento dos pontos do polígono de saída
 
@@ -343,8 +344,16 @@ def modelo(contorno_px, mm_per_px: float, suporte=None, cantos=None) -> Optional
 		k0, k1 = ini[j][2], fim[j][2]
 		e0, e1 = L["e0"], L["e1"]
 		# o fim de cada ombro: o último ponto colado à reta, projetado nela (nunca antes do ponto de tangência do canto)
-		n0 = q0 + e0 * max(float((s[k0 - 1] - q0) @ e0), float((t_ini - q0) @ e0) + PASSO_MM)
-		n1 = q1 + e1 * max(float((s[len(s) - k1] - q1) @ e1), float((t_fim - q1) @ e1) + PASSO_MM)
+		# vetor-9 (2026-12-14): o ombro acaba ``JUNTA_RECUO_MM`` antes desse ponto e a curva leva os pontos desse troço:
+		# a passagem do lado para o encaixe ou buraco é a volta que a borda faz, não uma quina
+		a0 = max(float((s[k0 - 1] - q0) @ e0) - JUNTA_RECUO_MM, float((t_ini - q0) @ e0) + PASSO_MM)
+		a1 = max(float((s[len(s) - k1] - q1) @ e1) - JUNTA_RECUO_MM, float((t_fim - q1) @ e1) + PASSO_MM)
+		n0, n1 = q0 + e0 * a0, q1 + e1 * a1
+		if JUNTA_RECUO_MM > 0:
+			while k0 > 1 and float((s[k0 - 1] - q0) @ e0) > a0:
+				k0 -= 1
+			while k1 > 1 and float((s[len(s) - k1] - q1) @ e1) > a1:
+				k1 -= 1
 		meio = s[k0:len(s) - k1]
 		wm = oks[j][k0:len(s) - k1].astype(float)
 		if len(meio) < N_CABECA or (wm > 0).sum() < N_CABECA:

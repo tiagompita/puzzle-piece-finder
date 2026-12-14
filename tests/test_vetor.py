@@ -110,3 +110,29 @@ def test_cantos_dados_ficam_onde_estavam():
 	assert V.modelo(_contorno(corte), MM, cantos=longe) is None
 	z = V.zona_formas(m > 0, MM, 2.0)
 	assert z is not None and z[14, 180] and z[262, 180] and not z[180, 62]     # à volta do encaixe e do buraco, não no lado liso
+
+
+def test_passagem_do_lado_para_o_encaixe_e_uma_volta():
+	"""vetor-9 (2026-12-14, pedido do Tiago): onde o lado passa para o encaixe ou buraco a borda faz uma volta; o ombro
+	acaba ``JUNTA_RECUO_MM`` antes e a curva segue a volta, mais perto da borda do que a quina de antes."""
+	m = _peca()
+	m = (cv2.GaussianBlur(m.astype(np.float32), (0, 0), 6) > 0.5).astype(np.uint8)      # juntas redondas (raio ≈ 0,6 mm)
+	c = _contorno(m)
+	mm = 0.0847
+
+	def erro(recuo):
+		antes = V.JUNTA_RECUO_MM
+		V.JUNTA_RECUO_MM = recuo
+		try:
+			M = V.modelo(c, mm)
+			v = V.desenhar(M)
+		finally:
+			V.JUNTA_RECUO_MM = antes
+		assert v is not None
+		J = np.array([L["P"][k] for L in M["lados"] if L["P"] is not None for k in (0, -1)]) / mm
+		perto = np.sqrt(((c[:, None, :] - J[None]) ** 2).sum(2)).min(1) * mm < 1.5
+		d = np.array([np.sqrt(((v - p) ** 2).sum(1)).min() for p in c[perto]]) * mm
+		return float(d.mean())
+
+	assert V.JUNTA_RECUO_MM > 0
+	assert erro(V.JUNTA_RECUO_MM) < 0.8 * erro(0.0)

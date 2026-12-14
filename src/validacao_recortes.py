@@ -223,16 +223,21 @@ def imagem_de(project, pid: str, rgba: np.ndarray, alvo_px: int = 520, fundo=(70
 	X0, Y0 = max(0, x0 - m), max(0, y0 - m)
 	X1, Y1 = min(rgb.shape[1], x0 + w + m), min(rgb.shape[0], y0 + h + m)
 	scan = np.ascontiguousarray(rgb[Y0:Y1, X0:X1, ::-1])
-	cs, _ = cv2.findContours(a.astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
-	cs = [c + np.array([[x0 - X0, y0 - Y0]], np.int32) for c in cs]
-	cv2.drawContours(scan, cs, -1, (0, 160, 255), 1, cv2.LINE_AA)
-	al = rgba[..., 3:4].astype(np.float32) / 255.0
-	bgr = tuple(int(v) for v in fundo[::-1])
-	cor = np.zeros((h, w, 3), np.float32) + np.array(bgr, np.float32)
-	tab = (rgba[..., :3][..., ::-1].astype(np.float32) * al + cor * (1 - al)).astype(np.uint8)
-	tab = cv2.copyMakeBorder(tab, y0 - Y0, Y1 - y0 - h, x0 - X0, X1 - x0 - w, cv2.BORDER_CONSTANT, value=bgr)
+	# 2026-12-14: tudo ampliado primeiro (scan, cor e alfa, com interpolação suave) e a linha desenhada já no tamanho
+	# final: antes a linha e o alfa eram ampliados depois de desenhados e ficavam aos quadradinhos
 	s = alvo_px / max(scan.shape[:2])
-	f2 = lambda im: cv2.resize(im, None, fx=s, fy=s, interpolation=cv2.INTER_AREA if s < 1 else cv2.INTER_CUBIC)
-	out = np.hstack([f2(scan), np.full((int(round(scan.shape[0] * s)), 10, 3), 255, np.uint8), f2(tab)])
+	itp = cv2.INTER_AREA if s < 1 else cv2.INTER_LANCZOS4
+	f2 = lambda im: cv2.resize(im, None, fx=s, fy=s, interpolation=itp)
+	bgr = tuple(int(v) for v in fundo[::-1])
+	pad = lambda im, val: cv2.copyMakeBorder(im, y0 - Y0, Y1 - y0 - h, x0 - X0, X1 - x0 - w, cv2.BORDER_CONSTANT, value=val)
+	from src.render import _fill_transparent
+	cheio = _fill_transparent(rgba, 4.0)                 # a cor da peça por baixo da borda (sem franja de papel)
+	al = f2(pad(np.ascontiguousarray(rgba[..., 3]), 0)).astype(np.float32)[..., None] / 255.0
+	cor = f2(pad(np.ascontiguousarray(cheio[..., :3][..., ::-1]), bgr)).astype(np.float32)
+	tab = (cor * al + np.array(bgr, np.float32) * (1 - al)).astype(np.uint8)
+	big = f2(scan)
+	cs, _ = cv2.findContours((al[..., 0] > 0.5).astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+	cv2.drawContours(big, cs, -1, (0, 160, 255), max(1, int(round(s / 2))), cv2.LINE_AA)
+	out = np.hstack([big, np.full((big.shape[0], 10, 3), 255, np.uint8), tab])
 	ok, buf = cv2.imencode(".jpg", out, [cv2.IMWRITE_JPEG_QUALITY, 88])
 	return buf.tobytes()

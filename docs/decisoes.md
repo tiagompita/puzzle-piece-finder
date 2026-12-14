@@ -1545,3 +1545,9 @@ Ressalva (2026-12-03, correção de registo): a afirmação de que a faixa escur
 ## 2026-12-14 — «Escolher recortes»: votação às cegas de níveis de recorte (`docs/prompts/2026-12-14-escolher-recortes.md`)
 - Os votos do Tiago passam a ser a medida para afinar o corte do desenho (o corte pela cor foi desligado por comer cor). Cinco níveis = variações de `calibration.desenho` (`src/recortes_voto.py`, `NIVEIS`), desenhados por `render.piece_ready` sobre uma vista do projeto; níveis iguais numa peça juntam-se; letras baralhadas por peça.
 - Votos em `projects/<id>/recortes_voto.jsonl` (fora do log e do git, só acrescentar, com `inversa`); amostra criada no 1.º pedido; peças com report aberto `mal_lida` à frente. Nenhum voto liga nada sozinho: ler com `python -m src.recortes_voto` e decidir numa ronda própria.
+
+## 2026-12-14 noite — votos, recortes manuais e junções do vetor (`docs/prompts/2026-12-14-afinar-com-votos-e-recortes.md`)
+- `vetor-9`: `JUNTA_RECUO_MM` 0,6 (o ombro acaba antes e a curva faz a volta): junções 0,071 → 0,045 mm contra 100 arestas, dobra 67° → 33° [V]. `N_CABECA` 16 medido (0,039) e não adotado.
+- O modelo «sombra = peça deslocada» está no teto (oráculo por peça 0,144 → 0,136 mm [F]): não afinar mais deslocamentos.
+- Corte aprendido por píxel (RTrees, validação por peça): 0,140 → 0,083 mm, 96/100 melhores [V]; só protótipo em `tools/diagnostico/recorte_aprendido/`. Entrar no produto (como nível novo de «Escolher recortes») depende do Tiago: muda a regra «ML fora do âmbito».
+- Votos: 48 % «nenhum está bom»; «com sombra» nunca; hoje > leve; onde a cor atua, tudo > hoje.

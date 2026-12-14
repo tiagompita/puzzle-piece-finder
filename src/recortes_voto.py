@@ -327,7 +327,7 @@ def peca(project, pid: str) -> dict:
 	return {"pid": pid, "opcoes": [o["letra"] for o in ops], "voto": letra}
 
 
-def imagem(project, pid: str, letra: str, alvo_px: int = 620) -> bytes:
+def imagem(project, pid: str, letra: str, alvo_px: int = 900) -> bytes:
 	"""JPEG da opção ``letra``: à esquerda o scan com o corte (laranja), à direita a peça recortada sobre uma cor que
 	não existe no puzzle (para se ver tanto o preto que fica como a cor que falta)."""
 	from src import validacao_recortes as VR
