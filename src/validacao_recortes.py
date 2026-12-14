@@ -22,7 +22,7 @@ import cv2
 import numpy as np
 
 __all__ = ["FORMATO", "RESPOSTAS", "N_AMOSTRA", "pasta", "amostra_path", "ficheiro", "ler_amostra", "dificuldade",
-		   "gerar_amostra", "respostas", "responder", "estado", "imagem"]
+		   "gerar_amostra", "respostas", "responder", "estado", "imagem", "imagem_de"]
 
 FORMATO = 1
 RESPOSTAS = ("bem", "mal", "nao_sei")
@@ -204,11 +204,17 @@ def estado(project) -> dict:
 
 def imagem(project, pid: str, alvo_px: int = 520) -> bytes:
 	"""JPEG: à esquerda o scan com o corte (laranja) por cima, à direita a peça como fica no tabuleiro sobre cinzento."""
-	from src import overrides as OV
 	f = _face(project, pid)
 	if f is None:
 		raise ValueError(f"{pid}: sem imagem")
-	rgba, mm, a = f
+	return imagem_de(project, pid, f[0], alvo_px=alvo_px)
+
+
+def imagem_de(project, pid: str, rgba: np.ndarray, alvo_px: int = 520, fundo=(70, 70, 70)) -> bytes:
+	"""JPEG de um desenho ``rgba`` da peça (o recorte do scan com outro alfa): à esquerda o scan com a linha do corte
+	(laranja), à direita a peça recortada sobre ``fundo`` (RGB). Usado também pela votação (:mod:`src.recortes_voto`)."""
+	from src import overrides as OV
+	a = rgba[..., 3] > 127
 	p = project.piece(pid)
 	x0, y0 = int(p.bbox[0]), int(p.bbox[1])
 	h, w = a.shape
@@ -221,9 +227,10 @@ def imagem(project, pid: str, alvo_px: int = 520) -> bytes:
 	cs = [c + np.array([[x0 - X0, y0 - Y0]], np.int32) for c in cs]
 	cv2.drawContours(scan, cs, -1, (0, 160, 255), 1, cv2.LINE_AA)
 	al = rgba[..., 3:4].astype(np.float32) / 255.0
-	cinza = np.full((h, w, 3), 70, np.float32)
-	tab = (rgba[..., :3][..., ::-1].astype(np.float32) * al + cinza * (1 - al)).astype(np.uint8)
-	tab = cv2.copyMakeBorder(tab, y0 - Y0, Y1 - y0 - h, x0 - X0, X1 - x0 - w, cv2.BORDER_CONSTANT, value=(70, 70, 70))
+	bgr = tuple(int(v) for v in fundo[::-1])
+	cor = np.zeros((h, w, 3), np.float32) + np.array(bgr, np.float32)
+	tab = (rgba[..., :3][..., ::-1].astype(np.float32) * al + cor * (1 - al)).astype(np.uint8)
+	tab = cv2.copyMakeBorder(tab, y0 - Y0, Y1 - y0 - h, x0 - X0, X1 - x0 - w, cv2.BORDER_CONSTANT, value=bgr)
 	s = alvo_px / max(scan.shape[:2])
 	f2 = lambda im: cv2.resize(im, None, fx=s, fy=s, interpolation=cv2.INTER_AREA if s < 1 else cv2.INTER_CUBIC)
 	out = np.hstack([f2(scan), np.full((int(round(scan.shape[0] * s)), 10, 3), 255, np.uint8), f2(tab)])

@@ -132,3 +132,6 @@ projects/*/validacao_juntas/
 projects/*/validacao_juntas.jsonl
 projects/*/validacao_recortes/
 projects/*/validacao_recortes.jsonl
+# Votação dos recortes (2026-12-14, src/recortes_voto.py): amostra e votos do Tiago
+projects/*/recortes_voto/
+projects/*/recortes_voto.jsonl

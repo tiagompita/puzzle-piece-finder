@@ -1099,3 +1099,12 @@ body[data-pose] #board { cursor: default; }
 .rc-fundo { width: 44px; height: 44px; border-radius: 8px; border: 2px solid var(--line); cursor: pointer; padding: 0;
   background: var(--c, repeating-conic-gradient(#3a3d42 0 25%, #2a2c30 0 50%) 0 0 / 12px 12px); }
 .rc-fundo.on { border-color: #ffb000; box-shadow: 0 0 0 2px rgba(255, 176, 0, .35); }
+/* 2026-12-14: Diagnóstico › «Escolher recortes» (recortes_voto.js) */
+.rv-topo { display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: center; margin: 0 0 8px; }
+.rv-letras { display: flex; flex-wrap: wrap; gap: 6px; }
+.rv-fig .vj-img-b { width: auto; max-width: 100%; }
+.rv-fig img { width: auto; max-width: 100%; max-height: max(260px, calc(100vh - 420px)); }
+.rv-l { min-width: var(--tap); min-height: var(--tap); justify-content: center; font-weight: 700; font-size: 18px; }
+.rv-l.on { border-color: var(--amber); box-shadow: inset 0 0 0 2px var(--amber); }
+.rv-resp { display: flex; flex-wrap: wrap; gap: 8px; }
+.rv-resp .btn { min-height: var(--tap); }
