@@ -3,7 +3,6 @@
 Atualizado no fim de cada ronda (regra de 2026-11-28 no `CLAUDE.md`, «Sessões»). Uma linha por funcionalidade.
 
 ## Pronto
-- Menos preto nas curvas dos encaixes (2026-12-14): nas peças claras e lisas o tabuleiro tira o preto da sombra que ficava agarrado às curvas dos encaixes e dos buracos virados para baixo; peças com desenho escuro ficam como estavam.
 
 - O céu é reconhecido pela imagem do puzzle (2026-12-11), não pelo número da fila: o céu amarelo entre e acima das montanhas também recebe sugestões com uma só peça ao lado, «a testar» e «fim do céu»; a encosta iluminada do canto de cima à esquerda deixa de contar como céu.
 - Grupos antigos com cartão no «Montar» (2026-12-11): os grupos pequenos digitalizados já montados são experimentados nos lugares vazios; quando uma peça do grupo encaixa, o cartão propõe o grupo inteiro.

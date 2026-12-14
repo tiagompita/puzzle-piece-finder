@@ -4,13 +4,6 @@ Lê isto primeiro numa sessão nova; no fim, atualiza-o e fecha o ficheiro do pr
 
 ## Para o Tiago testar / decidir
 
-00000000000000000000000000. **Ver: menos preto nas curvas dos encaixes e buracos** (2026-12-14, `docs/prompts/2026-12-14-corte-pela-cor-nos-encaixes.md`). `git pull` no main, fecha o servidor e arranca-o de novo (o tabuleiro redesenha-se na primeira vez, cerca de 1 min).
-   1. Aproxima o céu: nas curvas dos encaixes e dos buracos viradas para baixo e para a esquerda o preto saiu ou ficou muito mais fino.
-   2. Vê se alguma peça clara ficou comida ou com a curva torta nesses sítios (diz a linha e a coluna).
-   3. Onde o preto saiu vê-se agora uma fresta com o fundo do tabuleiro: diz se preferes assim ou como estava.
-   4. Relva, rocha e árvores ficaram iguais (de propósito): confirma que não mudaram.
-   5. Se não gostares, diz: volta ao que era com uma linha do perfil.
-
 0000000000000000000000000. **Decidir: usar o contorno sem sombra no encaixe das sugestões?** (2026-12-11, `docs/prompts/2026-12-11-teste-as-cegas-vetor.md`). Nada para testar na mesa. O teste às cegas diz: com todas as vizinhas à volta fica igual (97 → 98 em 100); só com uma peça ao lado melhora (58 → 64 em 100); o vetor não acrescenta nada ao contorno sem sombra. Ligar pede uma ronda própria para recalibrar a confiança dos cartões. Diz se queres essa ronda ou se preferes digitalizar mais sacos primeiro.
 
 000000000000000000000000. **Testar: cartões de grupo para o céu que falta** (2026-12-11, `docs/prompts/2026-12-11-grupos-antigos-no-ranking.md`). `git pull` no main, fecha o servidor e arranca-o de novo.
