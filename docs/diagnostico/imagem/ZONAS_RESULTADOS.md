@@ -80,3 +80,29 @@ sua. Positivos = peças colocadas (céu e relva: amostra de 120, só controlo; m
 
 - Lugar provável dos grupos soltos e traço «imagem» do cartão ainda só olham para o `dE_p90` (zona calibrada) [NT].
 - Relva: o teste discrimina tão bem como na montanha (AUC 0,999), mas não foi ligado (fora do pedido).
+
+## 7. Refeito em 2026-12-14 com o mapa de zonas por casa (`zonas.json`), depois de juntar ao main
+
+_O main passou a ter (2026-12-11) o mapa por casa: o céu é o que a arte mostra, não as filas 1–14. A medição das secções 1–3 usava as faixas de filas, por isso refez-se com os mesmos guiões e os mesmos critérios (nada mudado nos critérios), numa cópia de `projects/alpes` com os ativos refeitos por `render.rebuild_assets` (41 folhas, 297 s; 0 folhas desatualizadas depois). `zonas_efeito.py` passou a tirar as chaves `rank_*` do perfil em memória para a base (o `puzzle.json` já as traz). Os JSON desta pasta são os novos; os de 2026-12-06 ficam no histórico do git (commit 2284783)._
+
+**Discriminação (V1, `zonas_rank.py`, 1025 s):**
+
+| zona | n pos | AUC N1 (S_T) | cobertura q = 0,02 S_V | falsos N1 S_V | falsos N2 S_V |
+|---|---|---|---|---|---|
+| céu (controlo) | 119 | 0,982 | 39/60 = 65 % | 1,7 % | 2,7 % |
+| montanha | 47 | **0,994** | **24/24 = 100 % (86–100)** | **2,1 % (0,8–5,2)** | **5,7 % (3,2–10,0)** |
+| vale | 26 | **1,000** | 13/13 = 100 % (77–100) | 3,8 % (1,5–9,5) | 4,8 % (2,1–10,8) |
+| relva (controlo) | 90 | 0,999 | 45/45 = 100 % | 1,1 % | 2,8 % |
+
+- Critérios 1–2: cumpridos; V1 continua a melhor (montanha S_T: V1 0,994, V2 0,988, V3 0,932; vale 1,000 / 0,999 / 0,995) [V]. Critério 3: q = 0,02 nas duas zonas (cobertura S_T 22/23 e 13/13). Critério 4: a montanha passa agora **com folga no N2** (5,7 % contra 9,6 % antes); o vale passa nos pontos mas continua **[NT]** (n = 13 em S_V < 20, critério 5).
+- Porquê a melhoria: os 20 positivos que saíram da «montanha» eram céu (agora zona `ceu`). Ainda há 27 positivos da montanha nas filas ≤ 17 (casas que a arte mostra como encosta, não céu): N2 11 % lá contra 1,9 % nas filas 18–27. O ponto fraco encolheu, não desapareceu: são as encostas claras junto ao céu.
+- Céu como controlo: a cobertura a q = 0,02 é só 65 % (o céu liso dá postos piores à própria casa); o céu não usa este teste (continua com `dE_p90` 50).
+
+**Efeito na lista (`zonas_efeito.py`, 186 buracos, 67 peças no conjunto: soltas + membros de grupos não fixados):**
+
+- 0 mudanças fora da montanha e do vale; todas as outras sugestões (buraco, peça atribuída) iguais [V].
+- 17 buracos testados, 9 passam, **8 cartões novos «zona nova», todos na montanha** (filas 15–18, encostas junto ao céu): 6 que seriam «1 vizinha» e 2 «a testar · só uma peça ao lado»; 4 são peças soltas dos sacos (P1012 saco 4 nº 54 em (18,37); P1094 saco 5 nº 61 em (16,46); P1056 saco 5 nº 23 em (16,44); P1062 saco 5 nº 29 em (16,48)), os outros 4 de grupos antigos.
+- Os 8 que não passam são outra vez peças de céu propostas para as colunas 2 e 63 da montanha e do vale (P1392 em (40,63) posto 100 %; P1012 em (19,63) 54 %): o teste trava-as [V nestes casos].
+- No vale continua a não haver cartões: não há peças soltas do vale digitalizadas.
+
+**Decisão desta ronda:** fica ligado como estava no ramo (montanha e vale, `rank_q` 0,02, `a_testar`). A pergunta de 2026-12-06 sobre uma zona própria para as filas 15–17 deixa de ser precisa: o mapa por casa já tirou o céu de lá.

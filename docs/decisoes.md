@@ -1533,3 +1533,10 @@ Ressalva (2026-12-03, correção de registo): a afirmação de que a faixa escur
 - Ligado no perfil real em `a_testar` (cartão `imagem_zona`, sempre «a confirmar»; gémeas nunca `aceite` por isto). `calibrada` depois de n ≥ 30 com Wilson inf. ≥ 0,80; desligar com Wilson inf. < 0,65 (`fit.zone_rank_report`, `--relatorio`).
 - As chaves `rank_*` ficam fora da chave das caches do encaixe (`profile.without_fit_neutral`), como o `calibration.desenho`: ligar não refaz tiras nem lados.
 - Achado: 47 dos 67 positivos da «montanha» são das filas 15–17 (céu entre os picos), onde o teste é mais fraco (N2 10 % contra 2,5 % nas filas 18–27). Proposta ao Tiago: zona própria para 15–17. Não feito.
+
+## 2026-12-14 — Teste de imagem por posto juntado ao main e medido de novo com o mapa de zonas (`docs/prompts/2026-12-14-imagem-por-zona-no-main.md`)
+- O ramo `claude/project-thread-9qkgri` (2284783) entra no main sem mudanças de código além do `__all__` de `src/profile.py`; o `zone_of` do teste passa a ser o do mapa por casa (`zonas.json`), por isso a máscara de cada zona mudou (montanha 781, vale 832 casas).
+- Medição refeita com os mesmos critérios (`ZONAS_RESULTADOS.md` §7): montanha AUC N1 0,994, cobertura S_V 24/24, N1 2,1 %, N2 5,7 % (antes 9,6 %, no limite); vale 13/13, N1 3,8 %, N2 4,8 %, [NT] por n. Fica ligado em `a_testar` com `rank_q` 0,02 nas duas.
+- A zona própria para as filas 15–17 (proposta de 2026-12-06) já não é precisa: o mapa por casa tirou o céu de lá. Resta um ponto mais fraco nas encostas claras junto ao céu (N2 11 % nas casas de montanha das filas ≤ 17), que os contadores da zona vão medir na mesa.
+- `zonas_efeito.py` tira as chaves `rank_*` da base em memória (o `puzzle.json` já as tem).
+

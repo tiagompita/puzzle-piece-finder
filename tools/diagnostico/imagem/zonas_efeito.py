@@ -38,11 +38,17 @@ def main():
 	ap.add_argument("--out", default=os.path.join(DOC, "zonas_efeito.json"))
 	a = ap.parse_args()
 	pr = Project.open(a.project)
+	old_zones = copy.deepcopy(pr.profile.image_zones)
+	# a base é o perfil SEM o teste por posto (o puzzle.json pode já o ter ligado: tira-se só em memória)
+	for v in pr.profile.image_zones.values():
+		if isinstance(v, dict):
+			for k in ("rank_q", "rank_estado", "rank_blur_px"):
+				v.pop(k, None)
+	imagerank.clear_cache()
 	base, t0 = run(pr)
 	if "error" in base:
 		print("erro:", base["error"])
 		return 1
-	old_zones = copy.deepcopy(pr.profile.image_zones)
 	for kv in a.zona:
 		z, q = kv.split("=")
 		pr.profile.image_zones[z]["rank_q"] = float(q)
