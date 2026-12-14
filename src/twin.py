@@ -336,11 +336,34 @@ def find_twin(query: TwinItem, candidates: list, *, profile, modality: str = "si
 				if dec == "aceite":
 					dec = "ambigua"
 			elif p90 is None and zone is not None:
-				# zone known but not calibrated: no image evidence either way; the image is mandatory -> never aceite
-				reasons.append(f"zona {_zone_label(profile, zone)} sem p90 calibrado: a imagem não decide "
-							   f"(ΔE {_fmt(im0['dE'], 1)})")
-				if dec == "aceite":
-					dec = "ambigua"
+				zr = profile.zone_rank(zone) if callable(getattr(profile, "zone_rank", None)) else None
+				rk = None
+				if zr is not None:
+					# image test by rank (ronda 2026-12-06, src/imagerank.py): the proposal against the other cells of the zone
+					from src import imagerank
+					c0 = next((c for c in cl if c.id == rows[0]["id"]), None)
+					if c0 is not None:
+						rk = imagerank.rank_test(c0.rgba, c0.shape, im0.get("theta_deg"), twin_cell, profile=profile, art=art,
+												 mm_per_px=mmpp, pid=c0.id)
+						if rk is not None:
+							im0["rank"] = rk
+				if rk is not None and rk["passa"] and rk["estado"] == "calibrada":
+					reasons.append(f"imagem por posto: melhor aqui do que em {_fmt(100 * (1 - rk['pct']), 0)} % das células da zona "
+								   f"{_zone_label(profile, zone)} (limite {_fmt(100 * (1 - rk['q']), 0)} %), zona calibrada")
+				elif rk is not None:
+					# a zone «a testar» never makes a twin aceite: the answers come from the hole cards (src/fit.py REGRA_ZONA)
+					txt = (f"passa, mas a zona {_zone_label(profile, zone)} ainda está a ser testada" if rk["passa"]
+						   else "a imagem não confirma")
+					reasons.append(f"imagem por posto {_fmt(100 * rk['pct'], 0)} % das células da zona "
+								   f"(limite {_fmt(100 * rk['q'], 0)} %): {txt}")
+					if dec == "aceite":
+						dec = "ambigua"
+				else:
+					# zone known but not calibrated: no image evidence either way; the image is mandatory -> never aceite
+					reasons.append(f"zona {_zone_label(profile, zone)} sem p90 calibrado: a imagem não decide "
+								   f"(ΔE {_fmt(im0['dE'], 1)})")
+					if dec == "aceite":
+						dec = "ambigua"
 			elif p90 is None:
 				reasons.append(f"ΔE {_fmt(im0['dE'], 1)} (perfil sem p90 de zona: não despromove)")
 			elif im0["dE"] > p90:
