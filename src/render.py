@@ -1823,6 +1823,12 @@ def piece_ready(project, pid: str, *, clean: bool = True, board_shadow: Optional
 			fc = SOMBRA.face_by_shift(sil > 0, mmpp, v, ex)
 			sup = SOMBRA.suporte(sil > 0, mmpp, v, extra=ex)
 			cor = SOMBRA.corte_cor_modo(project)
+			from src import recorte_aprendido as APR
+			fa = APR.mascara_de(project, pid, sil > 0, mmpp) if APR.ligado(project) else None
+			if fa is not None:
+				# 2026-12-14 (calibration.desenho.aprendido, só nas vistas de «Escolher recortes»): a face aprendida com
+				# os recortes manuais em vez do corte traçado; a borda inteira é vista (sem suporte), sem corte pela cor
+				fc, sup, cor = fa, None, None
 			if cor is not None:
 				# 2026-12-14 (calibration.desenho.corte_cor): the near-black block the traced cut leaves in a neck that
 				# looks at the shadow, cut by its colour (smooth light pieces only); the new border counts as seen

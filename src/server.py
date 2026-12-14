@@ -3721,6 +3721,13 @@ class Gui:
 			with self.val_lock:
 				if RV.ler_amostra(self.pr) is None:
 					RV.gerar_amostra(self.pr)
+		# 2026-12-14: o corte aprendido com os recortes manuais como mais uma opção; treina-se uma vez, em fundo
+		from src import recorte_aprendido as APR
+		if RV.disponivel(self.pr) and not APR.pronto(self.pr) and APR.pode(self.pr):
+			APR.treinar_em_fundo(self.pr, pause=self.yield_to_gui)
+		elif RV.disponivel(self.pr) and APR.pronto(self.pr) and not (RV.ler_amostra(self.pr) or {}).get("aprendido"):
+			with self.val_lock:
+				RV.alargar_amostra(self.pr)
 		return RV.estado(self.pr)
 
 	def recortes_voto_votar(self, body: dict) -> dict:

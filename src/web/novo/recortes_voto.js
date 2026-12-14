@@ -1,5 +1,5 @@
-/* 2026-12-14 (pedido do Tiago): Diagnóstico › «Escolher recortes». Uma peça de cada vez com 3 a 5 recortes diferentes
- * (do mais suave ao mais agressivo, em ordem baralhada: letras A a E). Os botões das letras (ou as teclas 1 a 5) trocam
+/* 2026-12-14 (pedido do Tiago): Diagnóstico › «Escolher recortes». Uma peça de cada vez com 3 a 6 recortes diferentes
+ * (do mais suave ao mais agressivo, em ordem baralhada: letras A a F; um deles pode ser o corte aprendido com os recortes manuais). Os botões das letras (ou as teclas 1 a 6) trocam
  * a imagem no mesmo sítio, para se ver a diferença; «Este é o melhor» grava o voto e avança; «Nenhum está bom» grava e
  * oferece o «Corrigir recorte». Os votos vão por POST /api/recortes_voto/votar (só acrescentar; ``inversa`` = o voto
  * anterior), com o dgAcao do Diagnóstico: desfazer e histórico. Servem para afinar o corte; nada se liga sozinho.
@@ -7,7 +7,7 @@
  */
 "use strict";
 
-const RV_NIVEL = { sombra: "Com a sombra", leve: "Corte leve", hoje: "Corte de hoje", curvas: "Mais corte nas curvas", tudo: "Mais corte em toda a volta" };
+const RV_NIVEL = { sombra: "Com a sombra", leve: "Corte leve", hoje: "Corte de hoje", curvas: "Mais corte nas curvas", tudo: "Mais corte em toda a volta", aprendido: "Aprendido com os teus recortes" };
 
 function rv() {
   if (!S.rv) S.rv = { d: null, i: null, p: null, sel: null };
@@ -23,6 +23,11 @@ async function dgVotos(box) {
   const d = await api("/api/recortes_voto");
   V.d = d;
   if (!box.isConnected) return;
+  if (!d.amostra && d.motivo === "a_aprender") {
+    box.append(h("p", { class: "muted", id: "rv-aprender" }, "A aprender com os teus recortes… (um ou dois minutos, só desta vez)"));
+    setTimeout(() => { if (box.isConnected) drawDg(); }, 5000);
+    return;
+  }
   if (!d.amostra) { box.append(h("p", { class: "muted", id: "rv-vazio" }, "Ainda não há recortes para comparar.")); return; }
   const n = d.itens.length, pg = d.progresso || {};
   if (V.i === null || V.i === undefined) {

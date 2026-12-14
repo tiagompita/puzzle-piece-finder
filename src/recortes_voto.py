@@ -35,14 +35,16 @@ from typing import Optional
 
 import numpy as np
 
-__all__ = ["FORMATO", "NIVEIS", "NENHUM", "N_AMOSTRA", "pasta", "amostra_path", "ficheiro", "disponivel", "desenho_de",
-		   "ler_amostra", "gerar_amostra", "pecas", "opcoes", "votos", "votar", "estado", "resumo", "peca", "imagem", "forget"]
+__all__ = ["FORMATO", "NIVEIS", "APRENDIDO", "N_EXTRA", "niveis", "NENHUM", "N_AMOSTRA", "pasta", "amostra_path", "ficheiro", "disponivel", "desenho_de",
+		   "ler_amostra", "gerar_amostra", "alargar_amostra", "pecas", "opcoes", "votos", "votar", "estado", "resumo", "peca", "imagem", "forget"]
 
 FORMATO = 1
 NIVEIS = ("sombra", "leve", "hoje", "curvas", "tudo")      # do mais suave ao mais agressivo
+APRENDIDO = "aprendido"                                     # o corte aprendido com os recortes manuais, quando há modelo
 NENHUM = "nenhum"
 N_AMOSTRA = 60
-LETRAS = "ABCDE"
+N_EXTRA = 30             # peças novas que entram na ronda quando o corte aprendido passa a estar à escolha
+LETRAS = "ABCDEF"
 IGUAL_PX = 12            # dois níveis são o mesmo desenho quando diferem em menos píxeis do que isto (alfa > 127)
 CACHE_N = 6              # peças com as opções em memória
 
@@ -73,13 +75,23 @@ def disponivel(project) -> bool:
 	return SOMBRA.corte_mm(project) is not None
 
 
+def niveis(project) -> tuple:
+	"""Os níveis à escolha: :data:`NIVEIS` e, com o modelo treinado, :data:`APRENDIDO` (2026-12-14: o corte aprendido
+	com os recortes manuais do Tiago, :mod:`src.recorte_aprendido`)."""
+	from src import recorte_aprendido as APR
+	return NIVEIS + ((APRENDIDO,) if APR.pronto(project) else ())
+
+
 def desenho_de(project, nivel: str) -> dict:
 	"""O bloco ``calibration.desenho`` do nível (o do perfil com as chaves do corte trocadas)."""
-	if nivel not in NIVEIS:
+	if nivel not in NIVEIS and nivel != APRENDIDO:
 		raise ValueError(f"nível desconhecido: {nivel}")
 	d = _desenho(project)
 	d.pop("corte_cor", None)
 	d.pop("face", None)
+	d.pop("aprendido", None)
+	if nivel == APRENDIDO:
+		d["aprendido"] = True
 	d["sem_sombra"] = nivel != "sombra"
 	if nivel == "leve":
 		d.pop("corte_extra_mm", None)
@@ -124,13 +136,14 @@ def _ordem(pid: str, sal: str = "") -> str:
 	return hashlib.sha1(f"{sal}{pid}".encode("utf-8")).hexdigest()
 
 
-def gerar_amostra(project, n: int = N_AMOSTRA) -> dict:
-	"""Escolhe ``n`` peças sem contorno manual, repartidas por igual pelas zonas da arte (peças no tabuleiro) e pelas
-	peças fora dele, numa ordem fixa (hash do id) e intercaladas; grava a amostra. Não desenha nada."""
+def _escolher(project, n: int, fora=()) -> list:
+	"""``n`` peças sem contorno manual (nenhuma de ``fora``), repartidas por igual pelas zonas da arte (peças no
+	tabuleiro) e pelas peças fora dele, numa ordem fixa (hash do id) e intercaladas."""
 	prof = project.profile
+	fora = set(fora)
 	grupos: dict = {}
 	for pid in sorted(project.pieces):
-		if not _candidata(project, pid):
+		if pid in fora or not _candidata(project, pid):
 			continue
 		p = project.pieces[pid]
 		z = "fora"
@@ -147,7 +160,27 @@ def gerar_amostra(project, n: int = N_AMOSTRA) -> dict:
 		if grupos[z]:
 			escolha.append(grupos[z].pop(0))
 		i += 1
-	d = {"formato": FORMATO, "criado": time.strftime("%Y-%m-%dT%H:%M:%S"), "pecas": escolha}
+	return escolha
+
+
+def gerar_amostra(project, n: int = N_AMOSTRA) -> dict:
+	"""Escolhe ``n`` peças (:func:`_escolher`) e grava a amostra. Não desenha nada."""
+	return _gravar_amostra(project, {"formato": FORMATO, "criado": time.strftime("%Y-%m-%dT%H:%M:%S"),
+									 "pecas": _escolher(project, n)})
+
+
+def alargar_amostra(project, n: int = N_EXTRA) -> Optional[dict]:
+	"""Quando o corte aprendido passa a estar à escolha: junta ``n`` peças novas à amostra, uma só vez (marca
+	``aprendido`` na amostra). None sem amostra, sem modelo, ou se já foi alargada."""
+	am = ler_amostra(project)
+	if am is None or am.get("aprendido") or APRENDIDO not in niveis(project):
+		return None
+	usadas = set(x for x in am["pecas"] if isinstance(x, str)) | set(votos(project))
+	am = dict(am, pecas=list(am["pecas"]) + _escolher(project, n, usadas), aprendido=time.strftime("%Y-%m-%dT%H:%M:%S"))
+	return _gravar_amostra(project, am)
+
+
+def _gravar_amostra(project, d: dict) -> dict:
 	os.makedirs(pasta(project), exist_ok=True)
 	from src.state import write_atomic
 
@@ -187,8 +220,9 @@ def pecas(project) -> list:
 
 def _key(project, pid: str) -> tuple:
 	from src import render as R
+	from src import recorte_aprendido as APR
 	return (os.path.abspath(project.path), pid, repr(R.piece_asset_sig(project, pid)),
-			json.dumps(_desenho(project), sort_keys=True))
+			json.dumps(_desenho(project), sort_keys=True), APR.ident(project))
 
 
 def forget() -> None:
@@ -209,7 +243,7 @@ def opcoes(project, pid: str) -> list:
 			_cache.move_to_end(k)
 			return _cache[k]
 	distintas = []
-	for nv in NIVEIS:
+	for nv in niveis(project):
 		rd = R.piece_ready(_Vista(project, desenho_de(project, nv)), pid)
 		if rd is None:
 			return []
@@ -248,7 +282,7 @@ def votos(project) -> dict:
 		if not isinstance(d, dict) or d.get("formato") != FORMATO or not isinstance(d.get("pid"), str):
 			continue
 		v = d.get("voto")
-		if v in NIVEIS or v == NENHUM:
+		if v in NIVEIS or v in (APRENDIDO, NENHUM):
 			out[d["pid"]] = {"voto": v, "niveis": d.get("niveis") or [], "opcoes": d.get("opcoes") or [], "t": d.get("t")}
 		elif v is None:
 			out.pop(d["pid"], None)
@@ -279,7 +313,7 @@ def resumo(project) -> dict:
 	"""Os votos em vigor por nível: ``{n, nenhum, niveis: {nivel: {votos, mostrado}}}``. Um voto conta para todos os
 	níveis que o desenho escolhido representa; ``mostrado`` = em quantas peças votadas esse nível estava à escolha."""
 	st = votos(project)
-	niv = {nv: {"votos": 0, "mostrado": 0} for nv in NIVEIS}
+	niv = {nv: {"votos": 0, "mostrado": 0} for nv in niveis(project)}
 	nenhum = 0
 	for v in st.values():
 		for grupo in v["opcoes"]:
@@ -295,20 +329,30 @@ def resumo(project) -> dict:
 	return {"n": len(st), "nenhum": nenhum, "niveis": niv}
 
 
+def _antigo(v) -> bool:
+	"""Um voto dado quando o corte aprendido ainda não estava à escolha: com ele à escolha, a peça volta a votar-se
+	(o voto antigo fica no ficheiro, é o par da comparação)."""
+	return bool(v) and not any(APRENDIDO in g for g in (v.get("opcoes") or []))
+
+
 def estado(project) -> dict:
 	"""``GET /api/recortes_voto``: a ronda (peça, saco · nº, voto em letra quando as opções já são conhecidas) e o
 	progresso. Sem corte traçado no perfil: ``{amostra: False, motivo}``. Sem amostra: ``{amostra: False}``."""
 	from src import render as R
+	from src import recorte_aprendido as APR
 	if not disponivel(project):
 		return {"amostra": False, "motivo": "sem_corte"}
+	if APR.a_treinar(project):
+		return {"amostra": False, "motivo": "a_aprender"}
 	ps = pecas(project)
 	if ler_amostra(project) is None:
 		return {"amostra": False}
 	st = votos(project)
+	com_apr = APRENDIDO in niveis(project)
 	itens = []
 	for pid, rep in ps:
 		p = project.pieces.get(pid)
-		v = (st.get(pid) or {}).get("voto")
+		v = None if (com_apr and _antigo(st.get(pid))) else (st.get(pid) or {}).get("voto")
 		itens.append({"pid": pid, "lote": p.lote, "n_no_lote": p.n_no_lote,
 					  "celula": None if p.celula is None or p.estado != "colocada" else list(p.celula),
 					  "reportada": rep, "voto": v})
@@ -322,7 +366,8 @@ def estado(project) -> dict:
 def peca(project, pid: str) -> dict:
 	"""``GET /api/recortes_voto/{pid}``: as opções da peça (letras, sem dizer os níveis) e a letra votada."""
 	ops = opcoes(project, pid)
-	v = (votos(project).get(pid) or {}).get("voto")
+	vv = votos(project).get(pid)
+	v = None if (APRENDIDO in niveis(project) and _antigo(vv)) else (vv or {}).get("voto")
 	letra = NENHUM if v == NENHUM else next((o["letra"] for o in ops if v in o["niveis"]), None)
 	return {"pid": pid, "opcoes": [o["letra"] for o in ops], "voto": letra}
 
@@ -351,7 +396,7 @@ def _main(argv=None) -> int:
 		print(f"amostra: {len(gerar_amostra(pr, a.n)['pecas'])} peças")
 	r = resumo(pr)
 	print(f"votos: {r['n']} (nenhum está bom: {r['nenhum']})")
-	for nv in NIVEIS:
+	for nv in niveis(pr):
 		x = r["niveis"][nv]
 		print(f"  {nv:8s} {x['votos']:3d} / {x['mostrado']:3d}")
 	return 0

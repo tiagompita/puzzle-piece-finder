@@ -1,0 +1,126 @@
+"""Corte aprendido com os recortes manuais (2026-12-14): ``src/recorte_aprendido.py`` puro sobre peças sintéticas
+(aprende a tirar uma faixa escura que a silhueta lida inclui) e a sua entrada em «Escolher recortes» como mais um
+nível (só com modelo; sem modelo nada muda; um voto de antes volta a pedir-se; a amostra alarga-se uma vez)."""
+import numpy as np
+import pytest
+
+pytest.importorskip("fastapi")
+pytest.importorskip("httpx")
+
+from test_server_grupos import _env  # noqa: E402
+from test_recortes_voto import DESENHO  # noqa: E402
+
+from src import recorte_aprendido as APR  # noqa: E402
+from src import recortes_voto as RV  # noqa: E402
+
+MM = 0.0847
+
+
+def _peca(seed: int):
+	"""Uma peça clara sobre papel verde com uma faixa quase preta por baixo (a sombra), que a silhueta lida apanha:
+	``(rgb, silhueta, verdade)``."""
+	rng = np.random.default_rng(seed)
+	H = W = 200
+	rgb = np.zeros((H, W, 3), np.uint8)
+	rgb[:] = (40, 150, 60)
+	x0, y0 = 40 + int(rng.integers(-6, 6)), 40 + int(rng.integers(-6, 6))
+	x1, y1 = 150 + int(rng.integers(-6, 6)), 150 + int(rng.integers(-6, 6))
+	faixa = int(rng.integers(9, 14))                                 # ≈ 0,8–1,2 mm de sombra
+	rgb[y0:y1, x0:x1] = (200 + int(rng.integers(-15, 15)), 205, 215)
+	rgb[y1:y1 + faixa, x0:x1] = (22, 22, 24)
+	rgb = np.clip(rgb.astype(int) + rng.integers(-4, 5, rgb.shape), 0, 255).astype(np.uint8)
+	gt = np.zeros((H, W), bool)
+	gt[y0:y1, x0:x1] = True
+	sil = np.zeros((H, W), bool)
+	sil[y0:y1 + faixa, x0:x1] = True
+	return rgb, sil, gt
+
+
+def test_aprende_a_tirar_a_faixa_escura():
+	X, Y = [], []
+	rng = np.random.default_rng(0)
+	for k in range(12):
+		rgb, sil, gt = _peca(k)
+		f, faixa, _ = APR.sinais(rgb, sil, sil, MM)
+		assert f.shape == sil.shape + (19,) and f.dtype == np.float32
+		ys, xs = np.nonzero(faixa)
+		s = rng.choice(len(ys), 800, replace=False)
+		X.append(f[ys[s], xs[s]])
+		Y.append(gt[ys[s], xs[s]].astype(np.int32))
+	rt = APR._treina(np.vstack(X), np.concatenate(Y))
+	rgb, sil, gt = _peca(99)
+	f, faixa, ds = APR.sinais(rgb, sil, sil, MM)
+	m = APR.prever(rt, f, faixa, ds) & sil
+	assert (m ^ gt).sum() < 0.25 * (sil ^ gt).sum()                 # quase toda a faixa sai, a peça fica
+	assert (gt & ~m).sum() < 0.02 * gt.sum()
+	m2 = APR.prever(APR._treina(np.vstack(X), np.concatenate(Y)), f, faixa, ds) & sil
+	assert (m == m2).all()                                          # treino determinista
+
+
+def test_janela_fora_da_folha_repete_a_borda():
+	rgb = np.arange(5 * 6 * 3, dtype=np.uint8).reshape(5, 6, 3)
+	w = APR._janela(rgb, (-2, -1), (9, 10))
+	assert w.shape == (9, 10, 3) and (w[1:6, 2:8] == rgb).all() and (w[0, 0] == rgb[0, 0]).all() and (w[8, 9] == rgb[4, 5]).all()
+
+
+@pytest.fixture
+def env(tmp_path):
+	gui, cl, ids = _env(tmp_path)
+	RV.forget()
+	APR.forget()
+	cal = dict(gui.pr.profile.calibration or {})
+	cal["desenho"] = dict(DESENHO)
+	gui.pr.profile.calibration = cal
+	return gui, cl, ids
+
+
+def test_sem_modelo_nada_muda(env):
+	gui, cl, ids = env
+	assert not APR.pode(gui.pr) and not APR.pronto(gui.pr) and APR.ident(gui.pr) == ""
+	assert RV.niveis(gui.pr) == RV.NIVEIS
+	e = cl.get("/api/recortes_voto").json()
+	assert e["amostra"] and set(e["resumo"]["niveis"]) == set(RV.NIVEIS)
+	assert not APR.a_treinar(gui.pr) and RV.alargar_amostra(gui.pr) is None
+	pid = e["itens"][0]["pid"]
+	# o interruptor ligado sem modelo desenha o corte de hoje, igual
+	from src import render as R
+	a = R.piece_ready(RV._Vista(gui.pr, RV.desenho_de(gui.pr, "hoje")), pid)[0]
+	b = R.piece_ready(RV._Vista(gui.pr, RV.desenho_de(gui.pr, RV.APRENDIDO)), pid)[0]
+	assert (a == b).all()
+	with pytest.raises(ValueError):
+		APR.treinar(gui.pr)
+
+
+def test_com_modelo_e_mais_um_nivel_e_os_votos_de_antes_voltam_a_pedir_se(env, monkeypatch):
+	import cv2
+	gui, cl, ids = env
+	e = cl.get("/api/recortes_voto").json()
+	pid = e["itens"][0]["pid"]
+	n0 = len(e["itens"])
+	antes = cl.get(f"/api/recortes_voto/{pid}").json()["opcoes"]
+	assert cl.post("/api/recortes_voto/votar", json={"pid": pid, "voto": antes[0]}).status_code == 200
+	assert cl.get("/api/recortes_voto").json()["progresso"]["feitas"] == 1
+
+	monkeypatch.setattr(APR, "pronto", lambda project: True)
+	monkeypatch.setattr(APR, "ident", lambda project: "teste")
+	monkeypatch.setattr(APR, "mascara_de", lambda project, p, sil, mm: cv2.erode(sil.astype(np.uint8), np.ones((9, 9), np.uint8)) > 0)
+	RV.forget()
+	assert RV.niveis(gui.pr) == RV.NIVEIS + (RV.APRENDIDO,)
+	e2 = cl.get("/api/recortes_voto").json()
+	assert RV.APRENDIDO in e2["resumo"]["niveis"]
+	assert e2["progresso"]["feitas"] == 0 and e2["itens"][0]["voto"] is None      # o voto de antes não tinha esta opção
+	assert RV.votos(gui.pr)[pid]["voto"] is not None                               # mas fica guardado (o par da comparação)
+	assert (RV.ler_amostra(gui.pr) or {}).get("aprendido")                         # a amostra alargou-se (uma vez)
+	assert len(e2["itens"]) >= n0 and RV.alargar_amostra(gui.pr) is None
+	ops = RV.opcoes(gui.pr, pid)
+	assert sorted(nv for o in ops for nv in o["niveis"]) == sorted(RV.niveis(gui.pr))
+	apr = next(o for o in ops if RV.APRENDIDO in o["niveis"])
+	hoje = next(o for o in ops if "hoje" in o["niveis"])
+	assert apr is not hoje and ((apr["rgba"][..., 3] > 127) ^ (hoje["rgba"][..., 3] > 127)).sum() >= RV.IGUAL_PX
+	p = cl.get(f"/api/recortes_voto/{pid}").json()
+	assert p["voto"] is None and len(p["opcoes"]) == len(ops) and "niveis" not in p
+	j = cl.post("/api/recortes_voto/votar", json={"pid": pid, "voto": apr["letra"]}).json()
+	assert j["voto"] == apr["niveis"][0]
+	e3 = cl.get("/api/recortes_voto").json()
+	assert e3["progresso"]["feitas"] == 1 and e3["resumo"]["niveis"][RV.APRENDIDO]["votos"] == 1
+	assert cl.get(f"/api/recortes_voto/{pid}").json()["voto"] == apr["letra"]

@@ -1,0 +1,363 @@
+"""Corte aprendido com os recortes manuais do Tiago (2026-12-14, decisão do Tiago: só como opção em «Escolher
+recortes»; nada no tabuleiro o usa enquanto ``calibration.desenho.aprendido`` não estiver no perfil).
+
+Cada recorte manual com aresta pintada (:func:`src.overrides.latest_arestas`) dá um exemplo: a silhueta automática da
+altura (``auto_contour_px``) e a aresta que o Tiago deixou (``aresta_px``). Numa faixa à volta da borda da silhueta
+(de :data:`FORA_MM` para fora a :data:`DENTRO_MM` para dentro) cada píxel do scan leva a etiqueta «é peça» / «não é»
+e um vetor de sinais (distância à borda, direção da normal, cor, cor contra o interior da peça, variação da
+luminosidade ao longo da normal, ...). Uma floresta aleatória (``cv2.ml.RTrees``, sem dependência nova) aprende a
+probabilidade; numa peça nova a máscara é probabilidade > 0,5, alisada, a maior componente, dentro da silhueta lida.
+
+Medido em validação cruzada por peça nos 100 recortes de 2026-12-14 (``tools/diagnostico/recorte_aprendido``):
+distância média à aresta do Tiago 0,140 → 0,083 mm. Viés: são peças que ele escolheu corrigir.
+
+O modelo treina-se uma vez (``projects/<id>/render/recorte_aprendido.yml`` + ``.json``) e só volta a treinar-se a
+pedido (``python -m src.recorte_aprendido --project P --treinar``): os desenhos votados não mudam a meio da ronda.
+As peças com recorte manual nunca são desenhadas por aqui (o contorno manual é a verdade de terreno).
+"""
+import json
+import os
+import threading
+import time
+from collections import OrderedDict
+from typing import Optional
+
+import cv2
+import numpy as np
+
+__all__ = ["VERSAO", "MIN_EXEMPLOS", "FORA_MM", "DENTRO_MM", "ligado", "exemplos", "pode", "modelo_path", "meta",
+		   "pronto", "ident", "treinar", "treinar_em_fundo", "a_treinar", "sinais", "prever", "mascara_de", "forget"]
+
+VERSAO = "aprendido-1"
+MIN_EXEMPLOS = 20        # com menos recortes manuais do que isto não se treina
+FORA_MM = 0.4            # a faixa: até aqui para fora da borda da silhueta lida ...
+DENTRO_MM = 2.6          # ... e até aqui para dentro (mais fundo é sempre peça)
+MARGEM_PX = 30           # janela do scan à volta da peça
+AMOSTRAS = 1200          # píxeis da faixa por exemplo no treino
+ARVORES = 25
+FUNDURA = 10
+MIN_FOLHA = 20
+VARS_ATIVAS = 5
+SIGMA_PX = 1.0           # alisamento da probabilidade
+SCANS_N = 2              # folhas em memória
+
+_lock = threading.Lock()
+_scans: "OrderedDict[tuple, np.ndarray]" = OrderedDict()
+_modelos: dict = {}      # caminho -> (mtime_ns, modelo)
+_treinos: dict = {}      # caminho -> Thread
+_falhas: set = set()     # caminhos cujo treino falhou nesta execução (não se repete sozinho)
+
+
+def ligado(project) -> bool:
+	"""``calibration.desenho.aprendido`` do perfil (hoje só as vistas de «Escolher recortes» o ligam)."""
+	cal = getattr(project.profile, "calibration", None) or {}
+	return bool((cal.get("desenho") or {}).get("aprendido"))
+
+
+def exemplos(project) -> list:
+	"""``[(pid, linha)]``: os recortes manuais com aresta pintada, feitos sobre a folha em que a peça vive, com a
+	silhueta automática da altura."""
+	from src import overrides as OV
+	out = []
+	for pid, o in sorted(OV.latest_arestas(project).items()):
+		p = project.pieces.get(pid)
+		if p is None or p.scan_id != o.get("scan_id") or not o.get("auto_contour_px") or not o.get("aresta_px"):
+			continue
+		out.append((pid, o))
+	return out
+
+
+def pode(project) -> bool:
+	return len(exemplos(project)) >= MIN_EXEMPLOS
+
+
+def modelo_path(project) -> str:
+	return os.path.join(project.p("render"), "recorte_aprendido.yml")
+
+
+def meta(project) -> Optional[dict]:
+	try:
+		with open(modelo_path(project)[:-4] + ".json", encoding="utf-8") as f:
+			d = json.load(f)
+	except (OSError, ValueError):
+		return None
+	return d if isinstance(d, dict) else None
+
+
+def pronto(project) -> bool:
+	m = meta(project)
+	return bool(m and m.get("versao") == VERSAO and os.path.exists(modelo_path(project)))
+
+
+def ident(project) -> str:
+	"""Identidade do modelo em uso (para chaves de cache): vazio sem modelo."""
+	m = meta(project) if pronto(project) else None
+	return "" if m is None else f"{m.get('versao')}:{m.get('n')}:{m.get('criado')}"
+
+
+def forget() -> None:
+	with _lock:
+		_scans.clear()
+		_modelos.clear()
+
+
+def _scan(project, sid: str) -> np.ndarray:
+	from src import overrides as OV
+	k = (os.path.abspath(project.path), sid)
+	with _lock:
+		if k in _scans:
+			_scans.move_to_end(k)
+			return _scans[k]
+	rgb = OV.load_scan_rgb(project, sid)
+	with _lock:
+		_scans[k] = rgb
+		while len(_scans) > SCANS_N:
+			_scans.popitem(last=False)
+	return rgb
+
+
+def _janela(rgb: np.ndarray, off, shape) -> np.ndarray:
+	"""O recorte ``shape`` do scan com o canto em ``off`` (x, y); o que cai fora da folha repete a borda."""
+	H, W = shape
+	x0, y0 = int(off[0]), int(off[1])
+	w = rgb[max(y0, 0):max(y0 + H, 0), max(x0, 0):max(x0 + W, 0)]
+	t, l = max(-y0, 0), max(-x0, 0)
+	b, r = H - t - w.shape[0], W - l - w.shape[1]
+	if t or l or b or r:
+		w = cv2.copyMakeBorder(w, t, max(b, 0), l, max(r, 0), cv2.BORDER_REPLICATE)
+	return w
+
+
+def _sdist(m: np.ndarray) -> np.ndarray:
+	m = m.astype(np.uint8)
+	return cv2.distanceTransform(m, cv2.DIST_L2, 5) - cv2.distanceTransform(1 - m, cv2.DIST_L2, 5)
+
+
+def sinais(rgb: np.ndarray, sil: np.ndarray, fc: np.ndarray, mm: float) -> tuple:
+	"""``(sinais HxWx19 float32, faixa bool, ds)`` de uma janela do scan: ``sil`` a silhueta lida, ``fc`` o corte
+	traçado de hoje (:func:`src.sombra.face_by_shift`), ``mm`` mm por píxel; ``ds`` = distância com sinal à borda da
+	silhueta em mm (positiva dentro)."""
+	H, W = sil.shape
+	lab = cv2.cvtColor(rgb.astype(np.float32) / 255.0, cv2.COLOR_RGB2LAB)
+	ds = _sdist(sil) * mm
+	df = _sdist(fc) * mm
+	inter = ds > 3.0
+	ref = np.median(lab[inter], 0) if int(inter.sum()) > 50 else np.median(lab[sil], 0)
+	gy, gx = np.gradient(cv2.GaussianBlur(ds, (0, 0), 2))
+	nrm = np.hypot(gx, gy) + 1e-6
+	nx, ny = -gx / nrm, -gy / nrm                                  # a normal para fora
+	gLy, gLx = np.gradient(cv2.GaussianBlur(lab[..., 0], (0, 0), 1.0))
+	yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+
+	def ao_longo(k_mm: float) -> np.ndarray:                       # a cor k mm ao longo da normal (negativo = para dentro)
+		s = k_mm / mm
+		return cv2.remap(lab, xx + (nx * s).astype(np.float32), yy + (ny * s).astype(np.float32), cv2.INTER_LINEAR,
+						 borderMode=cv2.BORDER_REPLICATE)
+	l4, l8, lo = ao_longo(-0.4), ao_longo(-0.8), ao_longo(0.4)
+	croma = np.hypot(lab[..., 1], lab[..., 2])
+	f = np.stack([ds, df, nx, ny, lab[..., 0], lab[..., 1], lab[..., 2], croma, lab[..., 0] - ref[0],
+				  lab[..., 1] - ref[1], lab[..., 2] - ref[2], gLx * nx + gLy * ny, np.hypot(gLx, gLy),
+				  l4[..., 0] - lab[..., 0], l8[..., 0] - lab[..., 0], lo[..., 0] - lab[..., 0], lo[..., 1],
+				  np.hypot(l4[..., 1], l4[..., 2]) - croma, np.full((H, W), ref[0])], -1).astype(np.float32)
+	return f, (ds > -FORA_MM) & (ds < DENTRO_MM), ds
+
+
+def _corte_de_hoje(project, sil: np.ndarray, mm: float) -> np.ndarray:
+	from src import sombra as SB
+	v = SB.corte_mm(project)
+	return sil if v is None else SB.face_by_shift(sil, mm, v, SB.corte_extra(project))
+
+
+def _exemplo(project, pid: str, o: dict) -> tuple:
+	"""``(sinais, faixa, verdade)`` do exemplo ``pid`` na sua janela do scan."""
+	from src import render as R
+	p = project.pieces[pid]
+	mm = R._scan_mmpp(project, p.scan_id)
+	auto = np.asarray(o["auto_contour_px"], float).reshape(-1, 2)
+	ar = np.asarray(o["aresta_px"], float).reshape(-1, 2)
+	off = np.floor(np.minimum(auto.min(0), ar.min(0))).astype(int) - MARGEM_PX
+	fim = np.ceil(np.maximum(auto.max(0), ar.max(0))).astype(int) + MARGEM_PX
+	sh = (int(fim[1] - off[1]), int(fim[0] - off[0]))
+	sil = np.zeros(sh, np.uint8)
+	cv2.fillPoly(sil, [np.round(auto - off).astype(np.int32)], 1)
+	gt = np.zeros(sh, np.uint8)
+	cv2.fillPoly(gt, [np.round(ar - off).astype(np.int32)], 1)
+	sil = sil > 0
+	f, faixa, _ = sinais(_janela(_scan(project, p.scan_id), off, sh), sil, _corte_de_hoje(project, sil, mm), mm)
+	return f, faixa, gt > 0
+
+
+def _treina(X: np.ndarray, Y: np.ndarray):
+	cv2.setRNGSeed(0)
+	rt = cv2.ml.RTrees_create()
+	rt.setMaxDepth(FUNDURA)
+	rt.setMinSampleCount(MIN_FOLHA)
+	rt.setActiveVarCount(VARS_ATIVAS)
+	rt.setTermCriteria((cv2.TERM_CRITERIA_MAX_ITER, ARVORES, 0))
+	rt.setRegressionAccuracy(0)
+	rt.train(X, cv2.ml.ROW_SAMPLE, Y.astype(np.float32))           # regressão sobre 0/1 = probabilidade
+	return rt
+
+
+def amostras(project, exs=None, pause=None) -> tuple:
+	"""``(X, Y, pids)``: os píxeis de treino de todos os exemplos (``pids[i]`` = o exemplo da linha ``i``)."""
+	rng = np.random.default_rng(0)
+	X, Y, G = [], [], []
+	for pid, o in (exemplos(project) if exs is None else exs):
+		if pause is not None:
+			pause()
+		try:
+			f, faixa, gt = _exemplo(project, pid, o)
+		except (OSError, ValueError, cv2.error):
+			continue
+		ys, xs = np.nonzero(faixa)
+		if not len(ys):
+			continue
+		s = rng.choice(len(ys), min(AMOSTRAS, len(ys)), replace=False)
+		X.append(f[ys[s], xs[s]])
+		Y.append(gt[ys[s], xs[s]].astype(np.int32))
+		G += [pid] * len(s)
+	if not X:
+		return np.zeros((0, 19), np.float32), np.zeros(0, np.int32), []
+	return np.vstack(X), np.concatenate(Y), G
+
+
+def treinar(project, pause=None) -> dict:
+	"""Treina com todos os exemplos e grava o modelo e a sua ficha. Levanta ``ValueError`` com menos de
+	:data:`MIN_EXEMPLOS` exemplos utilizáveis."""
+	from src.state import write_atomic
+	X, Y, G = amostras(project, pause=pause)
+	n = len(set(G))
+	if n < MIN_EXEMPLOS:
+		raise ValueError(f"só {n} recortes manuais utilizáveis (mínimo {MIN_EXEMPLOS})")
+	rt = _treina(X, Y)
+	fp = modelo_path(project)
+	os.makedirs(os.path.dirname(fp), exist_ok=True)
+	tmp = fp[:-4] + f".tmp{os.getpid()}.yml"
+	rt.save(tmp)
+	os.replace(tmp, fp)
+	d = {"versao": VERSAO, "n": n, "pixeis": int(len(Y)), "criado": time.strftime("%Y-%m-%dT%H:%M:%S")}
+
+	def w(t):
+		with open(t, "w", encoding="utf-8") as f:
+			json.dump(d, f, ensure_ascii=False)
+	write_atomic(fp[:-4] + ".json", w)
+	with _lock:
+		_modelos.pop(os.path.abspath(fp), None)
+	return d
+
+
+def a_treinar(project) -> bool:
+	t = _treinos.get(os.path.abspath(modelo_path(project)))
+	return bool(t is not None and t.is_alive())
+
+
+def treinar_em_fundo(project, pause=None) -> bool:
+	"""Lança o treino num fio (um de cada vez por projeto). True se ficou (ou já estava) a treinar; False se já
+	falhou nesta execução (fica sem o nível, não se repete sozinho)."""
+	k = os.path.abspath(modelo_path(project))
+	with _lock:
+		t = _treinos.get(k)
+		if t is not None and t.is_alive():
+			return True
+		if k in _falhas:
+			return False
+
+		def corre():
+			try:
+				treinar(project, pause=pause)
+			except Exception as e:              # o treino nunca deita o servidor abaixo
+				_falhas.add(k)
+				try:
+					from src import activity as ACT
+					ACT.get("erro").error(f"corte aprendido: o treino falhou ({type(e).__name__}: {e})")
+				except Exception:
+					pass
+		t = threading.Thread(target=corre, name="recorte-aprendido", daemon=True)
+		_treinos[k] = t
+		t.start()
+	return True
+
+
+def _modelo(project):
+	fp = os.path.abspath(modelo_path(project))
+	if not pronto(project):
+		return None
+	try:
+		mt = os.stat(fp).st_mtime_ns
+	except OSError:
+		return None
+	with _lock:
+		c = _modelos.get(fp)
+		if c is not None and c[0] == mt:
+			return c[1]
+	try:
+		rt = cv2.ml.RTrees_load(fp)
+	except cv2.error:
+		return None
+	with _lock:
+		_modelos[fp] = (mt, rt)
+	return rt
+
+
+def prever(rt, f: np.ndarray, faixa: np.ndarray, ds: np.ndarray) -> np.ndarray:
+	"""A máscara (bool) da peça a partir dos sinais: fundo da peça = peça, faixa pela floresta, alisada, a maior
+	componente, fechada 3 × 3."""
+	ys, xs = np.nonzero(faixa)
+	P = np.where(ds >= DENTRO_MM, 1.0, 0.0).astype(np.float32)
+	if len(ys):
+		with _lock:
+			P[ys, xs] = rt.predict(f[ys, xs])[1].ravel()
+	m = cv2.GaussianBlur(P, (0, 0), SIGMA_PX) > 0.5
+	n, lb, st, _ = cv2.connectedComponentsWithStats(m.astype(np.uint8))
+	if n <= 1:
+		return m
+	m = lb == (1 + int(np.argmax(st[1:, cv2.CC_STAT_AREA])))
+	return cv2.morphologyEx(m.astype(np.uint8), cv2.MORPH_CLOSE, np.ones((3, 3), np.uint8)) > 0
+
+
+def mascara_de(project, pid: str, sil: np.ndarray, mm: float) -> Optional[np.ndarray]:
+	"""A face aprendida de ``pid`` no referencial do recorte (``sil`` = a silhueta lida, origem ``bbox[:2]``), sempre
+	dentro de ``sil``. None sem modelo, sem scan, com recorte manual, ou se o resultado ficar com menos de 80 % da
+	silhueta (nunca se desenha uma peça comida)."""
+	from src import render as R
+	rt = _modelo(project)
+	p = project.pieces.get(pid)
+	if rt is None or p is None or not p.bbox or R.has_aresta(project, pid):
+		return None
+	sil = np.asarray(sil, bool)
+	H, W = sil.shape
+	g = MARGEM_PX
+	big = np.zeros((H + 2 * g, W + 2 * g), bool)
+	big[g:g + H, g:g + W] = sil
+	off = (int(p.bbox[0]) - g, int(p.bbox[1]) - g)
+	try:
+		rgb = _janela(_scan(project, p.scan_id), off, big.shape)
+	except (OSError, ValueError):
+		return None
+	if rgb.shape[:2] != big.shape:
+		return None
+	f, faixa, ds = sinais(rgb, big, _corte_de_hoje(project, big, mm), mm)
+	m = prever(rt, f, faixa, ds)[g:g + H, g:g + W] & sil
+	if int(m.sum()) < 0.8 * int(sil.sum()):
+		return None
+	return m
+
+
+def _main(argv=None) -> int:
+	import argparse
+	from src.state import Project
+	ap = argparse.ArgumentParser(description="Corte aprendido com os recortes manuais: estado e treino.")
+	ap.add_argument("--project", required=True)
+	ap.add_argument("--treinar", action="store_true", help="treina de novo com os recortes manuais de agora")
+	a = ap.parse_args(argv)
+	pr = Project.open(a.project)
+	print(f"recortes manuais utilizáveis: {len(exemplos(pr))} (mínimo {MIN_EXEMPLOS})")
+	if a.treinar:
+		print("treinado:", treinar(pr))
+	print("modelo:", meta(pr) if pronto(pr) else "não há")
+	return 0
+
+
+if __name__ == "__main__":
+	raise SystemExit(_main())

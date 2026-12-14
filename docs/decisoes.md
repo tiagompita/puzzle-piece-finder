@@ -1551,3 +1551,9 @@ Ressalva (2026-12-03, correção de registo): a afirmação de que a faixa escur
 - O modelo «sombra = peça deslocada» está no teto (oráculo por peça 0,144 → 0,136 mm [F]): não afinar mais deslocamentos.
 - Corte aprendido por píxel (RTrees, validação por peça): 0,140 → 0,083 mm, 96/100 melhores [V]; só protótipo em `tools/diagnostico/recorte_aprendido/`. Entrar no produto (como nível novo de «Escolher recortes») depende do Tiago: muda a regra «ML fora do âmbito».
 - Votos: 48 % «nenhum está bom»; «com sombra» nunca; hoje > leve; onde a cor atua, tudo > hoje.
+
+## 2026-12-14 noite 2 — corte aprendido como nível de «Escolher recortes» (`docs/prompts/2026-12-14-corte-aprendido-no-voto.md`)
+- Decisão do Tiago (cartão): entra como opção de voto. Exceção à regra «ML fora de âmbito»: `cv2.ml.RTrees` por píxel, só no desenho de uma opção de voto (`calibration.desenho.aprendido`, ligado só pelas vistas de `recortes_voto`).
+- `src/recorte_aprendido.py`: treino uma vez em fundo (≈ 15 s), modelo em `render/` fora do git, re-treino só por CLI; face sempre dentro da silhueta lida e ≥ 80 % dela; nunca em peças com recorte manual.
+- Versão do produto em validação cruzada por peça: 0,140 → 0,097 mm, 96/100 melhores [V]; em peças ao acaso [NT] (é o que o voto mede).
+- Votos sem esta opção voltam a pedir-se (o antigo fica como par); a amostra alarga-se uma vez com 30 peças.
