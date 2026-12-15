@@ -127,6 +127,7 @@ GRUPO_PPC = 96                 # group PNG (F4 B2): px per cell width of /api/gr
 GRUPO_PNG_LRU = 48
 EVENTS_KEEP = 500
 WRITE_WAIT_S = 90.0            # a write waits this long for the lock (an import commit / re-query) before 409
+SUSP_APOS_BURACOS_S = 30.0   # the suspects wait at most this for the hole ranking after a write (:meth:`Gui._wait_holes`)
 SEQ_TRIES = 3                  # torn attempts of a seqlock read (Gui.seq_read) before giving up (no write lock)
 VERIF_WAIT_S = 0.5             # «verificar»: longest wait for a running write per attempt (it never waits for a write)
 SSE_KEEPALIVE_S = 15.0
@@ -1510,6 +1511,7 @@ class Gui:
 							self._susp_bg_thread = None
 							return
 						self._susp_bg_pending = False
+					self._wait_holes(SUSP_APOS_BURACOS_S)
 					try:
 						t0 = time.perf_counter()
 						self.read(lambda: self._emit_suspeitas(pause=self.yield_to_gui))
@@ -1519,6 +1521,22 @@ class Gui:
 			th = threading.Thread(target=run, name="suspeitas", daemon=True)
 			self._susp_bg_thread = th
 			th.start()
+
+	def _wait_holes(self, timeout: float) -> None:
+		"""Let the hole ranking of the current state finish first (2026-12-15): the suspects are informative, the next
+		card of the Montar waits for the ranking, and on Tiago's PC the two together took 10-19 s each, competing for
+		the GIL. Waits while the ranking thread runs (it starts right after a write), at most ``timeout`` s; returns at
+		once when the ranking of this state is published or nobody is computing it."""
+		t0 = time.time()
+		while time.time() - t0 < timeout:
+			th = getattr(self, "_holes_thread", None)
+			if th is not None and th.is_alive():
+				th.join(0.1)
+				continue
+			c = getattr(self, "_holes", None)
+			if (c is not None and c[0] == self._holes_key()) or time.time() - t0 > 0.5:
+				return
+			time.sleep(0.05)
 
 	def wait_suspeitas(self, timeout: float = 60.0) -> None:
 		"""Wait for the background recomputation of the suspects (tests, CLI-like callers)."""

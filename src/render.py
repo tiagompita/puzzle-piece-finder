@@ -515,6 +515,25 @@ def draw_params(project) -> tuple:
 	return FACE.draw_token(project) + SOMBRA.draw_token(project) + CONTORNO.draw_token(project) + VETOR.draw_token(project)
 
 
+_EDGE_HASH: dict = {}     # id(override line) -> (line, sha1 of its aresta_px): the lines come from the cache of
+                          # :func:`src.overrides.latest_arestas` and are never changed, so the same object = the same edge
+
+
+def _edge_hash(ar: dict) -> str:
+	"""sha1 of the painted edge of an override line, memoised by the line object (2026-12-15: the hole ranking asked it
+	for every placed piece at every pass, ~0,2 s of json.dumps per pass). The line is kept in the memo, so its id is
+	never reused while the entry lives."""
+	import hashlib
+	v = _EDGE_HASH.get(id(ar))
+	if v is not None and v[0] is ar:
+		return v[1]
+	h = hashlib.sha1(json.dumps(ar.get("aresta_px")).encode()).hexdigest()
+	if len(_EDGE_HASH) > 4096:
+		_EDGE_HASH.clear()
+	_EDGE_HASH[id(ar)] = (ar, h)
+	return h
+
+
 def piece_asset_sig(project, pid: str) -> tuple:
 	"""What the display crop of ``pid`` is made of, for cache keys (the strips of :mod:`src.fit`): bbox, the crop
 	file (path, size, mtime_ns), the painted edge (its override line's ``t`` and a hash of it), the scan mm per px and the profile
@@ -533,8 +552,7 @@ def piece_asset_sig(project, pid: str) -> tuple:
 	bg = project.profile.background_lab
 	edge = None
 	if ar is not None:                    # a second edit within the same second has the same ``t``: hash the edge too
-		import hashlib
-		edge = (ar.get("t"), hashlib.sha1(json.dumps(ar.get("aresta_px")).encode()).hexdigest())
+		edge = (ar.get("t"), _edge_hash(ar))
 	return (tuple(int(v) for v in p.bbox) if p.bbox else None, crop, edge,
 			_scan_mmpp(project, p.scan_id), None if bg is None else tuple(float(v) for v in bg))
 

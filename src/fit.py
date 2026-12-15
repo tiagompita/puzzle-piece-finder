@@ -999,6 +999,30 @@ def _cell_art(project):
 	return _ART_CACHE[key]
 
 
+_ORIENT_MEMO: "collections.OrderedDict" = collections.OrderedDict()   # (project, piece, cell, theta, crop / edge / shape, art, mm/px) -> dE
+ORIENT_MEMO_N = 4096
+
+
+def _orient_de(project, pid: str, rgba, sh, theta: float, l: int, c: int, art, mmpp: float) -> float:
+	"""``de_cell(render_item(...))['dE']`` of :func:`orient_by_image`, memoised across ranking passes (2026-12-15: the
+	same ambiguous candidates were drawn again at every pass, ~0,85 s of the ~2,2 s ranking). Key = everything the
+	value is made of: the piece's display assets (:func:`src.render.piece_asset_sig`: bbox, crop file, painted edge),
+	the generation of its index shape, theta, the cell, the art object and mm/px."""
+	from src import render as R
+	from src.locate import de_cell, render_item
+	key = (os.path.abspath(project.path), pid, int(l), int(c), float(theta), R.piece_asset_sig(project, pid),
+		   getattr(project, "_shape_gen", {}).get(pid, 0), id(art), float(mmpp))
+	v = _ORIENT_MEMO.get(key)
+	if v is not None and v[0] is art:
+		_ORIENT_MEMO.move_to_end(key)
+		return v[1]
+	d = float(de_cell(render_item(rgba, sh, theta, art, mmpp), l, c, art)["dE"])
+	_ORIENT_MEMO[key] = (art, d)
+	while len(_ORIENT_MEMO) > ORIENT_MEMO_N:
+		_ORIENT_MEMO.popitem(last=False)
+	return d
+
+
 def orient_by_image(project, holes: list, art=None, mm_per_px: Optional[float] = None) -> int:
 	"""Order the two orientations of every ambiguous candidate (``rot_ambigua``) by the image (see
 	:data:`ROT_IMG_DELTA`): ``orient_dE`` = [dE first, dE alternative] after the order, ``orient_imagem`` =
@@ -1025,8 +1049,8 @@ def orient_by_image(project, holes: list, art=None, mm_per_px: Optional[float] =
 		l, cc = h["cell"]
 		if rgba is None or sh is None or not art.has_art(l, cc):
 			continue
-		d0 = float(de_cell(render_item(rgba, sh, c["theta_deg"], art, mmpp), l, cc, art)["dE"])
-		d1 = float(de_cell(render_item(rgba, sh, c["theta_alt"], art, mmpp), l, cc, art)["dE"])
+		d0 = _orient_de(project, c["id"], rgba, sh, c["theta_deg"], l, cc, art, mmpp)
+		d1 = _orient_de(project, c["id"], rgba, sh, c["theta_alt"], l, cc, art, mmpp)
 		if not (np.isfinite(d0) and np.isfinite(d1)):
 			continue
 		if d1 + ROT_IMG_DELTA <= d0:
@@ -1390,6 +1414,7 @@ class _Cache:
 		self.pause = None             # callable or None: called before each piece's work (rank_all(pause=); the server
 		                              # yields to the GUI there, 2026-11-15 (b)); it only waits, the results are the same
 		self.n_loaded = 0
+		self.dirs_memo = {}           # pid -> (shape object, theta, board_dirs): :func:`_placed_dirs` across passes
 		if os.path.exists(self.path):
 			try:
 				file_mtime = os.stat(self.path).st_mtime_ns
@@ -1541,7 +1566,17 @@ def _placed_dirs(project, cache: _Cache, dcache: dict):
 		if pid not in dcache:
 			sh = cache.shape(pid)
 			th = placed_theta(project, pid, rc)
-			dcache[pid] = board_dirs(sh, th) if (sh is not None and sh.ok and th is not None) else None
+			if sh is not None and sh.ok and th is not None:
+				# 2026-12-15: memo across passes by the shape object (the shape caches return the same object while the
+				# piece's crop / edge / model do not change) and theta; board_dirs is pure
+				m = cache.dirs_memo.get(pid)
+				if m is not None and m[0] is sh and m[1] == th:
+					dcache[pid] = m[2]
+				else:
+					dcache[pid] = board_dirs(sh, th)
+					cache.dirs_memo[pid] = (sh, th, dcache[pid])
+			else:
+				dcache[pid] = None
 	return {pid: dcache[pid] for pid, p in project.pieces.items() if p.estado == "colocada" and pid in dcache}
 
 

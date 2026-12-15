@@ -466,6 +466,7 @@ def test_suspeitas_endpoint_and_event(env):
     assert d["summary"]["n_colocadas"] == 1 and d["summary"]["n_verificadas"] == 1 and d["summary"]["n_impossivel"] == 0
     seq0 = gui.seq
     assert client.post("/api/confirm", json={"acao": "place", "piece": tw, "cell": [3, 4]}).status_code == 200
+    gui.wait_suspeitas()          # after the answer, and after the hole ranking (2026-12-15)
     ev = [data for _, n, data in gui.events_after(seq0) if n == "suspeitas_changed"]
     assert ev and ev[-1]["n_colocadas"] == 2
     assert client.get("/api/suspeitas").json()["summary"]["n_colocadas"] == 2
@@ -897,6 +898,7 @@ def test_pose_evaluate_set_and_reset(susp_env):
     s = r.json()
     assert s["ok"] and s["invariantes"] == [] and s["antes"]["manual"] is False and s["depois"]["method"] == "manual"
     assert abs(s["depois"]["dx_mm"] + 0.3) < 1e-9 and s["juntas"]["W"]["piece"] == a and [2, 4] in s["celulas_mudadas"]
+    gui.wait_suspeitas()          # the suspects come after the answer and after the hole ranking (2026-12-15)
     names = [n for _, n, _ in gui.events_after(seq0)]
     assert {"board_changed", "fetch_changed", "suspeitas_changed", "piece_changed"} <= set(names)
     pr = _ok_on_disk(gui.path)
