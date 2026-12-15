@@ -26,7 +26,8 @@ import cv2
 import numpy as np
 
 __all__ = ["VERSAO", "MIN_EXEMPLOS", "FORA_MM", "DENTRO_MM", "ligado", "exemplos", "pode", "modelo_path", "meta",
-		   "pronto", "ident", "treinar", "treinar_em_fundo", "a_treinar", "sinais", "prever", "mascara_de", "forma",
+		   "pronto", "ident", "treinar", "treinar_em_fundo", "a_treinar", "sinais", "prever", "mascara_de", "mascara_desenho",
+		   "forma",
 		   "formas_path", "guardar_formas", "forget"]
 
 VERSAO = "aprendido-2"       # 2: a regra de mostrar a orla já não corta antes do corte aprendido (2026-12-15)
@@ -41,16 +42,19 @@ MIN_FOLHA = 20
 VARS_ATIVAS = 5
 SIGMA_PX = 1.0           # alisamento da probabilidade
 SCANS_N = 2              # folhas em memória
+GUARDAR_CADA = 150       # contornos novos do desenho entre duas gravações da cache em disco
 
 _lock = threading.Lock()
 _scans: "OrderedDict[tuple, np.ndarray]" = OrderedDict()
 _modelos: dict = {}      # caminho -> (mtime_ns, modelo)
+_metas: dict = {}        # caminho da ficha -> ((tamanho, mtime_ns), ficha)
 _treinos: dict = {}      # caminho -> Thread
 _falhas: set = set()     # caminhos cujo treino falhou nesta execução (não se repete sozinho)
 
 
 def ligado(project) -> bool:
-	"""``calibration.desenho.aprendido`` do perfil (hoje só as vistas de «Escolher recortes» o ligam)."""
+	"""``calibration.desenho.aprendido`` do perfil: o desenho do tabuleiro usa o corte aprendido (2026-12-15, decisão
+	do Tiago; só tem efeito com o modelo treinado) e as vistas de «Escolher recortes» ligam-no no seu nível."""
 	cal = getattr(project.profile, "calibration", None) or {}
 	return bool((cal.get("desenho") or {}).get("aprendido"))
 
@@ -77,12 +81,27 @@ def modelo_path(project) -> str:
 
 
 def meta(project) -> Optional[dict]:
+	"""A ficha do modelo (None sem ela). Memorizada pelo tamanho e data do ficheiro: entra em chaves de cache que se
+	pedem por peça (:func:`ident`)."""
+	fp = os.path.abspath(modelo_path(project)[:-4] + ".json")
 	try:
-		with open(modelo_path(project)[:-4] + ".json", encoding="utf-8") as f:
+		st = os.stat(fp)
+	except OSError:
+		return None
+	sig = (st.st_size, st.st_mtime_ns)
+	with _lock:
+		c = _metas.get(fp)
+		if c is not None and c[0] == sig:
+			return c[1]
+	try:
+		with open(fp, encoding="utf-8") as f:
 			d = json.load(f)
 	except (OSError, ValueError):
 		return None
-	return d if isinstance(d, dict) else None
+	d = d if isinstance(d, dict) else None
+	with _lock:
+		_metas[fp] = (sig, d)
+	return d
 
 
 def pronto(project) -> bool:
@@ -100,6 +119,7 @@ def forget() -> None:
 	with _lock:
 		_scans.clear()
 		_modelos.clear()
+		_metas.clear()
 		_formas.clear()
 
 
@@ -367,10 +387,13 @@ def _formas_de(project, mid: str) -> dict:
 		d = _formas.get(k)
 		if d is not None and d["ident"] == mid:
 			return d
-	d = {"ident": mid, "c": {}, "sh": {}, "sujo": False}
+	d = {"ident": mid, "c": {}, "sh": {}, "ap": set(), "sujo": False, "novos": 0}
 	try:
 		with np.load(formas_path(project), allow_pickle=False) as z:
-			if str(z["__ident"]) == mid:
+			# sem a lista das peças cujo contorno é a máscara do modelo (ficheiro de antes de 2026-12-15 tarde) não
+			# serve: recalcula-se uma vez
+			if str(z["__ident"]) == mid and "__aprendidas" in z.files:
+				d["ap"] = set(str(x) for x in z["__aprendidas"].tolist())
 				for n in z.files:
 					if n.startswith("key__") and n[5:] in z.files:
 						c = z[n[5:]]
@@ -379,39 +402,79 @@ def _formas_de(project, mid: str) -> dict:
 		pass
 	except Exception:                       # ficheiro partido: recalcula-se
 		d["c"] = {}
+		d["ap"] = set()
 	with _lock:
 		_formas[k] = d
 	return d
 
 
 def _contorno_aprendido(project, pid: str):
-	"""O contorno (px do scan) da forma para o encaixe: a aresta pintada pelo Tiago, senão a máscara aprendida, senão
-	o corte traçado de hoje (sem a sombra). None se nada disso existe."""
+	"""``(contorno, do_modelo)``: o contorno (px do scan) da forma para o encaixe: a aresta pintada pelo Tiago, senão
+	a máscara aprendida (``do_modelo`` True), senão o corte traçado de hoje (sem a sombra). ``(None, False)`` se nada
+	disso existe."""
 	from src import overrides as OV, render as R, sombra as SB
 	p = project.pieces.get(pid)
 	if p is None or not p.bbox:
-		return None
+		return None, False
 	a = OV.latest_arestas(project).get(pid)
 	if a is not None and a.get("aresta_px"):
-		return np.asarray(a["aresta_px"], np.float64).reshape(-1, 2)
+		return np.asarray(a["aresta_px"], np.float64).reshape(-1, 2), False
 	try:
 		c = np.asarray(project.contour_px(pid), np.float64).reshape(-1, 2)
 	except Exception:
-		return None
+		return None, False
 	if len(c) < 10:
-		return None
+		return None, False
 	mm = R._scan_mmpp(project, p.scan_id)
 	x0, y0, w, h = (int(v) for v in p.bbox[:4])
 	sil = np.zeros((h, w), np.uint8)
 	cv2.fillPoly(sil, [np.round(c - (x0, y0)).astype(np.int32)], 1)
 	sil = sil > 0
 	m = mascara_de(project, pid, sil, mm)
+	ap = m is not None
 	if m is None:
 		m = SB.face_by_shift(sil, mm, SB.corte_mm(project) or (1.0, -1.0), SB.corte_extra(project))
 	cs, _ = cv2.findContours(m.astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
 	if not cs:
+		return None, False
+	return max(cs, key=cv2.contourArea)[:, 0, :].astype(np.float64) + (x0, y0), ap
+
+
+def _contorno_guardado(project, pid: str, mid: str) -> tuple:
+	"""``(chave, contorno | None, do_modelo)`` de ``pid`` com o modelo ``mid``: da cache, senão calculado agora."""
+	d = _formas_de(project, mid)
+	k = _forma_key(project, pid, mid)
+	cv = d["c"].get(pid)
+	if cv is None or cv[0] != k:
+		c, ap = _contorno_aprendido(project, pid)
+		cv = (k, c)
+		with _lock:
+			d["c"][pid] = cv
+			(d["ap"].add if ap else d["ap"].discard)(pid)
+			d["sujo"] = True
+			d["novos"] += 1
+	return k, cv[1], pid in d["ap"]
+
+
+def mascara_desenho(project, pid: str, sil: np.ndarray, mm: float) -> Optional[np.ndarray]:
+	"""A face aprendida de ``pid`` para o DESENHO do tabuleiro (decisão do Tiago 2026-12-15: «ligar agora»): o mesmo
+	que :func:`mascara_de` (None nos mesmos casos), mas lida do contorno guardado em
+	``render/recorte_aprendido_formas.npz`` quando existe (o modelo só corre na 1.ª vez de cada peça; os buracos
+	interiores da máscara, raros, ficam cheios). A cada :data:`GUARDAR_CADA` contornos novos grava o ficheiro."""
+	mid = ident(project)
+	p = project.pieces.get(pid)
+	if not mid or p is None or not p.bbox:
 		return None
-	return max(cs, key=cv2.contourArea)[:, 0, :].astype(np.float64) + (x0, y0)
+	_, c, ap = _contorno_guardado(project, pid, mid)
+	d = _formas_de(project, mid)
+	if d["novos"] >= GUARDAR_CADA:
+		guardar_formas(project)
+	if c is None or not ap:
+		return None
+	sil = np.asarray(sil, bool)
+	m = np.zeros(sil.shape, np.uint8)
+	cv2.fillPoly(m, [np.round(c - np.asarray(p.bbox[:2], float)).astype(np.int32)], 1)
+	return (m > 0) & sil
 
 
 def forma(project, pid: str):
@@ -430,11 +493,7 @@ def forma(project, pid: str):
 	v = d["sh"].get(pid)
 	if v is not None and v[0] == k:
 		return v[1]
-	cv = d["c"].get(pid)
-	if cv is None or cv[0] != k:
-		cv = (k, _contorno_aprendido(project, pid))
-		d["c"][pid] = cv
-		d["sujo"] = True
+	cv = _contorno_guardado(project, pid, mid)
 	sh = None
 	if cv[1] is not None and len(cv[1]) >= 10:
 		try:
@@ -452,15 +511,18 @@ def guardar_formas(project) -> None:
 	d = _formas.get(os.path.abspath(project.path))
 	if d is None or not d["sujo"]:
 		return
-	arrs = {"__ident": np.array(d["ident"])}
-	for pid, (k, c) in list(d["c"].items()):
+	with _lock:
+		itens, ap = list(d["c"].items()), sorted(d["ap"])
+		d["sujo"] = False
+		d["novos"] = 0
+	arrs = {"__ident": np.array(d["ident"]), "__aprendidas": np.array(ap, dtype=str)}
+	for pid, (k, c) in itens:
 		if pid in project.pieces:
 			arrs[pid] = np.zeros((0, 2), np.float32) if c is None else np.asarray(c, np.float32)
 			arrs[f"key__{pid}"] = np.array(k)
 	from src.state import write_atomic
 	os.makedirs(os.path.dirname(formas_path(project)), exist_ok=True)
 	write_atomic(formas_path(project), lambda tmp: np.savez_compressed(tmp, **arrs))
-	d["sujo"] = False
 
 
 def _main(argv=None) -> int:

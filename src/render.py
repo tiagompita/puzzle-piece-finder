@@ -1825,9 +1825,9 @@ def piece_ready(project, pid: str, *, clean: bool = True, board_shadow: Optional
 			sup = SOMBRA.suporte(sil > 0, mmpp, v, extra=ex)
 			cor = SOMBRA.corte_cor_modo(project)
 			from src import recorte_aprendido as APR
-			fa = APR.mascara_de(project, pid, sil > 0, mmpp) if APR.ligado(project) else None
+			fa = APR.mascara_desenho(project, pid, sil > 0, mmpp) if APR.ligado(project) else None
 			if fa is not None:
-				# 2026-12-14 (calibration.desenho.aprendido, só nas vistas de «Escolher recortes»): a face aprendida com
+				# 2026-12-14 (calibration.desenho.aprendido; desde 2026-12-15 também no tabuleiro): a face aprendida com
 				# os recortes manuais em vez do corte traçado; a borda inteira é vista (sem suporte), sem corte pela cor
 				# the learned face replaces the display rule too: the bites that rule leaves on the outline have no
 				# support to be bridged here and would be drawn as if they were the cut (2026-12-15)

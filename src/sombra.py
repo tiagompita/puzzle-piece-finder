@@ -265,8 +265,12 @@ def draw_token(project) -> tuple:
 	v = corte_mm(project)
 	ex = corte_extra(project)
 	cor = corte_cor_modo(project)
+	# 2026-12-15: the learned cut on the board (calibration.desenho.aprendido): the model in use is part of the rule
+	# (no model = the key of before: the drawing is the traced cut)
+	from src import recorte_aprendido as APR
+	mid = APR.ident(project) if APR.ligado(project) else ""
 	return (("sem_sombra", SOMBRA_VERSION) + (("corte", v[0], v[1]) if v else ()) + ((("extra",) + ex) if ex else ())
-			+ (("cor", cor, COR_VERSION) if cor else ()))
+			+ (("cor", cor, COR_VERSION) if cor else ()) + (("aprendido", mid) if mid else ()))
 
 
 # ---------------------------------------------------------------- the band (pure)

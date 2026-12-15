@@ -217,3 +217,37 @@ def test_encaixe_so_le_o_corte_aprendido_com_bloco_no_perfil_e_modelo(env, monke
 	assert chamadas == [pid] and np.allclose(sh2.c, sh.c, atol=1e-3)
 	monkeypatch.setattr(APR, "forma", lambda project, p: None)
 	assert fit._Cache(pr, c).shape(pid) is pr.shape(pid)                           # sem forma aprendida: a do índice
+
+
+def test_desenho_do_tabuleiro_usa_o_corte_aprendido_so_com_interruptor_e_modelo(env, monkeypatch):
+	"""2026-12-15 («ligar agora»): com ``calibration.desenho.aprendido`` e modelo, a peça do tabuleiro desenha-se no
+	corte aprendido, a regra entra nas chaves (peças prontas, encosto) e a máscara vem do contorno guardado."""
+	import cv2
+	from src import render as R, sombra as SB
+	gui, cl, ids = env
+	pr = gui.pr
+	pid = next(p for p in sorted(pr.pieces) if R.piece_ready(pr, p) is not None and not R.has_aresta(pr, p))
+	antes, chave0, v0 = R.piece_ready(pr, pid)[0], R.draw_params(pr), SB._version(pr)
+	pr.profile.calibration["desenho"]["aprendido"] = True
+	assert R.draw_params(pr) == chave0 and (R.piece_ready(pr, pid)[0] == antes).all()   # sem modelo: tudo igual
+	monkeypatch.setattr(APR, "pronto", lambda project: True)
+	monkeypatch.setattr(APR, "ident", lambda project: "teste")
+	chamadas = []
+
+	def mascara(project, p, sil, mm):
+		chamadas.append(p)
+		return cv2.erode(sil.astype(np.uint8), np.ones((9, 9), np.uint8)) > 0
+	monkeypatch.setattr(APR, "mascara_de", mascara)
+	APR.forget()
+	dp = R.draw_params(pr)
+	assert dp != chave0 and SB._version(pr) != v0 and dp[dp.index("aprendido") + 1] == "teste"
+	a = R.piece_ready(pr, pid)[0]
+	assert chamadas == [pid] and ((a[..., 3] > 127) ^ (antes[..., 3] > 127)).sum() > 50
+	b = R.piece_ready(pr, pid)[0]
+	assert chamadas == [pid] and (a == b).all()                                    # do contorno em memória
+	APR.guardar_formas(pr)
+	APR.forget()
+	c = R.piece_ready(pr, pid)[0]
+	assert chamadas == [pid] and (a == c).all()                                    # do disco, sem voltar ao modelo
+	pr.profile.calibration["desenho"]["aprendido"] = False
+	assert R.draw_params(pr) == chave0 and (R.piece_ready(pr, pid)[0] == antes).all()   # o interruptor
