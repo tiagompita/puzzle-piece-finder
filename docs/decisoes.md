@@ -1574,3 +1574,9 @@ Ressalva (2026-12-03, correção de registo): a afirmação de que a faixa escur
 
 - Ronda 2 de votos (relva/vale, 40): aprendido 25, outros 7, nenhum 8; relva 18/27, vale 7/13.
 - LOO do molde, 1051 peças de validação: ligação sozinha índice 56,8 % → aprendido 77,3 % (921 × 138), lugar inteiro 96,4 → 98,7 % (31 × 7, p 0,00012); face 63,7 / 98,2, vetor 64,4 / 98,1. Erosão ótima do aprendido 0,0 mm. [V] Nada ligado: ligar no encaixe exige recalibrar `calibration.buraco` e os cortes dos níveis, com plano, e a decisão do Tiago (exceção «ML fora de âmbito» alargada).
+
+## 2026-12-15 tarde — corte aprendido ligado no molde do buraco (`docs/prompts/2026-12-15-aprendido-nas-sugestoes.md`)
+
+- Decisão do Tiago («Sugestões primeiro»): o molde lê as peças no corte aprendido. `calibration.buraco.aprendido` (erosão 0,0, `t_abs` 1,8, `testar_3` desligada) só vale com o modelo treinado; sem modelo o encaixe é o de antes valor a valor (golden e verify sem mudança). Só `src/fit.py` (via `_Cache.shape`); gémeas, Suspeitas e registo do desenho ficam no índice.
+- Medido (LOO 1351, 7535 perguntas): cartões com a peça presente 2803 → 4104, certos 97,9 → 99,4 %, falsos com a peça ausente 1157 → 898 [V]. `t_abs` escolhido nos mesmos dados (viés pequeno, dito). [NT] com soltas reais: hoje o tabuleiro não tem cartões em nenhuma das formas.
+- Por fazer: cache das formas analisadas (≈ 30 s a mais em cada arranque do ranking); medir a tabela de «fim do céu» na forma nova com respostas reais; decidir o desenho do tabuleiro.

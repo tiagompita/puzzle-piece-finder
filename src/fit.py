@@ -276,6 +276,7 @@ class FitCalibration:
 	recusa_expira: bool = False    # D: expirable
 	fim_faixas_off: tuple = ()     # FIM_FAIXA_IDS turned off in fim_band
 	zonas_rank: tuple = ()         # zones with a rank test in state «a_testar» (ronda 2026-12-06): () = REGRA_ZONA off
+	forma: str = ""                # "" = the index shape; else the learned cut's identity (:func:`calibration`, 2026-12-15)
 
 	def switches(self) -> dict:
 		"""The switches of ronda 2026-12-03 that are on (only those: an empty dict with every one off)."""
@@ -294,7 +295,8 @@ class FitCalibration:
 				"chord_f_adj_mm": self.chord_f_adj_mm, "soft_slope": self.soft_slope, "f_rule": self.f_rule,
 				"calibrated": self.calibrated, "margin_one": self.margin_one, "testar_cuts": list(self.testar_cuts),
 				"testar_off": list(self.testar_off), "fit_version": FIT_VERSION,
-				**({"fim_zonas": list(self.fim_zonas)} if self.fim_zonas else {}), **self.switches()}
+				**({"fim_zonas": list(self.fim_zonas)} if self.fim_zonas else {}), **self.switches(),
+				**({"forma": self.forma} if self.forma else {})}
 
 	@classmethod
 	def from_profile(cls, profile) -> "FitCalibration":
@@ -1167,13 +1169,36 @@ def assign(results: list) -> dict:
 
 # ================================================================ project glue (I/O)
 def calibration(project) -> FitCalibration:
-	return FitCalibration.from_profile(project.profile)
+	"""The fit calibration of the project. 2026-12-15 (Tiago: «sugestões primeiro»): with a block
+	``calibration.buraco.aprendido = {erosion_mm, t_abs, testar_desligadas, ...}`` in the profile AND a trained model of the learned cut
+	(:func:`src.recorte_aprendido.pronto`), the mould reads every piece in the learned cut (``forma`` = the model's
+	identity) with that block's values over the others; ``ligado: false`` in the block turns it off. Without a model
+	the calibration is the one of before, value for value."""
+	c = FitCalibration.from_profile(project.profile)
+	b = ((getattr(project.profile, "calibration", None) or {}).get(CALIB_KEY) or {}).get("aprendido")
+	if not isinstance(b, dict) or b.get("ligado", True) is False:
+		return c
+	from src import recorte_aprendido as APR
+	mid = APR.ident(project)
+	if not mid:
+		return c
+	from dataclasses import replace
+	kw = {"forma": mid}
+	for k in ("erosion_mm", "t_abs", "chord_cut", "margin_min", "margin_one"):
+		if b.get(k) is not None:
+			kw[k] = float(b[k])
+	if b.get("testar_cortes") is not None:
+		kw["testar_cuts"] = (float(b["testar_cortes"][0]), float(b["testar_cortes"][1]))
+	if b.get("testar_desligadas") is not None:
+		kw["testar_off"] = tuple(str(x) for x in b["testar_desligadas"])
+	return replace(c, **kw)
 
 
-def piece_strips(project, pid: str) -> np.ndarray:
-	"""``(4, N_STRIP, 3)`` strips of a piece of the project from its display crop (``fit_eval.piece_strips``)."""
+def piece_strips(project, pid: str, shape=None) -> np.ndarray:
+	"""``(4, N_STRIP, 3)`` strips of a piece of the project from its display crop (``fit_eval.piece_strips``);
+	``shape`` = the shape whose sides are read (default: the index shape)."""
 	from src import render
-	sh = project.shape(pid)
+	sh = project.shape(pid) if shape is None else shape
 	if sh is None or not sh.ok:
 		return np.full((4, N_STRIP, 3), np.nan, np.float32)
 	rgba = render.piece_rgba_for_display(project, pid)
@@ -1209,7 +1234,7 @@ def _profile_sha(project) -> str:
 _PROFILE_SHA: dict = {}
 
 
-def strip_key(project, pid: str) -> str:
+def strip_key(project, pid: str, forma: str = "") -> str:
 	"""Key of a piece's strips in ``render/fit/strips.npz``: the display crop they are measured on
 	(:func:`src.render.piece_asset_sig`: bbox, crop file, painted edge, scan mm/px, background), the display constants,
 	the strip parameters and the profile. Until 2026-11-15 (part 1c of the performance phase) the key was the id and
@@ -1217,6 +1242,8 @@ def strip_key(project, pid: str) -> str:
 	import hashlib
 	from src import render
 	sig = (render.piece_asset_sig(project, pid), render.display_params(), BAND_MM, N_STRIP, HALF_WIN, _profile_sha(project))
+	if forma:                                    # the learned cut (2026-12-15): other sides, other strips
+		sig = sig + (forma,)
 	return hashlib.sha1(repr(sig).encode()).hexdigest()
 
 
@@ -1383,7 +1410,7 @@ class _Cache:
 					return out, old
 				new, old = read_retry(rd)
 				for pid, (k, v) in new.items():
-					if k == strip_key(project, pid):
+					if k == strip_key(project, pid, calib.forma):
 						self.strips[pid], self.keys[pid] = v, k
 				# the format before 2026-11-15 (id + bbox): kept once, converted to the new key, only when the bbox is the
 				# same and the crop file is not newer than strips.npz (a crop corrected after the strips were measured is
@@ -1391,7 +1418,7 @@ class _Cache:
 				from src import render as _render
 				for pid, (bb, v) in old.items():
 					p = project.pieces[pid]
-					if _render.has_aresta(project, pid):
+					if _render.has_aresta(project, pid) or calib.forma:
 						continue                                   # a painted edge was never part of the old key
 					try:
 						crop_new = p.crop_path is not None and os.stat(project.p(p.crop_path)).st_mtime_ns > file_mtime
@@ -1411,7 +1438,7 @@ class _Cache:
 		self.pr = project
 		self.profile_sha = _profile_sha(project)
 		for pid in list(self.strips):
-			if pid not in project.pieces or self.keys.get(pid) != strip_key(project, pid):
+			if pid not in project.pieces or self.keys.get(pid) != strip_key(project, pid, self.calib.forma):
 				self.strips.pop(pid, None)
 				self.keys.pop(pid, None)
 		return self
@@ -1419,14 +1446,19 @@ class _Cache:
 	def shape(self, pid):
 		if self.pause is not None:
 			self.pause()
+		if self.calib.forma:
+			from src import recorte_aprendido as APR
+			sh = APR.forma(self.pr, pid)
+			if sh is not None:
+				return sh
 		return self.pr.shape(pid)
 
 	def strip(self, pid):
 		if self.pause is not None:
 			self.pause()
 		if pid not in self.strips:
-			self.keys[pid] = strip_key(self.pr, pid)
-			self.strips[pid] = piece_strips(self.pr, pid)
+			self.keys[pid] = strip_key(self.pr, pid, self.calib.forma)
+			self.strips[pid] = piece_strips(self.pr, pid, self.shape(pid) if self.calib.forma else None)
 			self.dirty = True
 			if self.on_compute is not None:
 				self.on_compute(pid)
@@ -1468,6 +1500,9 @@ class _Cache:
 
 	def save(self):
 		self.store.save()
+		if self.calib.forma:
+			from src import recorte_aprendido as APR
+			APR.guardar_formas(self.pr)
 		if not self.dirty:
 			return
 		os.makedirs(os.path.dirname(self.path), exist_ok=True)

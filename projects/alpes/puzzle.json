@@ -20,7 +20,9 @@
       "afinado_em": "2026-11-07", "fonte": "docs/diagnostico/fit/m11_afinacao.json (S_T: 144 buracos de 8 folhas, N = 32; M11_CRITERIOS.md §4)",
       "fim_de_zona": ["ceu"],
       "resgate_cordas": true, "pausa_por_lugar": true, "pausa_regra_off": ["fim_zona", "testar_3"], "recusa_expira": true,
-      "fim_faixas_off": ["m1_lt115"]}
+      "fim_faixas_off": ["m1_lt115"],
+      "aprendido": {"erosion_mm": 0.0, "t_abs": 1.8, "testar_desligadas": ["testar_2b", "testar_2c", "testar_1b", "testar_3"],
+        "afinado_em": "2026-12-15", "fonte": "docs/prompts/2026-12-15-aprendido-nas-sugestoes.md (leave-one-out das 1351 colocadas; só vale com o modelo do corte aprendido treinado)"}}
   },
   "image_zones": {
     "ceu": {"rows": [1, 14], "dE_p90": 50.0, "rotulo": "céu"},
