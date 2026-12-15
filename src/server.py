@@ -401,6 +401,14 @@ def _region_param(s: Optional[str], rows: int, cols: int) -> Optional[tuple]:
 	return (l0, c0, l1, c1)
 
 
+def _json_rule(rule) -> list:
+	"""The drawing rule (:func:`src.render.draw_params`) as it comes back from JSON: tuples nested in it (the
+	``corte_extra_mm`` pairs of :mod:`src.sombra`) become lists. The disk cache of the board stores the rule in JSON
+	and compares it with the current one; without this, a nested tuple never equals the stored list and every start
+	re-composed the whole board (2026-12-15: 123–260 s on the Alpes)."""
+	return json.loads(json.dumps(list(rule)))
+
+
 def _jpeg(img: np.ndarray, q: int = JPEG_Q) -> bytes:
 	ok, buf = cv2.imencode(".jpg", img, [cv2.IMWRITE_JPEG_QUALITY, int(q)])
 	if not ok:
@@ -2024,7 +2032,7 @@ class Gui:
 		snap = self._raster_snapshot()
 		b = self._board
 		from src import render as _render
-		draw = list(_render.draw_params(self.pr))
+		draw = _json_rule(_render.draw_params(self.pr))
 		if b is not None and b.get("desenho") != draw:
 			b = None                                   # another drawing rule (src.face switch): compose anew
 		if b is not None and b["ver"] == ver:
@@ -2038,7 +2046,7 @@ class Gui:
 				img = cv2.imdecode(np.fromfile(jp, np.uint8), cv2.IMREAD_COLOR)
 				pp = self._disk_plain(BOARD_PPC)
 				plain = cv2.imdecode(np.fromfile(pp, np.uint8), cv2.IMREAD_COLOR) if os.path.exists(pp) else None
-				same_rule = meta.get("desenho", [_render.draw_params(self.pr)[0], False]) == draw
+				same_rule = meta.get("desenho", [draw[0] if draw else None, False]) == draw
 				if (img is not None and plain is not None and plain.shape == img.shape and meta.get("snap") is not None
 						and meta.get("pl_mtime") == plm and same_rule):
 					b = {"ver": meta.get("ver"), "img": img, "plain": plain, "snap": [tuple(x) for x in meta["snap"]],

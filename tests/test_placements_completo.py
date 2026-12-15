@@ -387,3 +387,39 @@ def test_cache_do_tabuleiro_na_mesma_sessao_igual_byte_a_byte(tmp_path):
 												   if e.get("key") == R._entry_key(g.pr, p)})) == g.board_jpg()
 	finally:
 		g.stop()
+
+
+def test_cache_do_tabuleiro_em_disco_vale_com_regra_de_desenho_com_tuplos(tmp_path, monkeypatch):
+	"""2026-12-15 (auditoria): a regra de desenho do Alpes tem um par dentro (``corte_extra_mm`` = ``(0.4, -0.9)``),
+	que volta do JSON como lista. A comparação falhava e cada arranque compunha o tabuleiro inteiro. Com a regra igual,
+	o 2.º arranque tem de usar a cache do disco; com a regra mudada, tem de compor de novo."""
+	pr, _ = _placed_ingested(tmp_path)
+	real = R.draw_params
+	regra = {"extra": (0.4, -0.9)}
+	monkeypatch.setattr(R, "draw_params", lambda p: tuple(real(p)) + ("extra", regra["extra"]))
+	g = _start(pr.path)
+	try:
+		g.board_jpg()
+	finally:
+		g.stop()
+	n = {"c": 0}
+	orig = S.Gui._compose_both
+
+	def conta(self, ppc, region=None):
+		if region is None:
+			n["c"] += 1
+		return orig(self, ppc, region)
+	monkeypatch.setattr(S.Gui, "_compose_both", conta)
+	g = _start(pr.path)
+	try:
+		g.board_jpg()
+		assert n["c"] == 0                                   # a mesma regra: vem do disco
+	finally:
+		g.stop()
+	regra["extra"] = (0.5, -0.9)
+	g = _start(pr.path)
+	try:
+		g.board_jpg()
+		assert n["c"] == 1                                   # outra regra: composto de novo
+	finally:
+		g.stop()
