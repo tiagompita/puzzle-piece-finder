@@ -1593,3 +1593,9 @@ Ressalva (2026-12-03, correção de registo): a afirmação de que a faixa escur
 - Causa: `actPainel` (e o «Fixar» de um grupo) mantinham os botões presos durante a recarga depois da escrita (5–10 s com o servidor ocupado: `/api/montar` 4,2 s, `/api/ghosts` 6,1 s); o «Desfazer» do aviso some ao clicar e `doUndo` voltava em silêncio com `S._busy`. Não tem a ver com a cache do log da auditoria (`read_jsonl_cached`): o pedido nunca chegou ao servidor [V].
 - Correção: os botões ficam livres logo que a escrita acaba (como `act`, frente B); `doUndo` ocupado diz «Espera um momento…» em vez de nada. Teste `test_desfazer_tirar_o_grupo_durante_a_recarga_lenta` (falha sem a correção, passa com ela) [V].
 - Dados: no PC, cópia `log.jsonl.bak-20261215-antes-repor-G0065` e o mesmo pedido que o desfazer mandaria (`anchor` G0065 (1,19) rot 90 `desfaz`) pelo servidor em execução: as mesmas 46 peças nas mesmas casas, os mesmos 9 conflitos; a `fonte` da âncora passa de `legado_scan` a `manual` (o desfazer nunca repôs a fonte).
+
+## 2026-12-15 — entalhes falsos no ombro (`docs/prompts/2026-12-15-entalhes-falsos.md`)
+
+- Regra do Tiago: um lado é reto, ou tem um buraco, ou tem um encaixe. `src/vetor.py` `vetor-10`, `_sem_entalhes` em `_ombro`: um troço que sai da reta do ombro (> `FORMA_MM`) e volta a ela antes do meio do lado, fundo ≤ 2,0 mm e comprimento ≤ 2,5 mm, não conta. Causa: o ombro acabava no entalhe e a curva da forma engolia-o (o corte aprendido não tem «borda vista»).
+- 2,5 mm e não 6,0: com 6,0 a regra endireitava ombros reais tortos em 3 recortes manuais (P0045, P0660, P1267); com 2,5 os 123 ficam iguais [V]. No desenho das 1237 colocadas sem recorte manual mudam 72 peças (97 troços); 12 vistas a olho, nenhuma pior, 2 com canto vivo junto ao pescoço [V a olho].
+- Não cobre as ondas na curva da cabeça (P0535), que ficam para a troca do modelo.

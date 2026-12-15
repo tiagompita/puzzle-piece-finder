@@ -136,3 +136,25 @@ def test_passagem_do_lado_para_o_encaixe_e_uma_volta():
 
 	assert V.JUNTA_RECUO_MM > 0
 	assert erro(V.JUNTA_RECUO_MM) < 0.8 * erro(0.0)
+
+
+def test_entalhe_no_ombro_nao_e_segunda_forma():
+	"""Um lado é reto, ou tem UM buraco, ou UM encaixe (o Tiago, 2026-12-15): um entalhe curto no ombro de um lado que já
+	tem o seu encaixe não é desenhado; o encaixe fica."""
+	m = _peca()
+	tri = np.array([[226, 59], [240, 59], [233, 70]], np.int32)   # triângulo de ≈ 1,2 mm de boca e ≈ 0,9 mm de fundo
+	cv2.fillPoly(m, [tri], 0)
+	m[120:200, 60:66] = 0                                # como nos outros testes (o sintético sem a queda dá cantos maus)
+	c = _contorno(m)
+	v = V.poligono(c, MM)
+	assert v is not None
+	ombro = v[(v[:, 0] > 215) & (v[:, 0] < 255) & (v[:, 1] < 120)]
+	assert len(ombro) and ombro[:, 1].max() < 63.0       # o ombro passa por cima do entalhe (reta), não desce a 70
+	assert analyse(v, MM).cls == analyse(_contorno(_peca_queda()), MM).cls
+	assert v[:, 1].min() < 20                            # o encaixe de cima continua lá
+
+
+def _peca_queda():
+	m = _peca()
+	m[120:200, 60:66] = 0
+	return m

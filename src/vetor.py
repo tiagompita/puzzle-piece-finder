@@ -37,11 +37,13 @@ __all__ = ["VETOR_VERSION", "OMBRO_INI", "OMBRO_TOL_MM", "N_CABECA", "DENTRO_MM"
 		   "CANTO_R_MIN", "CANTO_R_MAX", "JUNTA_RECUO_MM", "SUPORTE_PX", "SUAVE", "PUXADO_PESO", "ligado", "draw_token", "modelo",
 		   "desenhar", "poligono", "mascara", "empurrar", "zona_formas", "cantos_de", "CANTO_DADO_MM"]
 
-VETOR_VERSION = "vetor-9"
+VETOR_VERSION = "vetor-10"
 OMBRO_INI = 0.10          # a reta de um ombro começa nos primeiros 10 % do lado ...
 OMBRO_TOL_MM = 0.20       # ... e cresce enquanto os pontos ficam a menos disto dela (sustentado por OMBRO_SUST_MM)
 OMBRO_SUST_MM = 0.6
 FORMA_MM = 0.60          # um ponto mais longe disto da reta do ombro já é da forma (encaixe ou buraco)
+ENTALHE_MAX_MM = 2.0      # vetor-10: um desvio do ombro que volta à reta e não passa disto ...
+ENTALHE_COMP_MM = 2.5     # ... nem dura mais do que isto ao longo da borda é um entalhe falso (não é a forma do lado)
 N_CABECA = 12             # pontos de controlo da curva do encaixe / buraco
 DENTRO_MM = 0.04          # um ponto do contorno mais disto para dentro da curva ...
 DENTRO_PESO = 3.0         # ... pesa isto × no ajuste (a curva segue a borda para dentro)
@@ -100,6 +102,40 @@ def _reta_robusta(P: np.ndarray, tol: float = 0.15, it: int = 3, ok=None, w=None
 	return m, d
 
 
+def _sem_entalhes(dist: np.ndarray, ok: np.ndarray, passo: float) -> np.ndarray:
+	"""``ok`` sem os pontos de um entalhe (ou bossa) do ombro (2026-12-15, regra do Tiago: cada lado é reto, ou tem UM
+	buraco, ou UM encaixe; outra reentrância no mesmo lado não existe na peça).
+
+	``dist``: a distância de cada ponto do lado à reta do ombro, do canto para o meio. Um troço que sai mais de
+	``FORMA_MM`` da reta e VOLTA a ela (a menos de ``OMBRO_TOL_MM``, sustentado ``OMBRO_SUST_MM``) antes de meio do lado,
+	sem passar de ``ENTALHE_MAX_MM`` nem durar mais de ``ENTALHE_COMP_MM``, não é a forma do lado (essa não volta à reta
+	antes da cabeça): os pontos dele deixam de contar e o ombro segue a direito. Um desvio colado ao pescoço não volta
+	à reta e fica como estava (um ombro torto não é um segundo buraco)."""
+	L = len(dist)
+	lim = int(0.5 * L)
+	sust = max(2, int(round(OMBRO_SUST_MM / max(passo, 1e-6))))
+	out = None
+	i = 0
+	while i < lim:
+		if dist[i] <= FORMA_MM or not ok[i]:
+			i += 1
+			continue
+		a = i
+		while a > 0 and dist[a - 1] >= OMBRO_TOL_MM:
+			a -= 1
+		b = i
+		while b < lim and not (dist[b:b + sust] < OMBRO_TOL_MM).all():
+			b += 1
+		if b >= lim or b + sust > L:
+			break                             # não volta à reta antes de meio do lado: é a forma
+		if float(dist[a:b].max()) <= ENTALHE_MAX_MM and (b - a) * passo <= ENTALHE_COMP_MM:
+			if out is None:
+				out = np.array(ok, bool, copy=True)
+			out[a:b] = False
+		i = b
+	return ok if out is None else out
+
+
 def _ombro(s: np.ndarray, passo: float, ok=None, w=None):
 	"""``(m, d, k)``: a reta do ombro no início de ``s`` e quantos pontos dele lhe pertencem.
 
@@ -114,6 +150,7 @@ def _ombro(s: np.ndarray, passo: float, ok=None, w=None):
 	m, d = _reta_robusta(s[:k], tol=OMBRO_TOL_MM, ok=ok[:k], w=None if ww is None else ww[:k])
 	for _ in range(3):
 		dist = _dist(s, m, d)
+		ok = _sem_entalhes(dist, ok, passo)
 		fora = np.nonzero((dist[k:int(0.6 * L)] > FORMA_MM) & ok[k:int(0.6 * L)])[0]
 		i = k + int(fora[0]) if len(fora) else int(0.45 * L)
 		while i > k and (dist[i - 1] >= OMBRO_TOL_MM or not ok[i - 1]):
