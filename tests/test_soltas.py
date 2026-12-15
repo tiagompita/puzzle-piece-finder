@@ -102,3 +102,36 @@ def test_grandes_so_mostra_grupos_de_4_ou_mais_pecas():
 	assert SO.MIN_PECAS == 4
 	assert [len({x["a"] for x in g} | {x["b"] for x in g}) for g in ok] == [5, 5] and fora == 1
 	assert SO.grandes(gs, min_pecas=6) == ([], 3)
+
+
+def test_ligacoes_previstas_lugares_vizinhos_confirmados_pelo_encaixe(monkeypatch):
+	"""2026-12-15 noite: sugestões de lugar em células vizinhas dão ligações só quando os lados virados um para o outro
+	encaixam (custo <= CUSTO_PREVISTO); peça sugerida para dois lugares e peças não soltas ficam de fora."""
+	from types import SimpleNamespace as NS
+	from src import fit as F
+	pecas = {p: NS(estado="solta", same_as=None) for p in ("A", "B", "C", "D", "E")}
+	pecas["E"].estado = "colocada"
+	pr = NS(pieces=pecas)
+	dirs = {"N": 0, "E": 1, "S": 2, "W": 3}                      # todas na mesma pose: lado k virado para DIRS[k]
+	monkeypatch.setattr(F, "board_dirs", lambda sh, th: dict(dirs))
+	monkeypatch.setattr(F, "pool_items", lambda project, pieces, cache: [NS(id=p) for p in pieces])
+	custo = {("A", "B"): 0.9, ("A", "C"): 2.6}                     # A–B encaixa, A–C não
+
+	def fake_custos(items, calib):
+		ids = [it.id for it in items]
+		meta = [(k, i) for k in range(len(ids)) for i in range(4)]
+		M = np.full((len(meta), len(ids), 4), np.inf, np.float32)
+		for r, (k, i) in enumerate(meta):
+			for (a, b), v in custo.items():
+				if ids[k] == a and b in ids:
+					M[r, ids.index(b), :] = v
+		return meta, M
+	monkeypatch.setattr(SO, "custos", fake_custos)
+	cache = NS(shape=lambda pid: object())
+	ent = [{"piece": "A", "cell": [5, 5], "theta_deg": 0.0}, {"piece": "B", "cell": [5, 6], "theta_deg": 0.0},
+		   {"piece": "C", "cell": [6, 5], "theta_deg": 0.0},
+		   {"piece": "D", "cell": [4, 5], "theta_deg": 0.0}, {"piece": "D", "cell": [9, 9], "theta_deg": 0.0},   # dois lugares
+		   {"piece": "E", "cell": [5, 4], "theta_deg": 0.0}]                                                     # já colocada
+	ls = SO.ligacoes_previstas(pr, ent, cache=cache, calib=None)
+	assert [(x["a"], x["i"], x["b"], x["j"], x["origem"]) for x in ls] == [("A", 1, "B", 3, "lugar")]
+	assert SO.ligacoes_previstas(pr, ent, cache=cache, calib=None, custo_max=3.0)[1]["b"] == "C"

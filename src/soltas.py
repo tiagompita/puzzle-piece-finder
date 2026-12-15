@@ -31,16 +31,20 @@ Puro: lê o projeto e não escreve nada.
 
 from __future__ import annotations
 
+import collections
 import re
 from typing import Optional
 
 import numpy as np
 
 __all__ = ["CUSTO_MAX", "MARGEM_MIN", "MAX_PECAS", "MIN_PECAS", "PREFIXO", "LOOSE", "link_id", "prop_id", "parse_id", "is_soltas_id", "layout",
-		   "proposta_de_id", "ligacoes_recusadas", "custos", "ligacoes", "agrupar", "grandes", "propostas"]
+		   "proposta_de_id", "ligacoes_recusadas", "custos", "ligacoes", "agrupar", "grandes", "ligacoes_previstas", "propostas", "CUSTO_PREVISTO"]
 
 CUSTO_MAX = 0.8          # custo máximo de uma ligação (unidades do custo de lado de src.fit; medido às cegas, CEGO.md)
 MARGEM_MIN = 1.1         # margem mínima (2.ª / 1.ª) nos dois sentidos
+CUSTO_PREVISTO = 2.0     # 2.ª fonte (2026-12-15 noite): duas peças sugeridas para lugares vizinhos (gémea, par) contam como
+						 # ligação se os lados virados um para o outro têm custo <= isto. Medido nas colocadas (lado previsto,
+						 # não o melhor dos 4): certas <= 2,0 céu 99,6 %, montanha 91 %, relva 64 %; falsas 0,6-2 %.
 MIN_PECAS = 4            # pedido do Tiago (2026-12-15): só se mostram grupos de 4 ou mais peças (sem «spam» de pares)
 MAX_PECAS = 8            # peças por proposta: uma ligação errada estraga a proposta inteira e «Só algumas» num grupo
                          # grande é marcar peça a peça; uma ligação que passasse disto fica de fora (CEGO.md)
@@ -269,8 +273,58 @@ def grandes(grupos: list, min_pecas: int = MIN_PECAS) -> tuple:
 	return ok, len(grupos) - len(ok)
 
 
+def ligacoes_previstas(project, entradas, *, cache, calib, custo_max: float = CUSTO_PREVISTO) -> list:
+	"""Ligações entre peças soltas que as sugestões de lugar (``fetch.json``: gémea, par…) põem em células vizinhas
+	(pedido do Tiago, 2026-12-15 noite: «tantas sugestões juntas e nenhum grupo»). Cada sugestão dá a célula e a pose
+	(``theta_deg``); duas vizinhas viram um lado uma para a outra (:func:`src.fit.board_dirs`) e a ligação só conta se o
+	custo desses dois lados (:func:`src.fit.side_costs`) for <= ``custo_max``: o encaixe entre elas confirma as duas
+	sugestões. Uma peça sugerida para dois lugares, ou um lugar com duas peças, fica de fora (não se sabe qual vale).
+	``[{a, i, b, j, custo, margem: None, origem: 'lugar'}]``."""
+	from src import fit as F
+	porp, porc = collections.defaultdict(list), collections.defaultdict(list)
+	for e in entradas or ():
+		pid, cell, th = e.get("piece"), e.get("cell"), e.get("theta_deg")
+		if not pid or not cell or th is None or pid not in project.pieces:
+			continue
+		p = project.pieces[pid]
+		if p.estado not in LOOSE or p.same_as:
+			continue
+		porp[pid].append((tuple(cell), float(th)))
+		porc[tuple(cell)].append(pid)
+	pos = {}
+	for pid, xs in porp.items():
+		if len({c for c, _ in xs}) != 1 or len(set(porc[xs[0][0]])) != 1:
+			continue
+		sh = cache.shape(pid)
+		d = F.board_dirs(sh, xs[0][1]) if sh is not None else None
+		if d:
+			pos[pid] = (xs[0][0], d)
+	if len(pos) < 2:
+		return []
+	at = {c: pid for pid, (c, _) in pos.items()}
+	items = F.pool_items(project, pieces=sorted(pos), cache=cache)
+	idx = {it.id: k for k, it in enumerate(items)}
+	meta, M = custos(items, calib)
+	row = {(items[k].id, i): r for r, (k, i) in enumerate(meta)}
+	out = []
+	for a, ((l, c), da) in sorted(pos.items()):
+		for d, o in (("E", "W"), ("S", "N")):
+			b = at.get((l + F.STEP[d][0], c + F.STEP[d][1]))
+			if b is None or a not in idx or b not in idx:
+				continue
+			i, j = da[d], pos[b][1][o]
+			r = row.get((a, i))
+			if r is None:
+				continue
+			cost = float(M[r, idx[b], j])
+			if np.isfinite(cost) and cost <= custo_max:
+				out.append({"a": a, "i": int(i), "b": b, "j": int(j), "custo": cost, "margem": None, "origem": "lugar"})
+	out.sort(key=lambda x: (x["custo"], link_id(x["a"], x["i"], x["b"], x["j"])))
+	return out
+
+
 def propostas(project, *, cache=None, calib=None, ids=None, elegiveis=None, custo_max: float = CUSTO_MAX,
-			  margem_min: float = MARGEM_MIN, min_pecas: int = MIN_PECAS) -> dict:
+			  margem_min: float = MARGEM_MIN, min_pecas: int = MIN_PECAS, previstas=None) -> dict:
 	"""As propostas de grupos entre soltas do projeto: ``{propostas: [...], n_ligacoes, n_pecas_monte, forma}``.
 
 	Cada proposta: ``{id, origem: 'soltas', custo (o da ligação mais cara), margem (a mais fraca), ligacoes, pecas}``
@@ -290,16 +344,22 @@ def propostas(project, *, cache=None, calib=None, ids=None, elegiveis=None, cust
 	else:
 		eleg = {pid for pid in ids_ok if project.pieces[pid].estado in LOOSE and not project.pieces[pid].same_as}
 	meta, M = custos(items, calib)
-	ls = ligacoes(ids_ok, meta, M, elegiveis=eleg, recusadas=ligacoes_recusadas(project), custo_max=custo_max,
-				  margem_min=margem_min)
+	rec = ligacoes_recusadas(project)
+	ls = ligacoes(ids_ok, meta, M, elegiveis=eleg, recusadas=rec, custo_max=custo_max, margem_min=margem_min)
+	# 2.ª fonte: as sugestões de lugar vizinhas confirmadas pelo encaixe entre elas (primeiro: o lugar já é uma prova)
+	lp = [x for x in ligacoes_previstas(project, previstas, cache=cache, calib=calib)
+		  if link_id(x["a"], x["i"], x["b"], x["j"]) not in rec] if previstas else []
+	vistas = {link_id(x["a"], x["i"], x["b"], x["j"]) for x in lp}
+	ls = lp + [x for x in ls if link_id(x["a"], x["i"], x["b"], x["j"]) not in vistas]
 	out = []
 	gs, n_pequenas = grandes(agrupar(ls), min_pecas)
 	for g in gs:
 		tl = [(x["a"], x["i"], x["b"], x["j"]) for x in g]
 		lay = layout(tl)
 		out.append({"id": prop_id(tl), "origem": "soltas", "custo": round(max(x["custo"] for x in g), 4),
-					"margem": round(min(x["margem"] for x in g), 4), "ligacoes": [link_id(*t) for t in tl],
+					"margem": (round(min(ms), 4) if (ms := [x["margem"] for x in g if x.get("margem") is not None]) else None),
+					"pelo_lugar": sum(1 for x in g if x.get("origem") == "lugar"), "ligacoes": [link_id(*t) for t in tl],
 					"pecas": _pecas(project, lay)})
 	out.sort(key=lambda p: (p["custo"], -len(p["pecas"]), p["id"]))
-	return {"propostas": out, "n_pequenas": n_pequenas, "n_ligacoes": len(ls), "n_pecas_monte": len(ids_ok), "n_soltas": len(eleg),
+	return {"propostas": out, "n_pequenas": n_pequenas, "n_ligacoes": len(ls), "n_ligacoes_lugar": len(lp), "n_pecas_monte": len(ids_ok), "n_soltas": len(eleg),
 			"forma": getattr(calib, "forma", "") or "indice"}

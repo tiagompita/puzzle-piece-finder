@@ -775,3 +775,27 @@ def test_jump_asks_detail_at_once_drag_and_wheel_keep_debounce(guarda, browser):
 		assert errs == []
 	finally:
 		pg.close()
+
+
+def test_interruptor_so_onde_ja_ha_pecas_ao_lado(guarda, browser):
+	"""2026-12-15 noite (pedido do Tiago): o interruptor «Só onde já há peças ao lado» tira da fila e do tabuleiro os
+	cartões sem peça ao lado (lugar provável) e volta a pô-los; fica guardado no aparelho."""
+	url, gui, tw, dec = guarda
+	pg, errs = _open_any(browser, url)
+	try:
+		pg.wait_for_selector("#tab-montar .card[data-tipo='guardar']", timeout=30_000)
+		assert not pg.is_checked("#m-so-encaixe")
+		assert "1 sem peças ao lado" in pg.inner_text("#m-so-encaixe-lab")
+		pg.click("#m-so-encaixe")
+		pg.wait_for_function("!document.querySelector('#tab-montar .card[data-tipo=\"guardar\"]')", timeout=10_000)
+		assert pg.locator("#lyr-alvo rect.b-alvo-tracejado").count() == 0
+		assert "1 sugestão escondida" in pg.inner_text("#m-so-encaixe-lab")
+		pg.reload()
+		pg.wait_for_selector("body[data-ready='1']", timeout=60_000)
+		pg.wait_for_selector("#m-so-encaixe", timeout=30_000)
+		assert pg.is_checked("#m-so-encaixe")                                            # guardado no aparelho
+		pg.click("#m-so-encaixe")
+		pg.wait_for_selector("#tab-montar .card[data-tipo='guardar']", timeout=10_000)
+		assert not errs, errs
+	finally:
+		pg.close()

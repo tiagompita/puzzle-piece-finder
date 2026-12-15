@@ -82,16 +82,32 @@ const quem = (it) => (it.tipo === "grupo" ? `Grupo de ${it.n_pecas} ${it.n_pecas
   : (it.lote !== null && it.lote !== undefined ? `Saco ${it.lote} · nº ${it.n_no_lote ?? "?"}` : "Peça sem saco"));
 
 // ------------------------------------------------------------ fila com os saltos da sessão
+/** Interruptor do Montar (pedido do Tiago, 2026-12-15 noite): ligado, a fila só tem as sugestões que encaixam no que já
+ * está montado; os cartões sem peça ao lado («lugar provável», tracejados) saem da fila e do tabuleiro. Guardado por aparelho. */
+const SO_ENCAIXE_KEY = "novo-so-encaixe";
+const soEncaixe = () => lsGet(SO_ENCAIXE_KEY) === "1";
+const semVizinhaN = () => ((S.montar && S.montar.itens) || []).filter((it) => it.tipo === "guardar").length;
+function soEncaixeEl() {
+  const n = semVizinhaN(), on = soEncaixe();
+  if (!n && !on) return null;
+  const cb = h("input", { type: "checkbox", id: "m-so-encaixe", role: "switch",
+    onchange: (ev) => { lsSet(SO_ENCAIXE_KEY, ev.currentTarget.checked ? "1" : "0"); S.pick = null; renderMontar(); drawTarget(false); } });
+  cb.checked = on;
+  return h("label", { class: "so-encaixe small", id: "m-so-encaixe-lab" }, cb,
+    h("span", {}, "Só onde já há peças ao lado"),
+    n ? h("span", { class: "muted", id: "m-so-encaixe-n" }, on ? ` (${plural(n, "sugestão escondida", "sugestões escondidas")})` : ` (${plural(n, "sem peças ao lado", "sem peças ao lado")})`) : null);
+}
 function queue() {
   const m = S.montar;
   if (!m || S.aEspera) return [];
+  const so = soEncaixe();
   const order = (m.ordem_sacos || []).map(String);
   const bagIx = (it) => { const i = order.indexOf(String(it.lote)); return i < 0 ? order.length : i; };
   // cartões sem vizinha montada («Colocar aqui», F1c/F1d) só depois de esgotadas as «coloca agora»; saltada 2 vezes vai para o fim de tudo
   const g = (it) => (it.tipo === "guardar" ? 1 : 0);
   // F4b: os cartões de grupo vêm à frente (os grupos estão na mesa, não num saco)
   const gr = (it) => (it.tipo === "grupo" ? 0 : 1);
-  return m.itens.map((it, i) => ({ it, i, n: sess.saltos[it.piece] || 0 }))
+  return m.itens.filter((it) => !(so && it.tipo === "guardar")).map((it, i) => ({ it, i, n: sess.saltos[it.piece] || 0 }))
     .sort((a, b) => ((a.n >= 2) - (b.n >= 2)) || (g(a.it) - g(b.it)) || (gr(a.it) - gr(b.it)) || (bagIx(a.it) - bagIx(b.it)) || ((a.n >= 1) - (b.n >= 1)) || (a.i - b.i))
     .map((x) => x.it);
 }
@@ -507,6 +523,8 @@ function renderMontar1() {
   if (S.modo === "pose" && S.pose) { renderPosicao(T); drawTarget(false); return; }   // F5: «Ajustar posição»
   if (S.modo === "solta" && S.solta && S.solta.onde === "montar") { T.append(soltaEl(S.solta)); drawTarget(false); return; }   // F3: vindo da lupa
   if (S.modo === "por_mao" && S.porMao) { renderPorMao(T); drawTarget(false); return; }
+  const se = soEncaixeEl();
+  if (se) T.append(se);
   if (!cur) {
     T.append(emptyScreen(m));
     if (m.em_pausa) T.append(pauseLine());

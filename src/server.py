@@ -1847,14 +1847,15 @@ class Gui:
 			return
 		t0 = time.time()
 		try:
-			r = self.read(lambda: SO.propostas(self.pr, cache=cache))
+			# 2026-12-15 noite: também as sugestões de lugar vizinhas (gémea, par) confirmadas pelo encaixe entre elas
+			r = self.read(lambda: SO.propostas(self.pr, cache=cache, previstas=self.fetch_entries()))
 		except Exception as e:  # noqa: BLE001 - informative
 			activity.get("buracos").warning(f"grupos entre soltas não calculados: {type(e).__name__}: {e}")
 			return
 		antes = getattr(self, "_soltas_prev", None)
 		self._soltas = (key, r)
 		self._soltas_prev = r
-		activity.get("buracos").info(f"grupos entre soltas: {len(r['propostas'])} propostas, {r['n_ligacoes']} ligações entre "
+		activity.get("buracos").info(f"grupos entre soltas: {len(r['propostas'])} propostas, {r['n_ligacoes']} ligações ({r.get('n_ligacoes_lugar', 0)} pelo lugar) entre "
 									 f"{r['n_soltas']} soltas (forma {r['forma']}) em {time.time() - t0:.1f} s")
 		if antes is None or [x["id"] for x in antes["propostas"]] != [x["id"] for x in r["propostas"]]:
 			self.emit("grupos_changed", {"grupo": None, "acao": "soltas"})

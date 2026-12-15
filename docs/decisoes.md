@@ -1617,3 +1617,14 @@ Ressalva (2026-12-03, correção de registo): a afirmação de que a faixa escur
 
 - Apagar = pôr de lado as peças das folhas do trabalho + a folha deixa de contar como importada (`scan_removed`); nada sai do disco nem do log, para o desfazer ser exato. Recusado com peças colocadas ou em grupos (nunca tirar do tabuleiro às escondidas).
 - Parar = entre folhas (a segmentação de uma folha não se interrompe); as folhas gravadas ficam; o trabalho acaba `cancelado` com `parado` e «Continuar» (retry) importa só as que faltam (as feitas ficam «ignorada» pelo sha256).
+
+
+## 2026-12-15 noite — grupos também pelas sugestões de lugar; interruptor «Só onde já há peças ao lado»
+
+- Pedido do Tiago: «Sugestões de grupos» só com 4+ peças (decisão dele no cartão, contra a recomendação de pôr pares/trios
+  numa lista fechada), num separador em Grupos soltos, nunca no Montar.
+- 2.ª fonte de ligações em `src/soltas.py` (`ligacoes_previstas`, `CUSTO_PREVISTO` 2,0): sugestões de lugar (fetch.json)
+  em células vizinhas, confirmadas pelo encaixe dos lados virados um para o outro. Nos dados do PC: 0 grupos (as
+  vizinhas sugeridas não encaixam entre si: rms 0,51 mm, ΔE 23); números em `docs/diagnostico/soltas/CEGO.md`.
+- Montar: interruptor «Só onde já há peças ao lado» (`novo-so-encaixe`, por aparelho) tira da fila e do tabuleiro os
+  cartões «guardar» (sem peça montada ao lado).

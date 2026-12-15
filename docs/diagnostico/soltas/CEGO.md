@@ -67,3 +67,18 @@ Leitura: o mínimo de 4 tira quase tudo com 50 peças e na montanha/vale (aproxi
 colocadas lá), onde as ligações certas formam pares e trios, não cadeias; com 200 peças do céu fica com 2/3 das certas.
 Afrouxar os limiares para chegar a grupos de 4 não serve (montanha+vale c ≤ 1,0: 1 certa em 3). A precisão das de 4+ no
 céu com n 100 é 70 % (uma ligação errada estraga o grupo inteiro). Produto: `soltas.MIN_PECAS = 4`.
+
+## Grupos a partir das sugestões de lugar (2026-12-15 noite, pergunta do Tiago)
+
+O Tiago viu na zona amarela muitos lugares vizinhos com sugestão («lugar provável», tracejado) e nenhum grupo sugerido.
+Causa: essas sugestões são gémeas «ambíguas» (a forma aceita a gémea, mas há 2–3 candidatas e a imagem não decide no
+vale) e o cálculo dos grupos entre soltas não as lia: só procurava lados que fossem o melhor um do outro entre todas as
+soltas. Agora `soltas.ligacoes_previstas` junta duas sugestões em células vizinhas quando os lados virados um para o
+outro encaixam (custo ≤ `CUSTO_PREVISTO` 2,0; nas colocadas, lado previsto: certas ≤ 2,0 céu 99,6 %, montanha 91 %,
+relva 64 %; falsas 0,6–2 %).
+
+Nos dados do PC (log 5754 linhas, 73 sugestões com lugar: 58 vale, 10 montanha, 5 relva; aglomerados de 16, 12 e 6
+células): 37 pares de sugestões vizinhas com pose. Custo mediano 2,72 (p25 2,26); só 7 ≤ 2,0, nenhum grupo de 4.
+Decomposto: forma rms mediana 0,51 mm (vizinhas verdadeiras 0,32–0,45) e cor ΔE 23 (verdadeiras 4–14). As peças
+sugeridas lado a lado, em geral, NÃO encaixam umas nas outras: a maioria destas sugestões de gémea está provavelmente
+na candidata errada (das 2–3 que passam a forma). Guião: `tools/diagnostico/soltas/vizinhas_sugeridas.py`.
