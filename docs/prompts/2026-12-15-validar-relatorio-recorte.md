@@ -43,3 +43,16 @@ melhoram com nenhuma regra de forma. Onde verificar: `docs/diagnostico/relatorio
 **Resultado técnico.** Ver RESULTADOS §3b: verificação λ = 0 [V]; continuidade 0,0861 → 0,0860–0,0861 [F para o
 objetivo]; retas nos lados lisos (borda) defeitos 18,3 → 10,7 % (−42 %) com média igual [V]; pescoços 16,4 % de sobra
 iguais [F]. Nada no produto (`src/recorte_aprendido.py` é da outra thread).
+
+## 3.ª parte (2026-12-15 tarde): resposta da outra IA (pescoços da relva)
+Pedido do Tiago (12:26): «Analisa o relatorio da resposta da outra AI» + a resposta (na thread).
+
+**Resultado para o Tiago.** Consegui: repeti os testes dela com cinco sorteios diferentes e com os 8 recortes que
+fizeste esta noite (que ela não usou). Confirma-se que ensinar o modelo com mais exemplos dos pescoços tira sombra
+dos pescoços na relva. Não se confirma que isso saia de graça: a peça come mais cor noutros sítios. Os sinais de
+textura sozinhos ajudam um pouco e não comem. Não consegui: decidir por ti se vale trocar sombra nos pescoços por
+cor comida; e a ideia de comparar a imagem das candidatas na relva ficou por testar. Onde verificar:
+`docs/diagnostico/relatorio_recorte/RESULTADOS.md` §7, `tools/diagnostico/relatorio_recorte/pescocos.py`.
+
+**Resultado técnico.** RESULTADOS §7: referência reproduzida [V]; pescoços relva 20,2 → 16,3 % em 5/5 sementes e
+16,3 → 11,4 % nos 8 novos [V]; comido +7 % (CV relva) / +12 % (novos) [V]; textura sozinha −0,0034 mm, comido −0,17 [V].

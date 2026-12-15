@@ -132,3 +132,45 @@ impressa a < 0,05 mm, que não existe hoje.
   (gémea, vizinha, 2.ª folha) estão limitadas pelo alinhamento (0,14–0,27 mm), acima do erro atual (≈ 0,09 mm).
 - O que os números apontam como próximo passo útil é o vetor (quanto do que come é o Tiago a preferir lados retos) e
   as peças escuras/relva/vale. Nada ligado; nada acrescentado a «Escolher recortes».
+
+## 7. Resposta da outra IA: pescoços da relva (`pescocos.py`, 2026-12-15 tarde)
+
+A outra IA reconheceu os erros do 1.º relatório (todos os pontos que ela lista batem com este ficheiro) e testou, com
+uma só semente e escolhendo as variantes nos mesmos dados, dois ajustes ao corte aprendido: 8 sinais de textura e
+400 das 1200 amostras de treino junto dos pescoços (registo no PC: `scratch/ensaios_pescocos_relva_1512.txt`).
+Aqui: a referência dela (semente 0) reproduz-se exatamente (0,08608 mm, sobra nos pescoços 16,39 %) [V]; depois 5
+sementes (amostragem e floresta), um controlo com o mesmo reforço junto de TODA a aresta, diferenças emparelhadas
+por peça com IC 95 % bootstrap, e um teste fora da escolha: treino nos 114 exemplos, teste nos 8 recortes manuais
+que o Tiago fez depois das 02:39 (6 relva, 2 vale, todos de borda).
+
+| relva (CV, 42 peças, média de 5 sementes) | média | P95 | comido mm² | a mais mm² | pescoço sobra | pescoço come |
+|---|---:|---:|---:|---:|---:|---:|
+| base | 0,0979 | 0,257 | 5,08 | 5,90 | 20,2 % | 3,2 % |
+| textura | 0,0961 | 0,250 | 4,98 | 5,79 | 19,7 % | 2,9 % |
+| pescoços | 0,0968 | 0,249 | 5,52 | 5,34 | 17,0 % | 3,3 % |
+| textura + pescoços | 0,0949 | 0,242 | **5,43** | 5,22 | **16,3 %** | 3,1 % |
+| controlo (toda a aresta) | 0,0976 | 0,255 | 5,17 | 5,79 | 19,7 % | 3,2 % |
+| textura + controlo | 0,0952 | 0,246 | 5,05 | 5,64 | 18,6 % | 3,0 % |
+
+| 8 recortes novos (fora da escolha) | média | comido | a mais | pescoço sobra |
+|---|---:|---:|---:|---:|
+| base | 0,0886 | 4,50 | 5,46 | 16,3 % |
+| textura + pescoços | 0,0865 | **5,02** | 4,66 | **11,4 %** |
+| textura + controlo | 0,0863 | 4,54 | 5,14 | 14,2 % |
+
+- **Confirma-se:** o reforço nos pescoços tira sombra dos pescoços em todas as sementes (relva 20,2 → 16,3 %,
+  −0,039 [−0,049, −0,030]) e nos 8 recortes novos (16,3 → 11,4 %) [V]; o controlo com o mesmo orçamento em toda a
+  aresta quase não mexe nos pescoços (−0,5 pontos), por isso o efeito é dos pescoços e não de «mais fronteira» [V].
+- **Não se confirma «praticamente o mesmo comido»:** a peça inteira come mais, relva +0,35 mm² [+0,24, +0,45]
+  (+7 %), recortes novos +0,52 mm² [+0,18, +0,87] (+12 %) [V]. O critério dela (≤ 2 %) falha; o comido do pescoço
+  fica igual, o resto come noutro sítio. A sobra desce mais do que o comido sobe (saldo de área −0,33 mm² na relva).
+- A semente 0 dela é a mais favorável à base: na média de 5 sementes a base fica 0,0894 (não 0,0861), por causa de
+  falhas grandes em algumas sementes (P95 0,262). Os ganhos relativos mantêm-se.
+- **Textura sozinha** (8 sinais): ganho pequeno mas sem custo, média −0,0034 [−0,0078, −0,0010], comido −0,17
+  [−0,23, −0,10], come menos nos pescoços [V]; **textura + controlo** baixa as duas áreas ao mesmo tempo (escolhida
+  aqui, nos mesmos dados: precisa de confirmação). Nos 8 novos os intervalos da textura passam pelo zero (n pequeno).
+- Afirmações sobre o encaixe: `fit.side_strips` usa 12 pontos por lado, faixa 1,0–2,5 mm, mediana Lab, e o custo
+  `rms/RMS_SCALE + de/DE_SCALE + pen` (l. 545, não 528) [V]; a hipótese de reordenar as candidatas da relva pela
+  continuidade da imagem está por testar.
+- Nada mudou no produto (`src/recorte_aprendido.py` e `fit.py` são da thread que liga o corte aprendido nas
+  sugestões; os números foram-lhe passados).
