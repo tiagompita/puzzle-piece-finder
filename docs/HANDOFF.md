@@ -9,6 +9,7 @@ Lê isto primeiro numa sessão nova; no fim, atualiza-o e fecha o ficheiro do pr
    2. Abre a linha 18, coluna 33: só um report aberto (o repetido foi juntado). Fecha-o se o recorte estiver bem.
    3. Reporta uma peça e carrega duas vezes seguidas em «Enviar»: fica um só report.
    4. Se alguma vez vires «O ecrã mexeu-se: clica outra vez.», foi um clique que ia cair no sítio errado: clica outra vez.
+
 0000000000000000000000000000000000. **Ver se os entalhes falsos saíram** (2026-12-15 tarde, `docs/prompts/2026-12-15-entalhes-falsos.md`). O programa já foi atualizado no teu PC: fecha o servidor e arranca-o de novo (o 1.º arranque volta a demorar uns minutos a compor o tabuleiro, uma vez).
    1. Vai à peça da linha 1, coluna 61: por baixo do buraco do lado direito já não deve haver o triângulo.
    2. Em Diagnóstico › «Escolher recortes», vê a mesma peça: a opção que tinha o triângulo deve estar lisa.
