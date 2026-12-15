@@ -56,6 +56,7 @@ Atualizado no fim de cada ronda (regra de 2026-11-28 no `CLAUDE.md`, «Sessões�
 - «Fim do céu» (interface nova, «Montar», só no céu; desde 2026-12-11 também o céu do horizonte): como todas as peças dessa zona estão digitalizadas, os lugares onde a melhor peça fica quase empatada com outras voltam a ter cartões «a testar» (hoje 49), primeiro os mais prováveis; «Não encaixa» passa à peça seguinte. Falta o teu teste na mesa de pelo menos 20.
 
 ## Em curso
+- Peças soltas que encaixam entre si (2026-12-15): em «Grupos soltos» o programa propõe grupos de soltas para experimentares na mesa («Encaixam» / «Só algumas» / «Não encaixam»), mesmo sem lugar no puzzle; à espera do saco amarelo. Ainda não junta uma solta a um grupo já confirmado.
 - Curvas redondas onde o lado passa para o encaixe ou buraco (tabuleiro e «Corrigir recorte»): à espera de veres.
 - Recorte aprendido com os teus recortes manuais: as sugestões de peças já o usam (no teste às cegas: mais cartões certos e menos errados); à espera de o experimentares com um saco novo. No desenho do tabuleiro ainda não está ligado (ganhou nos teus votos em todas as zonas; por decidir).
 - «Escolher recortes» no Diagnóstico: por peça, 3 a 5 recortes do mais suave ao mais agressivo; escolhes o mais parecido com a peça real. Os votos servem para afinar o recorte (à espera dos teus votos).

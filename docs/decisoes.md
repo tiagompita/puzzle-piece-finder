@@ -1580,3 +1580,9 @@ Ressalva (2026-12-03, correção de registo): a afirmação de que a faixa escur
 - Decisão do Tiago («Sugestões primeiro»): o molde lê as peças no corte aprendido. `calibration.buraco.aprendido` (erosão 0,0, `t_abs` 1,8, `testar_3` desligada) só vale com o modelo treinado; sem modelo o encaixe é o de antes valor a valor (golden e verify sem mudança). Só `src/fit.py` (via `_Cache.shape`); gémeas, Suspeitas e registo do desenho ficam no índice.
 - Medido (LOO 1351, 7535 perguntas): cartões com a peça presente 2803 → 4104, certos 97,9 → 99,4 %, falsos com a peça ausente 1157 → 898 [V]. `t_abs` escolhido nos mesmos dados (viés pequeno, dito). [NT] com soltas reais: hoje o tabuleiro não tem cartões em nenhuma das formas.
 - Por fazer: cache das formas analisadas (≈ 30 s a mais em cada arranque do ranking); medir a tabela de «fim do céu» na forma nova com respostas reais; decidir o desenho do tabuleiro.
+
+## 2026-12-15 noite — grupos entre peças soltas (`docs/prompts/2026-12-15-grupos-entre-soltas-novas.md`)
+
+- Não existia encaixe solta com solta no produto (só o guião de 2026-11-10). Novo `src/soltas.py`, só leitura de `src/fit.py` (custo de lado, `pool_ids`, `_Cache`; corte aprendido quando há modelo): ligações melhor-mútuas com custo ≤ 0,8 e margem ≥ 1,1, grupos coerentes pela ordem do custo, máx. 8 peças. As propostas usam o caminho F4b (`tenho`/`diferente`/`nao_tenho`) com ids `J-…` que dizem as ligações; um «Não encaixam» recusa essas ligações para sempre (até «repor»).
+- Medido às cegas (`docs/diagnostico/soltas/CEGO.md`, semente 11): propostas certas céu 83–88 %, montanha + vale 90–100 %, relva 0 propostas [V]. Constantes no módulo, fora do `puzzle.json` (não mudam a chave das caches do encaixe).
+- Por fazer: crescer um grupo confirmado com uma solta (hoje só solta + solta); cor junto ao corte na relva.

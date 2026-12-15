@@ -541,8 +541,7 @@ def _grupo(pr, g: dict) -> dict:
 			return {"error": str(e)}
 		return {"messages": [f"{gid} desfeito: as peças voltam a estar soltas"], "pieces": pecas, "gid": gid,
 				"inversa": {"acao": "grupo", "grupo": {"acao": "diferente", "proposta": prop, "pecas": pecas}}}
-	props = PRO.por_id(PRO.ler(pr))
-	prop = props.get(g.get("proposta"))
+	prop = PRO.procurar(pr, g.get("proposta"))       # também os grupos entre soltas (J-…, src/soltas.py, 2026-12-15)
 	if prop is None:
 		return {"error": f"proposta desconhecida {g.get('proposta')}"}
 	pid_all = [p["peca"] for p in prop["pecas"]]

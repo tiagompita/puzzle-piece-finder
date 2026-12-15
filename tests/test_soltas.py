@@ -1,0 +1,93 @@
+"""Encaixes entre peças soltas (src/soltas.py, ronda 2026-12-15): ids, layout e ligações (partes puras)."""
+import random
+
+import numpy as np
+
+from src import soltas as SO
+
+DIRS = ("N", "E", "S", "W")
+STEP = {"N": (-1, 0), "E": (0, 1), "S": (1, 0), "W": (0, -1)}
+
+
+def _links_of(lay: dict) -> set:
+	"""As ligações de um layout ``{peca: (r, c, rot)}`` (ids canónicos)."""
+	at = {(r, c): (p, rot) for p, (r, c, rot) in lay.items()}
+	out = set()
+	for (r, c), (p, rp) in at.items():
+		for d in ("E", "S"):
+			dr, dc = STEP[d]
+			q = at.get((r + dr, c + dc))
+			if q is None:
+				continue
+			k = DIRS.index(d)
+			i = (k + rp) % 4
+			j = ((k + 2) % 4 + q[1]) % 4
+			out.add(SO.link_id(p, i, q[0], j))
+	return out
+
+
+def _parse(lid):
+	a, b = lid.split("-")
+	return a.split(".")[0], int(a.split(".")[1]), b.split(".")[0], int(b.split(".")[1])
+
+
+def test_ids_ida_e_volta():
+	assert SO.link_id("P0002", 1, "P0001", 3) == "P0001.3-P0002.1"
+	pid = SO.prop_id([("P0002", 1, "P0001", 3), ("P0003", 0, "P0001", 2)])
+	assert pid == "J-P0001.2-P0003.0~P0001.3-P0002.1"
+	assert SO.parse_id(pid) == [("P0001", 2, "P0003", 0), ("P0001", 3, "P0002", 1)]
+	assert SO.parse_id("Q01+Q12") is None
+	assert SO.parse_id("J-lixo") is None
+
+
+def test_layout_reproduz_as_ligacoes_de_um_bloco_rodado():
+	rng = random.Random(3)
+	for _ in range(20):
+		lay = {f"P{100 + 3 * r + c:04d}": (r, c, rng.randrange(4)) for r in range(2) for c in range(3)}
+		links = sorted(_links_of(lay))
+		rng.shuffle(links)
+		got = SO.layout([_parse(l) for l in links])
+		assert got is not None
+		assert _links_of(got) == set(links)
+		assert min(v[0] for v in got.values()) == 0 and min(v[1] for v in got.values()) == 0
+
+
+def test_layout_recusa_incoerente():
+	# P1 com P2 a este e P3 também a este (mesma célula)
+	assert SO.layout([("P0001", 1, "P0002", 3), ("P0001", 1, "P0003", 3)]) is None
+	# desligadas
+	assert SO.layout([("P0001", 1, "P0002", 3), ("P0004", 1, "P0005", 3)]) is None
+
+
+def test_agrupar_tira_a_ligacao_que_contradiz_e_junta_grupos():
+	l = lambda a, i, b, j, c: {"a": a, "i": i, "b": b, "j": j, "custo": c, "margem": 2.0}
+	ls = [l("P0001", 1, "P0002", 3, 0.1), l("P0003", 1, "P0004", 3, 0.2), l("P0002", 1, "P0003", 3, 0.3),
+		  l("P0001", 1, "P0009", 3, 0.4)]          # a última põe P0009 onde já está P0002
+	gs = SO.agrupar(ls)
+	assert len(gs) == 1 and len(gs[0]) == 3
+	assert {x["b"] for x in gs[0]} == {"P0002", "P0003", "P0004"}
+
+
+def test_ligacoes_melhor_mutuo_corte_e_recusadas():
+	ids = ["P0001", "P0002", "P0003"]
+	meta = [(0, 1), (1, 3), (2, 3)]                 # lado 1 de P1, lado 3 de P2, lado 3 de P3
+	M = np.full((3, 3, 4), np.inf, np.float32)
+	M[0, 1, 3], M[0, 2, 3] = 0.3, 0.9                # P1.1: P2.3 barato, P3.3 caro
+	M[1, 0, 1] = 0.3
+	M[2, 0, 1] = 0.5                                 # P3.3 quer P1.1, mas P1.1 prefere P2.3
+	ls = SO.ligacoes(ids, meta, M)
+	assert [(x["a"], x["b"]) for x in ls] == [("P0001", "P0002")]
+	assert abs(ls[0]["margem"] - 3.0) < 1e-5
+	assert SO.ligacoes(ids, meta, M, custo_max=0.2) == []
+	# recusada a P1-P2: o melhor de P1.1 passa a P3.3 (custo 0,9), mútuo
+	ls = SO.ligacoes(ids, meta, M, recusadas={SO.link_id("P0001", 1, "P0002", 3)}, custo_max=1.0)
+	assert [(x["a"], x["b"]) for x in ls] == [("P0001", "P0003")]
+	# só peças elegíveis
+	assert SO.ligacoes(ids, meta, M, elegiveis={"P0001"}) == []
+
+
+def test_agrupar_respeita_o_maximo_de_pecas():
+	l = lambda a, b, c: {"a": a, "i": 1, "b": b, "j": 3, "custo": c, "margem": 2.0}      # uma fila a crescer para este
+	ls = [l(f"P{k:04d}", f"P{k + 1:04d}", 0.1 * k) for k in range(1, 12)]
+	gs = SO.agrupar(ls, max_pecas=5)
+	assert [len({x["a"] for x in g} | {x["b"] for x in g}) for g in gs] == [5, 5, 2]
