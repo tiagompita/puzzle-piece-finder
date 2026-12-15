@@ -1557,3 +1557,9 @@ Ressalva (2026-12-03, correção de registo): a afirmação de que a faixa escur
 - `src/recorte_aprendido.py`: treino uma vez em fundo (≈ 15 s), modelo em `render/` fora do git, re-treino só por CLI; face sempre dentro da silhueta lida e ≥ 80 % dela; nunca em peças com recorte manual.
 - Versão do produto em validação cruzada por peça: 0,140 → 0,097 mm, 96/100 melhores [V]; em peças ao acaso [NT] (é o que o voto mede).
 - Votos sem esta opção voltam a pedir-se (o antigo fica como par); a amostra alarga-se uma vez com 30 peças.
+
+## 2026-12-15 — corte aprendido: 2.ª ronda de votos, entalhes da regra da orla e ronda nova por zonas fracas (`docs/prompts/2026-12-15-aprendido-pecas-escuras.md`)
+
+- Votos (63 peças): aprendido 37, hoje 10, tudo 1, nenhum 15; por zona céu 14/14, fora 10/14, montanha 7/10, relva 4/12, vale 2/13. Decisão do Tiago: ainda não ligar no tabuleiro; melhorar as escuras e votar outra ronda só de relva e vale.
+- A hipótese «treinado sobretudo em claras» foi refutada (39 escuros / 38 médios / 38 claros; validação cruzada nas escuras 0,128 → 0,103 mm, 35/39) [V]. Defeito encontrado no desenho: `render._display_masks` cortava antes da face aprendida e as mordidas saíam como entalhes; com o aprendido ligado a face decide sozinha (`alfa0` em `render.piece_ready`). Efeito nos votos [NT].
+- `recorte_aprendido.VERSAO = "aprendido-2"` (o desenho mudou: re-treino automático na 1.ª abertura). `recortes_voto.nova_ronda` + `zonas_fracas` (`RONDA_GANHA` 0,5, `RONDA_MIN` 5, `N_RONDA` 40): modelo novo → ronda só das zonas onde o aprendido perdeu; votos com `ronda`; `modelo` e `zonas` na amostra. Nenhum nome de zona no código.

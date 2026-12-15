@@ -1,6 +1,7 @@
 """Corte aprendido com os recortes manuais (2026-12-14): ``src/recorte_aprendido.py`` puro sobre peças sintéticas
 (aprende a tirar uma faixa escura que a silhueta lida inclui) e a sua entrada em «Escolher recortes» como mais um
 nível (só com modelo; sem modelo nada muda; um voto de antes volta a pedir-se; a amostra alarga-se uma vez)."""
+import hashlib
 import numpy as np
 import pytest
 
@@ -124,3 +125,49 @@ def test_com_modelo_e_mais_um_nivel_e_os_votos_de_antes_voltam_a_pedir_se(env, m
 	e3 = cl.get("/api/recortes_voto").json()
 	assert e3["progresso"]["feitas"] == 1 and e3["resumo"]["niveis"][RV.APRENDIDO]["votos"] == 1
 	assert cl.get(f"/api/recortes_voto/{pid}").json()["voto"] == apr["letra"]
+
+
+def test_modelo_novo_da_uma_ronda_so_das_zonas_onde_o_aprendido_perdeu(env, monkeypatch):
+	import cv2
+	gui, cl, ids = env
+	cl.get("/api/recortes_voto")
+	modelo = {"id": "m1"}
+	monkeypatch.setattr(APR, "pronto", lambda project: True)
+	monkeypatch.setattr(APR, "ident", lambda project: modelo["id"])
+	monkeypatch.setattr(APR, "mascara_de", lambda project, p, sil, mm: cv2.erode(sil.astype(np.uint8), np.ones((9, 9), np.uint8)) > 0)
+	# duas zonas inventadas (pelo id), para o teste não depender do tabuleiro
+	monkeypatch.setattr(RV, "_zona", lambda project, pid: "a" if int(hashlib.sha1(pid.encode()).hexdigest(), 16) % 2 else "b")
+	monkeypatch.setattr(RV, "RONDA_MIN", 2)
+	RV.forget()
+	e = cl.get("/api/recortes_voto").json()
+	am1 = RV.ler_amostra(gui.pr)
+	assert am1.get("modelo") == "m1" and RV.nova_ronda(gui.pr) is None
+	# vota: na zona «a» o aprendido, na zona «b» outro desenho
+	votadas = {"a": [], "b": []}
+	for it in e["itens"]:
+		z = RV._zona(gui.pr, it["pid"])
+		if len(votadas[z]) >= 3:
+			continue
+		ops = RV.opcoes(gui.pr, it["pid"])
+		o = next(o for o in ops if (RV.APRENDIDO in o["niveis"]) == (z == "a"))
+		assert cl.post("/api/recortes_voto/votar", json={"pid": it["pid"], "voto": o["letra"]}).status_code == 200
+		votadas[z].append(it["pid"])
+	assert len(votadas["a"]) >= 2 and len(votadas["b"]) >= 2
+	assert RV.zonas_fracas(gui.pr) == {"b": (0, len(votadas["b"]))}
+	assert RV.nova_ronda(gui.pr) is None                                           # mesmo modelo: nada muda
+	# re-treino: ronda nova só com peças da zona «b»; os votos de antes deixam de contar mas ficam guardados
+	modelo["id"] = "m2"
+	RV.forget()
+	e2 = cl.get("/api/recortes_voto").json()
+	am2 = RV.ler_amostra(gui.pr)
+	assert am2["ronda"] == 2 and am2["modelo"] == "m2" and list(am2["zonas"]) == ["b"]
+	assert e2["itens"] and all(RV._zona(gui.pr, it["pid"]) == "b" for it in e2["itens"])
+	assert set(votadas["b"]) <= {it["pid"] for it in e2["itens"]} and e2["progresso"]["feitas"] == 0
+	assert all(RV.votos(gui.pr)[p]["voto"] is not None for p in votadas["a"] + votadas["b"])
+	pid = votadas["b"][0]
+	assert cl.get(f"/api/recortes_voto/{pid}").json()["voto"] is None
+	letra = cl.get(f"/api/recortes_voto/{pid}").json()["opcoes"][0]
+	assert cl.post("/api/recortes_voto/votar", json={"pid": pid, "voto": letra}).status_code == 200
+	e3 = cl.get("/api/recortes_voto").json()
+	assert e3["progresso"]["feitas"] == 1 and RV.votos(gui.pr)[pid]["ronda"] == 2
+	assert RV.nova_ronda(gui.pr) is None and RV.ler_amostra(gui.pr)["ronda"] == 2
