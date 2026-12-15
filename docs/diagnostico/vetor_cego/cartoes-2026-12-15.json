@@ -1,0 +1,100 @@
+{
+ "t_abs_indice": 2.6656,
+ "cobertura_indice": 0.9746,
+ "t_abs_aprendido_mesma_cobertura": 2.4331,
+ "t_abs_aprendido_usado": 2.4331108722040597,
+ "J_certa_mediana": {
+  "indice": 1.0956435621684901,
+  "aprendido": 0.796356553978436
+ },
+ "indice": {
+  "regras": {
+   "alta": {
+    "presente": [
+     1453,
+     1452
+    ],
+    "ausente": 37
+   },
+   "uma_vizinha": {
+    "presente": [
+     464,
+     453
+    ],
+    "ausente": 64
+   },
+   "testar_3": {
+    "presente": [
+     39,
+     32
+    ],
+    "ausente": 838
+   },
+   "testar_2a": {
+    "presente": [
+     322,
+     321
+    ],
+    "ausente": 57
+   },
+   "testar_1a": {
+    "presente": [
+     525,
+     487
+    ],
+    "ausente": 161
+   }
+  },
+  "total": {
+   "perguntas": 7535,
+   "cartoes_presente": 2803,
+   "certos_presente": 2745,
+   "falsos_ausente": 1157
+  }
+ },
+ "aprendido": {
+  "regras": {
+   "alta": {
+    "presente": [
+     2015,
+     2014
+    ],
+    "ausente": 44
+   },
+   "uma_vizinha": {
+    "presente": [
+     1303,
+     1299
+    ],
+    "ausente": 90
+   },
+   "testar_3": {
+    "presente": [
+     0,
+     0
+    ],
+    "ausente": 804
+   },
+   "testar_1a": {
+    "presente": [
+     722,
+     701
+    ],
+    "ausente": 263
+   },
+   "testar_2a": {
+    "presente": [
+     100,
+     100
+    ],
+    "ausente": 72
+   }
+  },
+  "total": {
+   "perguntas": 7531,
+   "cartoes_presente": 4140,
+   "certos_presente": 4114,
+   "falsos_ausente": 1273
+  }
+ }
+}

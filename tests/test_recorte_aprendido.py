@@ -2,6 +2,7 @@
 (aprende a tirar uma faixa escura que a silhueta lida inclui) e a sua entrada em «Escolher recortes» como mais um
 nível (só com modelo; sem modelo nada muda; um voto de antes volta a pedir-se; a amostra alarga-se uma vez)."""
 import hashlib
+import os
 import numpy as np
 import pytest
 
@@ -171,3 +172,48 @@ def test_modelo_novo_da_uma_ronda_so_das_zonas_onde_o_aprendido_perdeu(env, monk
 	e3 = cl.get("/api/recortes_voto").json()
 	assert e3["progresso"]["feitas"] == 1 and RV.votos(gui.pr)[pid]["ronda"] == 2
 	assert RV.nova_ronda(gui.pr) is None and RV.ler_amostra(gui.pr)["ronda"] == 2
+
+
+def test_encaixe_so_le_o_corte_aprendido_com_bloco_no_perfil_e_modelo(env, monkeypatch):
+	import cv2
+	from src import fit
+	gui, cl, ids = env
+	pr = gui.pr
+	cal = dict(pr.profile.calibration or {})
+	cal[fit.CALIB_KEY] = dict(cal.get(fit.CALIB_KEY) or {}, erosion_mm=0.6, t_abs=2.5)
+	pr.profile.calibration = cal
+	base = fit.calibration(pr)
+	assert base.forma == "" and "forma" not in base.to_dict() and base.erosion_mm == 0.6
+	cal[fit.CALIB_KEY]["aprendido"] = {"erosion_mm": 0.0, "t_abs": 1.8, "testar_desligadas": ["testar_3"]}
+	assert fit.calibration(pr) == base                                             # bloco sem modelo: tudo como antes
+	monkeypatch.setattr(APR, "pronto", lambda project: True)
+	monkeypatch.setattr(APR, "ident", lambda project: "teste")
+	chamadas = []
+
+	def mascara(project, p, sil, mm):
+		chamadas.append(p)
+		return cv2.erode(sil.astype(np.uint8), np.ones((5, 5), np.uint8)) > 0
+	monkeypatch.setattr(APR, "mascara_de", mascara)
+	APR.forget()
+	c = fit.calibration(pr)
+	assert c.forma == "teste" and c.erosion_mm == 0.0 and c.t_abs == 1.8 and c.testar_off == ("testar_3",)
+	assert c.margin_min == base.margin_min and c.to_dict()["forma"] == "teste"
+	cal[fit.CALIB_KEY]["aprendido"]["ligado"] = False
+	assert fit.calibration(pr) == base                                             # o interruptor
+	cal[fit.CALIB_KEY]["aprendido"].pop("ligado")
+	pid = next(p for p in sorted(pr.pieces) if pr.shape(p) is not None and pr.shape(p).ok)
+	sh = APR.forma(pr, pid)
+	assert sh is not None and sh.ok and chamadas == [pid]
+	assert APR.forma(pr, pid) is sh and chamadas == [pid]                          # em memória
+	cache = fit._Cache(pr, c)
+	assert cache.shape(pid) is sh and fit._Cache(pr, base).shape(pid) is pr.shape(pid)
+	assert abs(sh.area_mm2 - pr.shape(pid).area_mm2) > 1.0 if hasattr(sh, "area_mm2") else True
+	assert fit.strip_key(pr, pid, c.forma) != fit.strip_key(pr, pid)
+	assert cache.strip(pid).shape == (4, fit.N_STRIP, 3) and cache.eroded(pid) is not None
+	cache.save()
+	assert os.path.exists(APR.formas_path(pr))
+	APR.forget()
+	sh2 = APR.forma(pr, pid)                                                       # do disco, sem voltar ao modelo
+	assert chamadas == [pid] and np.allclose(sh2.c, sh.c, atol=1e-3)
+	monkeypatch.setattr(APR, "forma", lambda project, p: None)
+	assert fit._Cache(pr, c).shape(pid) is pr.shape(pid)                           # sem forma aprendida: a do índice

@@ -26,7 +26,8 @@ import cv2
 import numpy as np
 
 __all__ = ["VERSAO", "MIN_EXEMPLOS", "FORA_MM", "DENTRO_MM", "ligado", "exemplos", "pode", "modelo_path", "meta",
-		   "pronto", "ident", "treinar", "treinar_em_fundo", "a_treinar", "sinais", "prever", "mascara_de", "forget"]
+		   "pronto", "ident", "treinar", "treinar_em_fundo", "a_treinar", "sinais", "prever", "mascara_de", "forma",
+		   "formas_path", "guardar_formas", "forget"]
 
 VERSAO = "aprendido-2"       # 2: a regra de mostrar a orla já não corta antes do corte aprendido (2026-12-15)
 MIN_EXEMPLOS = 20        # com menos recortes manuais do que isto não se treina
@@ -99,6 +100,7 @@ def forget() -> None:
 	with _lock:
 		_scans.clear()
 		_modelos.clear()
+		_formas.clear()
 
 
 def _scan(project, sid: str) -> np.ndarray:
@@ -342,6 +344,123 @@ def mascara_de(project, pid: str, sil: np.ndarray, mm: float) -> Optional[np.nda
 	if int(m.sum()) < 0.8 * int(sil.sum()):
 		return None
 	return m
+
+
+# ---------------------------------------------------------------------- a forma para o encaixe (2026-12-15)
+
+_formas: dict = {}       # caminho do projeto -> {"ident", "c": {pid: (chave, contorno | None)}, "sh": {pid: (chave, Shape)}, "sujo"}
+
+
+def formas_path(project) -> str:
+	return os.path.join(project.p("render"), "recorte_aprendido_formas.npz")
+
+
+def _forma_key(project, pid: str, mid: str) -> str:
+	import hashlib
+	from src import render as R
+	return hashlib.sha1(repr((R.piece_asset_sig(project, pid), mid, VERSAO)).encode()).hexdigest()
+
+
+def _formas_de(project, mid: str) -> dict:
+	k = os.path.abspath(project.path)
+	with _lock:
+		d = _formas.get(k)
+		if d is not None and d["ident"] == mid:
+			return d
+	d = {"ident": mid, "c": {}, "sh": {}, "sujo": False}
+	try:
+		with np.load(formas_path(project), allow_pickle=False) as z:
+			if str(z["__ident"]) == mid:
+				for n in z.files:
+					if n.startswith("key__") and n[5:] in z.files:
+						c = z[n[5:]]
+						d["c"][n[5:]] = (str(z[n]), None if c.size == 0 else c.astype(np.float64))
+	except (OSError, ValueError, KeyError, EOFError):
+		pass
+	except Exception:                       # ficheiro partido: recalcula-se
+		d["c"] = {}
+	with _lock:
+		_formas[k] = d
+	return d
+
+
+def _contorno_aprendido(project, pid: str):
+	"""O contorno (px do scan) da forma para o encaixe: a aresta pintada pelo Tiago, senão a máscara aprendida, senão
+	o corte traçado de hoje (sem a sombra). None se nada disso existe."""
+	from src import overrides as OV, render as R, sombra as SB
+	p = project.pieces.get(pid)
+	if p is None or not p.bbox:
+		return None
+	a = OV.latest_arestas(project).get(pid)
+	if a is not None and a.get("aresta_px"):
+		return np.asarray(a["aresta_px"], np.float64).reshape(-1, 2)
+	try:
+		c = np.asarray(project.contour_px(pid), np.float64).reshape(-1, 2)
+	except Exception:
+		return None
+	if len(c) < 10:
+		return None
+	mm = R._scan_mmpp(project, p.scan_id)
+	x0, y0, w, h = (int(v) for v in p.bbox[:4])
+	sil = np.zeros((h, w), np.uint8)
+	cv2.fillPoly(sil, [np.round(c - (x0, y0)).astype(np.int32)], 1)
+	sil = sil > 0
+	m = mascara_de(project, pid, sil, mm)
+	if m is None:
+		m = SB.face_by_shift(sil, mm, SB.corte_mm(project) or (1.0, -1.0), SB.corte_extra(project))
+	cs, _ = cv2.findContours(m.astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+	if not cs:
+		return None
+	return max(cs, key=cv2.contourArea)[:, 0, :].astype(np.float64) + (x0, y0)
+
+
+def forma(project, pid: str):
+	"""A forma (:class:`src.shape.Shape`) de ``pid`` lida no corte aprendido, para o molde do buraco (decisão do Tiago
+	2026-12-15: «sugestões primeiro»; `fit.calibration` liga-a com ``calibration.buraco.aprendido``). Uma peça com
+	aresta pintada usa a aresta (a verdade de terreno); sem máscara do modelo, o corte traçado de hoje. None sem
+	modelo ou quando a forma não tem 4 cantos (o chamador usa então a forma do índice). Contornos em memória e em
+	``render/recorte_aprendido_formas.npz`` (:func:`guardar_formas`), com chave = recorte da peça + modelo."""
+	mid = ident(project)
+	if not mid:
+		return None
+	from src import render as R
+	from src.shape import analyse
+	d = _formas_de(project, mid)
+	k = _forma_key(project, pid, mid)
+	v = d["sh"].get(pid)
+	if v is not None and v[0] == k:
+		return v[1]
+	cv = d["c"].get(pid)
+	if cv is None or cv[0] != k:
+		cv = (k, _contorno_aprendido(project, pid))
+		d["c"][pid] = cv
+		d["sujo"] = True
+	sh = None
+	if cv[1] is not None and len(cv[1]) >= 10:
+		try:
+			sh = analyse(cv[1], R._scan_mmpp(project, project.pieces[pid].scan_id))
+		except Exception:
+			sh = None
+		if sh is not None and not sh.ok:
+			sh = None
+	d["sh"][pid] = (k, sh)
+	return sh
+
+
+def guardar_formas(project) -> None:
+	"""Grava os contornos calculados desde a última gravação (nada a fazer sem novos)."""
+	d = _formas.get(os.path.abspath(project.path))
+	if d is None or not d["sujo"]:
+		return
+	arrs = {"__ident": np.array(d["ident"])}
+	for pid, (k, c) in list(d["c"].items()):
+		if pid in project.pieces:
+			arrs[pid] = np.zeros((0, 2), np.float32) if c is None else np.asarray(c, np.float32)
+			arrs[f"key__{pid}"] = np.array(k)
+	from src.state import write_atomic
+	os.makedirs(os.path.dirname(formas_path(project)), exist_ok=True)
+	write_atomic(formas_path(project), lambda tmp: np.savez_compressed(tmp, **arrs))
+	d["sujo"] = False
 
 
 def _main(argv=None) -> int:
