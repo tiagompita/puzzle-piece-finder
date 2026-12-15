@@ -1000,9 +1000,10 @@ async function refrescarTudo() {
 }
 async function doUndo() {
   const u = S.undo;
-  if (!u || S._busy) return;
+  if (!u) return;
+  // 2026-12-15: nunca em silêncio (o botão do aviso já desapareceu: o Tiago tem de saber que não desfez)
+  if (S._busy || filaPorGravar().length) { toast("Espera um momento: ainda estou a gravar. Depois carrega outra vez em «Desfazer» (ou no histórico).", true); return; }   // frente B
   outraAcao();
-  if (filaPorGravar().length) { toast("Espera um momento: ainda estou a gravar.", true); return; }   // frente B
   const nao = semInversa(u);
   if (nao) { toast(`Não dá para desfazer «${u.msg || "a última ação"}»: ${nao}`, true); return; }
   lockButtons(true);
@@ -1290,10 +1291,12 @@ async function actPainel(req, pend, undo) {
     S.pendente = null; renderMontar();
     $("#tab-montar").scrollTop = 0;
     toastUndo(S.undo.msg);
-    await afterWrite();
-    await refreshPainel();
-    return true;
   } catch (e) { S.pendente = null; renderMontar(); toast(e.message, true); return false; } finally { lockButtons(false); }
+  // 2026-12-15: os botões (e o «Desfazer» do aviso) ficam livres logo que a escrita acaba, como em ``act``; antes ficavam
+  // presos durante a recarga (5–10 s com o servidor ocupado) e o «Desfazer» carregado nesse tempo perdia-se em silêncio
+  await afterWrite();
+  await refreshPainel();
+  return true;
 }
 const confirmReq = (body) => ({ url: "/api/confirm", body });
 function painelPeca(box, d, kind) {

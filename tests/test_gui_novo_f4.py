@@ -1108,6 +1108,39 @@ def test_tirar_o_grupo_inteiro_volta_a_lista_e_desfaz(gr, browser):
 		pg.close()
 
 
+def test_desfazer_tirar_o_grupo_durante_a_recarga_lenta(gr, browser):
+	"""2026-12-15 (o Tiago tirou um grupo do céu sem querer e carregou logo em «Desfazer»; nada aconteceu): com o servidor
+	ocupado a recarga depois da escrita levava 5–10 s e os botões ficavam presos durante ela, por isso o «Desfazer» do aviso
+	desaparecia sem desfazer. Agora o «Desfazer» responde logo que a escrita acaba, mesmo com a recarga por chegar."""
+	url, gui, ids = gr
+	_mostrar(url, ids, "G1")
+	st, r = _post(url, f"/api/grupos/{ids['G1']}/fixar", {})
+	assert st == 200, r
+	pg, errs = _abrir(browser, url, vista=False)
+	presos = []
+	try:
+		a = _xy(pg, 2, 4)
+		pg.mouse.click(a["x"], a["y"])
+		pg.wait_for_selector("#p-tirar", timeout=10_000)
+		pg.route("**/api/montar*", lambda route: presos.append(route))      # a recarga fica pendurada (servidor lento)
+		pg.click("#p-tirar")
+		pg.wait_for_selector("#toast .undo-toast button", timeout=10_000)
+		assert presos                                                          # a recarga ainda não acabou
+		with pg.expect_response(lambda x: "/api/confirm" in x.url and x.request.method == "POST", timeout=15_000) as resp:
+			pg.click("#toast .undo-toast button")
+		assert resp.value.json().get("ok"), resp.value.json()
+		assert ids["G1"] not in _ids_no_grupos(url)                          # fixado outra vez
+		assert not errs, errs
+	finally:
+		pg.unroute("**/api/montar*")
+		for rt in presos:
+			try:
+				rt.continue_()
+			except Exception:
+				pass
+		pg.close()
+
+
 def test_b1_recarga_a_meio_do_ctrl_arrastar_mantem_o_deslocamento(gr, browser):
 	url, gui, ids = gr
 	_mostrar(url, ids, "G1")
