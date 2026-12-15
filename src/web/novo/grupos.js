@@ -761,14 +761,20 @@ function pecaGrupoEl(p, i, g) {
     for (const [k, t] of REPORT_TIPOS) tipos.append(h("button", { class: "btn" + (R.tipo === k ? " on" : ""), type: "button", "data-tipo": k,
       onclick: (ev) => { R.tipo = k; for (const b of ev.currentTarget.parentElement.children) b.classList.toggle("on", b.dataset.tipo === k); } }, t));
     const txt = h("textarea", { class: "grp-report-txt", placeholder: "O que viste (opcional)", "aria-label": "O que viste (opcional)" });
+    if (R.texto) txt.value = R.texto;
     rb.append(tipos, txt, h("div", { class: "actions" },
-      h("button", { class: "btn primary grp-report-enviar", type: "button", onclick: async () => {
+      // 2026-12-15: desligado enquanto o pedido corre (como no painel da peça)
+      h("button", { class: "btn primary grp-report-enviar", type: "button", disabled: R.enviando ? true : null, onclick: async (ev) => {
+        if (R.enviando) return;
         if (!R.tipo) { toast("Escolhe o que está errado."); return; }
+        R.enviando = true; R.texto = txt.value || "";
+        ev.currentTarget.disabled = true; ev.currentTarget.textContent = "A enviar…";
         try {
-          await post("/api/report", { piece: p.id, cell: null, tipo: R.tipo, texto: txt.value || "", vista: "novo/grupo" });
-          S.grupoReport = null; toast("Obrigado. Fica registado."); renderMontar(); loadGrupos();
-        } catch (e) { toast(e.message, true); }
-      } }, "Enviar"),
+          const r = await post("/api/report", { piece: p.id, cell: null, tipo: R.tipo, texto: R.texto, vista: "novo/grupo" });
+          if (S.grupoReport === R) S.grupoReport = null;
+          toast(r && r.duplicado ? "Já estava reportado: juntei ao report aberto." : "Obrigado. Fica registado."); renderMontar(); loadGrupos();
+        } catch (e) { R.enviando = false; toast(e.message, true); renderMontar(); }
+      } }, R.enviando ? "A enviar…" : "Enviar"),
       h("button", { class: "btn", type: "button", onclick: () => { S.grupoReport = null; renderMontar(); } }, "Cancelar")));
     el.append(rb);
   }

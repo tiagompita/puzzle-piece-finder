@@ -161,6 +161,13 @@ def test_pares_rejeitados_anular_e_desfazer(f6, browser, vp):
 
 
 # ---------------------------------------------------------------- copiar / guardar a imagem
+def _direito(pg, sel):
+	"""Botão direito no centro do elemento, sem o «scroll» automático do ``pg.click`` (2026-12-15: com a folha a ocupar
+	o seu espaço o painel passa a rolar, e o «scroll» que o Playwright provoca fecha o menu, como deve)."""
+	b = pg.locator(sel).bounding_box()
+	pg.mouse.click(b["x"] + b["width"] / 2, b["y"] + b["height"] / 2, button="right")
+
+
 def test_botao_direito_numa_miniatura_copiar_e_guardar(f6, browser):
 	url, gui, (placed, a, b, tid) = f6
 	pg, errs, phone = _abrir(browser, url, accept_downloads=True)
@@ -172,7 +179,7 @@ def test_botao_direito_numa_miniatura_copiar_e_guardar(f6, browser):
 		pg.evaluate("openPainel(2, 3)")
 		pg.wait_for_selector("#p-peca img", timeout=30_000)
 		pg.wait_for_function("() => S.painel && S.painel.d && !S.busy && !S.pendente", timeout=30_000)
-		pg.click("#p-peca img", button="right")
+		_direito(pg, "#p-peca img")
 		pg.wait_for_selector("#ctx-menu", state="visible")
 		assert pg.inner_text("#ctx-menu").splitlines() == ["Copiar imagem", "Guardar imagem"]
 		assert pg.get_attribute("#ctx-menu [data-act=copiar]", "aria-disabled") is None     # localhost: com Clipboard
@@ -180,7 +187,7 @@ def test_botao_direito_numa_miniatura_copiar_e_guardar(f6, browser):
 			pg.click("#ctx-menu [data-act=guardar]")
 		assert dl.value.suggested_filename == f"{placed}_board.png"
 		assert pg.locator("#ctx-menu").count() == 0
-		pg.click("#p-peca img", button="right")
+		_direito(pg, "#p-peca img")
 		pg.wait_for_selector("#ctx-menu", state="visible")
 		pg.keyboard.press("Escape")                                          # Esc fecha só o menu
 		assert pg.locator("#ctx-menu").count() == 0 and pg.locator("#painel").count() == 1
@@ -231,7 +238,7 @@ def test_sem_clipboard_so_guardar(f6, browser):
 		pg.wait_for_selector("#p-mais", timeout=30_000)
 		pg.click("#p-mais > summary")
 		assert pg.locator("#p-copiar").count() == 0 and pg.locator("#p-guardar").is_visible()
-		pg.click("#p-peca img", button="right")
+		_direito(pg, "#p-peca img")
 		pg.wait_for_selector("#ctx-menu", state="visible")
 		assert pg.inner_text("#ctx-menu").splitlines() == ["Guardar imagem"]
 		assert not errs, errs

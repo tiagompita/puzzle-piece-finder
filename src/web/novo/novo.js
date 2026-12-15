@@ -1204,14 +1204,25 @@ async function refreshPainel() {
   const P = S.painel;
   if (!P) return;
   const seq = ++P.seq;
+  // 2026-12-15: a lista das suspeitas pede-se ao mesmo tempo e o painel espera por ela até SUSP_ESPERA_MS: o bloco da
+  // suspeita entra por cima das imagens e dos botões e, chegado depois, empurrava-os debaixo do rato
+  const susp = P.d ? null : suspLista();
   try {
     const d = await api(`/api/cell/${P.cell[0]}/${P.cell[1]}`);
     if (S.painel !== P || P.seq !== seq) return;
     P.d = d; P.erro = null;
   } catch (e) { if (S.painel === P) P.erro = e.message; }
+  if (susp && P.d) {
+    const items = await Promise.race([susp, new Promise((r) => setTimeout(() => r(null), SUSP_ESPERA_MS))]);
+    if (S.painel !== P || P.seq !== seq) return;
+    const pid = P.d.peca && P.d.peca.id;
+    if (items && pid) P.susp = items.find((x) => x.piece === pid) || null;
+  }
   if (S.modo === "painel" && S.painel === P) renderMontar();
   suspDoPainel(P);
 }
+const SUSP_ESPERA_MS = 800;
+const suspLista = () => api("/api/suspeitas").then((r) => r.items || []).catch(() => null);
 /** 2026-12-06: a suspeita da peça deste lugar (GET /api/suspeitas, em cache no servidor), sem atrasar o painel; o
  *  painel mostra-a com «Está como A / B» e «Ajustar à mão» (suspBloco de diagnostico.js). */
 async function suspDoPainel(P) {
@@ -1430,14 +1441,21 @@ function reportBlock(box, d, pc, ctx = null) {
   for (const [k, t] of REPORT_TIPOS) tipos.append(h("button", { class: "btn" + (P.report.tipo === k ? " on" : ""), type: "button", "data-tipo": k,
     onclick: () => { P.report.tipo = k; $$("#p-report .tipos .btn").forEach((b) => b.classList.toggle("on", b.dataset.tipo === k)); } }, t));
   const txt = h("textarea", { id: "p-report-txt", placeholder: "O que viste (opcional)", "aria-label": "O que viste (opcional)" });
+  if (P.report.texto) txt.value = P.report.texto;
   rb.append(tipos, txt, h("div", { class: "actions" },
-    h("button", { class: "btn primary", type: "button", id: "p-report-enviar", onclick: async () => {
+    // 2026-12-15 (R0040/R0041): «Enviar» fica desligado enquanto o pedido corre (um redesenho do painel pelo meio
+    // também o mostra desligado); o servidor junta um repetido ao report aberto (``duplicado``)
+    h("button", { class: "btn primary", type: "button", id: "p-report-enviar", disabled: P.report.enviando ? true : null, onclick: async (ev) => {
+      if (P.report.enviando) return;
       if (!P.report.tipo) { toast("Escolhe o que está errado."); return; }
+      const R = P.report; R.enviando = true; R.texto = txt.value || "";
+      ev.currentTarget.disabled = true; ev.currentTarget.textContent = "A enviar…";
       try {
-        await post("/api/report", { piece: pc ? pc.id : null, cell: d.cell, tipo: P.report.tipo, texto: txt.value || "", vista: C.vista });
-        P.report = null; toast("Obrigado. Fica registado."); await C.refresh();
-      } catch (e) { toast(e.message, true); }
-    } }, "Enviar"),
+        const r = await post("/api/report", { piece: pc ? pc.id : null, cell: d.cell, tipo: R.tipo, texto: R.texto, vista: C.vista });
+        if (P.report === R) P.report = null;
+        toast(r && r.duplicado ? "Já estava reportado: juntei ao report aberto." : "Obrigado. Fica registado."); await C.refresh();
+      } catch (e) { R.enviando = false; toast(e.message, true); C.render(); }
+    } }, P.report.enviando ? "A enviar…" : "Enviar"),
     h("button", { class: "btn", type: "button", onclick: () => { P.report = null; C.render(); } }, "Cancelar")));
   box.append(rb);
 }

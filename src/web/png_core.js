@@ -56,7 +56,7 @@ function showPngMenu(ev, pid, pose, opts = PNG_OPTS_ANTIGA) {
   const r = m.getBoundingClientRect();
   m.style.left = `${Math.max(4, Math.min(ev.clientX, innerWidth - r.width - 4))}px`;
   m.style.top = `${Math.max(4, Math.min(ev.clientY, innerHeight - r.height - 4))}px`;
-  m.querySelector("button").focus();
+  m.querySelector("button").focus({ preventScroll: true });   // 2026-12-15: sem isto o painel rolava e o «scroll» fechava o menu
 }
 const PNG_RE = /\/api\/pieces\/(P\d+)\.png\?(?:[^#]*&)?pose=(board|scan)/;
 /** ``pid`` e ``pose`` da imagem de uma peça (o <img> ou o primeiro <img> de um contentor), ou null. */
