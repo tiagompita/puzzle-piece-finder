@@ -36,14 +36,17 @@ from typing import Optional
 import numpy as np
 
 __all__ = ["FORMATO", "NIVEIS", "APRENDIDO", "N_EXTRA", "niveis", "NENHUM", "N_AMOSTRA", "pasta", "amostra_path", "ficheiro", "disponivel", "desenho_de",
-		   "ler_amostra", "gerar_amostra", "alargar_amostra", "pecas", "opcoes", "votos", "votar", "estado", "resumo", "peca", "imagem", "forget"]
+		   "ler_amostra", "gerar_amostra", "alargar_amostra", "nova_ronda", "pecas", "opcoes", "votos", "votar", "estado", "resumo", "peca", "imagem", "forget"]
 
 FORMATO = 1
 NIVEIS = ("sombra", "leve", "hoje", "curvas", "tudo")      # do mais suave ao mais agressivo
 APRENDIDO = "aprendido"                                     # o corte aprendido com os recortes manuais, quando há modelo
 NENHUM = "nenhum"
 N_AMOSTRA = 60
-N_EXTRA = 30             # peças novas que entram na ronda quando o corte aprendido passa a estar à escolha
+N_EXTRA = 30
+N_RONDA = 40                                                # peças de uma ronda nova só das zonas fracas
+RONDA_GANHA = 0.5                                           # zona fraca: o aprendido escolhido em menos do que isto ...
+RONDA_MIN = 5                                               # ... com pelo menos estes votos             # peças novas que entram na ronda quando o corte aprendido passa a estar à escolha
 LETRAS = "ABCDEF"
 IGUAL_PX = 12            # dois níveis são o mesmo desenho quando diferem em menos píxeis do que isto (alfa > 127)
 CACHE_N = 6              # peças com as opções em memória
@@ -136,19 +139,25 @@ def _ordem(pid: str, sal: str = "") -> str:
 	return hashlib.sha1(f"{sal}{pid}".encode("utf-8")).hexdigest()
 
 
-def _escolher(project, n: int, fora=()) -> list:
-	"""``n`` peças sem contorno manual (nenhuma de ``fora``), repartidas por igual pelas zonas da arte (peças no
-	tabuleiro) e pelas peças fora dele, numa ordem fixa (hash do id) e intercaladas."""
-	prof = project.profile
+def _zona(project, pid: str) -> str:
+	"""A zona da arte de uma peça no tabuleiro; ``fora`` para as que não estão lá."""
+	p = project.pieces.get(pid)
+	if p is not None and p.estado == "colocada" and p.celula is not None:
+		return project.profile.zone_of(*p.celula) or "tabuleiro"
+	return "fora"
+
+
+def _escolher(project, n: int, fora=(), zonas=None) -> list:
+	"""``n`` peças sem contorno manual (nenhuma de ``fora``; só das ``zonas`` dadas, quando dadas), repartidas por
+	igual pelas zonas da arte (peças no tabuleiro) e pelas peças fora dele, numa ordem fixa (hash do id) e intercaladas."""
 	fora = set(fora)
 	grupos: dict = {}
 	for pid in sorted(project.pieces):
 		if pid in fora or not _candidata(project, pid):
 			continue
-		p = project.pieces[pid]
-		z = "fora"
-		if p.estado == "colocada" and p.celula is not None:
-			z = prof.zone_of(*p.celula) or "tabuleiro"
+		z = _zona(project, pid)
+		if zonas is not None and z not in zonas:
+			continue
 		grupos.setdefault(z, []).append(pid)
 	for g in grupos.values():
 		g.sort(key=_ordem)
@@ -178,6 +187,51 @@ def alargar_amostra(project, n: int = N_EXTRA) -> Optional[dict]:
 	usadas = set(x for x in am["pecas"] if isinstance(x, str)) | set(votos(project))
 	am = dict(am, pecas=list(am["pecas"]) + _escolher(project, n, usadas), aprendido=time.strftime("%Y-%m-%dT%H:%M:%S"))
 	return _gravar_amostra(project, am)
+
+
+def zonas_fracas(project) -> dict:
+	"""``{zona: (votos no aprendido, votos)}`` das zonas onde, nos votos em vigor da ronda, o corte aprendido foi
+	escolhido em menos de :data:`RONDA_GANHA` das peças (com pelo menos :data:`RONDA_MIN` votos)."""
+	am = ler_amostra(project) or {}
+	conta: dict = {}
+	for pid, v in votos(project).items():
+		if _antigo(v, am) or pid not in project.pieces:
+			continue
+		c = conta.setdefault(_zona(project, pid), [0, 0])
+		c[1] += 1
+		c[0] += int(APRENDIDO in (v["niveis"] or [v["voto"]]))
+	return {z: (a, n) for z, (a, n) in conta.items() if n >= RONDA_MIN and a < RONDA_GANHA * n}
+
+
+def nova_ronda(project, n: int = N_RONDA) -> Optional[dict]:
+	"""O modelo do corte aprendido mudou (re-treino): a 1.ª vez alarga a amostra (:func:`alargar_amostra`); depois,
+	uma ronda nova só com peças das zonas onde o aprendido perdeu (:func:`zonas_fracas`): as da ronda anterior nessas
+	zonas que continuam sem recorte manual e peças novas das mesmas zonas, até ``n``. Os votos das rondas anteriores
+	ficam no ficheiro e deixam de contar (``ronda`` na amostra e em cada voto). Sem zona fraca a ronda fica como está.
+	None quando não há nada a fazer."""
+	from src import recorte_aprendido as APR
+	am = ler_amostra(project)
+	if am is None or APRENDIDO not in niveis(project):
+		return None
+	mid = APR.ident(project)
+	if not am.get("aprendido"):
+		am = alargar_amostra(project)
+		return None if am is None else _gravar_amostra(project, dict(am, modelo=mid))
+	if am.get("modelo") == mid:
+		return None
+	fracas = zonas_fracas(project)
+	if not fracas:
+		return _gravar_amostra(project, dict(am, modelo=mid))
+	antes = [x for x in am["pecas"] if isinstance(x, str)]
+	fica = [x for x in antes if _candidata(project, x) and _zona(project, x) in fracas]
+	novas = _escolher(project, max(0, n - len(fica)), set(antes) | set(votos(project)), zonas=set(fracas))
+	return _gravar_amostra(project, dict(am, pecas=fica + novas, modelo=mid, ronda=_ronda(am) + 1,
+										 zonas={z: list(c) for z, c in sorted(fracas.items())},
+										 aprendido=time.strftime("%Y-%m-%dT%H:%M:%S")))
+
+
+def _ronda(d) -> int:
+	return int((d or {}).get("ronda") or 1)
 
 
 def _gravar_amostra(project, d: dict) -> dict:
@@ -283,7 +337,8 @@ def votos(project) -> dict:
 			continue
 		v = d.get("voto")
 		if v in NIVEIS or v in (APRENDIDO, NENHUM):
-			out[d["pid"]] = {"voto": v, "niveis": d.get("niveis") or [], "opcoes": d.get("opcoes") or [], "t": d.get("t")}
+			out[d["pid"]] = {"voto": v, "niveis": d.get("niveis") or [], "opcoes": d.get("opcoes") or [], "t": d.get("t"),
+							 "ronda": _ronda(d)}
 		elif v is None:
 			out.pop(d["pid"], None)
 	return out
@@ -305,7 +360,7 @@ def votar(project, pid: str, voto) -> dict:
 	from src.validacao import _append_line
 	_append_line(ficheiro(project), {"formato": FORMATO, "t": time.strftime("%Y-%m-%dT%H:%M:%S"), "pid": pid, "voto": voto,
 									  "niveis": [] if escolhida is None else list(escolhida["niveis"]),
-									  "opcoes": [list(o["niveis"]) for o in ops]})
+									  "opcoes": [list(o["niveis"]) for o in ops], "ronda": _ronda(ler_amostra(project))})
 	return {"pid": pid, "voto": voto, "anterior": anterior}
 
 
@@ -329,10 +384,14 @@ def resumo(project) -> dict:
 	return {"n": len(st), "nenhum": nenhum, "niveis": niv}
 
 
-def _antigo(v) -> bool:
-	"""Um voto dado quando o corte aprendido ainda não estava à escolha: com ele à escolha, a peça volta a votar-se
-	(o voto antigo fica no ficheiro, é o par da comparação)."""
-	return bool(v) and not any(APRENDIDO in g for g in (v.get("opcoes") or []))
+def _antigo(v, am=None) -> bool:
+	"""Um voto dado quando o corte aprendido ainda não estava à escolha, ou numa ronda anterior
+	(``ronda`` na amostra): a peça volta a votar-se (o voto antigo fica no ficheiro, é o par da comparação)."""
+	if not v:
+		return False
+	if not any(APRENDIDO in g for g in (v.get("opcoes") or [])):
+		return True
+	return _ronda(v) != _ronda(am)
 
 
 def estado(project) -> dict:
@@ -345,14 +404,15 @@ def estado(project) -> dict:
 	if APR.a_treinar(project):
 		return {"amostra": False, "motivo": "a_aprender"}
 	ps = pecas(project)
-	if ler_amostra(project) is None:
+	am = ler_amostra(project)
+	if am is None:
 		return {"amostra": False}
 	st = votos(project)
 	com_apr = APRENDIDO in niveis(project)
 	itens = []
 	for pid, rep in ps:
 		p = project.pieces.get(pid)
-		v = None if (com_apr and _antigo(st.get(pid))) else (st.get(pid) or {}).get("voto")
+		v = None if (com_apr and _antigo(st.get(pid), am)) else (st.get(pid) or {}).get("voto")
 		itens.append({"pid": pid, "lote": p.lote, "n_no_lote": p.n_no_lote,
 					  "celula": None if p.celula is None or p.estado != "colocada" else list(p.celula),
 					  "reportada": rep, "voto": v})
@@ -367,7 +427,7 @@ def peca(project, pid: str) -> dict:
 	"""``GET /api/recortes_voto/{pid}``: as opções da peça (letras, sem dizer os níveis) e a letra votada."""
 	ops = opcoes(project, pid)
 	vv = votos(project).get(pid)
-	v = None if (APRENDIDO in niveis(project) and _antigo(vv)) else (vv or {}).get("voto")
+	v = None if (APRENDIDO in niveis(project) and _antigo(vv, ler_amostra(project))) else (vv or {}).get("voto")
 	letra = NENHUM if v == NENHUM else next((o["letra"] for o in ops if v in o["niveis"]), None)
 	return {"pid": pid, "opcoes": [o["letra"] for o in ops], "voto": letra}
 

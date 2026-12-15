@@ -3775,9 +3775,12 @@ class Gui:
 		from src import recorte_aprendido as APR
 		if RV.disponivel(self.pr) and not APR.pronto(self.pr) and APR.pode(self.pr):
 			APR.treinar_em_fundo(self.pr, pause=self.yield_to_gui)
-		elif RV.disponivel(self.pr) and APR.pronto(self.pr) and not (RV.ler_amostra(self.pr) or {}).get("aprendido"):
-			with self.val_lock:
-				RV.alargar_amostra(self.pr)
+		elif RV.disponivel(self.pr) and APR.pronto(self.pr):
+			am = RV.ler_amostra(self.pr) or {}
+			# 2026-12-15: modelo novo (re-treino) = ronda nova só das zonas onde o aprendido perdeu
+			if not am.get("aprendido") or am.get("modelo") != APR.ident(self.pr):
+				with self.val_lock:
+					RV.nova_ronda(self.pr)
 		return RV.estado(self.pr)
 
 	def recortes_voto_votar(self, body: dict) -> dict:

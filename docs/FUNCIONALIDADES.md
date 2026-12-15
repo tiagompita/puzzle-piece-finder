@@ -57,7 +57,7 @@ Atualizado no fim de cada ronda (regra de 2026-11-28 no `CLAUDE.md`, «Sessões�
 
 ## Em curso
 - Curvas redondas onde o lado passa para o encaixe ou buraco (tabuleiro e «Corrigir recorte»): à espera de veres.
-- Recorte aprendido com os teus recortes manuais: é mais uma opção, às cegas, em «Escolher recortes» (à espera dos teus votos; não muda nada no tabuleiro).
+- Recorte aprendido com os teus recortes manuais: é mais uma opção, às cegas, em «Escolher recortes». Ganhou nas peças claras e perdeu na relva e no vale; há uma ronda nova só dessas zonas, à espera dos teus votos (não muda nada no tabuleiro).
 - «Escolher recortes» no Diagnóstico: por peça, 3 a 5 recortes do mais suave ao mais agressivo; escolhes o mais parecido com a peça real. Os votos servem para afinar o recorte (à espera dos teus votos).
 
 - Validar o desenho das juntas (2026-12-03, textos explicados a 2026-12-06; Diagnóstico › «Validar juntas»): 33 imagens com o desenho de hoje e duas maneiras novas (A tira a faixa escura recortando a peça; B pinta-a com a cor da peça); respondes a cada uma e o programa diz depois, por tipo de peça, se alguma ganha. Nada muda no tabuleiro; à espera das tuas respostas.

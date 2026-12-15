@@ -1775,6 +1775,7 @@ def piece_ready(project, pid: str, *, clean: bool = True, board_shadow: Optional
 	# the bleed keeps the cleaned silhouette: where the shadow rim is dropped, the gap it leaves at a seam
 	# or on the frontier is filled with the piece's own deep colour (as every hairline gap), never the base
 	rb = rgba
+	alfa0 = rgba[..., 3]                    # the crop's alpha before the display rule below (the learned face decides alone)
 	if clean and board_shadow and not has_aresta(project, pid):
 		sh, pk = _display_masks(project, pid, rgba)
 		if (sh | pk).any():
@@ -1828,7 +1829,11 @@ def piece_ready(project, pid: str, *, clean: bool = True, board_shadow: Optional
 			if fa is not None:
 				# 2026-12-14 (calibration.desenho.aprendido, só nas vistas de «Escolher recortes»): a face aprendida com
 				# os recortes manuais em vez do corte traçado; a borda inteira é vista (sem suporte), sem corte pela cor
+				# the learned face replaces the display rule too: the bites that rule leaves on the outline have no
+				# support to be bridged here and would be drawn as if they were the cut (2026-12-15)
 				fc, sup, cor = fa, None, None
+				rgba = np.array(rgba, np.uint8, copy=True)
+				rgba[..., 3] = alfa0
 			if cor is not None:
 				# 2026-12-14 (calibration.desenho.corte_cor): the near-black block the traced cut leaves in a neck that
 				# looks at the shadow, cut by its colour (smooth light pieces only); the new border counts as seen

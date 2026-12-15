@@ -28,7 +28,7 @@ import numpy as np
 __all__ = ["VERSAO", "MIN_EXEMPLOS", "FORA_MM", "DENTRO_MM", "ligado", "exemplos", "pode", "modelo_path", "meta",
 		   "pronto", "ident", "treinar", "treinar_em_fundo", "a_treinar", "sinais", "prever", "mascara_de", "forget"]
 
-VERSAO = "aprendido-1"
+VERSAO = "aprendido-2"       # 2: a regra de mostrar a orla já não corta antes do corte aprendido (2026-12-15)
 MIN_EXEMPLOS = 20        # com menos recortes manuais do que isto não se treina
 FORA_MM = 0.4            # a faixa: até aqui para fora da borda da silhueta lida ...
 DENTRO_MM = 2.6          # ... e até aqui para dentro (mais fundo é sempre peça)
