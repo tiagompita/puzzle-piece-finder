@@ -30,3 +30,16 @@ no comido (critério do relatório: ≥ 20 %) [V]; o vetor come +2,4 mm² e pior
 contra 0,086 (pior já com λ = 0) [F]; gémeas com recorte manual nas duas: 3 pares, 0,11–0,14 mm [F, n = 3];
 vizinhas: 0,27 mm alinhadas pelos cantos, 0,14 por ICP [F]; mesma peça em duas folhas: registo 0,17 mm, combinar
 piora 14/17 [F]. Modelo do PC é `aprendido-1` (o servidor ainda não foi reaberto com `0210fd8`).
+
+## 2.ª parte (2026-12-15 manhã): curva contínua, 2.ª tentativa
+Pedido do Tiago (10:53): «Arranca para essa segunda tentativa entao».
+
+**Resultado para o Tiago.** Consegui: corrigi a forma do teste (agora, sem a regra da continuidade, dá exatamente o
+corte aprendido, como devia). Com a continuidade o corte não muda: o erro que resta não são tremidos, são troços da
+borda inteiros no sítio errado. Pôr linhas retas só nos lados lisos das peças de borda corrige quase metade dos
+defeitos desses lados, sem piorar o resto. Não consegui: os pescoços dos encaixes, onde fica mais sombra, não
+melhoram com nenhuma regra de forma. Onde verificar: `docs/diagnostico/relatorio_recorte/RESULTADOS.md` §3b.
+
+**Resultado técnico.** Ver RESULTADOS §3b: verificação λ = 0 [V]; continuidade 0,0861 → 0,0860–0,0861 [F para o
+objetivo]; retas nos lados lisos (borda) defeitos 18,3 → 10,7 % (−42 %) com média igual [V]; pescoços 16,4 % de sobra
+iguais [F]. Nada no produto (`src/recorte_aprendido.py` é da outra thread).

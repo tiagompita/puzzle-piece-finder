@@ -62,7 +62,7 @@ def prepara(fora_mm):
 		Lin = float(np.median(lab[..., 0][ds > 3.0])) * 100 / 255
 		cel = tuple(p.celula) if p.estado == "colocada" and p.celula else None
 		data.append(dict(pid=pid, sid=p.scan_id, mm=mm, sil=sil, gt=gt, fc=fc, sup=SB.suporte(sil, mm, v0, extra=ex),
-						 f=f, faixa=faixa, ds=ds, L=Lin, cel=cel, borda=bool(p.n_flat),
+						 f=f, faixa=faixa, ds=ds, L=Lin, cel=cel, off_px=off, borda=bool(p.n_flat),
 						 zona=(pr.profile.zone_of(*cel) if cel else "fora") or "?"))
 	return data
 
