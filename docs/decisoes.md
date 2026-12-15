@@ -1594,6 +1594,16 @@ Ressalva (2026-12-03, correção de registo): a afirmação de que a faixa escur
 - Correção: os botões ficam livres logo que a escrita acaba (como `act`, frente B); `doUndo` ocupado diz «Espera um momento…» em vez de nada. Teste `test_desfazer_tirar_o_grupo_durante_a_recarga_lenta` (falha sem a correção, passa com ela) [V].
 - Dados: no PC, cópia `log.jsonl.bak-20261215-antes-repor-G0065` e o mesmo pedido que o desfazer mandaria (`anchor` G0065 (1,19) rot 90 `desfaz`) pelo servidor em execução: as mesmas 46 peças nas mesmas casas, os mesmos 9 conflitos; a `fonte` da âncora passa de `legado_scan` a `manual` (o desfazer nunca repôs a fonte).
 
+## 2026-12-15 — entalhes falsos no ombro (`docs/prompts/2026-12-15-entalhes-falsos.md`)
+
+- Regra do Tiago: um lado é reto, ou tem um buraco, ou tem um encaixe. `src/vetor.py` `vetor-10`, `_sem_entalhes` em `_ombro`: um troço que sai da reta do ombro (> `FORMA_MM`) e volta a ela antes do meio do lado, fundo ≤ 2,0 mm e comprimento ≤ 2,5 mm, não conta. Causa: o ombro acabava no entalhe e a curva da forma engolia-o (o corte aprendido não tem «borda vista»).
+- 2,5 mm e não 6,0: com 6,0 a regra endireitava ombros reais tortos em 3 recortes manuais (P0045, P0660, P1267); com 2,5 os 123 ficam iguais [V]. No desenho das 1237 colocadas sem recorte manual mudam 72 peças (97 troços); 12 vistas a olho, nenhuma pior, 2 com canto vivo junto ao pescoço [V a olho].
+- Não cobre as ondas na curva da cabeça (P0535), que ficam para a troca do modelo.
+## 2026-12-15 noite — grupos entre peças soltas (`docs/prompts/2026-12-15-grupos-entre-soltas-novas.md`)
+
+- Não existia encaixe solta com solta no produto (só o guião de 2026-11-10). Novo `src/soltas.py`, só leitura de `src/fit.py` (custo de lado, `pool_ids`, `_Cache`; corte aprendido quando há modelo): ligações melhor-mútuas com custo ≤ 0,8 e margem ≥ 1,1, grupos coerentes pela ordem do custo, máx. 8 peças. As propostas usam o caminho F4b (`tenho`/`diferente`/`nao_tenho`) com ids `J-…` que dizem as ligações; um «Não encaixam» recusa essas ligações para sempre (até «repor»).
+- Medido às cegas (`docs/diagnostico/soltas/CEGO.md`, semente 11): propostas certas céu 83–88 %, montanha + vale 90–100 %, relva 0 propostas [V]. Constantes no módulo, fora do `puzzle.json` (não mudam a chave das caches do encaixe).
+- Por fazer: crescer um grupo confirmado com uma solta (hoje só solta + solta); cor junto ao corte na relva.
 ## 2026-12-15 — A interface não salta debaixo do rato; reports repetidos juntam-se
 
 - Caso: no painel da peça (aberto por «Ver no tabuleiro» dos reports) a folha digitalizada chega até ≈ 1 s depois e empurrava «Tirar do lugar», «Corrigir recorte» e o «Fechar»/«Eliminar» do report para baixo, debaixo do rato parado; foi assim que um grupo do céu saiu do lugar (ver a entrada anterior). No PC, R0040 e R0041 (peça P0856, (18,33), `mal_lida`, sem texto, 18 s de diferença): dois «Enviar» do mesmo report, o 1.º sem sinal de que estava a enviar.

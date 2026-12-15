@@ -840,13 +840,19 @@ async function responderProposta(p, grupo, msg) {
     renderMontar();
   } catch (e) { toast(e.message, true); } finally { lockButtons(false); }
 }
+// 2026-12-15: os grupos entre soltas que o PROGRAMA encontrou (``origem: "soltas"``, src/soltas.py) usam o mesmo cartão
+// e as mesmas respostas, com outras palavras: «Encaixam» (tenho), «Só algumas» (diferente), «Não encaixam» (nao_tenho).
+const ehSoltas = (p) => p.origem === "soltas";
 function propostaEl(p) {
   const dif = S.propDif && S.propDif.id === p.id ? S.propDif : null;
-  const box = h("div", { class: "card prop-card", "data-proposta": p.id, role: "listitem" });
+  const sol = ehSoltas(p);
+  const box = h("div", { class: "card prop-card", "data-proposta": p.id, "data-origem": sol ? "soltas" : "montado", role: "listitem" });
   box.append(h("div", { class: "prop-cab" },
-    h("img", { class: "prop-img", src: `${p.png}&v=${S.ver}${S.dv || ""}`, alt: `O grupo de ${plural(p.n, "peça", "peças")} como o montaste`, loading: "lazy" }),
-    h("div", { class: "prop-txt" }, h("strong", {}, `Grupo de ${plural(p.n, "peça", "peças")}`),
-      h("span", { class: "small muted" }, dif ? "Marca as peças que estão juntas na mesa." : "Tens este grupo montado assim na mesa?"))));
+    h("img", { class: "prop-img", src: `${p.png}&v=${S.ver}${S.dv || ""}`,
+      alt: sol ? `As ${plural(p.n, "peça", "peças")} juntas como devem encaixar` : `O grupo de ${plural(p.n, "peça", "peças")} como o montaste`, loading: "lazy" }),
+    h("div", { class: "prop-txt" }, h("strong", {}, sol ? `Junta ${plural(p.n, "peça", "peças")}` : `Grupo de ${plural(p.n, "peça", "peças")}`),
+      h("span", { class: "small muted" }, dif ? (sol ? "Marca as peças que encaixaram." : "Marca as peças que estão juntas na mesa.")
+        : (sol ? "Experimenta na mesa: encaixam assim?" : "Tens este grupo montado assim na mesa?")))));
   const grade = h("div", { class: "prop-pecas" });
   for (const q of p.pecas) {
     const indis = q.motivo ? { descartada: "descartada", repetida: "repetida", noutro_grupo: "noutro grupo", guardada: "guardada à parte", desconhecida: "desconhecida" }[q.motivo] || q.motivo : null;
@@ -870,27 +876,40 @@ function propostaEl(p) {
         const pecas = p.pecas.map((q) => q.peca).filter((x) => dif.sel.has(x));
         if (pecas.length < 2) { toast("Escolhe pelo menos duas peças que estejam juntas.", true); return; }
         responderProposta(p, { acao: "diferente", proposta: p.id, pecas }, `Grupo de ${plural(pecas.length, "peça", "peças")} registado.`);
-      } }, ico("check"), "Estas estão juntas"),
+      } }, ico("check"), sol ? "Estas encaixam" : "Estas estão juntas"),
       h("button", { type: "button", class: "btn", "data-acao": "cancelar_diferente", onclick: () => { S.propDif = null; renderMontar(); } }, ico("x"), "Cancelar"));
   } else {
     acts.append(
-      h("button", { type: "button", class: "btn primary", "data-acao": "tenho", onclick: () => responderProposta(p, { acao: "tenho", proposta: p.id }, `Grupo de ${plural(p.n, "peça", "peças")} registado.`) }, ico("check"), "Tenho assim"),
-      h("button", { type: "button", class: "btn", "data-acao": "diferente", onclick: () => { S.propDif = { id: p.id, sel: new Set() }; renderMontar(); } }, "Está diferente"),
-      h("button", { type: "button", class: "btn", "data-acao": "nao_tenho", onclick: () => responderProposta(p, { acao: "nao_tenho", proposta: p.id }, "Fica registado que não tens esse grupo.") }, ico("x"), "Não tenho / desmanchei"));
+      h("button", { type: "button", class: "btn primary", "data-acao": "tenho", onclick: () => responderProposta(p, { acao: "tenho", proposta: p.id }, `Grupo de ${plural(p.n, "peça", "peças")} registado.`) }, ico("check"), sol ? "Encaixam" : "Tenho assim"),
+      h("button", { type: "button", class: "btn", "data-acao": "diferente", onclick: () => { S.propDif = { id: p.id, sel: new Set() }; renderMontar(); } }, sol ? "Só algumas" : "Está diferente"),
+      h("button", { type: "button", class: "btn", "data-acao": "nao_tenho", onclick: () => responderProposta(p, { acao: "nao_tenho", proposta: p.id }, sol ? "Fica registado que não encaixam." : "Fica registado que não tens esse grupo.") }, ico("x"), sol ? "Não encaixam" : "Não tenho / desmanchei"));
   }
   box.append(acts);
   return box;
 }
 function propostasEl() {
-  const ps = porResponder();
-  if (!ps.length) return null;
-  const box = h("section", { class: "prop-bloco", id: "grp-propostas", "aria-labelledby": "grp-propostas-tit" },
-    h("h3", { id: "grp-propostas-tit" }, `Grupos que montaste: confirma (${ps.length})`),
-    h("p", { class: "small muted" }, "O programa sabe que montaste estes grupos com peças soltas. Diz se ainda os tens assim na mesa."));
-  const ul = h("div", { class: "prop-lista", role: "list" });
-  for (const p of ps) ul.append(propostaEl(p));
-  box.append(ul);
-  return box;
+  const todas = porResponder();
+  const frag = document.createDocumentFragment();
+  const ps = todas.filter((p) => !ehSoltas(p)), js = todas.filter(ehSoltas);
+  if (js.length) {
+    const box = h("section", { class: "prop-bloco", id: "grp-soltas", "aria-labelledby": "grp-soltas-tit" },
+      h("h3", { id: "grp-soltas-tit" }, `Peças soltas que encaixam entre si (${js.length})`),
+      h("p", { class: "small muted" }, "Pela forma e pela cor, estas peças devem encaixar umas nas outras, mesmo sem lugar no puzzle. Experimenta na mesa."));
+    const ul = h("div", { class: "prop-lista", role: "list" });
+    for (const p of js) ul.append(propostaEl(p));
+    box.append(ul);
+    frag.append(box);
+  }
+  if (ps.length) {
+    const box = h("section", { class: "prop-bloco", id: "grp-propostas", "aria-labelledby": "grp-propostas-tit" },
+      h("h3", { id: "grp-propostas-tit" }, `Grupos que montaste: confirma (${ps.length})`),
+      h("p", { class: "small muted" }, "O programa sabe que montaste estes grupos com peças soltas. Diz se ainda os tens assim na mesa."));
+    const ul = h("div", { class: "prop-lista", role: "list" });
+    for (const p of ps) ul.append(propostaEl(p));
+    box.append(ul);
+    frag.append(box);
+  }
+  return frag.childNodes.length ? frag : null;
 }
 
 // ------------------------------------------------------------ ordenar a lista pelo nº de peças (ronda 2026-12-01, ponto 7)

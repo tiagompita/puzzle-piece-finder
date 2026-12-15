@@ -1816,7 +1816,30 @@ class Gui:
 										 f"sem {rs['por_confianca'].get('sem', 0)}; tiras calculadas {tiras.get('calculadas', 0)}, em cache {tiras.get('em_cache', 0)}")
 		self.emit("holes_changed", dict(out["resumo"], versao=key[0]))
 		self._prev_schedule(key, out)
+		self._soltas_pass(key, cache if err is None else None)
 		return None, out
+
+	def _soltas_pass(self, key, cache) -> None:
+		"""Grupos entre peças soltas (:func:`src.soltas.propostas`, ronda 2026-12-15) calculados logo a seguir ao ranking
+		dos buracos, com a mesma cache (as tiras e os lados das soltas já estão feitos): ``_soltas = (key, resultado)``
+		e ``_soltas_prev`` (a lista anterior, mostrada enquanto se recalcula); SSE ``grupos_changed`` quando a lista de
+		ids muda. Informativo: um erro fica no registo e não toca no ranking."""
+		from src import soltas as SO
+		if cache is None:
+			return
+		t0 = time.time()
+		try:
+			r = self.read(lambda: SO.propostas(self.pr, cache=cache))
+		except Exception as e:  # noqa: BLE001 - informative
+			activity.get("buracos").warning(f"grupos entre soltas não calculados: {type(e).__name__}: {e}")
+			return
+		antes = getattr(self, "_soltas_prev", None)
+		self._soltas = (key, r)
+		self._soltas_prev = r
+		activity.get("buracos").info(f"grupos entre soltas: {len(r['propostas'])} propostas, {r['n_ligacoes']} ligações entre "
+									 f"{r['n_soltas']} soltas (forma {r['forma']}) em {time.time() - t0:.1f} s")
+		if antes is None or [x["id"] for x in antes["propostas"]] != [x["id"] for x in r["propostas"]]:
+			self.emit("grupos_changed", {"grupo": None, "acao": "soltas"})
 
 	@staticmethod
 	def _hole_row(h: dict) -> dict:
@@ -3494,7 +3517,12 @@ class Gui:
 			pr = self.pr
 			d = PRO.ler(pr)
 			rows = []
-			for p in (d or {}).get("propostas") or []:
+			# 2026-12-15: os grupos entre soltas que o programa encontrou (src/soltas.py), depois dos do ficheiro; a lista do
+			# último ranking (a anterior enquanto se recalcula), com o estado de agora
+			sol = getattr(self, "_soltas_prev", None)
+			calc = getattr(self, "_soltas", None)
+			dyn = [dict(p, origem="soltas") for p in ((sol or {}).get("propostas") or [])]
+			for p in list((d or {}).get("propostas") or []) + dyn:
 				e = PRO.estado(pr, p)
 				disp = PRO.disponiveis(pr, p)
 				pcs = []
@@ -3504,12 +3532,16 @@ class Gui:
 								"n_no_saco": (x.n_no_lote if x else q.get("n_no_saco")), "linha": q["linha"],
 								"coluna": q["coluna"], "rot": q["rot"], "estado": (x.estado if x else None),
 								"motivo": disp.get(q["peca"])})
-				rows.append({"id": p["id"], "quadrados": p.get("quadrados"), "margem": p.get("margem"), "estado": e["estado"],
+				rows.append({"id": p["id"], "origem": p.get("origem", "montado"), "custo": p.get("custo"),
+							 "quadrados": p.get("quadrados"), "margem": p.get("margem"), "estado": e["estado"],
 							 "grupo": e["grupo"], "pecas_grupo": e["pecas_grupo"], "colocadas": e["colocadas"],
 							 "n": len(p["pecas"]), "pecas": pcs,
 							 "png": f"/api/grupos/propostas/{p['id']}.png?r={GR.png_rule(self.pr)}"})
 			return {"versao": self.version(), "propostas": rows,
-					"n_por_responder": sum(1 for r in rows if r["estado"] == "por_responder")}
+					"n_por_responder": sum(1 for r in rows if r["estado"] == "por_responder"),
+					"soltas": {"calculado": sol is not None,
+							   "atual": calc is not None and calc[0] == (self.version(), id(self.pr)),
+							   "forma": (sol or {}).get("forma"), "n_soltas": (sol or {}).get("n_soltas")}}
 		return self.read(run)
 
 	def proposta_png(self, prop_id: str, ppc: Optional[float] = None) -> bytes:
@@ -3520,7 +3552,7 @@ class Gui:
 		from src import propostas as PRO
 		from src import render
 		pr = self.pr
-		prop = PRO.por_id(PRO.ler(pr)).get(prop_id)
+		prop = PRO.procurar(pr, prop_id)          # também os grupos entre soltas (J-…, 2026-12-15)
 		if prop is None:
 			raise FileNotFoundError(f"proposta desconhecida {prop_id}")
 		ppc = float(min(max(float(ppc or GRUPO_PPC), 16.0), 240.0))
