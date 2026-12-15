@@ -1557,3 +1557,9 @@ Ressalva (2026-12-03, correção de registo): a afirmação de que a faixa escur
 - `src/recorte_aprendido.py`: treino uma vez em fundo (≈ 15 s), modelo em `render/` fora do git, re-treino só por CLI; face sempre dentro da silhueta lida e ≥ 80 % dela; nunca em peças com recorte manual.
 - Versão do produto em validação cruzada por peça: 0,140 → 0,097 mm, 96/100 melhores [V]; em peças ao acaso [NT] (é o que o voto mede).
 - Votos sem esta opção voltam a pedir-se (o antigo fica como par); a amostra alarga-se uma vez com 30 peças.
+
+## 2026-12-15 — auditoria de desempenho verificada (`docs/prompts/2026-12-15-auditoria-desempenho.md`)
+- `log.jsonl` e `overrides.jsonl` lidos uma vez por processo (`state.read_jsonl_cached`, incremental); os registos devolvidos são partilhados e só de leitura. O replay do `Project.open` continua a ler à parte.
+- A regra de desenho compara-se na forma do JSON (`server._json_rule`): a cache do tabuleiro em disco volta a valer entre arranques.
+- Suspeitas: uma avaliação por versão em voo; gzip nível 6; votos/validações do Diagnóstico não recarregam o tabuleiro; `drawRaster` só aplica a última imagem pedida.
+- Arredondamento das 8 peças com contorno manual: por corrigir numa ronda própria (índice lido de contornos manuais).
