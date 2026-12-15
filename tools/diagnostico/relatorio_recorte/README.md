@@ -9,5 +9,6 @@ Guiões só de leitura; correr numa CÓPIA do projeto com `pieces/` (o `exp5` pr
 - `limites.py`: abordagens 3 e 4 (limite físico: gémeas e vizinhas com recorte manual dos dois lados).
 - `exp5.py`: abordagem 5 com as re-digitalizações da mesma peça (`same_as`).
 - `pescocos.py`: os ensaios dos pescoços da relva da outra IA (5 sementes, controlo, 8 recortes novos); `pescocos_img.py` desenha as 3 versões (atual, + textura, + pescoços e textura) ampliadas nos pescoços das peças novas.
+- `ondas.py`: ondas pequenas no desenho alisado (pedido do Tiago, P0535): conta inflexões curtas no corte «+ textura» passado pelo vetor, com várias regras de suavidade, contra as arestas do Tiago.
 
 Resultados: `docs/diagnostico/relatorio_recorte/RESULTADOS.md`.

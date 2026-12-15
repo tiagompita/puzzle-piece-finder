@@ -178,3 +178,14 @@ que o Tiago fez depois das 02:39 (6 relva, 2 vale, todos de borda).
 ### 7b. Imagens (pedido do Tiago, 2026-12-15 13:00)
 
 `tools/diagnostico/relatorio_recorte/pescocos_img.py` (semente 0, treino nos 114 exemplos anteriores a 02:39, as 8 peças novas como teste): por peça, a miniatura e 2 janelas de 4 mm à volta dos pescoços, ampliadas 6×, com o scan e as 3 versões (vermelho = cor cortada, azul = sombra/fundo que fica, cinzento = o que o desenho tira, amarelo = a aresta do Tiago). As janelas são as que mais mudam entre versões (escolha a favor de se ver diferença; o resto da peça muda menos). Em P0050 janela 1 as 3 versões cortam a mesma faixa escura que o Tiago pintou como peça: nenhuma variante resolve isso. Imagem: `/mnt/project-files/sombra/2026-12-15_pescocos_3versoes.jpg` (fora do git).
+
+### 7c. Escolha do Tiago e ondas do alisamento (2026-12-15 13:27)
+
+O Tiago viu as 3 versões alisadas e escolheu «+ textura» (mais consistente; o recorte dele continua melhor). A troca do modelo fica com a thread «Atenuar a sombra» (obriga a recalibrar as sugestões).
+
+Ondas: o Tiago apontou uma onda pequena num encaixe da P0535, que diz não existir fisicamente. `ondas.py` conta troços curtos (< 1,2 mm) com curvatura de sinal contrário aos dois vizinhos e uma viragem > 8°, no desenho do corte «+ textura» (validação cruzada por folha + 8 novas). Saída: `ondas.txt`.
+- Nas 122 arestas do Tiago passadas pelo mesmo vetor: **0 ondas**. A regra dele confirma-se nos dados.
+- No corte «+ textura» alisado hoje: 5 ondas em 4 de 120 peças (3 %); a P0535 é apanhada.
+- Mais suavidade na peça toda tira as ondas, mas come cor: em todas as peças, SUAVE 1 dá comido 6,76 → 8,35 mm² e média 0,089 → 0,103 mm; 9 pontos de controlo + SUAVE 0,5 dá 0 ondas e comido 8,56.
+- Só nas 4 peças com onda (a 1.ª regra que a tira): média geral quase igual (0,0901 → 0,0907), mas nessas 4 o comido sobe 6,08 → 7,78 mm². Alisar a peça inteira é largo demais.
+- Proposta (não feita; src/vetor.py é partilhado com a thread da sombra): alisar mais só o lado onde há onda, deixando os outros 3 lados como estão.
