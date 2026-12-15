@@ -510,9 +510,9 @@ async function fixarGrupo(gid) {
       depois: async () => { S.fixado = null; S.grupoSel = gid; S.vista = "grupos"; await loadGrupos(); drawVistaSw(); } };
     S.pendente = null; S.grupoSel = null;
     toastUndo(msg);
-    await afterWrite();
   } catch (e) { S.pendente = null; S.grupoAviso = e.message; toast(e.message, true); }
   finally { lockButtons(false); }
+  await afterWrite();                                  // 2026-12-15: fora dos botões presos (o «Desfazer» já responde)
   await loadGrupos();
   const t = $("#tab-montar"); if (t) t.scrollTop = 0;                  // o cartão do que aconteceu fica à vista
 }

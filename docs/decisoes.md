@@ -1581,6 +1581,19 @@ Ressalva (2026-12-03, correção de registo): a afirmação de que a faixa escur
 - Medido (LOO 1351, 7535 perguntas): cartões com a peça presente 2803 → 4104, certos 97,9 → 99,4 %, falsos com a peça ausente 1157 → 898 [V]. `t_abs` escolhido nos mesmos dados (viés pequeno, dito). [NT] com soltas reais: hoje o tabuleiro não tem cartões em nenhuma das formas.
 - Por fazer: cache das formas analisadas (≈ 30 s a mais em cada arranque do ranking); medir a tabela de «fim do céu» na forma nova com respostas reais; decidir o desenho do tabuleiro.
 
+## 2026-12-15 tarde — corte aprendido ligado no desenho do tabuleiro (`docs/prompts/2026-12-15-aprendido-no-desenho.md`)
+
+- Decisão do Tiago («Ligar agora», 14:04), depois de assinalar 21 peças do céu mal desenhadas (R0046–R0066): `calibration.desenho.aprendido: true`. Só com modelo treinado; sem modelo o desenho é o de antes (golden/verify iguais). A regra entra em `sombra.draw_token` (peças prontas, encosto e regiões refazem-se); fora da chave do encaixe.
+- `recorte_aprendido.mascara_desenho` lê a máscara do contorno guardado (`render/recorte_aprendido_formas.npz`, com `__aprendidas`).
+- A olho, ≈ 16 das 19 `mal_lida` ficam certas, 3 com um bico no canto; encosto e preto nas juntas como hoje [V numa cópia]. Não é a raiz: a silhueta do índice continua com área a mais (gémeas, Suspeitas, poses). 1.º arranque ≈ 5 min a compor o tabuleiro (uma vez) [V no contentor, NT no PC].
+
+## 2026-12-15 — «Desfazer» perdido depois de «Tirar o grupo inteiro do lugar»
+
+- Caso: o Tiago tirou sem querer o grupo do legado G0065 (céu, 46 peças no tabuleiro + 9 duplicados da borda em conflito) e carregou logo em «Desfazer»; o log do PC não tem nenhum pedido de desfazer (13:50:31 `section_unanchored`, depois só reports), por isso o grupo ficou na lista e a pré-visualização mostrava os 9 duplicados da borda.
+- Causa: `actPainel` (e o «Fixar» de um grupo) mantinham os botões presos durante a recarga depois da escrita (5–10 s com o servidor ocupado: `/api/montar` 4,2 s, `/api/ghosts` 6,1 s); o «Desfazer» do aviso some ao clicar e `doUndo` voltava em silêncio com `S._busy`. Não tem a ver com a cache do log da auditoria (`read_jsonl_cached`): o pedido nunca chegou ao servidor [V].
+- Correção: os botões ficam livres logo que a escrita acaba (como `act`, frente B); `doUndo` ocupado diz «Espera um momento…» em vez de nada. Teste `test_desfazer_tirar_o_grupo_durante_a_recarga_lenta` (falha sem a correção, passa com ela) [V].
+- Dados: no PC, cópia `log.jsonl.bak-20261215-antes-repor-G0065` e o mesmo pedido que o desfazer mandaria (`anchor` G0065 (1,19) rot 90 `desfaz`) pelo servidor em execução: as mesmas 46 peças nas mesmas casas, os mesmos 9 conflitos; a `fonte` da âncora passa de `legado_scan` a `manual` (o desfazer nunca repôs a fonte).
+
 ## 2026-12-15 noite — grupos entre peças soltas (`docs/prompts/2026-12-15-grupos-entre-soltas-novas.md`)
 
 - Não existia encaixe solta com solta no produto (só o guião de 2026-11-10). Novo `src/soltas.py`, só leitura de `src/fit.py` (custo de lado, `pool_ids`, `_Cache`; corte aprendido quando há modelo): ligações melhor-mútuas com custo ≤ 0,8 e margem ≥ 1,1, grupos coerentes pela ordem do custo, máx. 8 peças. As propostas usam o caminho F4b (`tenho`/`diferente`/`nao_tenho`) com ids `J-…` que dizem as ligações; um «Não encaixam» recusa essas ligações para sempre (até «repor»).
