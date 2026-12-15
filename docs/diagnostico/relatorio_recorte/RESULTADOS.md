@@ -1,0 +1,101 @@
+# Validação do relatório externo sobre o recorte (2026-12-15)
+
+Relatório de outra IA (colado pelo Tiago na thread «Validar ideias novas para o recorte»): 5 abordagens para o recorte
+das peças, por ordem de ganho/esforço, mais 3 correções ao protocolo. Aqui: cada afirmação factual verificada no código
+e nos dados do PC (cópia de `projects/alpes` de 2026-12-15 02:39, com `pieces/`), e as abordagens testadas pela ordem
+do relatório. Guiões em `tools/diagnostico/relatorio_recorte/`, saídas completas nos `.txt` desta pasta. Nada mudou
+no produto nem na ronda de votos aberta no PC.
+
+Métricas (por peça, contra a aresta pintada do Tiago): distância média simétrica de fronteira; P95 das distâncias de
+fronteira (as duas direções); área comida (verdade fora do desenho); área a mais (desenho fora da verdade); fração da
+fronteira da verdade a > 0,25 mm. O «P95 por peça (mediana)» sai quantizado pela distância `DIST_L2` máscara 5 (valores
+repetidos 0,237/0,254): usar a média dos P95.
+
+## 1. Afirmações factuais
+
+| Afirmação | Verificado | Nota |
+|---|---|---|
+| `& sil` em `src/recorte_aprendido.py` deita fora o que o modelo põe fora da silhueta | **certo** (l. 341) | mas a faixa só vai 0,4 mm para fora, ver §2 |
+| 115 exemplos; base 107 segmentação / 7 manual / 1 gémea | **certo** | `auto_origem` |
+| `auto_contour_px` nem sempre é a segmentação original; 114/115 recuperáveis | **certo** | as 7 «manual» têm uma linha anterior com base de segmentação; a da gémea (P0482) não |
+| 106 com área manual fora da silhueta, 62 > 1 mm², média 1,66, máx 5,58 mm² | **quase**: 114 > 0, 61 > 1 mm² (só base segmentação), média 1,66 | **exagerado na leitura**: mediana 1,27 mm² ao longo de ≈ 75 mm de perímetro = uma fita de ≈ 0,02 mm; a profundidade (p99 por peça) tem mediana 0,19 mm; só 0,06 mm² por peça está a mais de 0,4 mm |
+| 106 exemplos colocados, 78 com a célula gémea ocupada | **certo** | mas só **3** gémeas têm recorte manual nas duas |
+| 1351 colocadas; 55/25/25 exemplos com 4/3/2 vizinhas; 38 pares adjacentes com recorte manual | **certo** | (+1 com 1 vizinha) |
+| Tabelas de «onde falha» (pescoços 36 %, lados lisos 35 %, …) e das escuras (0,150/0,137/0,128 → 0,085/0,100/0,103) | **certo** | copiadas de `docs/prompts/2026-12-14-afinar-…` e `2026-12-15-aprendido-pecas-escuras.md` |
+| «8 de 9 peças que perderam são de borda» | **certo, mas não é descoberta** | já estava na ronda de 2026-12-15 e foi a causa corrigida (entalhes da regra da orla) |
+| O modelo no PC é `aprendido-1` com 100 exemplos, o código espera `aprendido-2` | **certo** | `render/recorte_aprendido.json`; o servidor re-treina ao abrir (o `pronto()` exige a versão), por isso só quer dizer que o servidor do PC ainda não foi reaberto com o código novo |
+| Os scans A2/B1 rodados «já estão» para testar | **meio certo** | os ficheiros existem em `images/pieces/`, mas só A1 (S0001) e B2 (S0002) estão no projeto; há melhor: 17 peças com recorte manual que foram digitalizadas de novo noutra folha (`same_as`), ver §5 |
+| «Abordagem 1: já há evidência; 0,097 → 0,090 → 0,083» | **números certos, leitura errada** | a maior parte da diferença é o vetor, não a restrição (§2) |
+
+## 2. Abordagem 1: o corte aprendido sem a restrição à silhueta (`exp1.py`)
+
+114 exemplos (bases originais), modelo do produto (`aprendido-2`, 19 sinais, 25 árvores), validação em 5 partes
+agrupada por folha, gémeas na mesma parte. «C» (cor do scan fora da silhueta) mede o mesmo que «B»: a geometria é a
+mesma, a diferença é só de onde vem a cor no desenho.
+
+| variante | média | P95 | comido mm² | a mais mm² | > 0,25 |
+|---|---:|---:|---:|---:|---:|
+| hoje (corte traçado + vetor) | 0,138 | 0,411 | 8,83 | 6,31 | 17,6 % |
+| aprendido, `& sil`, + vetor (= produto, A) | 0,0975 | 0,258 | 7,55 | 3,15 | 7,2 % |
+| aprendido, `& sil`, sem vetor | 0,0887 | 0,236 | 5,10 | 4,69 | 6,0 % |
+| aprendido sem `& sil` + vetor (D) | 0,0939 | 0,253 | 6,92 | 3,37 | 6,7 % |
+| aprendido sem `& sil`, sem vetor (B = C) | **0,0861** | **0,230** | 4,59 | 4,91 | 5,5 % |
+| faixa 0,8 mm, sem `& sil`, sem vetor | 0,0925 | 0,287 | 4,48 | 5,12 | 5,3 % |
+
+Por peça (gémeas juntas) dá o mesmo quadro um pouco melhor (0,0846 / 0,0967): a fuga entre folhas é pequena.
+
+- **Tirar só a restrição** (com o vetor ou sem ele): −3,7 % / −2,9 % na média, comido −8 % / −10 %, a mais +7 % / +5 %.
+  Pelo critério do próprio relatório (≥ 20 % menos comido sem aumentar a sobra; abandonar abaixo de 5 % sem ganho
+  localizado) **não passa** [V].
+- **O que come é o vetor**: com ele o comido sobe 2,4–2,5 mm² e a sobra desce 1,5 mm²; a média piora 9 %. O relatório
+  atribui o ganho à restrição; é sobretudo o vetor.
+- Alargar a faixa para 0,8 mm piora (mais píxeis duvidosos para a floresta).
+- Por zona (produto → sem restrição nem vetor): céu 0,084 → 0,060, montanha 0,083 → 0,077, relva 0,104 → 0,098,
+  vale 0,106 → 0,104, borda 0,106 → 0,102. **Não resolve as escuras nem a relva/vale**, que é onde os votos perdem.
+
+## 3. Abordagem 2: curva contínua (`exp2.py`, 1.º ensaio)
+
+Programação dinâmica sobre a probabilidade aprendida ao longo das normais da silhueta (−1,2 a +0,5 mm, passo ½ px),
+custo = amostras mal etiquetadas, penalização λ·|Δt|. Resultado: **pior** em todas as variantes (melhor 0,105 contra
+0,0861, P95 0,345 contra 0,230), e já pior com λ = 0 (sem continuidade nenhuma): a perda vem de amostrar ao longo das
+normais de um contorno alisado (e de rebentar em concavidades: P0395 com 8,5 mm), não da ideia de continuidade; mais
+λ só piora [F neste desenho]. Não prova que a ideia não sirva, prova que este 1.º desenho não serve; um caminho 2D
+na imagem (o que o relatório sugere para as concavidades) fica por fazer.
+
+## 4. Abordagens 3 e 4: limite físico (`limites.py`)
+
+Antes de transferir contornos, a divergência entre dois recortes manuais que deviam coincidir:
+
+- **Gémeas**: só 3 pares com recorte manual nas duas (não 78). Registo otimista (cantos + ICP no contorno inteiro):
+  média 0,108 / 0,132 / 0,142 mm, P95 0,26–0,32. Já acima do erro do aprendido sozinho (0,086) **[F]**: copiar a
+  geometria da gémea acrescentaria erro. n = 3: indicativo.
+- **Vizinhas** (38 pares adjacentes, lado de B virado para A): alinhadas pelos 2 cantos do lado, mediana da média
+  0,270 mm (P95 0,524); por ICP no próprio lado (cota inferior), 0,140 (P95 0,342); só 15/38 abaixo de 0,12. O
+  critério do relatório para abandonar a transferência direta é > 0,20 mm com bom alinhamento: com o alinhamento
+  independente (cantos) dá 0,27 **[F]**. Pode servir para detetar recortes suspeitos, não para os corrigir.
+
+## 5. Abordagem 5: duas digitalizações da mesma peça (`exp5.py`)
+
+Em vez de A1/A2 (sem verdade de terreno), as 17 peças com recorte manual que também foram digitalizadas noutra folha
+(`same_as`), 8 desses pares rodados ≈ 90°–180° (a sombra cai noutro lado da peça). Modelo treinado sem estas peças nem as
+gémeas. A probabilidade da 2.ª folha registada na 1.ª (cantos + ICP) e somada, ou as máscaras intersetadas:
+
+| | média | P95 | comido | a mais | melhor do que só A |
+|---|---:|---:|---:|---:|---:|
+| só A | 0,099 | 0,269 | 4,98 | 6,27 | — |
+| B registada | 0,150 | 0,351 | 9,32 | 7,74 | 1/17 |
+| média das probabilidades | 0,111 | 0,280 | 6,38 | 6,08 | 3/17 |
+| interseção | 0,130 | 0,330 | 10,96 | 3,76 | 2/17 |
+
+O registo entre as duas folhas da **mesma** peça fica com RMS 0,06–0,21 mm (mediana ≈ 0,17): o erro de alinhar já é
+do tamanho do erro do recorte, e combinar piora 14/17 [F]. Para valer a pena precisava de um registo pela imagem
+impressa a < 0,05 mm, que não existe hoje.
+
+## 6. Conclusão
+
+- As contagens do relatório estão certas; a interpretação central (a restrição à silhueta é o limite concreto) está
+  **errada**: vale ≈ 3 %. O fator maior que o relatório não separa é o **vetor**, que come ≈ 2,4 mm² por peça.
+- Nenhuma das 5 abordagens, no 1.º ensaio, passou os critérios que o próprio relatório fixou. As segundas observações
+  (gémea, vizinha, 2.ª folha) estão limitadas pelo alinhamento (0,14–0,27 mm), acima do erro atual (≈ 0,09 mm).
+- O que os números apontam como próximo passo útil é o vetor (quanto do que come é o Tiago a preferir lados retos) e
+  as peças escuras/relva/vale. Nada ligado; nada acrescentado a «Escolher recortes».
