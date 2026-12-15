@@ -49,3 +49,21 @@ O número de pares vizinhos dentro do que está digitalizado cresce com o quadra
 - **Crescer um grupo confirmado**: hoje só se propõe entre duas peças soltas; uma solta que encaixe num grupo já confirmado não é proposta (as peças do grupo deixam de ser soltas). É o passo seguinte.
 - A cor junto ao corte na arte com textura (relva): a regra não erra, mas quase não sugere.
 - Quando a thread do recorte trocar o modelo para «+ textura», repetir este guião.
+
+## Mínimo de 4 peças por sugestão (pedido do Tiago, 2026-12-15 noite)
+
+`python tools/diagnostico/soltas/cego.py <cópia> --ns 50,100,200 --reps 3 --cortes 0.8,1.0,1.2 --margens 1.0,1.1 [--min-pecas 4|3]`
+(semente 11, corte aprendido `aprendido-2`; média por corrida). Regra do produto (custo ≤ 0,8, margem ≥ 1,1):
+
+| zona | n | todas (certas / total) | 4+ (certas / total) | certas escondidas pelo 4 | 3+ (certas / total) |
+|---|---|---|---|---|---|
+| céu | 50 | 6,3 / 7,7 | 0,3 / 0,7 | 6,0 | 2,0 / 2,3 |
+| céu | 100 | 14,7 / 17,7 | 4,7 / 6,7 | 10,0 | 9,3 / 12,3 |
+| céu | 200 | 31,0 / 35,3 | 19,7 / 22,7 | 11,3 | 23,3 / 27,3 |
+| montanha+vale | 51 (todas) | 8,0 / 8,0 | 0 / 0 | 8,0 | 1,0 / 1,0 |
+| relva | 50–200 | 0 | 0 | 0 | 0 |
+
+Leitura: o mínimo de 4 tira quase tudo com 50 peças e na montanha/vale (aproximação da folhagem amarela: só há 51
+colocadas lá), onde as ligações certas formam pares e trios, não cadeias; com 200 peças do céu fica com 2/3 das certas.
+Afrouxar os limiares para chegar a grupos de 4 não serve (montanha+vale c ≤ 1,0: 1 certa em 3). A precisão das de 4+ no
+céu com n 100 é 70 % (uma ligação errada estraga o grupo inteiro). Produto: `soltas.MIN_PECAS = 4`.
