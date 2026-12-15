@@ -38,7 +38,7 @@ from typing import Optional
 import numpy as np
 
 __all__ = ["CUSTO_MAX", "MARGEM_MIN", "MAX_PECAS", "MIN_PECAS", "PREFIXO", "LOOSE", "link_id", "prop_id", "parse_id", "is_soltas_id", "layout",
-		   "proposta_de_id", "ligacoes_recusadas", "custos", "ligacoes", "agrupar", "grandes", "ligacoes_previstas", "propostas", "CUSTO_PREVISTO"]
+		   "proposta_de_id", "ligacoes_recusadas", "custos", "ligacoes", "agrupar", "grandes", "pares_previstos", "ligacoes_previstas", "validacao_vizinhas", "propostas", "CUSTO_PREVISTO"]
 
 CUSTO_MAX = 0.8          # custo máximo de uma ligação (unidades do custo de lado de src.fit; medido às cegas, CEGO.md)
 MARGEM_MIN = 1.1         # margem mínima (2.ª / 1.ª) nos dois sentidos
@@ -273,13 +273,13 @@ def grandes(grupos: list, min_pecas: int = MIN_PECAS) -> tuple:
 	return ok, len(grupos) - len(ok)
 
 
-def ligacoes_previstas(project, entradas, *, cache, calib, custo_max: float = CUSTO_PREVISTO) -> list:
-	"""Ligações entre peças soltas que as sugestões de lugar (``fetch.json``: gémea, par…) põem em células vizinhas
-	(pedido do Tiago, 2026-12-15 noite: «tantas sugestões juntas e nenhum grupo»). Cada sugestão dá a célula e a pose
-	(``theta_deg``); duas vizinhas viram um lado uma para a outra (:func:`src.fit.board_dirs`) e a ligação só conta se o
-	custo desses dois lados (:func:`src.fit.side_costs`) for <= ``custo_max``: o encaixe entre elas confirma as duas
-	sugestões. Uma peça sugerida para dois lugares, ou um lugar com duas peças, fica de fora (não se sabe qual vale).
-	``[{a, i, b, j, custo, margem: None, origem: 'lugar'}]``."""
+def pares_previstos(project, entradas, *, cache, calib) -> list:
+	"""Todos os pares de peças soltas que as sugestões de lugar (``fetch.json``: gémea, par…) põem em células vizinhas,
+	com o custo dos lados virados um para o outro (pedido do Tiago, 2026-12-15 noite). Cada sugestão dá a célula e a
+	pose (``theta_deg``); duas vizinhas viram um lado uma para a outra (:func:`src.fit.board_dirs`) e o custo é o de
+	:func:`src.fit.side_costs` (infinito quando os dois lados não podem encaixar: liso, ou encaixe contra encaixe). Uma
+	peça sugerida para dois lugares, ou um lugar com duas peças, fica de fora (não se sabe qual vale).
+	``[{a, i, b, j, custo, cell_a, cell_b}]``."""
 	from src import fit as F
 	porp, porc = collections.defaultdict(list), collections.defaultdict(list)
 	for e in entradas or ():
@@ -314,12 +314,30 @@ def ligacoes_previstas(project, entradas, *, cache, calib, custo_max: float = CU
 				continue
 			i, j = da[d], pos[b][1][o]
 			r = row.get((a, i))
-			if r is None:
-				continue
-			cost = float(M[r, idx[b], j])
-			if np.isfinite(cost) and cost <= custo_max:
-				out.append({"a": a, "i": int(i), "b": b, "j": int(j), "custo": cost, "margem": None, "origem": "lugar"})
+			cost = float(M[r, idx[b], j]) if r is not None else float("inf")      # lado liso virado para dentro: não encaixa
+			out.append({"a": a, "i": int(i), "b": b, "j": int(j), "custo": cost, "cell_a": [l, c], "cell_b": list(pos[b][0])})
+	return out
+
+
+def ligacoes_previstas(project, entradas, *, cache, calib, custo_max: float = CUSTO_PREVISTO, pares=None) -> list:
+	"""As ligações dos :func:`pares_previstos` cujos lados encaixam (custo finito <= ``custo_max``): o encaixe entre
+	duas sugestões vizinhas confirma as duas. ``[{a, i, b, j, custo, margem: None, origem: 'lugar'}]``."""
+	pares = pares if pares is not None else pares_previstos(project, entradas, cache=cache, calib=calib)
+	out = [{"a": x["a"], "i": x["i"], "b": x["b"], "j": x["j"], "custo": x["custo"], "margem": None, "origem": "lugar"}
+		   for x in pares if np.isfinite(x["custo"]) and x["custo"] <= custo_max]
 	out.sort(key=lambda x: (x["custo"], link_id(x["a"], x["i"], x["b"], x["j"])))
+	return out
+
+
+def validacao_vizinhas(pares: list, custo_max: float = CUSTO_PREVISTO) -> dict:
+	"""Validação das sugestões de lugar pelas vizinhas sugeridas (puro; o Tiago, 2026-12-15 noite: «é uma boa validação
+	para sugestões futuras»): ``{peça: {encaixam: [{peca, cell}], nao: [{peca, cell}]}}``. Quando duas sugestões
+	vizinhas não encaixam, uma delas está errada, mas não se sabe qual: as duas descem na fila, nenhuma sai."""
+	out: dict = {}
+	for x in pares:
+		k = "encaixam" if np.isfinite(x["custo"]) and x["custo"] <= custo_max else "nao"
+		for p, q, cq in ((x["a"], x["b"], x["cell_b"]), (x["b"], x["a"], x["cell_a"])):
+			out.setdefault(p, {"encaixam": [], "nao": []})[k].append({"peca": q, "cell": list(cq)})
 	return out
 
 
@@ -347,8 +365,9 @@ def propostas(project, *, cache=None, calib=None, ids=None, elegiveis=None, cust
 	rec = ligacoes_recusadas(project)
 	ls = ligacoes(ids_ok, meta, M, elegiveis=eleg, recusadas=rec, custo_max=custo_max, margem_min=margem_min)
 	# 2.ª fonte: as sugestões de lugar vizinhas confirmadas pelo encaixe entre elas (primeiro: o lugar já é uma prova)
-	lp = [x for x in ligacoes_previstas(project, previstas, cache=cache, calib=calib)
-		  if link_id(x["a"], x["i"], x["b"], x["j"]) not in rec] if previstas else []
+	pares = pares_previstos(project, previstas, cache=cache, calib=calib) if previstas else []
+	lp = [x for x in ligacoes_previstas(project, previstas, cache=cache, calib=calib, pares=pares)
+		  if link_id(x["a"], x["i"], x["b"], x["j"]) not in rec]
 	vistas = {link_id(x["a"], x["i"], x["b"], x["j"]) for x in lp}
 	ls = lp + [x for x in ls if link_id(x["a"], x["i"], x["b"], x["j"]) not in vistas]
 	out = []
@@ -361,5 +380,6 @@ def propostas(project, *, cache=None, calib=None, ids=None, elegiveis=None, cust
 					"pelo_lugar": sum(1 for x in g if x.get("origem") == "lugar"), "ligacoes": [link_id(*t) for t in tl],
 					"pecas": _pecas(project, lay)})
 	out.sort(key=lambda p: (p["custo"], -len(p["pecas"]), p["id"]))
-	return {"propostas": out, "n_pequenas": n_pequenas, "n_ligacoes": len(ls), "n_ligacoes_lugar": len(lp), "n_pecas_monte": len(ids_ok), "n_soltas": len(eleg),
+	return {"propostas": out, "n_pequenas": n_pequenas, "n_ligacoes": len(ls), "n_ligacoes_lugar": len(lp),
+			"vizinhas": validacao_vizinhas(pares), "n_pecas_monte": len(ids_ok), "n_soltas": len(eleg),
 			"forma": getattr(calib, "forma", "") or "indice"}

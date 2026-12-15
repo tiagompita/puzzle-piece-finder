@@ -799,3 +799,35 @@ def test_interruptor_so_onde_ja_ha_pecas_ao_lado(guarda, browser):
 		assert not errs, errs
 	finally:
 		pg.close()
+
+
+def test_guardar_que_nao_encaixa_na_sugestao_ao_lado_desce_e_diz_porque(guarda, browser):
+	"""2026-12-15 noite (o Tiago: «boa validação para sugestões futuras»): um cartão sem peça ao lado cuja sugestão vizinha
+	não encaixa nele vai para depois dos outros e diz porquê; um que encaixa diz «bom sinal»."""
+	import json
+	url, gui, tw, dec = guarda
+	m = gui.montar_json()
+	g = m["itens"][0]
+	mau = dict(g, vizinhas_sugeridas={"encaixam": [], "nao": [{"peca": dec, "cell": [2, 2]}]})
+	bom = dict(g, piece=dec, n_no_lote=3, cell=[2, 2], vizinhas_sugeridas={"encaixam": [{"peca": "P9999", "cell": [2, 3]}], "nao": []})
+	m.update(itens=[mau, bom], total=2, n_coloca=0, n_guardar=2)
+	pg = browser.new_page(viewport={"width": 1366, "height": 768})
+	errs = []
+	pg.on("pageerror", lambda e: errs.append(str(e)))
+	pg.route("**/api/montar*", lambda route: route.fulfill(status=200, content_type="application/json", body=json.dumps(m)))
+	try:
+		pg.goto(url + "/novo/")
+		pg.wait_for_selector("body[data-ready='1']", timeout=60_000)
+		pg.wait_for_selector("#tab-montar .card[data-tipo='guardar']", timeout=30_000)
+		assert pg.locator("#tab-montar .card").get_attribute("data-piece") == dec           # o que encaixa vem primeiro
+		assert pg.get_attribute("#m-vizinhas", "data-viz") == "encaixam" and "bom sinal" in pg.inner_text("#m-vizinhas")
+		pg.click("#b-saltar")
+		assert pg.locator("#tab-montar .card").get_attribute("data-piece") == dec           # 1 salto não o passa para trás
+		pg.click("#b-saltar")                                                               # 2 saltos: fim de tudo
+		pg.wait_for_selector(f"#tab-montar .card[data-piece='{tw}']", timeout=10_000)
+		assert pg.get_attribute("#m-vizinhas", "data-viz") == "nao"
+		t = pg.inner_text("#m-vizinhas")
+		assert "Não encaixa na peça sugerida ao lado (linha 2, coluna 2)" in t and "ficou para o fim" in t
+		assert not errs, errs
+	finally:
+		pg.close()

@@ -135,3 +135,16 @@ def test_ligacoes_previstas_lugares_vizinhos_confirmados_pelo_encaixe(monkeypatc
 	ls = SO.ligacoes_previstas(pr, ent, cache=cache, calib=None)
 	assert [(x["a"], x["i"], x["b"], x["j"], x["origem"]) for x in ls] == [("A", 1, "B", 3, "lugar")]
 	assert SO.ligacoes_previstas(pr, ent, cache=cache, calib=None, custo_max=3.0)[1]["b"] == "C"
+
+
+def test_validacao_vizinhas_marca_as_duas_e_nao_tira_nenhuma():
+	"""2026-12-15 noite: duas sugestões vizinhas que não encaixam ficam as duas marcadas «nao» (não se sabe qual está
+	errada); as que encaixam ficam «encaixam»; um lado impossível (custo infinito) conta como não encaixar."""
+	pares = [{"a": "A", "i": 1, "b": "B", "j": 3, "custo": 0.9, "cell_a": [5, 5], "cell_b": [5, 6]},
+			 {"a": "A", "i": 2, "b": "C", "j": 0, "custo": 2.7, "cell_a": [5, 5], "cell_b": [6, 5]},
+			 {"a": "C", "i": 1, "b": "D", "j": 3, "custo": float("inf"), "cell_a": [6, 5], "cell_b": [6, 6]}]
+	v = SO.validacao_vizinhas(pares)
+	assert v["A"] == {"encaixam": [{"peca": "B", "cell": [5, 6]}], "nao": [{"peca": "C", "cell": [6, 5]}]}
+	assert v["B"] == {"encaixam": [{"peca": "A", "cell": [5, 5]}], "nao": []}
+	assert v["C"]["encaixam"] == [] and [x["peca"] for x in v["C"]["nao"]] == ["A", "D"]
+	assert v["D"] == {"encaixam": [], "nao": [{"peca": "C", "cell": [6, 5]}]}

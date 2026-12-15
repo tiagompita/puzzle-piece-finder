@@ -1628,3 +1628,6 @@ Ressalva (2026-12-03, correção de registo): a afirmação de que a faixa escur
   vizinhas sugeridas não encaixam entre si: rms 0,51 mm, ΔE 23); números em `docs/diagnostico/soltas/CEGO.md`.
 - Montar: interruptor «Só onde já há peças ao lado» (`novo-so-encaixe`, por aparelho) tira da fila e do tabuleiro os
   cartões «guardar» (sem peça montada ao lado).
+- Validação pelas vizinhas sugeridas (o Tiago: «boa validação para sugestões futuras»): um cartão «guardar» cujas
+  sugestões vizinhas não encaixam (e nenhuma encaixa) desce no Montar com o motivo; nenhum sai (uma das duas está
+  errada, não se sabe qual). PC hoje: 25 de 73 descem.

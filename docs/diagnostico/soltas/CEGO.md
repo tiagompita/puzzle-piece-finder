@@ -82,3 +82,11 @@ células): 37 pares de sugestões vizinhas com pose. Custo mediano 2,72 (p25 2,2
 Decomposto: forma rms mediana 0,51 mm (vizinhas verdadeiras 0,32–0,45) e cor ΔE 23 (verdadeiras 4–14). As peças
 sugeridas lado a lado, em geral, NÃO encaixam umas nas outras: a maioria destas sugestões de gémea está provavelmente
 na candidata errada (das 2–3 que passam a forma). Guião: `tools/diagnostico/soltas/vizinhas_sugeridas.py`.
+
+### Validação das sugestões pelas vizinhas sugeridas (2026-12-15 noite, pedido do Tiago)
+
+`soltas.pares_previstos` + `validacao_vizinhas`: cada cartão sem peça ao lado leva as sugestões vizinhas que encaixam
+nele (custo ≤ 2,0) e as que não encaixam (custo maior ou lado impossível). Só com «não encaixa» e nenhum «encaixa», o
+cartão desce para o fim dos «sem peça ao lado» e diz porquê; nenhum sai (não se sabe qual das duas está errada). Nos
+dados do PC: 73 sugestões com lugar, 35 sem vizinha sugerida, 25 só com vizinhas que não encaixam (descem), 10 mistas,
+3 só com vizinhas que encaixam.

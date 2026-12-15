@@ -104,7 +104,8 @@ function queue() {
   const order = (m.ordem_sacos || []).map(String);
   const bagIx = (it) => { const i = order.indexOf(String(it.lote)); return i < 0 ? order.length : i; };
   // cartões sem vizinha montada («Colocar aqui», F1c/F1d) só depois de esgotadas as «coloca agora»; saltada 2 vezes vai para o fim de tudo
-  const g = (it) => (it.tipo === "guardar" ? 1 : 0);
+  // 2026-12-15 noite: um «guardar» cujas sugestões vizinhas não encaixam nele (e nenhuma encaixa) desce para depois dos outros
+  const g = (it) => (it.tipo === "guardar" ? (vizNaoEncaixa(it) ? 2 : 1) : 0);
   // F4b: os cartões de grupo vêm à frente (os grupos estão na mesa, não num saco)
   const gr = (it) => (it.tipo === "grupo" ? 0 : 1);
   return m.itens.filter((it) => !(so && it.tipo === "guardar")).map((it, i) => ({ it, i, n: sess.saltos[it.piece] || 0 }))
@@ -112,6 +113,19 @@ function queue() {
     .map((x) => x.it);
 }
 const isGuardar = (it) => !!it && it.tipo === "guardar";
+/** 2026-12-15 noite: as sugestões dos lugares ao lado não encaixam nesta peça e nenhuma encaixa (``vizinhas_sugeridas``). */
+const vizNaoEncaixa = (it) => { const v = it && it.vizinhas_sugeridas; return !!v && v.nao.length > 0 && v.encaixam.length === 0; };
+/** O texto da validação pelas sugestões vizinhas num cartão sem peça ao lado (null sem nada a dizer). */
+function vizinhasEl(cur) {
+  const v = cur.vizinhas_sugeridas;
+  if (!v || (!v.nao.length && !v.encaixam.length)) return null;
+  const lug = (xs) => xs.map((x) => `linha ${x.cell[0]}, coluna ${x.cell[1]}`).join("; ");
+  if (vizNaoEncaixa(cur)) return h("p", { class: "small aviso-recusa", id: "m-vizinhas", "data-viz": "nao" },
+    `Não encaixa ${v.nao.length === 1 ? "na peça sugerida ao lado" : "nas peças sugeridas ao lado"} (${lug(v.nao)}): pelo menos uma das sugestões está errada. Por isso ficou para o fim.`);
+  return h("p", { class: "small muted", id: "m-vizinhas", "data-viz": v.nao.length ? "misto" : "encaixam" },
+    `Encaixa ${v.encaixam.length === 1 ? "na peça sugerida ao lado" : "nas peças sugeridas ao lado"} (${lug(v.encaixam)})` +
+    (v.nao.length ? `, mas não na sugerida em ${lug(v.nao)}.` : ": bom sinal."));
+}
 function current() {
   const q = queue();
   if (S.pick) { const p = q.find((it) => it.piece === S.pick); if (p) return p; S.pick = null; }
@@ -580,6 +594,7 @@ function renderMontar1() {
       h("p", { class: "small" }, h("strong", {}, "Confirma a orientação: "), "a imagem tem de continuar a das vizinhas. As duas maneiras encaixam quase igual."),
       h("div", { class: "orient-row" }, im(cur.theta_deg, "1.ª maneira"), im(cur.theta_alt, "2.ª maneira"))));
   }
+  if (g) { const vz = vizinhasEl(cur); if (vz) card.append(vz); }
   if (g) card.append(h("p", { class: "small muted guardar-txt", id: "m-guardar-txt" },
     "Ainda não há nenhuma peça montada ao lado deste lugar, por isso o encaixe não se pode verificar. ",
     "Põe-na no lugar: fica no tabuleiro «por confirmar» até uma vizinha encaixar."));

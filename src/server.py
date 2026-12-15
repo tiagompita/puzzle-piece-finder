@@ -1859,6 +1859,9 @@ class Gui:
 									 f"{r['n_soltas']} soltas (forma {r['forma']}) em {time.time() - t0:.1f} s")
 		if antes is None or [x["id"] for x in antes["propostas"]] != [x["id"] for x in r["propostas"]]:
 			self.emit("grupos_changed", {"grupo": None, "acao": "soltas"})
+		# 2026-12-15 noite: a validação das sugestões de lugar pelas vizinhas sugeridas muda a ordem do Montar
+		if (antes or {}).get("vizinhas") != r.get("vizinhas"):
+			self.emit("fetch_changed", {"motivo": "vizinhas_sugeridas"})
 
 	@staticmethod
 	def _hole_row(h: dict) -> dict:
@@ -2723,7 +2726,7 @@ class Gui:
 				bool(th is not None and th.is_alive()), id(self._holes_prev),
 				None if prog is None else tuple(sorted(prog.items())), self._file_stat("fetch.json"),
 				self._file_stat("mesa.jsonl"), self._file_stat("grupos_propostos.json"), self._file_stat("puzzle.json"),
-				self._pl_mtime())
+				self._pl_mtime(), id(getattr(self, "_soltas_prev", None)))
 
 	def _montar_keep(self, sig: tuple, out: dict) -> None:
 		with self._mjson_lock:
@@ -2788,6 +2791,13 @@ class Gui:
 		gc = self.grupo_cards(f)
 		q = MT.fila(f["entries"], f.get("buracos_alta"), rec, pr.profile, saco_atual=saco_atual, ultimo_saco=ultimo_saco,
 					uma=f.get("buracos_uma_vizinha"), grupos=gc["cartoes"], testar=f.get("buracos_testar"))
+		# 2026-12-15 noite (o Tiago: «boa validação para sugestões futuras»): um cartão sem peça ao lado leva as sugestões
+		# vizinhas que encaixam nele e as que não encaixam (:func:`src.soltas.validacao_vizinhas`); o browser desce na
+		# fila as que só têm vizinhas que não encaixam (uma das duas está errada, não se sabe qual: nenhuma sai)
+		viz = (getattr(self, "_soltas_prev", None) or {}).get("vizinhas") or {}
+		if viz:
+			q["itens"] = [dict(it, vizinhas_sugeridas=viz[it["piece"]]) if it.get("tipo") == "guardar" and it.get("piece") in viz else it
+						  for it in q["itens"]]
 		alta = f.get("buracos_alta") or {}
 		in_q = {it["piece"] for it in q["itens"]}
 		guardadas = sum(1 for p in pr.pieces.values() if p.estado == "posicao_conhecida" and p.id not in in_q)
