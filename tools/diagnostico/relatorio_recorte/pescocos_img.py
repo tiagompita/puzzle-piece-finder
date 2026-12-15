@@ -1,6 +1,7 @@
 """Imagens lado a lado das três versões do corte aprendido nas peças que o modelo não viu (2026-12-15 tarde).
 
-Uso: PYTHONPATH=.:tools/diagnostico/relatorio_recorte python tools/diagnostico/relatorio_recorte/pescocos_img.py <cópia> <saída.jpg>
+Uso: PYTHONPATH=.:tools/diagnostico/relatorio_recorte python tools/diagnostico/relatorio_recorte/pescocos_img.py <cópia> <saída.jpg> [simples]
+(``simples``: sem cores, a peça recortada sobre cinzento, o recorte do Tiago primeiro e as 3 versões a seguir.)
 Só lê. Treina (semente 0) as variantes base, tx e tx+pesc de ``pescocos.py`` nos exemplos anteriores a 02:39 e
 desenha os recortes manuais feitos depois (o teste honesto: nenhuma destas peças entrou no treino). Por peça, uma
 linha: o scan | atual | + textura | + pescoços e textura. Em cada versão: vermelho = cor da peça que o desenho corta
@@ -15,6 +16,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 SAIDA = sys.argv[2]
+SIMPLES = len(sys.argv) > 3 and sys.argv[3] == "simples"
 sys.argv = sys.argv[:2]
 import pescocos as P   # noqa: E402
 from src import recorte_aprendido as RA   # noqa: E402
@@ -62,6 +64,10 @@ def painel(rgb, gt, m, pa, jan):
 	S = lado * ESC
 	img = cv2.resize(rgb[sl], (S, S), interpolation=cv2.INTER_CUBIC).astype(np.float32)
 	up = lambda a: cv2.resize(a[sl].astype(np.uint8), (S, S), interpolation=cv2.INTER_NEAREST) > 0
+	if SIMPLES:
+		if m is not None:
+			img[~up(m)] = (128, 128, 128)
+		return img.astype(np.uint8)
 	if m is not None:
 		dentro, g = up(m), up(gt)
 		img[~dentro & ~g] = 0.25 * img[~dentro & ~g] + 0.75 * 170
@@ -104,9 +110,12 @@ def main():
 																	  cv2.FONT_HERSHEY_SIMPLEX, 0.6, (255, 255, 255), 2)
 		cols = [(mini, f"{d['pid']} · {d['zona']}" + (f" · ({cel[0]},{cel[1]})" if cel else ""))]
 		for k, j in enumerate(js):
-			cols.append((painel(rgb, d["gt"], None, d["pa"], j), f"janela {k + 1}: scan"))
+			if SIMPLES:
+				cols.append((painel(rgb, d["gt"], d["gt"], d["pa"], j), f"{k + 1}: o teu recorte (ideal)"))
+			else:
+				cols.append((painel(rgb, d["gt"], None, d["pa"], j), f"janela {k + 1}: scan"))
 			for (var, nome), m in zip(VERSOES, ms):
-				cols.append((painel(rgb, d["gt"], m, d["pa"], j), f"janela {k + 1}: {nome}"))
+				cols.append((painel(rgb, d["gt"], m, d["pa"], j), (f"{k + 1}: {nome}" if SIMPLES else f"janela {k + 1}: {nome}")))
 		num = "   ".join(f"{nome}: comido {r['comido']:.2f} mm², a mais {r['sobra']:.2f} mm², sombra nos pescoços "
 						   f"{100 * r['pesc_sobra']:.0f} %" for (_, nome), r in zip(VERSOES, rs))
 		H = max(c.shape[0] for c, _ in cols)
@@ -117,7 +126,8 @@ def main():
 			x += c.shape[1] + 8
 		ImageDraw.Draw(row).text((4, H + 34), num, fill=(255, 230, 120), font=fntp)
 		linhas.append(row)
-	leg = ("Peças que o modelo não viu (recortes feitos por ti depois das 02:39). Vermelho = cor da peça cortada. "
+	leg = ("Sem cores: cada quadrado é a peça recortada sobre fundo cinzento. O 1.º é o teu recorte (o ideal); "
+		   "compara as 3 versões com ele: sombra escura agarrada = sobra, peça mais pequena = cor cortada.") if SIMPLES else ("Peças que o modelo não viu (recortes feitos por ti depois das 02:39). Vermelho = cor da peça cortada. "
 		   "Azul = sombra/fundo que fica. Cinzento = o que o desenho tira. Amarelo = a tua aresta.")
 	W = max(r.width for r in linhas)
 	out = Image.new("RGB", (W, 50 + sum(r.height + 14 for r in linhas)), (25, 25, 25))
