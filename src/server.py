@@ -966,6 +966,23 @@ class Gui:
 	def version(self) -> int:
 		return self._log_stat()[0]
 
+	def _holes_key(self) -> tuple:
+		"""Key of the hole ranking: ``(log version, project object)``, except that a log version reached only by
+		informative appends (reports: add / edit / close / reopen / delete / restore) maps to the version before them
+		(:meth:`_same_state`). Those events change nothing that :func:`src.fit.rank_all` reads, so closing a report no
+		longer throws the ranking away and the GUI no longer shows «A atualizar sugestões…» for 10–15 s (2026-12-15)."""
+		k = (self.version(), id(self.pr))
+		return getattr(self, "_holes_alias", {}).get(k, k)
+
+	def _same_state(self, key_before: tuple) -> None:
+		"""Record that the current log version holds the same board state as ``key_before`` (only informative events
+		were appended since): the hole ranking of ``key_before`` stays valid (:meth:`_holes_key`). The log only grows,
+		so a size is never reused by another state of the same project object."""
+		al = getattr(self, "_holes_alias", None)
+		if al is None or len(al) > 512:
+			al = self._holes_alias = {}
+		al[(self.version(), id(self.pr))] = al.get(key_before, key_before)
+
 	def _pl_mtime(self) -> int:
 		fp = self.pr.p("render", "placements.json")
 		try:
@@ -1516,6 +1533,7 @@ class Gui:
 	def _reports_changed(self, key_before: tuple) -> None:
 		"""After a report write (informative log events only): carry the evaluation over to the new log version
 		when it was current before the write, drop the joined cache, emit ``suspeitas_changed``."""
+		self._same_state(key_before)
 		ev = getattr(self, "_susp_eval", None)
 		if ev is not None and ev[0] == key_before:
 			self._susp_eval = ((self.version(), id(self.pr)), ev[1])
@@ -1711,7 +1729,7 @@ class Gui:
 		Cached per log version and project object; the first computation takes minutes (strips of the mounted
 		neighbours, ~0.3 s each, then cached on disk), so it runs in a background thread and the answer says
 		``a_calcular`` until it is done (SSE ``holes_changed``); ``wait=True`` blocks (tests, CLI)."""
-		key = (self.version(), id(self.pr))
+		key = self._holes_key()
 		c = getattr(self, "_holes", None)
 		if c is not None and c[0] == key:
 			if self._holes_hit_logged != key:
@@ -1753,7 +1771,7 @@ class Gui:
 			s0 = self.wlock.wait_even(WRITE_WAIT_S)
 			if s0 % 2:
 				continue
-			key = (self.version(), id(self.pr))
+			key = self._holes_key()
 			torn_err, out = self._holes_pass(key, publish=lambda: self.wlock.seq == s0)
 			if out is not None:
 				if self.wlock.seq == s0:
@@ -2942,7 +2960,7 @@ class Gui:
 		"""The row of hole ``(l, c)`` in the hole ranking already computed for the current log version (never computes nor
 		waits for it), or None."""
 		cached = getattr(self, "_holes", None)
-		if cached is None or cached[0] != (self.version(), id(self.pr)):
+		if cached is None or cached[0] != self._holes_key():
 			return None
 		return next((x for x in cached[1].get("buracos", []) if x["cell"] == [l, c]), None)
 
