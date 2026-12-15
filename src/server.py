@@ -4572,7 +4572,18 @@ class Gui:
 		try:
 			self.sync_locked()
 			kb = (self.version(), id(self.pr))
-			rid = reports.next_report_id(reports.read_reports(self.pr))
+			rows = reports.read_reports(self.pr)
+			# 2026-12-15 (R0040/R0041): a repeat of an open report (two clicks while the server was busy) joins the open
+			# one, without a new capture (reports.add_report merges the text and answers ``duplicado``)
+			if reports.open_duplicate(rows, tipo=str(body.get("tipo") or ""), piece=piece, cell=cell) is not None:
+				rep = reports.add_report(self.pr, tipo=str(body.get("tipo") or ""), texto=str(body.get("texto") or ""),
+										 piece=piece, cell=cell, vista=body.get("vista"))
+				self._known_stat = self._log_stat()
+				if "error" not in rep:
+					self.emit("report_edited", {"id": rep["id"]})
+					self._reports_changed(kb)
+				return rep
+			rid = reports.next_report_id(rows)
 			data, ext = None, "jpg"
 			try:
 				if cell:

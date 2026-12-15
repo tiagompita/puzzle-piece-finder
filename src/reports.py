@@ -17,7 +17,7 @@ import os
 import sys
 from typing import Optional
 
-__all__ = ["TIPOS", "reports_path", "read_reports", "next_report_id", "add_report", "list_reports", "close_report", "edit_report", "set_state"]
+__all__ = ["TIPOS", "reports_path", "read_reports", "next_report_id", "add_report", "open_duplicate", "merge_text", "list_reports", "close_report", "edit_report", "set_state"]
 
 TIPOS = {"mal_lida": "mal lida / mal recortada", "mal_colocada": "mal colocada",
 		 "nao_encaixa": "não encaixa", "outro": "outro"}
@@ -105,12 +105,53 @@ def read_reports(project) -> list:
 	return out
 
 
+def open_duplicate(rows: list, *, tipo: str, piece: Optional[str] = None, cell=None) -> Optional[dict]:
+	"""The OPEN report that a new one with this ``tipo`` would repeat, or ``None`` (2026-12-15, R0040/R0041: two
+	clicks on «Enviar» while the server was busy left two identical open reports).
+
+	Same thing = same ``tipo`` and the same piece; without a piece, the same cell. A different ``tipo`` is another
+	problem and stays a new report."""
+	if tipo not in TIPOS or (piece is None and cell is None):
+		return None
+	cell = list(cell) if cell is not None else None
+	for r in rows:
+		if r.get("estado") != "aberto" or r.get("tipo") != tipo:
+			continue
+		if piece is not None:
+			if r.get("piece") == piece:
+				return r
+		elif r.get("piece") is None and r.get("cell") == cell:
+			return r
+	return None
+
+
+def merge_text(old: str, new: str) -> Optional[str]:
+	"""The text of an open report after a repeated one with ``new``: ``None`` when nothing changes (empty or
+	already contained), else both, joined by `` · `` (no text is ever lost)."""
+	old, new = (old or "").strip(), (new or "").strip()
+	if not new or new in old:
+		return None
+	return f"{old} · {new}" if old else new
+
+
 def add_report(project, *, tipo: str, texto: str = "", piece: Optional[str] = None, cell=None,
 			   scan_id: Optional[str] = None, vista: Optional[str] = None, captura_path: Optional[str] = None) -> dict:
-	"""Append a report and log a ``report`` event; returns the report dict or ``{'error': str}``."""
+	"""Append a report and log a ``report`` event; returns the report dict or ``{'error': str}``.
+
+	A repeat of an open report (:func:`open_duplicate`) appends nothing new: its text, if new, is added to the open
+	one by an edit line (:func:`edit_report`), and the open report comes back with ``duplicado: True``."""
 	if tipo not in TIPOS:
 		return {"error": f"tipo desconhecido {tipo!r} (um de {', '.join(TIPOS)})"}
 	rows = read_reports(project)
+	dup = open_duplicate(rows, tipo=tipo, piece=piece, cell=cell)
+	if dup is not None:
+		junto = merge_text(dup.get("texto"), texto)
+		out = edit_report(project, dup["id"], texto=junto) if junto is not None else dict(dup)
+		if "error" in out:
+			return out
+		out = dict(out)
+		out["duplicado"] = True
+		return out
 	rid = next_report_id(rows)
 	p = project.pieces.get(piece) if piece else None
 	rep = {"id": rid, "t": _now(), "tipo": tipo, "texto": texto or "", "piece": piece,

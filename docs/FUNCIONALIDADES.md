@@ -4,6 +4,7 @@ Atualizado no fim de cada ronda (regra de 2026-11-28 no `CLAUDE.md`, «Sessões�
 
 ## Pronto
 
+- O ecrã já não salta debaixo do rato (2026-12-15): a folha digitalizada e os outros desenhos que chegam depois têm o espaço guardado; se mesmo assim a página mexer e o clique cair noutro botão, não acontece nada e aparece «O ecrã mexeu-se: clica outra vez.». Reportar duas vezes o mesmo problema da mesma peça fica um report só (o texto junta-se), e «Enviar» mostra «A enviar…».
 - O céu é reconhecido pela imagem do puzzle (2026-12-11), não pelo número da fila: o céu amarelo entre e acima das montanhas também recebe sugestões com uma só peça ao lado, «a testar» e «fim do céu»; a encosta iluminada do canto de cima à esquerda deixa de contar como céu.
 - Grupos antigos com cartão no «Montar» (2026-12-11): os grupos pequenos digitalizados já montados são experimentados nos lugares vazios; quando uma peça do grupo encaixa, o cartão propõe o grupo inteiro.
 - Sombra a direito para baixo (2026-12-11): o tabuleiro tira também a faixa fina de sombra que ficava nas bordas viradas para baixo e para a direita.

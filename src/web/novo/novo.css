@@ -269,10 +269,11 @@ h3 { margin: 0 0 4px; font-size: 18px; }
 .painel-imgs .pimg { width: 120px; height: 120px; }
 .folha-btn { padding: 0; border: 1px solid var(--line); border-radius: 10px; background: #0f1114; cursor: zoom-in; display: block;
   width: 100%; overflow: hidden; text-align: left; color: var(--muted); }
-.folha-btn img { display: block; width: 100%; height: auto; max-height: 180px; object-fit: contain; background: #0f1114; }
+/* 2026-12-15: tudo o que chega depois tem o espaço guardado (altura fixa): a imagem a chegar não empurra os botões */
+.folha-btn img { display: block; width: 100%; height: 180px; object-fit: contain; background: #0f1114; }
 .folha-btn span { display: block; font-size: 12px; padding: 4px 8px; }
 .arte-box { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: #0f1114; margin: 10px 0; }
-.arte-box img { display: block; width: 100%; height: auto; max-height: 220px; object-fit: contain; }
+.arte-box img { display: block; width: 100%; height: 220px; object-fit: contain; }
 .arte-box span { display: block; font-size: 12px; color: var(--muted); padding: 4px 8px; }
 .sugestao { background: var(--bg2); border-radius: 10px; padding: 10px 12px; margin: 10px 0; }
 .btn-col { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
@@ -908,7 +909,7 @@ body[data-pose] #board { cursor: default; }
 .vj-fig { margin: 0; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
 .vj-fig figcaption { font-weight: 700; font-size: 16px; }
 .vj-img-b { padding: 0; border: 1px solid var(--line); border-radius: 8px; background: none; cursor: zoom-in; display: block; width: 100%; }
-.vj-img-b img { width: 100%; height: auto; display: block; border-radius: 8px; }
+.vj-img-b img { width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; display: block; border-radius: 8px; }
 .vj-under { display: flex; flex-direction: column; gap: 8px; }
 .vj-sw { display: flex; align-items: center; gap: 8px; min-height: var(--tap); cursor: pointer; }
 .vj-sw input { width: 20px; height: 20px; }
@@ -997,7 +998,7 @@ body[data-pose] #board { cursor: default; }
 .rd input[type="file"] { max-width: 100%; color: var(--muted); }
 .rd-lado { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .rd-fig { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px; border-radius: 8px; background: var(--bg3); min-width: 0; }
-.rd-fig img { max-width: 100%; max-height: 150px; object-fit: contain; }
+.rd-fig img { width: 100%; height: 150px; object-fit: contain; }
 .rd-avisos { margin: 0; padding-left: 18px; }
 .rd .erro { color: var(--red); }
 /* 2026-12-06: «Peças suspeitas» em palavras (Diagnóstico e painel do lugar) */
@@ -1092,7 +1093,7 @@ body[data-pose] #board { cursor: default; }
 /* 2026-12-10: Diagnóstico › Validar recortes */
 .vr-fig { margin: 8px 0; }
 .vr-fig figcaption { margin-bottom: 6px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-.vr-fig img { width: 100%; max-width: 1100px; height: auto; display: block; border-radius: 8px; background: #464646; }
+.vr-fig img { width: 100%; max-width: 1100px; height: auto; aspect-ratio: 2 / 1; object-fit: contain; display: block; border-radius: 8px; background: #464646; }
 .vr-manual { color: #ffb000; }
 /* 2026-12-10: fundo da pré-visualização «Como fica» */
 .rc-fundos { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0; }
@@ -1103,7 +1104,8 @@ body[data-pose] #board { cursor: default; }
 .rv-topo { display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: center; margin: 0 0 8px; }
 .rv-letras { display: flex; flex-wrap: wrap; gap: 6px; }
 .rv-fig .vj-img-b { width: auto; max-width: 100%; }
-.rv-fig img { width: auto; max-width: 100%; max-height: max(260px, calc(100vh - 420px)); }
+.rv-fig .vj-img-b { width: 100%; }
+.rv-fig img { width: 100%; height: max(260px, calc(100vh - 420px)); aspect-ratio: auto; object-fit: contain; }
 .rv-l { min-width: var(--tap); min-height: var(--tap); justify-content: center; font-weight: 700; font-size: 18px; }
 .rv-l.on { border-color: var(--amber); box-shadow: inset 0 0 0 2px var(--amber); }
 .rv-resp { display: flex; flex-wrap: wrap; gap: 8px; }
