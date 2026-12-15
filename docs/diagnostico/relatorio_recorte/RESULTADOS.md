@@ -62,6 +62,39 @@ normais de um contorno alisado (e de rebentar em concavidades: P0395 com 8,5 mm)
 λ só piora [F neste desenho]. Não prova que a ideia não sirva, prova que este 1.º desenho não serve; um caminho 2D
 na imagem (o que o relatório sugere para as concavidades) fica por fazer.
 
+## 3b. Abordagem 2, 2.ª tentativa (`curva2.py`, `curva3.py`, pedida pelo Tiago)
+
+Correções ao 1.º ensaio: os raios partem da borda da máscara aprendida (sem restrição) e são curtos (±0,5 mm, não se
+cruzam nos pescoços); a fronteira é o cruzamento P = 0,5 a ¼ de píxel; o desenho é exato pelo centro do píxel (a
+mesma regra da máscara por limiar). Verificação antes de medir: com λ = 0 a curva reproduz a máscara aprendida
+(10 peças: 0,073/0,071, 0,059/0,061, … mm; P95 iguais) [V]. A perda do 1.º ensaio era só da forma de amostrar.
+
+| variante (114 peças, agrupada por folha) | média | P95 | comido | a mais | > 0,25 |
+|---|---:|---:|---:|---:|---:|
+| aprendido sem restrição (referência) | 0,0861 | 0,230 | 4,59 | 4,91 | 5,5 % |
+| curva, λ·\|Δt\| (0,05 a 1,0) ou λ·Δt² (0,5 a 8) | 0,0860–0,0861 | 0,230–0,231 | 4,50–4,59 | 4,91–5,00 | 5,5 % |
+| + retas do vetor só nos lados lisos das peças de borda | 0,0860 | 0,229 | 4,67 | 4,82 | 5,5 % |
+| + retas também nos ombros | 0,0919 | 0,246 | 5,77 | 4,23 | 6,1 % |
+| tudo vetor (sem restrição) | 0,0975 | 0,259 | 7,69 | 2,99 | 7,1 % |
+
+Defeitos > 0,25 mm por parte (sobra / come, fração da aresta do Tiago):
+
+| | liso | ombro | pescoço | cabeça | canto |
+|---|---:|---:|---:|---:|---:|
+| aprendido sem restrição | 10,2 / 8,1 % | 5,0 / 3,1 % | 16,4 / 2,4 % | 10,8 / 1,6 % | 3,1 / 4,6 % |
+| + retas nos lados lisos (borda) | **3,0 / 7,7 %** | 5,0 / 3,1 % | 16,4 / 2,4 % | 10,8 / 1,6 % | 3,1 / 4,9 % |
+| produto (com restrição + vetor) | 4,1 / 8,4 % | 2,5 / 4,7 % | 9,7 / 4,4 % | 4,3 / 3,6 % | 1,6 / 7,8 % |
+
+- **Continuidade sozinha não muda nada** (qualquer λ): a probabilidade já é lisa; o erro que resta não é ruído de
+  píxel, é a borda inteira deslocada em troços (sobra nos pescoços e cabeças, comido nos lados virados à sombra). Uma
+  regra de continuidade não desloca um troço inteiro [F para o objetivo].
+- **Retas só nos lados lisos** (peças de borda): defeitos dos lados lisos 18,3 → 10,7 % (−42 %, critério do relatório
+  ≥ 40 %) [V], sem piorar a média (0,0861 → 0,0860) nem o comido no resto. Nos ombros e cantos as retas comem mais.
+- Critérios do relatório: média ≤ 0,080 **não** (0,086); lados lisos −40 % **sim**; pescoços −30 % **não** (iguais);
+  topologia 0 alterações sim. Pela regra dele: não avançar como método geral. O que sobra para atacar são os
+  pescoços (16 % da aresta com sobra > 0,25 mm): a máscara aprendida deixa sombra ali e nenhuma regra geométrica a
+  tira sem saber onde está a peça; precisa de melhor sinal nessa zona, não de mais forma.
+
 ## 4. Abordagens 3 e 4: limite físico (`limites.py`)
 
 Antes de transferir contornos, a divergência entre dois recortes manuais que deviam coincidir:
@@ -95,7 +128,7 @@ impressa a < 0,05 mm, que não existe hoje.
 
 - As contagens do relatório estão certas; a interpretação central (a restrição à silhueta é o limite concreto) está
   **errada**: vale ≈ 3 %. O fator maior que o relatório não separa é o **vetor**, que come ≈ 2,4 mm² por peça.
-- Nenhuma das 5 abordagens, no 1.º ensaio, passou os critérios que o próprio relatório fixou. As segundas observações
+- Nenhuma das 5 abordagens passou os critérios que o próprio relatório fixou (a 2 também não na 2.ª tentativa; só as retas nos lados lisos cumprem o critério local). As segundas observações
   (gémea, vizinha, 2.ª folha) estão limitadas pelo alinhamento (0,14–0,27 mm), acima do erro atual (≈ 0,09 mm).
 - O que os números apontam como próximo passo útil é o vetor (quanto do que come é o Tiago a preferir lados retos) e
   as peças escuras/relva/vale. Nada ligado; nada acrescentado a «Escolher recortes».
