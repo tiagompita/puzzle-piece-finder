@@ -849,6 +849,10 @@ body[data-pose] #board { cursor: default; }
 .dg-nav-b:hover { background: var(--bg3); }
 .dg-nav-b.on { background: var(--bg3); border-color: var(--line); font-weight: 650; }
 .dg-n { color: var(--amber); font-variant-numeric: tabular-nums; }
+/* 2026-12-15: blocos da navegação do Diagnóstico («Precisa de ti», «Consultar», Manutenção) */
+.dg-nav-g { margin: 10px 12px 2px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+.dg-nav-g:first-child { margin-top: 0; }
+.dg-nav-sep { border: 0; border-top: 1px solid var(--line); margin: 8px 0; width: 100%; }
 .dg-main { min-width: 0; }
 .dg-sec-t { margin: 0 0 10px; font-size: 18px; text-transform: none; letter-spacing: 0; color: var(--text); }
 .dg-sec h4 { margin: 18px 0 8px; font-size: 15px; }
@@ -923,6 +927,7 @@ body[data-pose] #board { cursor: default; }
   .dg-corpo { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .vj-figs { grid-template-columns: minmax(0, 1fr); }
   .dg-nav { position: static; display: grid; grid-template-columns: 1fr 1fr; }
+  .dg-nav-g, .dg-nav-sep { grid-column: 1 / -1; }
   .dg-act-l { grid-template-columns: 56px minmax(0, 1fr); }
   .dg-act-n, .dg-act-k { display: none; }
   .dg-cap img { width: 88px; height: 60px; }

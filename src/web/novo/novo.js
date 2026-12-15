@@ -2032,7 +2032,6 @@ function connectEvents() {
   es.addEventListener("queue_changed", (e) => { filaMudou(JSON.parse(e.data)); });
   es.addEventListener("atividade", (e) => { try { dgAtividadeLinha(JSON.parse(e.data)); } catch (err) { /* linha inválida: ignorada */ } });
   es.addEventListener("testes_changed", () => { if (S.tab === "testar" && !S.busy) loadTestes(); });
-  es.addEventListener("validacao_changed", () => { if (S.tab === "diagnostico" && S.dg && S.dg.sec === "juntas" && !S.busy) drawDg(); });
   // 2026-11-25 (A2): um report novo, fechado ou reaberto muda a flag vermelha da peça e do grupo
   es.addEventListener("suspeitas_changed", () => { if (S.tab === "diagnostico" && S.dg && S.dg.sec === "suspeitas" && !S.busy && !S.dg.acaoAberta) drawDg(); loadGrupos(); if (S.modo === "painel" && !S.busy && !(S.painel && S.painel.report)) refreshPainel().catch(() => {}); });
   es.addEventListener("holes_changed", (e) => { S.holesProgress = null; pecasMudou();
@@ -2041,7 +2040,7 @@ function connectEvents() {
     let d = {}; try { d = JSON.parse(e.data || "{}"); } catch (err) { d = {}; }
     if (!(d.especulativo && reloadP && reloadV === d.versao)) scheduleReload(false);
     // F5 parte 2: o Diagnóstico › Buracos (e o contador «alta») acabou de ser calculado
-    if (S.tab === "diagnostico" && S.dg && ["buracos", "rejeicoes"].includes(S.dg.sec) && !S.busy && !S.pendente) drawDg(); });
+    if (S.tab === "diagnostico" && S.dg && ["buracos", "manutencao"].includes(S.dg.sec) && !S.busy && !S.pendente) drawDg(); });
   es.addEventListener("holes_progress", (e) => {
     S.holesProgress = JSON.parse(e.data);
     drawTrabalho();

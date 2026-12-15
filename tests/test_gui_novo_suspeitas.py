@@ -88,7 +88,7 @@ def test_respostas_as_sugestoes_em_frase(f5b, browser):
 		_diag(pg, phone, "rejeicoes")
 		pg.wait_for_selector("#dg-alta", state="attached", timeout=30_000)
 		# 2026-12-08: um só propósito à vista (anular um «Não encaixa»); as contagens fechadas no fim
-		assert "«Não encaixa» que deste" in pg.inner_text("#dg-nav")
+		assert "«Não encaixa» que deste" in pg.inner_text("#dg-rej-det > summary")
 		assert "Anular" in pg.inner_text("#dg-rejeicoes .dg-intro")
 		assert pg.locator("#dg-contas #dg-alta").count() == 1 and not pg.locator("#dg-contas").evaluate("e => e.open")
 		assert not errs, errs

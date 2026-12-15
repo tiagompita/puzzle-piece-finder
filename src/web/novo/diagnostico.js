@@ -21,17 +21,21 @@
  *    com os números, «Encaixa» e «Não encaixa».
  * 7. Manutenção: GET /api/status (ativos, registos das peças, caches). Reconstruir os ativos desatualizados é automático no
  *    arranque do servidor (não há outro caminho no servidor).
- * 8. Validar juntas (ronda 2026-12-03): validacao.js (dgJuntas).
- * 9. Validar recortes (2026-12-10): recortes_val.js (dgRecortes).
- * 10. Escolher recortes (2026-12-14): recortes_voto.js (dgVotos).
+ * 8. Escolher recortes (2026-12-14): recortes_voto.js (dgVotos).
+ * 2026-12-15 (o Tiago: «o diagnóstico está desorganizado»): três blocos na navegação (DG_GRUPOS): «Precisa de ti»
+ * (reports, suspeitas, escolher recortes), «Consultar» (procurar peça ou lugar = Números, buracos, atividade) e
+ * «Manutenção», que passa a ter as rejeições (5.) fechadas lá dentro; abrirDiag("rejeicoes") abre-as aí. Saíram
+ * «Validar juntas» e «Validar recortes» (rondas fechadas; as respostas ficam nos ficheiros do projeto).
  * Usa core.js, holes_core.js, importar.js (impFilaLinhas) e novo.js (S, h, ico, api, post, toast, plural, showTab,
  * parsePeca, parsePosicao, lugarTxt, nomePeca, lightbox, doUndo, afterWrite, openPainel, setMenu).
  */
 "use strict";
 
-const DG_SECS = [["numeros", "Números das sugestões"], ["atividade", "Atividade do programa"], ["reports", "Problemas reportados"],
-  ["suspeitas", "Peças suspeitas"], ["rejeicoes", "«Não encaixa» que deste"], ["buracos", "Buracos"], ["manutencao", "Manutenção"],
-  ["juntas", "Validar juntas"], ["recortes", "Validar recortes"], ["votos", "Escolher recortes"]];
+const DG_GRUPOS = [
+  ["Precisa de ti", [["reports", "Problemas reportados"], ["suspeitas", "Peças suspeitas"], ["votos", "Escolher recortes"]]],
+  ["Consultar", [["numeros", "Procurar peça ou lugar"], ["buracos", "Buracos"], ["atividade", "Atividade do programa"]]],
+  ["Manutenção", [["manutencao", "Manutenção"]]]];
+const DG_SECS = DG_GRUPOS.flatMap((g) => g[1]);
 const DG_MAX_LINHAS = 300;
 const DG_REP_TIPO = { mal_lida: "o recorte está mal", mal_colocada: "está no lugar errado", nao_encaixa: "não encaixa", outro: "outra coisa" };
 const DG_REP_ESTADO = { aberto: "aberto", fechado: "fechado", eliminado: "eliminado" };
@@ -58,7 +62,8 @@ const dgSaco = (x) => (x && x.lote !== null && x.lote !== undefined ? `saco ${x.
 function abrirDiag(sec, alvo) {
   const D = dg();
   if (typeof setMenu === "function") setMenu(false);
-  if (sec) D.sec = sec;
+  if (sec === "rejeicoes") { D.sec = "manutencao"; D.abrirRej = true; }    // «Não encaixa» que deste: dentro de Manutenção
+  else if (sec && DG_SECS.some((x) => x[0] === sec)) D.sec = sec;
   if (alvo) D.alvo = alvo;
   showTab("diagnostico");
 }
@@ -68,13 +73,16 @@ function renderDiagnostico() {
   if (!T.dataset.built) {
     T.dataset.built = "1";
     const nav = h("nav", { class: "dg-nav", id: "dg-nav", "aria-label": "Secções do diagnóstico" });
-    for (const [k, t] of DG_SECS) {
-      nav.append(h("button", { type: "button", class: "dg-nav-b", "data-sec": k, onclick: () => { D.sec = k; drawDgNav(); drawDg(); } },
-        h("span", {}, t), h("b", { class: "dg-n", "data-n": k })));
+    for (const [g, secs] of DG_GRUPOS) {
+      nav.append(secs.length > 1 ? h("p", { class: "dg-nav-g" }, g) : h("hr", { class: "dg-nav-sep", "aria-hidden": "true" }));
+      for (const [k, t] of secs) {
+        nav.append(h("button", { type: "button", class: "dg-nav-b", "data-sec": k, onclick: () => { D.sec = k; drawDgNav(); drawDg(); } },
+          h("span", {}, t), h("b", { class: "dg-n", "data-n": k })));
+      }
     }
     T.append(h("div", { class: "largo-cont dg" },
       h("div", { class: "dg-head" }, h("h2", { class: "dg-titulo" }, "Diagnóstico"),
-        h("p", { class: "muted", id: "dg-sub" }, "Só «Peças suspeitas», «Problemas reportados» e as três últimas secções precisam de ti.")),
+        h("p", { class: "muted", id: "dg-sub" }, "O bloco «Precisa de ti» pede-te respostas; o resto é só para consultar.")),
       h("div", { class: "dg-corpo" }, nav, h("div", { class: "dg-main", id: "dg-main", "aria-live": "polite" }))));
   }
   drawDgNav();
@@ -97,9 +105,6 @@ async function dgContar() {
   const set = (k, v) => { D.conta[k] = v; drawDgNav(); };
   api("/api/reports").then((r) => set("reports", (r.reports || []).length)).catch(() => {});
   api("/api/suspeitas").then((r) => set("suspeitas", (r.items || []).filter((x) => !x.report_aberto).length)).catch(() => {});
-  api("/api/rejeicoes").then((r) => set("rejeicoes", r.n + (r.n_pares || 0))).catch(() => {});
-  api("/api/validacao_juntas").then((r) => set("juntas", r.amostra ? (r.progresso.n_itens - r.progresso.completos) || "" : "")).catch(() => {});
-  api("/api/validacao_recortes").then((r) => set("recortes", r.amostra ? (r.progresso.n - r.progresso.feitas) || "" : "")).catch(() => {});
   api("/api/recortes_voto").then((r) => set("votos", r.amostra ? (r.progresso.n - r.progresso.feitas) || "" : "")).catch(() => {});
   api("/api/holes").then((r) => set("buracos", r.a_calcular ? "…" : ((r.resumo || {}).n_buracos ?? (r.buracos || []).length))).catch(() => {});
 }
@@ -123,8 +128,8 @@ function drawDg() {
   M.append(h("h3", { class: "dg-sec-t" }, titulo));
   const box = h("div", { class: "dg-sec", id: `dg-${D.sec}` });
   M.append(box);
-  const fn = { numeros: dgNumeros, atividade: dgAtividade, reports: dgReports, suspeitas: dgSuspeitas, rejeicoes: dgRejeicoes,
-    buracos: dgBuracos, manutencao: dgManutencao, juntas: dgJuntas, recortes: dgRecortes, votos: dgVotos }[D.sec];
+  const fn = { numeros: dgNumeros, atividade: dgAtividade, reports: dgReports, suspeitas: dgSuspeitas,
+    buracos: dgBuracos, manutencao: dgManutencao, votos: dgVotos }[D.sec] || dgNumeros;
   Promise.resolve(fn(box)).catch((e) => { if (box.isConnected) box.replaceChildren(h("p", { class: "note" }, `Não consegui ler: ${e.message}`)); });
 }
 /** Uma escrita do Diagnóstico: «A gravar…», depois a faixa «Desfazer» com o pedido inverso; a secção recarrega.
@@ -866,7 +871,16 @@ async function dgManutencao(box) {
   if (!box.isConnected) return;
   const at = st.ativos || {}, pl = st.placements || {}, cp = st.cache_pecas || {};
   // replaceChildren nativo escreve «null» por cada filho null (o «nullnull» visto pelo Tiago, 2026-12-07): filtrar
+  // 2026-12-15: «Não encaixa» que deste vive aqui, fechado (aberto quando se chega por abrirDiag("rejeicoes"))
+  const D = dg();
+  const rejBox = h("div", { class: "dg-sec", id: "dg-rejeicoes" });
+  const rej = h("details", { class: "dg-razoes", id: "dg-rej-det" }, h("summary", {}, "«Não encaixa» que deste: anular um por engano"), rejBox);
+  const abrirRej = () => { if (!rej.dataset.feito) { rej.dataset.feito = "1"; Promise.resolve(dgRejeicoes(rejBox))
+    .catch((e) => { if (rejBox.isConnected) rejBox.replaceChildren(h("p", { class: "note" }, `Não consegui ler: ${e.message}`)); }); } };
+  rej.addEventListener("toggle", () => { D.rejAberto = rej.open; if (rej.open) abrirRej(); });
+  if (D.abrirRej || D.rejAberto) { D.abrirRej = false; rej.open = true; abrirRej(); }
   box.replaceChildren(...[
+    rej,
     dgTabela([
       ["Estado do servidor", st.estado || "—"], ["Trabalho", st.job || "nenhum"], ["Versão do registo", String(st.versao ?? "—")],
       ["Ativos desatualizados no arranque", String(at.desatualizados_antes ?? "—")], ["Folhas refeitas no arranque", String(at.refeitos ?? at.folhas ?? "—")],

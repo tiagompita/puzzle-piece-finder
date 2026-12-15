@@ -39,7 +39,7 @@ __all__ = ["VPS", "ECRAS", "em_branco", "scroll_horizontal", "falhas_de", "indic
 VPS = {"1366": (1366, 768), "390": (390, 844)}
 ECRAS = ("montar", "tabuleiro", "detalhe", "peca", "lugar", "lupa", "grupos", "grupo", "grupo_mostrado", "menu", "definicoes",
 		 "testar", "pecas", "pecas_solta", "importar", "recorte", "recorte_mais", "pose", "reports", "diag_numeros",
-		 "diag_rejeicoes", "diag_buracos", "diag_atividade", "diag_juntas", "importar_mais", "mudar_saco", "ver_encaixe", "menu_imagem")
+		 "diag_rejeicoes", "diag_buracos", "diag_atividade", "diag_votos", "importar_mais", "mudar_saco", "ver_encaixe", "menu_imagem")
 _PRONTO_S = 900
 
 
@@ -273,7 +273,10 @@ def _passos(cel: dict) -> list:
 		pg.wait_for_timeout(2000)
 
 	def diag_rejeicoes(pg):
-		diag(pg, "rejeicoes")
+		# 2026-12-15: «Não encaixa» que deste vive dentro de Manutenção (abrirDiag("rejeicoes") abre-o lá)
+		pg.evaluate("abrirDiag('rejeicoes')")
+		pg.wait_for_selector("#dg-main[data-sec='manutencao'] #dg-rejeicoes > *", timeout=120_000)
+		pg.wait_for_timeout(2500)
 
 	def diag_buracos(pg):
 		diag(pg, "buracos")
@@ -284,10 +287,9 @@ def _passos(cel: dict) -> list:
 	def diag_atividade(pg):
 		diag(pg, "atividade")
 
-	def diag_juntas(pg):
-		# ronda 2026-12-03 «juntas-validacao»: Diagnóstico › Validar juntas (as imagens pré-calculadas da cópia)
-		diag(pg, "juntas")
-		pg.wait_for_function("[...document.querySelectorAll('.vj-fig img')].every((i) => i.complete)", timeout=60_000)
+	def diag_votos(pg):
+		# 2026-12-15: «Validar juntas» saiu; Diagnóstico › Escolher recortes
+		diag(pg, "votos")
 
 	def importar_mais(pg):
 		importar(pg)
@@ -330,7 +332,7 @@ def _passos(cel: dict) -> list:
 			("pecas", N, pecas), ("pecas_solta", N, pecas_solta), ("importar", N, importar),
 			("recorte", N, recorte), ("recorte_mais", N, recorte_mais), ("pose", N, pose),
 			("reports", N, reports), ("diag_numeros", N, diag_numeros), ("diag_rejeicoes", N, diag_rejeicoes),
-			("diag_buracos", N, diag_buracos), ("diag_atividade", N, diag_atividade), ("diag_juntas", N, diag_juntas),
+			("diag_buracos", N, diag_buracos), ("diag_atividade", N, diag_atividade), ("diag_votos", N, diag_votos),
 			("importar_mais", N, importar_mais), ("mudar_saco", N, mudar_saco), ("ver_encaixe", N, ver_encaixe),
 			("menu_imagem", N, menu_imagem)]
 
