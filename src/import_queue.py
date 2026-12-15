@@ -11,10 +11,12 @@ Events (``t`` = ISO time): ``job_added {id, lote, ficheiros, folhas: [{origem, p
 pagina_legado, auto_anchor}`` (``tipo`` soltas | montado | blocos, 2026-11-30; an older event without it is soltas),
 ``job_started {id}``, ``job_sheet {id, k, n, caminho, estado: ok|ignorada|erro, scan_id, n_pecas, avisos, erro}``,
 ``job_done {id, n_folhas, n_pecas, propostas, segundos}``, ``job_failed {id, erro}``, ``job_cancelled {id}``,
-``job_retried {id, motivo, cabeca}``, ``job_moved {id, posicao}``.
+``job_retried {id, motivo, cabeca}``, ``job_moved {id, posicao}``, ``job_stop_requested {id}`` («Parar» a job that
+runs: the worker stops before the next sheet, 2026-12-15), ``job_stopped {id, n_folhas, n_pecas, propostas, segundos}``
+(the sheets already committed stay; the job ends ``cancelado`` with ``parado``).
 
-States: ``em_fila`` -> ``a_correr`` -> ``concluido`` | ``falhado``; ``em_fila`` -> ``cancelado``; ``falhado`` /
-``cancelado`` -> (retry) ``em_fila``. :meth:`~ImportQueue.recover` (server start): a job left ``a_correr`` by a
+States: ``em_fila`` -> ``a_correr`` -> ``concluido`` | ``falhado`` | ``cancelado`` (stopped); ``em_fila`` ->
+``cancelado``; ``falhado`` / ``cancelado`` -> (retry) ``em_fila``. :meth:`~ImportQueue.recover` (server start): a job left ``a_correr`` by a
 crash / restart goes back to the head of the queue (``job_retried {motivo: reinicio, cabeca: true}``). Ids
 ``Q0001``… are monotonic over the file.
 """
@@ -29,7 +31,8 @@ from typing import Optional
 __all__ = ["ESTADOS", "EVENTOS", "QueueError", "ImportQueue", "apply_event"]
 
 ESTADOS = ("em_fila", "a_correr", "concluido", "falhado", "cancelado")
-EVENTOS = ("job_added", "job_started", "job_sheet", "job_done", "job_failed", "job_cancelled", "job_retried", "job_moved")
+EVENTOS = ("job_added", "job_started", "job_sheet", "job_done", "job_failed", "job_cancelled", "job_retried", "job_moved",
+		   "job_stop_requested", "job_stopped")
 
 
 class QueueError(ValueError):
@@ -46,7 +49,7 @@ def _new_job(ev: dict) -> dict:
 			"t_adicionado": ev.get("t"), "t_inicio": None, "t_fim": None, "resultados": [], "n_pecas": 0, "propostas": None,
 			"segundos": None, "erro": None, "tentativas": 0, "avisos": list(ev.get("avisos") or []),
 			"tipo": ev.get("tipo") or "soltas", "pagina_legado": ev.get("pagina_legado"),
-			"auto_anchor": bool(ev.get("auto_anchor", True))}
+			"auto_anchor": bool(ev.get("auto_anchor", True)), "parar": False, "parado": False}
 
 
 def apply_event(state: dict, ev: dict) -> None:
@@ -65,7 +68,8 @@ def apply_event(state: dict, ev: dict) -> None:
 	if j is None:
 		return
 	if a == "job_started":
-		j.update(estado="a_correr", t_inicio=ev.get("t"), t_fim=None, resultados=[], n_pecas=0, erro=None)
+		j.update(estado="a_correr", t_inicio=ev.get("t"), t_fim=None, resultados=[], n_pecas=0, erro=None, parar=False,
+				 parado=False)
 		j["tentativas"] += 1
 	elif a == "job_sheet":
 		r = {k: ev.get(k) for k in ("k", "n", "caminho", "estado", "scan_id", "n_pecas", "avisos", "erro", "numeros", "t")}
@@ -78,8 +82,13 @@ def apply_event(state: dict, ev: dict) -> None:
 		j.update(estado="falhado", t_fim=ev.get("t"), erro=ev.get("erro"))
 	elif a == "job_cancelled":
 		j.update(estado="cancelado", t_fim=ev.get("t"))
+	elif a == "job_stop_requested":
+		j["parar"] = True
+	elif a == "job_stopped":
+		j.update(estado="cancelado", t_fim=ev.get("t"), parar=False, parado=True, propostas=ev.get("propostas"),
+				 segundos=ev.get("segundos"))
 	elif a == "job_retried":
-		j.update(estado="em_fila", t_fim=None, erro=None)
+		j.update(estado="em_fila", t_fim=None, erro=None, parar=False, parado=False)
 		order.remove(jid)
 		if ev.get("cabeca"):
 			pend = [x for x in order if jobs[x]["estado"] == "em_fila"]
@@ -173,6 +182,7 @@ class ImportQueue:
 						"erro": j["erro"] or next((r.get("erro") for r in j["resultados"] if r.get("erro")), None),
 						"t_adicionado": j["t_adicionado"], "t_inicio": j["t_inicio"], "t_fim": j["t_fim"],
 						"segundos": j["segundos"], "tentativas": j["tentativas"], "ficheiros": j["ficheiros"],
+						"parar": bool(j.get("parar")), "parado": bool(j.get("parado")),
 						"folhas": j["folhas"], "resultados": j["resultados"]})
 		return out
 
@@ -199,6 +209,25 @@ class ImportQueue:
 			raise QueueError(f"{jid} está {j['estado']}: só um trabalho em fila pode ser cancelado")
 		return self._emit("job_cancelled", id=jid)
 
+	def request_stop(self, jid: str) -> dict:
+		"""«Parar» a running job: the worker stops before its next sheet (:meth:`stopped`); the sheets already committed
+		stay in the project. Only ``a_correr``; asking twice is refused."""
+		j = self.job(jid)
+		if j["estado"] != "a_correr":
+			raise QueueError(f"{jid} está {j['estado']}: só uma importação a correr pode ser parada")
+		if j.get("parar"):
+			raise QueueError(f"{jid} já vai parar")
+		return self._emit("job_stop_requested", id=jid)
+
+	def stop_requested(self, jid: str) -> bool:
+		j = self.state["jobs"].get(jid)
+		return bool(j and j["estado"] == "a_correr" and j.get("parar"))
+
+	def stopped(self, jid: str, *, n_folhas: int, n_pecas: int, propostas=None, segundos=None) -> dict:
+		"""The worker stopped the job (after :meth:`request_stop`): it ends ``cancelado`` with ``parado``."""
+		return self._emit("job_stopped", id=jid, n_folhas=int(n_folhas), n_pecas=int(n_pecas), propostas=propostas,
+						  segundos=None if segundos is None else round(float(segundos), 1))
+
 	def move(self, jid: str, posicao: int) -> dict:
 		"""Move a queued job to position ``posicao`` (0 = next) among the queued ones."""
 		j = self.job(jid)
@@ -206,10 +235,11 @@ class ImportQueue:
 			raise QueueError(f"{jid} está {j['estado']}: só um trabalho em fila pode mudar de posição")
 		return self._emit("job_moved", id=jid, posicao=max(0, int(posicao)))
 
-	def retry(self, jid: str, motivo: str = "utilizador", *, cabeca: bool = False) -> dict:
-		"""Put a failed / cancelled job back in the queue (at the end, or at the head with ``cabeca``)."""
+	def retry(self, jid: str, motivo: str = "utilizador", *, cabeca: bool = False, concluido: bool = False) -> dict:
+		"""Put a failed / cancelled job back in the queue (at the end, or at the head with ``cabeca``). ``concluido``:
+		also a finished job (the server allows it only when its sheets were removed: «Importar de novo»)."""
 		j = self.job(jid)
-		if j["estado"] not in ("falhado", "cancelado"):
+		if j["estado"] not in ("falhado", "cancelado") + (("concluido",) if concluido else ()):
 			raise QueueError(f"{jid} está {j['estado']}: só um trabalho falhado ou cancelado pode ser repetido")
 		return self._emit("job_retried", id=jid, motivo=motivo, cabeca=bool(cabeca))
 
@@ -238,6 +268,10 @@ class ImportQueue:
 		"""Jobs left ``a_correr`` (the server stopped mid-job) go back to the head of the queue, in their order.
 		Returns their ids. A sheet already committed is not imported again (the sha256 makes it ``ignorada``)."""
 		run = [x for x in self.state["order"] if self.state["jobs"][x]["estado"] == "a_correr"]
+		for x in [x for x in run if self.state["jobs"][x].get("parar")]:   # «Parar» asked before the restart: stays stopped
+			j = self.state["jobs"][x]
+			self.stopped(x, n_folhas=len(j["resultados"]), n_pecas=j["n_pecas"])
+		run = [x for x in run if self.state["jobs"][x]["estado"] == "a_correr"]
 		for x in reversed(run):                    # each to the head: the original order is kept
 			self._emit("job_retried", id=x, motivo="reinicio", cabeca=True)
 		return run

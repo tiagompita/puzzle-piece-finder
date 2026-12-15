@@ -23,7 +23,7 @@ Design (docs/gui-design.md):
   :func:`src.ingest.segment_sheet` **outside** the lock (minutes), then :func:`src.ingest.commit_sheet` under it;
   one full :func:`src.query.run_query` per job. A sheet already imported (same sha256) is ``ignorada``. A job left
   running by a restart goes back to the head of the queue. ``GET /api/import_queue``,
-  ``POST /api/import_queue/{id}/cancelar | repetir | mover``; SSE ``queue_changed``.
+  ``POST /api/import_queue/{id}/cancelar | parar | repetir | mover``; SSE ``queue_changed``.
 * **Reads** never take the write lock; a read that races a write (``dict changed size``)
   is retried. If ``log.jsonl`` changes behind the server's back (a CLI run), the project is
   re-opened on the next request.
@@ -3190,7 +3190,7 @@ class Gui:
 	def proximo_saco(self) -> int:
 		"""O nº de saco proposto em «Importar scan»: 1 + o maior saco do projeto e dos trabalhos em fila / a correr
 		(as duas GUIs usam este, F3)."""
-		used = [int(sc.get("lote") or 0) for sc in list(self.pr.model.scans.values())]
+		used = [int(sc.get("lote") or 0) for sc in list(self.pr.model.scans.values()) if not sc.get("removida")]
 		if self.iq is not None:
 			with self._qcond:
 				used += [int(j.get("lote") or 0) for j in self.iq.snapshot() if j["estado"] in ("em_fila", "a_correr")]
@@ -4364,6 +4364,8 @@ class Gui:
 						 {"piece": x.get("piece"), "cell": x.get("cell"), "origin": x.get("origin")}) for x in rs]}}
 			elif acao == "relot":
 				r, inversa = self._relot(pr, body)
+			elif acao in ("apagar_importacao", "repor_importacao"):
+				r, inversa = self._apagar_importacao(pr, body, acao)
 			elif acao in TESTE_ACTIONS:
 				r = self._teste(pr, acao, body, kw)
 			elif acao in HINT_ACTIONS:
@@ -4410,6 +4412,10 @@ class Gui:
 				extra["inversa"] = inversa
 			if acao == "relot":
 				extra["numeros"] = r.get("numeros")
+			if acao in ("apagar_importacao", "repor_importacao"):
+				extra["pecas"] = r.get("pieces")
+				self._emit_queue()
+				self.emit("grupos_changed", {"grupo": None, "acao": acao})
 			if acao in TESTE_ACTIONS:
 				extra["inversa"] = r.get("inversa")
 				self.emit("testes_changed", {"conjunto": body.get("conjunto"), "celula": cell})
@@ -5698,7 +5704,54 @@ class Gui:
 		done = [j for j in snap if j["estado"] in ("concluido", "falhado", "cancelado")]
 		keep = {j["id"] for j in done[:QUEUE_DONE_KEEP]}
 		snap = [j for j in snap if j["estado"] not in ("concluido", "falhado", "cancelado") or j["id"] in keep]
+		for j in snap:
+			j.update(self._job_scans(j))
 		return {"fila": snap, "resumo": summ, "ativa": True, "job": self.job, "proximo_saco": self.proximo_saco()}
+
+	def _job_scans(self, j: dict) -> dict:
+		"""«Apagar esta importação» (2026-12-15) for a queue row: ``{scans: the sheets this job imported, apagada: all of
+		them removed, n_vivas: their pieces not set aside}`` (read only; the sheets the job found already imported are not
+		its own)."""
+		scans = self.pr.model.scans
+		sids = [r.get("scan_id") for r in j.get("resultados") or [] if r.get("estado") == "ok" and r.get("scan_id") in scans]
+		vivas = sum(1 for p in list(self.pr.pieces.values()) if p.scan_id in set(sids) and p.estado != "descartada")
+		return {"scans": sids, "apagada": bool(sids) and all(scans[x].get("removida") for x in sids), "n_vivas": vivas}
+
+	def _apagar_importacao(self, pr, body: dict, acao: str):
+		"""``acao: apagar_importacao | repor_importacao`` of ``POST /api/confirm`` {job} or {scans} (under ``wlock``):
+		:meth:`src.state.Project.remove_scans` / ``restore_scans``, an incremental re-query of those pieces, and the
+		inverse request. Returns ``(r, inversa)``."""
+		from src.query import run_query
+		from src.state import StateError
+		sids = body.get("scans")
+		jid = body.get("job")
+		if isinstance(sids, str):
+			sids = [sids]
+		if not sids and jid:
+			if self.iq is None or jid not in self.iq.state["jobs"]:
+				return {"error": f"importação desconhecida {jid}"}, None
+			with self._qcond:
+				j = dict(self.iq.job(jid))
+			if j["estado"] in ("em_fila", "a_correr"):
+				return {"error": "esta importação ainda não acabou: para-a primeiro"}, None
+			sids = self._job_scans(j)["scans"]
+		if not isinstance(sids, list) or not sids:
+			return {"error": "esta importação não tem folhas importadas"}, None
+		sids = [str(x) for x in sids]
+		try:
+			r = pr.remove_scans(sids) if acao == "apagar_importacao" else pr.restore_scans(sids)
+		except StateError as e:
+			return {"error": str(e)}, None
+		pr.save()
+		bad = pr.check_invariants(disk=True)
+		entries = [] if bad else run_query(pr, only_pieces=set(r["pieces"]), use_image=self.use_image)
+		nome = "apagada" if acao == "apagar_importacao" else "reposta"
+		activity.get("evento").info(f"importação {nome}: {', '.join(sids)} ({len(r['pieces'])} peças)")
+		inv_body = {"acao": "repor_importacao" if acao == "apagar_importacao" else "apagar_importacao", "scans": sids}
+		if jid:
+			inv_body["job"] = jid
+		return {"messages": [f"importação {nome}: {len(r['pieces'])} peças"], "invariants": bad, "entries": entries,
+				"pieces": r["pieces"]}, {"url": "/api/confirm", "body": inv_body}
 
 	def _emit_queue(self) -> None:
 		self.emit("queue_changed", self.queue_json())
@@ -5745,7 +5798,7 @@ class Gui:
 		return {"ok": True, "job": jid, "folhas": len(sheets), "avisos": avisos, "erros": erros}
 
 	def queue_action(self, jid: str, acao: str, body: Optional[dict] = None) -> dict:
-		""" ``POST /api/import_queue/{id}/cancelar | repetir | mover {posicao}``."""
+		""" ``POST /api/import_queue/{id}/cancelar | parar | repetir | mover {posicao}``."""
 		if self.iq is None:
 			raise Busy("fila de importação desligada")
 		with self._qcond:
@@ -5754,8 +5807,12 @@ class Gui:
 			try:
 				if acao == "cancelar":
 					self.iq.cancel(jid)
+				elif acao == "parar":
+					self.iq.request_stop(jid)
 				elif acao == "repetir":
-					self.iq.retry(jid)
+					# «Importar de novo» de uma importação apagada (2026-12-15): as folhas voltam a entrar
+					j = self.iq.job(jid)
+					self.iq.retry(jid, concluido=j["estado"] == "concluido" and self._job_scans(j)["apagada"])
 				elif acao == "mover":
 					self.iq.move(jid, int((body or {}).get("posicao", 0)))
 				else:
@@ -5867,7 +5924,13 @@ class Gui:
 		t0 = time.time()
 		alog.info(f"{jid}: {nome}, {n} folha{'s' if n != 1 else ''}: a começar")
 		rows, lock_s = [], []
+		parado = False
 		for k, sh in enumerate(sheets, 1):
+			with self._qcond:
+				parado = self.iq.stop_requested(jid)
+			if parado:                                 # «Parar» (2026-12-15): stops between sheets, the done ones stay
+				self._jp(f"parado a pedido antes da folha {k}/{n} ({nome})", etapa="parado", job=jid, k=k, n=n)
+				break
 			self._set_job_label(f"a importar {nome} (folha {k}/{n})")
 			name = os.path.basename(sh.caminho or sh.origem or "?")
 			base = {"k": k, "n": n, "caminho": sh.caminho, "origem": sh.origem, "pagina": sh.pagina}
@@ -5925,6 +5988,15 @@ class Gui:
 		ok = [r for r in rows if r["estado"] == "ok"]
 		ign = [r for r in rows if r["estado"] == "ignorada"]
 		n_pecas = sum(len(r["pieces"]) for r in ok)
+		if not parado:
+			with self._qcond:
+				parado = self.iq.stop_requested(jid)  # «Parar» during the last sheet: the job ends stopped all the same
+		if parado and not ok:
+			with self._qcond:
+				self.iq.stopped(jid, n_folhas=len(rows), n_pecas=0, segundos=time.time() - t0)
+			alog.info(f"{jid}: {nome} parado sem folhas novas")
+			self._jp(f"{nome}: parado (nenhuma folha nova)", etapa="pronto", fim=True, job=jid, n=0)
+			return
 		if not ok and not ign:
 			err = next((r.get("error") for r in rows if r.get("error")), "nenhuma folha legível")
 			with self._qcond:
@@ -5959,8 +6031,13 @@ class Gui:
 			self._emit_suspeitas()
 		secs = time.time() - t0
 		with self._qcond:
-			self.iq.done(jid, n_folhas=n, n_pecas=n_pecas, propostas=propostas, segundos=secs,
-						 wlock_folhas_s=[round(x, 2) for x in lock_s], wlock_consulta_s=None if q_s is None else round(q_s, 1))
+			if parado:
+				self.iq.stopped(jid, n_folhas=len(rows), n_pecas=n_pecas, propostas=propostas, segundos=secs)
+			else:
+				self.iq.done(jid, n_folhas=n, n_pecas=n_pecas, propostas=propostas, segundos=secs,
+							 wlock_folhas_s=[round(x, 2) for x in lock_s], wlock_consulta_s=None if q_s is None else round(q_s, 1))
+		if parado:
+			alog.info(f"{jid}: {nome} parado a pedido depois de {len(rows)} de {n} folhas; {n_pecas} peças ficam")
 		lk = (f"wlock: {', '.join(f'{x:.1f}' for x in lock_s)} s por folha" if lock_s else "wlock: sem gravações") + \
 			 (f", consulta {q_s:.1f} s" if q_s is not None else "")
 		alog.info(f"{jid}: {nome} concluído em {secs:.0f} s: {len(ok)} folhas importadas, {len(ign)} ignoradas, "
@@ -6868,7 +6945,7 @@ def create_app(gui: Gui):
 
 	@app.post("/api/import_queue/{jid}/{acao}")
 	async def post_import_queue(jid: str, acao: str, request: Request):
-		if acao not in ("cancelar", "repetir", "mover"):
+		if acao not in ("cancelar", "parar", "repetir", "mover"):
 			raise HTTPException(404, detail=f"ação desconhecida {acao!r}")
 		body = {}
 		if acao == "mover":

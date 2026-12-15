@@ -1612,3 +1612,8 @@ Ressalva (2026-12-03, correção de registo): a afirmação de que a faixa escur
 - Achados pelo caminho: com a folha a ocupar o seu espaço, o painel da peça passa a rolar num ecrã de 768 px; o menu do botão direito numa miniatura fecha-se com o «scroll» (o `focus()` do menu e o rolar automático do Playwright); `showPngMenu` usa `focus({ preventScroll: true })` e o teste usa o rato no centro da miniatura em vez do `pg.click`.
 - Reports: `reports.open_duplicate` (mesmo tipo, mesma peça, ou mesma célula sem peça, aberto) e `merge_text` («a · b», nada se perde); `add_report` acrescenta a um aberto em vez de criar outro e responde `duplicado: true`; o servidor não grava captura nova. Outro tipo continua a ser outro report. «Enviar» (painel da peça e grupo) fica desligado com «A enviar…» enquanto o pedido corre, também depois de um redesenho pelo meio.
 - Dados no PC: R0041 eliminado (reversível) com nota «duplicado de R0040»; os dois sem texto, nada perdido; R0040 continua aberto para o Tiago.
+
+## 2026-12-15 — «Parar» e «Apagar esta importação» (`docs/prompts/2026-12-15-parar-apagar-importacao.md`)
+
+- Apagar = pôr de lado as peças das folhas do trabalho + a folha deixa de contar como importada (`scan_removed`); nada sai do disco nem do log, para o desfazer ser exato. Recusado com peças colocadas ou em grupos (nunca tirar do tabuleiro às escondidas).
+- Parar = entre folhas (a segmentação de uma folha não se interrompe); as folhas gravadas ficam; o trabalho acaba `cancelado` com `parado` e «Continuar» (retry) importa só as que faltam (as feitas ficam «ignorada» pelo sha256).

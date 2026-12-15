@@ -29,3 +29,6 @@ crescente / decrescente), copiados sem alterações do mesmo ramo `main` nessa d
 2026-12-01 (ajustes da GUI): `history` (botão do histórico do desfazer, ao lado da procura): os caminhos do pacote
 `lucide-static` v1.85.0 (`icons/history.svg`, ISC), no formato dos outros desta pasta (sem o comentário de licença nem a
 `class` do pacote); o caminho antigo no ramo `main` do repositório já não existe.
+
+2026-12-15: `trash` («Apagar esta importação») e `square` («Parar» uma importação a correr), copiados sem alterações do mesmo
+ramo `main` nessa data.

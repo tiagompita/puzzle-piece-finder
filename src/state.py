@@ -155,7 +155,7 @@ ACTIONS = (
 	"piece_resegmented", "suspect_dismissed", "suspect_restored", "pose_set", "pose_cleared", "holes_alta_resumed",
 	"rejection_undone", "pair_unrejected", "rejection_noted", "position_cleared", "pair_unconfirmed",
 	"same_as_cleared", "piece_undiscarded", "section_dissolved", "group_proposal_declined", "group_proposal_restored",
-	"piece_rotated", "piece_rescanned",
+	"piece_rotated", "piece_rescanned", "scan_removed", "scan_restored",
 )
 REJECTION_MOTIVES = ("forma", "imagem", "nao_sei")   # rejection_noted: «Porquê?» after «Não encaixa» (ESPEC §4.2)
 RESEGMENT_FIELDS = ("bbox", "cls", "n_flat", "chords_mm", "area_mm2", "shape_ok", "flags", "mean_lab")  # piece_resegmented
@@ -633,6 +633,16 @@ def apply(m: Model, ev: dict) -> None:
 		p.celula = _cell(ev["cell"]) if ev.get("cell") else None
 		for fa in ev.get("falsos_alarmes") or []:
 			m.falsos_alarmes[(p.id, fa["grau"])] = {k: fa.get(k) for k in ("assinatura", "cell", "nota", "t")}
+	elif a == "scan_removed":
+		# «Apagar esta importação» (2026-12-15): the sheet's pieces were discarded just before (``piece_discarded``,
+		# reason ``importacao_apagada``); the sheet no longer counts as imported (its sha256 can be imported again)
+		sc = m.scans.get(ev["scan"])
+		if sc is not None:
+			sc["removida"] = True
+	elif a == "scan_restored":
+		sc = m.scans.get(ev["scan"])
+		if sc is not None:
+			sc.pop("removida", None)
 	elif a == "suspect_dismissed":
 		_piece(m, ev["piece"])
 		m.falsos_alarmes[(ev["piece"], ev["grau"])] = {"assinatura": ev["assinatura"], "cell": _cell_list(ev.get("cell")),
@@ -1200,11 +1210,12 @@ class Project:
 		return sid
 
 	def scan_by_sha256(self, sha: Optional[str]) -> Optional[str]:
-		"""Id of the first registered scan whose file has this sha256 (None if none / ``sha`` empty)."""
+		"""Id of the first registered scan whose file has this sha256 (None if none / ``sha`` empty). A sheet removed by
+		:meth:`remove_scans` does not count (the same file can be imported again)."""
 		if not sha:
 			return None
 		for sid, scan in sorted(self.model.scans.items()):
-			if scan.get("sha256") == sha:
+			if scan.get("sha256") == sha and not scan.get("removida"):
 				return sid
 		return None
 
@@ -1923,7 +1934,14 @@ class Project:
 			raise StateError(f"{piece_id}: não há descarte no log")
 		before = _replay_model(evs[:idx], self.profile)
 		q = before.pieces[piece_id]
-		to, cell = q.estado, q.celula
+		fas = [dict(v, grau=k[1]) for k, v in sorted(before.falsos_alarmes.items()) if k[0] == piece_id]
+		extra = {"desfaz": True} if desfaz else {}
+		return self._emit("piece_undiscarded", **self._undiscard_target(piece_id, q.estado, q.celula), falsos_alarmes=fas,
+						  discard_t=evs[idx].get("t"), **extra)
+
+	def _undiscard_target(self, piece_id: str, to: str, cell) -> dict:
+		"""``{piece, to, cell}`` of an undiscard: the state before the discard, with what changed since respected (a
+		kept-aside cell now taken is not given back; ``emparelhada`` only with an active pair)."""
 		if to == "posicao_conhecida" and cell is not None:
 			taken = self.board[cell]["estado"] == "colocada" or any(
 				o.id != piece_id and o.estado == "posicao_conhecida" and o.celula == cell for o in self.pieces.values())
@@ -1932,10 +1950,89 @@ class Project:
 		if to in ("emparelhada", "solta"):
 			to = "emparelhada" if _active_pair(self.model, piece_id) else "solta"
 			cell = None
-		fas = [dict(v, grau=k[1]) for k, v in sorted(before.falsos_alarmes.items()) if k[0] == piece_id]
-		extra = {"desfaz": True} if desfaz else {}
-		return self._emit("piece_undiscarded", piece=piece_id, to=to, cell=cell, falsos_alarmes=fas,
-						  discard_t=evs[idx].get("t"), **extra)
+		return {"piece": piece_id, "to": to, "cell": cell}
+
+	REMOVE_REASON = "importacao_apagada"
+
+	def remove_plan(self, scan_ids) -> dict:
+		"""What :meth:`remove_scans` would do, without writing: ``{scans, pieces (to discard), ja_descartadas, bloqueadas:
+		[{piece, estado, lote, n_no_lote}], ja_removidas}``. Raises :class:`StateError` for an unknown sheet."""
+		sids = [str(x) for x in scan_ids]
+		for sid in sids:
+			if sid not in self.model.scans:
+				raise StateError(f"folha desconhecida {sid}")
+		pcs = sorted((p for p in self.model.pieces.values() if p.scan_id in set(sids)), key=lambda q: (q.lote or 0, q.n_no_lote or 0, q.id))
+		return {"scans": sids,
+				"pieces": [p.id for p in pcs if p.estado not in ("descartada", "colocada", "em_seccao")],
+				"ja_descartadas": [p.id for p in pcs if p.estado == "descartada"],
+				"bloqueadas": [{"piece": p.id, "estado": p.estado, "lote": p.lote, "n_no_lote": p.n_no_lote}
+							   for p in pcs if p.estado in ("colocada", "em_seccao")],
+				"ja_removidas": [sid for sid in sids if self.model.scans[sid].get("removida")]}
+
+	def remove_scans(self, scan_ids) -> dict:
+		"""«Apagar esta importação» (2026-12-15): every piece of the sheets that is not already discarded is discarded
+		(``piece_discarded``, reason :attr:`REMOVE_REASON`, with ``scan``), then one ``scan_removed {scan, pieces}`` per
+		sheet: the sheet no longer counts as imported (:meth:`scan_by_sha256`), so the same file can be imported again.
+		Nothing is deleted from disk and :meth:`restore_scans` undoes it. Refused, with nothing written, when a piece is
+		placed on the board or in a group, or a sheet is already removed. Returns ``{scans, pieces}``. A new action: an old
+		checkout no longer reads a log that has it (same price as ``piece_rescanned``)."""
+		plan = self.remove_plan(scan_ids)
+		if plan["ja_removidas"]:
+			raise StateError(f"folha já apagada: {', '.join(plan['ja_removidas'])}")
+		if plan["bloqueadas"]:
+			b = plan["bloqueadas"]
+			raise StateError(f"{len(b)} peça{'s' if len(b) != 1 else ''} desta importação "
+							 f"{'estão' if len(b) != 1 else 'está'} no tabuleiro ou num grupo: tira-as primeiro")
+		by_scan = {sid: [] for sid in plan["scans"]}
+		for pid in plan["pieces"]:
+			by_scan[self.model.pieces[pid].scan_id].append(pid)
+		for sid in plan["scans"]:
+			# the state each piece had (what :meth:`restore_scans` gives back without replaying the log per piece)
+			antes = {}
+			for pid in by_scan[sid]:
+				q = self.model.pieces[pid]
+				antes[pid] = {"estado": q.estado, "cell": list(q.celula) if q.celula else None,
+							  "falsos_alarmes": [dict(v, grau=k[1]) for k, v in sorted(self.model.falsos_alarmes.items())
+												 if k[0] == pid]}
+			for pid in by_scan[sid]:
+				self._emit("piece_discarded", piece=pid, reason=self.REMOVE_REASON, scan=sid)
+			self._emit("scan_removed", scan=sid, pieces=by_scan[sid], antes=antes)
+		return {"scans": plan["scans"], "pieces": plan["pieces"]}
+
+	def restore_scans(self, scan_ids) -> dict:
+		"""Undo :meth:`remove_scans`: ``scan_restored`` per sheet, then each piece its last ``scan_removed`` discarded
+		gets back its state (:meth:`undiscard`, ``desfaz``). Refused when the same file was imported again since (that
+		new import must be removed first) or a sheet is not removed. Returns ``{scans, pieces}``."""
+		sids = [str(x) for x in scan_ids]
+		evs = self.events()
+		todo = []
+		for sid in sids:
+			sc = self.model.scans.get(sid)
+			if sc is None:
+				raise StateError(f"folha desconhecida {sid}")
+			if not sc.get("removida"):
+				raise StateError(f"a folha {sid} não está apagada")
+			other = self.scan_by_sha256(sc.get("sha256"))
+			if other is not None and other != sid:
+				raise StateError(f"esta folha voltou a ser importada ({other}, saco {self.model.scans[other].get('lote')}): "
+								 "apaga essa importação primeiro")
+			last = next((e for e in reversed(evs) if e.get("action") == "scan_removed" and e.get("scan") == sid), None)
+			last = last or {}
+			todo.append((sid, last.get("antes") or {}, [pid for pid in last.get("pieces") or []
+														if pid in self.model.pieces and self.model.pieces[pid].estado == "descartada"]))
+		out = []
+		for sid, antes, pids in todo:
+			self._emit("scan_restored", scan=sid, pieces=pids, desfaz=True)
+			for pid in pids:
+				a = antes.get(pid)
+				if a is None:
+					self.undiscard(pid)
+				else:
+					to, cell = a.get("estado") or "solta", _cell(a["cell"]) if a.get("cell") else None
+					self._emit("piece_undiscarded", **self._undiscard_target(pid, to, cell), falsos_alarmes=a.get("falsos_alarmes") or [],
+							   desfaz=True, scan=sid)
+				out.append(pid)
+		return {"scans": sids, "pieces": out}
 
 	def mark_same_as(self, piece_id: str, other_id: str, *, motivo: str = "") -> dict:
 		"""``piece_id`` is a re-scan of ``other_id`` (it leaves the loose pool; a section piece is not placed by its

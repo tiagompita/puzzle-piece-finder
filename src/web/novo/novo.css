@@ -218,6 +218,8 @@ h3 { margin: 0 0 4px; font-size: 18px; }
 .i-download { -webkit-mask-image: url("icons/download.svg"); mask-image: url("icons/download.svg"); }
 .i-search { -webkit-mask-image: url("icons/search.svg"); mask-image: url("icons/search.svg"); }
 .i-x { -webkit-mask-image: url("icons/x.svg"); mask-image: url("icons/x.svg"); }
+.i-trash { -webkit-mask-image: url("icons/trash.svg"); mask-image: url("icons/trash.svg"); }
+.i-square { -webkit-mask-image: url("icons/square.svg"); mask-image: url("icons/square.svg"); }
 .i-package { -webkit-mask-image: url("icons/package.svg"); mask-image: url("icons/package.svg"); }
 .i-chevron-up { -webkit-mask-image: url("icons/chevron-up.svg"); mask-image: url("icons/chevron-up.svg"); }
 .i-chevron-down { -webkit-mask-image: url("icons/chevron-down.svg"); mask-image: url("icons/chevron-down.svg"); }
@@ -730,7 +732,7 @@ body.cor-tabuleiro #raster, body.cor-tabuleiro #detail { filter: brightness(var(
 .imp-job-est { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .imp-job[data-estado="falhado"] .imp-job-est { color: var(--red); }
 .imp-job[data-estado="concluido"] .imp-job-est { color: var(--ok); }
-.imp-job-acoes { display: flex; gap: 6px; }
+.imp-job-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .imp-regras { background: var(--bg3); border-radius: 14px; padding: 16px; }
 .imp-regras h2 { margin-top: 0; }
 .imp-regras ul { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 14px; }

@@ -9,7 +9,9 @@
  * tipo de folha («Peças soltas», «Peças já montadas (vista explodida)», «Blocos soltos»), a página pNN e «Fixar no
  * tabuleiro automaticamente» (POST /api/ingest com tipo, pagina e auto_anchor: o caminho do CLI --montado/--blocos);
  * a fila inteira também está no Diagnóstico › Atividade (impFilaLinhas).
- * Usa core.js e novo.js (S, ico, h, api, showTab, plural) e pecas.js (verSaco).
+ * 2026-12-15: «Parar» uma importação a correr e «Apagar» uma importação acabada (as peças das suas folhas postas de
+ * lado, com confirmação na linha e «Desfazer»; depois «Repor» ou «Importar de novo»).
+ * Usa core.js e novo.js (S, ico, h, api, post, showTab, plural, toastUndo, afterWrite) e pecas.js (verSaco).
  */
 "use strict";
 
@@ -186,6 +188,9 @@ async function doImportar() {
 }
 // ------------------------------------------------------------ a fila
 function impEstadoTxt(j) {
+  if (j.apagada) return "apagada (peças postas de lado)";
+  if (j.estado === "a_correr" && j.parar) return "a parar depois desta folha…";
+  if (j.estado === "cancelado" && j.parado) return `parada: ${plural(j.n_pecas || 0, "peça importada", "peças importadas")}`;
   if (j.estado === "a_correr") {
     const p = (S.imp.prog || {})[j.id];
     const k = p && p.k ? p.k : j.folhas_feitas + 1;
@@ -223,13 +228,53 @@ function impFilaLinhas(js, full) {
         disabled: p >= pend - 1 ? true : null, onclick: () => impAcao(j, "mover", { posicao: p + 1 }) }, ico("chevron-down")));
     }
     if (j.estado === "em_fila") acoes.push(h("button", { type: "button", class: "btn", "data-acao": "cancelar", onclick: () => impAcao(j, "cancelar") }, ico("x"), "Cancelar"));
-    if (j.estado === "falhado" || j.estado === "cancelado") acoes.push(h("button", { type: "button", class: "btn", "data-acao": "repetir", onclick: () => impAcao(j, "repetir") }, ico("rotate-cw"), "Repetir"));
+    // 2026-12-15: «Parar» uma importação a correr (pára no fim da folha em que vai; as folhas feitas ficam)
+    if (j.estado === "a_correr" && !j.parar) acoes.push(h("button", { type: "button", class: "btn", "data-acao": "parar", onclick: () => impAcao(j, "parar") }, ico("square"), "Parar"));
+    const conf = S.imp.apagar === j.id;
+    if (conf) {
+      // «Apagar esta importação»: confirmação na própria linha
+      acoes.push(h("span", { class: "small imp-apagar-q" }, `Pôr de lado ${plural(j.n_vivas || 0, "peça", "peças")}?`),
+        h("button", { type: "button", class: "btn primary", "data-acao": "apagar-sim", onclick: () => impApagar(j, "apagar_importacao") }, "Sim, apagar"),
+        h("button", { type: "button", class: "btn", "data-acao": "apagar-nao", onclick: () => { S.imp.apagar = null; impRedesenhar(); } }, "Não"));
+    } else if (j.apagada) {
+      acoes.push(h("button", { type: "button", class: "btn", "data-acao": "repor", onclick: () => impApagar(j, "repor_importacao") }, ico("undo-2"), "Repor"),
+        h("button", { type: "button", class: "btn", "data-acao": "repetir", onclick: () => impAcao(j, "repetir") }, ico("rotate-cw"), "Importar de novo"));
+    } else {
+      if (j.estado === "falhado" || j.estado === "cancelado") acoes.push(h("button", { type: "button", class: "btn", "data-acao": "repetir", onclick: () => impAcao(j, "repetir") }, ico("rotate-cw"), j.parado ? "Continuar" : "Repetir"));
+      if (["concluido", "cancelado", "falhado"].includes(j.estado) && (j.scans || []).length && j.n_vivas)
+        acoes.push(h("button", { type: "button", class: "btn", "data-acao": "apagar", onclick: () => { S.imp.apagar = j.id; impRedesenhar(); } }, ico("trash"), "Apagar"));
+    }
     return h("li", { class: "imp-job", "data-job": j.id, "data-estado": j.estado, "data-posicao": j.posicao ?? "" },
       h("span", { class: "imp-job-saco" }, impJobNome(j)),
       h("span", { class: "small muted" }, `folhas ${j.folhas_feitas}/${j.folhas_total}` + (full && j.t_adicionado ? ` · ${String(j.t_adicionado).replace("T", " ").slice(0, 16)}` : "")),
       h("span", { class: "imp-job-est" }, j.estado === "a_correr" ? h("span", { class: "spin", "aria-hidden": "true" }) : null, impEstadoTxt(j)),
       h("span", { class: "imp-job-acoes" }, acoes));
   });
+}
+function impRedesenhar() {
+  if (S.tab === "importar") drawImpFila();
+  if (S.tab === "diagnostico" && typeof drawDgFila === "function") drawDgFila();
+}
+/** «Apagar esta importação» / «Repor» (2026-12-15): POST /api/confirm {acao, job}; o desfazer é o pedido inverso. */
+async function impApagar(j, acao) {
+  if (S.imp.aGravar) return;
+  S.imp.aGravar = true; S.imp.apagar = null;
+  $$(".imp-job button").forEach((b) => { b.disabled = true; });
+  const nome = impJobNome(j);
+  try {
+    const r = await post("/api/confirm", { acao, job: j.id });
+    if (r && r.error) { toast(r.error, true); return; }
+    writeFailed(r);
+    const n = (r.pecas || []).length;
+    const msg = acao === "apagar_importacao" ? `${nome}: importação apagada (${plural(n, "peça posta", "peças postas")} de lado).`
+      : `${nome}: importação reposta (${plural(n, "peça volta", "peças voltam")}).`;
+    S.undo = { tipo: acao, painel: true, msg, inversa: r.inversa }; S.fixado = null;
+    toastUndo(msg);
+    await loadFila();
+    pecasMudou();
+    await afterWrite(r);
+  } catch (e) { toast(e.message, true); }
+  finally { S.imp.aGravar = false; impRedesenhar(); }
 }
 async function impAcao(j, acao, body) {
   try {
