@@ -1,6 +1,7 @@
 """Compara as formas do teste às cegas (`cego.py`) ligação a ligação e lugar a lugar (pares: as mesmas peças).
 
-uso (raiz do repo): python -m tools.diagnostico.vetor_cego.comparar <cópia do projeto> <indice.json> <face.json> <vetor.json> [saida.json]
+uso (raiz do repo): python -m tools.diagnostico.vetor_cego.comparar <cópia do projeto> <resultado.json>... [--saida saida.json]
+(cada resultado traz uma ou mais formas; 2026-12-15: qualquer número de formas, todos os pares contra a 1.ª e entre si)
 """
 import json
 import sys
@@ -33,7 +34,13 @@ def mcnemar(b, c):
 def main(argv=None):
 	a = sys.argv[1:] if argv is None else argv
 	pr = Project.open(a[0])
-	res = {n: json.load(open(f))["formas"][n] for n, f in zip(("indice", "face", "vetor"), a[1:4])}
+	saida = None
+	if "--saida" in a:
+		i = a.index("--saida")
+		saida, a = a[i + 1], a[:i] + a[i + 2:]
+	res = {}
+	for f in a[1:]:
+		res.update(json.load(open(f))["formas"])
 	out = {"erosao": {n: r["erosao"] for n, r in res.items()}, "afinacao": {n: r["afinacao"] for n, r in res.items()}}
 	for chave, nome in (("lig_ids", "ligacoes"), ("lug_ids", "lugares")):
 		ids = sorted(set.intersection(*(set(r["validacao"][chave]) for r in res.values())))
@@ -42,7 +49,8 @@ def main(argv=None):
 		for n, r in res.items():
 			k = sum(r["validacao"][chave][i] for i in ids)
 			bloco["formas"][n] = {"ok": k, "pct": round(100 * k / len(ids), 1), "ic95": [round(100 * x, 1) for x in wilson(k, len(ids))]}
-		for x, y in (("indice", "face"), ("indice", "vetor"), ("face", "vetor")):
+		nomes = list(res)
+		for x, y in [(nomes[i], nomes[j]) for i in range(len(nomes)) for j in range(i + 1, len(nomes))]:
 			b = sum(1 for i in ids if res[y]["validacao"][chave][i] and not res[x]["validacao"][chave][i])
 			c = sum(1 for i in ids if res[x]["validacao"][chave][i] and not res[y]["validacao"][chave][i])
 			bloco["pares"][f"{x}->{y}"] = {"ganha": b, "perde": c, "p": round(mcnemar(b, c), 5)}
@@ -53,8 +61,8 @@ def main(argv=None):
 		bloco["rotacao"] = {n: {"n": len(r["validacao"].get(rot, {})), "ok": sum(r["validacao"].get(rot, {}).values())} for n, r in res.items()}
 		out[nome] = bloco
 	print(json.dumps(out, indent=1, ensure_ascii=False))
-	if len(a) > 4:
-		json.dump(out, open(a[4], "w"), indent=1, ensure_ascii=False)
+	if saida:
+		json.dump(out, open(saida, "w"), indent=1, ensure_ascii=False)
 	return 0
 
 
