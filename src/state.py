@@ -61,7 +61,7 @@ __all__ = [
 	"PHOTO_SOURCE", "USER_SOURCE", "RESEGMENT_FIELDS", "RESCAN_KIND", "RESCAN_FIELDS", "SUSPECT_GRAUS", "POSE_MAX_FRAC",
 	"StateError", "Piece", "Pair", "Section", "Photo", "Board", "Model", "apply", "replay", "read_log",
 	"Project", "file_sha256", "section_cell", "undone_decisions", "REJECTION_MOTIVES", "ROTATION_STEPS", "rotation_failures",
-	"replace_file", "write_atomic", "remove_file", "read_retry",
+	"replace_file", "write_atomic", "remove_file", "read_retry", "read_jsonl_cached",
 ]
 
 SCHEMA_VERSION = 1
@@ -802,6 +802,67 @@ def read_log(log_path: str) -> list:
 		return [json.loads(line) for line in f if line.strip()]
 
 
+_JSONL_CACHE = {}
+_JSONL_LOCK = threading.Lock()
+_JSONL_CHECK = 64             # bytes before the cached offset compared on every incremental read
+
+
+def read_jsonl_cached(path: str, tolerant_tail: bool = False) -> list:
+	"""The records of an append-only JSONL file (``log.jsonl``, ``overrides.jsonl``), parsed once per process
+	(2026-12-15, performance audit: the GUI decoded the same files up to nine times in one request).
+
+	The parsed records stay in memory, keyed by the absolute path; a call checks ``os.stat`` and parses only the
+	bytes appended since the last call (the last :data:`_JSONL_CHECK` bytes before that offset must be unchanged and
+	the file the same inode, otherwise the whole file is parsed again: a rewrite or a truncation). A final line
+	without its newline (still being appended by another thread) is returned when it parses but never cached;
+	when it does not parse it is skipped with ``tolerant_tail`` and raises otherwise (the behaviour of the plain
+	readers). Returns a NEW list whose records are SHARED with the cache and with every other caller: read-only."""
+	ap = os.path.abspath(path)
+	try:
+		st = os.stat(ap)
+	except OSError:
+		with _JSONL_LOCK:
+			_JSONL_CACHE.pop(ap, None)
+		return []
+	key = (st.st_ino, st.st_size, st.st_mtime_ns)
+	with _JSONL_LOCK:
+		c = _JSONL_CACHE.get(ap)
+	if c is not None and c["key"] == key:
+		if c["bad"] and not tolerant_tail:
+			raise ValueError(f"{path}: a última linha está incompleta")
+		return c["recs"] + c["tail"]
+	start, recs = 0, []
+	with open(ap, "rb") as f:
+		if c is not None and c["key"][0] == st.st_ino and st.st_size > c["off"] > 0:
+			n = len(c["check"])
+			f.seek(c["off"] - n)
+			if f.read(n) == c["check"]:
+				start, recs = c["off"], list(c["recs"])
+		f.seek(start)
+		data = f.read()
+	cut = data.rfind(b"\n") + 1
+	for line in data[:cut].split(b"\n"):
+		line = line.strip()
+		if line:
+			recs.append(json.loads(line.decode("utf-8")))
+	tail, bad = [], False
+	rest = data[cut:].strip()
+	if rest:
+		try:
+			tail = [json.loads(rest.decode("utf-8"))]
+		except ValueError:
+			bad = True
+	off = start + cut
+	with open(ap, "rb") as f:
+		f.seek(max(0, off - _JSONL_CHECK))
+		check = f.read(off - max(0, off - _JSONL_CHECK))
+	with _JSONL_LOCK:
+		_JSONL_CACHE[ap] = {"key": key, "off": off, "check": check, "recs": recs, "tail": tail, "bad": bad}
+	if bad and not tolerant_tail:
+		raise ValueError(f"{path}: a última linha está incompleta")
+	return recs + tail
+
+
 def _replay_model(events: list, profile: PuzzleProfile) -> Model:
 	m = Model(profile)
 	for ev in events:
@@ -965,7 +1026,9 @@ class Project:
 		return self._emit(action, **data)
 
 	def events(self) -> list:
-		return read_log(self.log_path)
+		"""Every event of the log, in order (:func:`read_jsonl_cached`: parsed once, then only what was appended;
+		the dicts are shared, read-only)."""
+		return read_jsonl_cached(self.log_path)
 
 	# ------------------------------------------------------------ accessors
 	@property

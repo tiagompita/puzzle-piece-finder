@@ -335,25 +335,13 @@ def overrides_path(project) -> str:
 
 
 def read_overrides(project) -> list:
-	"""Every line of ``overrides.jsonl`` (in order; a missing file = [])."""
-	fp = overrides_path(project)
-	if not os.path.exists(fp):
-		return []
-	out = []
-	with open(fp, encoding="utf-8") as f:
-		for line in f:
-			done = line.endswith("\n")
-			line = line.strip()
-			if not line:
-				continue
-			try:
-				out.append(json.loads(line))
-			except ValueError:
-				# the last line still being appended by another thread (the board is drawn outside every lock and
-				# reads the painted edges, DETALHE.md §8): it is not there yet; a broken complete line still fails
-				if done:
-					raise
-	return out
+	"""Every line of ``overrides.jsonl`` (in order; a missing file = []). Parsed once per process and then only the
+	lines appended since (:func:`src.state.read_jsonl_cached`, 2026-12-15: the file is ≈ 13 MB and the editor read it
+	four times per opening); the dicts are shared, read-only. The last line still being appended by another thread
+	(the board is drawn outside every lock and reads the painted edges, DETALHE.md §8) is not there yet; a broken
+	complete line still fails."""
+	from src.state import read_jsonl_cached
+	return read_jsonl_cached(overrides_path(project), tolerant_tail=True)
 
 
 REPOSICAO = "reposicao"
