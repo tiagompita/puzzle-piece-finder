@@ -34,7 +34,7 @@ from test_ingest_multi import _scan  # noqa: E402
 
 VPS = [(1366, 768), (390, 844)]
 PROIBIDO = [r"\bP\d{4}\b", r"\bG\d{4}\b", r"\d\s*mm\b"]
-SECS = ["numeros", "atividade", "reports", "suspeitas", "rejeicoes", "buracos", "manutencao"]
+SECS = ["reports", "suspeitas", "votos", "numeros", "buracos", "atividade", "manutencao"]   # 2026-12-15: três blocos
 
 
 @pytest.fixture
@@ -98,7 +98,11 @@ def _diag(pg, phone, sec=None):
 	_toca(pg, "#menu-btn", phone)
 	_toca(pg, "#m-diag", phone)
 	pg.wait_for_selector("#tab-diagnostico.on #dg-nav", timeout=20_000)
-	if sec:
+	if sec == "rejeicoes":                      # 2026-12-15: dentro de Manutenção, fechado
+		_toca(pg, "#dg-nav [data-sec='manutencao']", phone)
+		pg.wait_for_selector("#dg-main[data-sec='manutencao'] #dg-rej-det", timeout=20_000)
+		_toca(pg, "#dg-rej-det > summary", phone)
+	elif sec:
 		_toca(pg, f"#dg-nav [data-sec='{sec}']", phone)
 		pg.wait_for_selector(f"#dg-main[data-sec='{sec}']", timeout=20_000)
 
@@ -137,13 +141,14 @@ def test_diagnostico_seccoes_contadores_e_alvos(f5b, browser, vp):
 	try:
 		_diag(pg, phone)
 		assert pg.locator("#board-wrap").evaluate("e => getComputedStyle(e).visibility") == "hidden"
-		assert "precisam de ti" in pg.inner_text("#tab-diagnostico .dg-head")
+		assert "Precisa de ti" in pg.inner_text("#tab-diagnostico .dg-head")
+		assert pg.inner_text("#dg-nav").count("Validar") == 0
 		assert [pg.locator("#dg-nav .dg-nav-b").nth(i).get_attribute("data-sec") for i in range(7)] == SECS
 		pg.wait_for_function("document.querySelector('#dg-nav [data-n=suspeitas]').textContent === '2'", timeout=30_000)
 		pg.wait_for_function("document.querySelector('#dg-nav [data-n=reports]').textContent === '1'", timeout=30_000)
 		_alvos_44(pg, "#dg-nav .dg-nav-b")
 		esperado = {"numeros": "#dg-f-peca", "atividade": "#dg-act", "reports": "#dg-reps", "suspeitas": "#dg-susp",
-					"rejeicoes": "#dg-rejeicoes .dg-intro", "buracos": "#dg-buracos details.dg-grupo", "manutencao": "#dg-manut"}
+					"votos": "#dg-votos > *", "buracos": "#dg-buracos details.dg-grupo", "manutencao": "#dg-manut"}
 		for sec in SECS:
 			_toca(pg, f"#dg-nav [data-sec='{sec}']", phone)
 			pg.wait_for_selector(f"#dg-main[data-sec='{sec}'] {esperado[sec]}", timeout=30_000)
@@ -262,7 +267,7 @@ def test_buraco_nao_encaixa_anular_e_desfazer(f5b, browser):
 		pg.click(f"{row} .dg-cand[data-piece='{tw}'] [data-hole-act=rejeitar]")
 		pg.wait_for_selector("#dg-ultimo[data-tipo='nao']", timeout=30_000)
 		assert (tw, (3, 3), "buraco") in Project.open(gui.pr.path).model.rejections
-		_toca(pg, "#dg-nav [data-sec='rejeicoes']", phone)
+		_diag(pg, phone, "rejeicoes")
 		rj = f"#dg-rej .dg-rej[data-piece='{tw}']"
 		pg.wait_for_selector(rj, timeout=30_000)
 		assert "linha 3 · coluna 3" in pg.inner_text(rj)
