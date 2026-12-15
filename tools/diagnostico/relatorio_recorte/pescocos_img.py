@@ -1,7 +1,7 @@
 """Imagens lado a lado das três versões do corte aprendido nas peças que o modelo não viu (2026-12-15 tarde).
 
 Uso: PYTHONPATH=.:tools/diagnostico/relatorio_recorte python tools/diagnostico/relatorio_recorte/pescocos_img.py <cópia> <saída.jpg> [simples]
-(``simples``: sem cores, a peça recortada sobre cinzento, o recorte do Tiago primeiro e as 3 versões a seguir.)
+(``vetor``: como ``simples`` mas cada versão alisada pelo vetor do desenho, src/vetor.py; ``simples``: sem cores, a peça recortada sobre cinzento, o recorte do Tiago primeiro e as 3 versões a seguir.)
 Só lê. Treina (semente 0) as variantes base, tx e tx+pesc de ``pescocos.py`` nos exemplos anteriores a 02:39 e
 desenha os recortes manuais feitos depois (o teste honesto: nenhuma destas peças entrou no treino). Por peça, uma
 linha: o scan | atual | + textura | + pescoços e textura. Em cada versão: vermelho = cor da peça que o desenho corta
@@ -16,10 +16,12 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 SAIDA = sys.argv[2]
-SIMPLES = len(sys.argv) > 3 and sys.argv[3] == "simples"
+MODO = sys.argv[3] if len(sys.argv) > 3 else ""
+SIMPLES = MODO in ("simples", "vetor")
+VETOR = MODO == "vetor"
 sys.argv = sys.argv[:2]
 import pescocos as P   # noqa: E402
-from src import recorte_aprendido as RA   # noqa: E402
+from src import recorte_aprendido as RA, vetor as V   # noqa: E402
 
 ESC = 6          # ampliação das janelas
 JAN_MM = 4.0     # lado da janela à volta de um pescoço
@@ -55,6 +57,23 @@ def janelas(d, ms, n=2):
 		if len(out) == n:
 			break
 	return out
+
+
+def poligono(m, mm):
+	"""O contorno em vetor (como o programa o desenha: retas, cantos, curvas) da máscara ``m``, ou None."""
+	cs, _ = cv2.findContours(m.astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+	return V.poligono(max(cs, key=cv2.contourArea)[:, 0, :].astype(float), mm) if cs else None
+
+
+def painel_vetor(rgb, poly, jan):
+	"""Uma janela ampliada com a peça cortada pelo polígono ``poly`` desenhado à escala da janela (suave)."""
+	x0, y0, lado = jan
+	S, k = lado * ESC, 4
+	img = cv2.resize(rgb[y0:y0 + lado, x0:x0 + lado], (S, S), interpolation=cv2.INTER_CUBIC).astype(np.float32)
+	big = np.zeros((S * k, S * k), np.uint8)
+	cv2.fillPoly(big, [np.round(((poly - [x0, y0] + 0.5) * ESC - 0.5) * k).astype(np.int32)], 255)
+	a = cv2.resize(big, (S, S), interpolation=cv2.INTER_AREA)[..., None] / 255.0
+	return (img * a + 128 * (1 - a)).astype(np.uint8)
 
 
 def painel(rgb, gt, m, pa, jan):
@@ -110,12 +129,17 @@ def main():
 																	  cv2.FONT_HERSHEY_SIMPLEX, 0.6, (255, 255, 255), 2)
 		cols = [(mini, f"{d['pid']} · {d['zona']}" + (f" · ({cel[0]},{cel[1]})" if cel else ""))]
 		for k, j in enumerate(js):
-			if SIMPLES:
+			if VETOR:
+				cols.append((painel_vetor(rgb, d["pa"][0], j), f"{k + 1}: o teu recorte (ideal)"))
+			elif SIMPLES:
 				cols.append((painel(rgb, d["gt"], d["gt"], d["pa"], j), f"{k + 1}: o teu recorte (ideal)"))
 			else:
 				cols.append((painel(rgb, d["gt"], None, d["pa"], j), f"janela {k + 1}: scan"))
 			for (var, nome), m in zip(VERSOES, ms):
-				cols.append((painel(rgb, d["gt"], m, d["pa"], j), (f"{k + 1}: {nome}" if SIMPLES else f"janela {k + 1}: {nome}")))
+				pv = poligono(m, d["mm"]) if VETOR else None
+				if VETOR and pv is None:
+					print("sem vetor:", d["pid"], nome)
+				cols.append((painel_vetor(rgb, pv, j) if pv is not None else painel(rgb, d["gt"], m, d["pa"], j), (f"{k + 1}: {nome}" if SIMPLES else f"janela {k + 1}: {nome}")))
 		num = "   ".join(f"{nome}: comido {r['comido']:.2f} mm², a mais {r['sobra']:.2f} mm², sombra nos pescoços "
 						   f"{100 * r['pesc_sobra']:.0f} %" for (_, nome), r in zip(VERSOES, rs))
 		H = max(c.shape[0] for c, _ in cols)
@@ -124,9 +148,11 @@ def main():
 		for c, t in cols:
 			row.paste(Image.fromarray(c), (x, 28)); ImageDraw.Draw(row).text((x + 2, 4), t, fill=(240, 240, 240), font=fntp)
 			x += c.shape[1] + 8
-		ImageDraw.Draw(row).text((4, H + 34), num, fill=(255, 230, 120), font=fntp)
+		if not VETOR:   # os números são da máscara em bruto, não do desenho alisado
+			ImageDraw.Draw(row).text((4, H + 34), num, fill=(255, 230, 120), font=fntp)
 		linhas.append(row)
-	leg = ("Sem cores: cada quadrado é a peça recortada sobre fundo cinzento. O 1.º é o teu recorte (o ideal); "
+	leg = ("Como o programa desenha (alisado em retas e curvas). O 1.º quadrado é o teu recorte (o ideal); "
+		   "compara as 3 versões com ele.") if VETOR else ("Sem cores: cada quadrado é a peça recortada sobre fundo cinzento. O 1.º é o teu recorte (o ideal); "
 		   "compara as 3 versões com ele: sombra escura agarrada = sobra, peça mais pequena = cor cortada.") if SIMPLES else ("Peças que o modelo não viu (recortes feitos por ti depois das 02:39). Vermelho = cor da peça cortada. "
 		   "Azul = sombra/fundo que fica. Cinzento = o que o desenho tira. Amarelo = a tua aresta.")
 	W = max(r.width for r in linhas)
