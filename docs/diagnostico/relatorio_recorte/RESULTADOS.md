@@ -174,3 +174,7 @@ que o Tiago fez depois das 02:39 (6 relva, 2 vale, todos de borda).
   continuidade da imagem está por testar.
 - Nada mudou no produto (`src/recorte_aprendido.py` e `fit.py` são da thread que liga o corte aprendido nas
   sugestões; os números foram-lhe passados).
+
+### 7b. Imagens (pedido do Tiago, 2026-12-15 13:00)
+
+`tools/diagnostico/relatorio_recorte/pescocos_img.py` (semente 0, treino nos 114 exemplos anteriores a 02:39, as 8 peças novas como teste): por peça, a miniatura e 2 janelas de 4 mm à volta dos pescoços, ampliadas 6×, com o scan e as 3 versões (vermelho = cor cortada, azul = sombra/fundo que fica, cinzento = o que o desenho tira, amarelo = a aresta do Tiago). As janelas são as que mais mudam entre versões (escolha a favor de se ver diferença; o resto da peça muda menos). Em P0050 janela 1 as 3 versões cortam a mesma faixa escura que o Tiago pintou como peça: nenhuma variante resolve isso. Imagem: `/mnt/project-files/sombra/2026-12-15_pescocos_3versoes.jpg` (fora do git).

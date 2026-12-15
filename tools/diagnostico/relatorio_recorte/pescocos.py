@@ -16,7 +16,7 @@ from multiprocessing import Pool
 import cv2
 import numpy as np
 
-SEEDS = [int(s) for s in (sys.argv[2].split(",") if len(sys.argv) > 2 else "0,1,2")]
+SEEDS = [int(s) for s in (sys.argv[2] if len(sys.argv) > 2 else "0,1,2").split(",")]
 sys.argv = sys.argv[:2]
 import exp1 as E   # noqa: E402
 import curva2 as C  # noqa: E402

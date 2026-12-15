@@ -8,5 +8,6 @@ Guiões só de leitura; correr numa CÓPIA do projeto com `pieces/` (o `exp5` pr
 - `exp2.py`: abordagem 2, 1.º ensaio (normais da silhueta; `EXP2_LAM`, `EXP2_DESV`); `curva2.py` 2.ª tentativa (raios curtos da máscara aprendida, verificação λ = 0); `curva3.py` retas do vetor só nos lados lisos / ombros / cantos.
 - `limites.py`: abordagens 3 e 4 (limite físico: gémeas e vizinhas com recorte manual dos dois lados).
 - `exp5.py`: abordagem 5 com as re-digitalizações da mesma peça (`same_as`).
+- `pescocos.py`: os ensaios dos pescoços da relva da outra IA (5 sementes, controlo, 8 recortes novos); `pescocos_img.py` desenha as 3 versões (atual, + textura, + pescoços e textura) ampliadas nos pescoços das peças novas.
 
 Resultados: `docs/diagnostico/relatorio_recorte/RESULTADOS.md`.
