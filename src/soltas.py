@@ -1,0 +1,296 @@
+"""Encaixes entre peças soltas (ronda 2026-12-15): peças soltas que encaixam umas nas outras sem lugar no tabuleiro.
+
+O molde do buraco (:mod:`src.fit`) só sugere uma peça para um lugar com vizinha montada. Uma peça cujo lugar ainda não
+tem vizinhas (a folhagem amarela do vale, por exemplo) só se aproveita juntando-a a outras soltas: este módulo propõe
+esses grupos, para o Tiago os experimentar na mesa.
+
+Método (o de ``tools/diagnostico/grupos_soltos/loose.py`` de 2026-11-10, que deu os 17 quadrados 17/17, agora no
+produto e com a forma das sugestões, :func:`src.fit.calibration`: o corte aprendido quando há modelo, senão o índice):
+
+* custo de cada lado T/B de cada peça do monte (:func:`src.fit.pool_ids`: soltas + membros de grupos soltos) contra
+  todos os lados das outras (:func:`src.fit.side_costs`, o custo de um lado do molde do buraco); por par de peças conta o
+  melhor dos 4 lados;
+* uma **ligação** = dois lados que são o melhor um do outro (melhor mútuo), com custo <= :data:`CUSTO_MAX` e margem
+  (custo da 2.ª peça / custo da 1.ª, nos dois sentidos) >= :data:`MARGEM_MIN`, entre duas peças ``solta``/``emparelhada``;
+  as ligações que o Tiago recusou («Não encaixam») não contam e não tiram o melhor a ninguém;
+* as ligações juntam-se em grupos pela ordem do custo (a mais barata primeiro); uma ligação que pusesse duas peças na
+  mesma célula do grupo, uma peça em dois sítios, ou o grupo acima de :data:`MAX_PECAS` peças, fica de fora.
+
+Cada grupo é uma proposta com o formato de ``grupos_propostos.json`` (:mod:`src.propostas`) e responde-se pelo mesmo
+caminho («Encaixam» = ``tenho``, «Só algumas» = ``diferente``, «Não encaixam» = ``nao_tenho``). O id diz as ligações
+(``J-P0001.2-P0002.0~…``): :func:`proposta_de_id` refaz a proposta só a partir dele e do projeto (o desfazer e a
+resposta não dependem de a lista ter sido calculada), e um «Não encaixam» guarda nas ligações do id quais foram
+recusadas (:func:`ligacoes_recusadas`).
+
+Medido às cegas (peças colocadas fingidas soltas, ``tools/diagnostico/soltas/cego.py``, resultados em
+``docs/diagnostico/soltas/CEGO.md``): os limiares saem daí. Na relva o custo das ligações certas fica acima do corte
+(a cor junto ao corte muda muito na relva): não sai nenhuma proposta, em vez de propostas erradas.
+
+Puro: lê o projeto e não escreve nada.
+"""
+
+from __future__ import annotations
+
+import re
+from typing import Optional
+
+import numpy as np
+
+__all__ = ["CUSTO_MAX", "MARGEM_MIN", "MAX_PECAS", "PREFIXO", "LOOSE", "link_id", "prop_id", "parse_id", "is_soltas_id", "layout",
+		   "proposta_de_id", "ligacoes_recusadas", "custos", "ligacoes", "agrupar", "propostas"]
+
+CUSTO_MAX = 0.8          # custo máximo de uma ligação (unidades do custo de lado de src.fit; medido às cegas, CEGO.md)
+MARGEM_MIN = 1.1         # margem mínima (2.ª / 1.ª) nos dois sentidos
+MAX_PECAS = 8            # peças por proposta: uma ligação errada estraga a proposta inteira e «Só algumas» num grupo
+                         # grande é marcar peça a peça; uma ligação que passasse disto fica de fora (CEGO.md)
+PREFIXO = "J-"
+LOOSE = ("solta", "emparelhada")
+DIRS = ("N", "E", "S", "W")
+STEP = {"N": (-1, 0), "E": (0, 1), "S": (1, 0), "W": (0, -1)}
+_LINK = re.compile(r"^([A-Za-z0-9_]+)\.([0-3])-([A-Za-z0-9_]+)\.([0-3])$")
+
+
+# ------------------------------------------------------------------ ids
+def link_id(a: str, i: int, b: str, j: int) -> str:
+	"""Id canónico de uma ligação (lado ``i`` de ``a`` com o lado ``j`` de ``b``): a ponta menor primeiro."""
+	x, y = (a, int(i)), (b, int(j))
+	if y < x:
+		x, y = y, x
+	return f"{x[0]}.{x[1]}-{y[0]}.{y[1]}"
+
+
+def prop_id(links) -> str:
+	"""Id da proposta de um grupo: :data:`PREFIXO` + os ids das ligações, ordenados, separados por ``~``."""
+	return PREFIXO + "~".join(sorted(link_id(*l[:4]) for l in links))
+
+
+def is_soltas_id(pid: str) -> bool:
+	return isinstance(pid, str) and pid.startswith(PREFIXO)
+
+
+def parse_id(pid: str) -> Optional[list]:
+	"""``[(a, i, b, j)]`` das ligações de um id de :func:`prop_id`, ou None se não for um id destes."""
+	if not is_soltas_id(pid):
+		return None
+	out = []
+	for part in pid[len(PREFIXO):].split("~"):
+		m = _LINK.match(part)
+		if not m:
+			return None
+		out.append((m.group(1), int(m.group(2)), m.group(3), int(m.group(4))))
+	return out or None
+
+
+# ------------------------------------------------------------------ layout
+def _turn(dr: int, dc: int, q: int) -> tuple:
+	"""Deslocamento depois de ``q`` quartos de volta no sentido dos ponteiros (a convenção de :mod:`src.propostas`)."""
+	for _ in range(q % 4):
+		dr, dc = dc, -dr
+	return dr, dc
+
+
+def _place(pos: dict, a: str, i: int, j: int) -> tuple:
+	"""Onde fica a peça do outro lado do lado ``i`` de ``a`` (o seu lado ``j`` virado para ``a``): ``(r, c, rot)``.
+	Convenção de ``quadrados_17.json``: o lado k de uma peça de rotação ``rot`` olha a direção ``DIRS[(k - rot) % 4]``."""
+	ra, ca, rota = pos[a]
+	d = (int(i) - rota) % 4
+	dr, dc = STEP[DIRS[d]]
+	return ra + dr, ca + dc, (int(j) - (d + 2)) % 4
+
+
+def layout(links) -> Optional[dict]:
+	"""``{peca: (linha, coluna, rot)}`` de um grupo dado pelas ligações (normalizado: mínimo 0), ou None quando as
+	ligações não formam um grupo coerente (desligadas, duas peças na mesma célula, uma peça em dois sítios)."""
+	links = list(links)
+	if not links:
+		return None
+	pos = {links[0][0]: (0, 0, 0)}
+	todo = list(links)
+	while todo:
+		progress = False
+		for l in list(todo):
+			a, i, b, j = l[:4]
+			if a in pos or b in pos:
+				if a not in pos:
+					a, i, b, j = b, j, a, i
+				new = _place(pos, a, i, j)
+				if b in pos:
+					if pos[b] != new:
+						return None
+				else:
+					if any((v[0], v[1]) == new[:2] for v in pos.values()):
+						return None
+					pos[b] = new
+				todo.remove(l)
+				progress = True
+		if not progress:
+			return None
+	r0 = min(v[0] for v in pos.values())
+	c0 = min(v[1] for v in pos.values())
+	return {k: (v[0] - r0, v[1] - c0, v[2]) for k, v in pos.items()}
+
+
+def _pecas(project, lay: dict) -> list:
+	out = []
+	for pid, (r, c, rot) in sorted(lay.items(), key=lambda kv: (kv[1][0], kv[1][1])):
+		x = project.pieces.get(pid)
+		out.append({"peca": pid, "saco": getattr(x, "lote", None), "n_no_saco": getattr(x, "n_no_lote", None),
+					"scan_id": getattr(x, "scan_id", None), "linha": int(r), "coluna": int(c), "rot": int(rot)})
+	return out
+
+
+def proposta_de_id(project, pid: str) -> Optional[dict]:
+	"""A proposta de um id de :func:`prop_id`, refeita só pelo id (sem custos: ``margem``/``custo`` None), ou None se o
+	id não for destes, não formar um grupo coerente ou tiver uma peça desconhecida."""
+	links = parse_id(pid)
+	if not links:
+		return None
+	if any(a not in project.pieces or b not in project.pieces for a, _i, b, _j in links):
+		return None
+	lay = layout(links)
+	if lay is None:
+		return None
+	return {"id": pid, "origem": "soltas", "margem": None, "custo": None, "ligacoes": [link_id(*l) for l in links],
+			"pecas": _pecas(project, lay)}
+
+
+def ligacoes_recusadas(project) -> set:
+	"""Ids das ligações das propostas de soltas com «Não encaixam» em vigor (``propostas_recusadas`` do modelo)."""
+	out = set()
+	for pid in (getattr(project.model, "propostas_recusadas", None) or {}):
+		for l in parse_id(pid) or ():
+			out.add(link_id(*l))
+	return out
+
+
+# ------------------------------------------------------------------ custos e ligações
+def custos(items: list, calib) -> tuple:
+	"""``(meta, M)``: ``meta[r] = (k, i)`` (peça ``items[k]``, lado ``i``) dos lados T/B e ``M[r]`` = custo
+	(:func:`src.fit.side_costs`) desse lado contra cada lado de cada peça, ``(P, 4)``, infinito na própria peça."""
+	from src.fit import HoleSide, pool_arrays, side_costs
+	from src.shape import f_adjacent
+	pa = pool_arrays(items)
+	meta, rows = [], []
+	for k, it in enumerate(items):
+		fa = f_adjacent([s.kind for s in it.sides])
+		for i, s in enumerate(it.sides):
+			if s.kind not in ("T", "B"):
+				continue
+			hs = HoleSide(piece_id=it.id, direction="N", side=s, f_adj=bool(fa[i]),
+						  strip=None if it.strips is None else it.strips[i])
+			c = side_costs(hs, pa, calib)["cost"].astype(np.float32)
+			c[k, :] = np.inf
+			rows.append(c)
+			meta.append((k, i))
+	if not rows:
+		return [], np.zeros((0, len(items), 4), np.float32)
+	return meta, np.stack(rows)
+
+
+def ligacoes(ids: list, meta: list, M: np.ndarray, *, elegiveis=None, recusadas=(), custo_max: float = CUSTO_MAX,
+			 margem_min: float = MARGEM_MIN) -> list:
+	"""Ligações melhor-mútuas (puro): ``[{a, i, b, j, custo, margem}]`` com custo <= ``custo_max`` e margem >=
+	``margem_min`` nos dois sentidos, as duas peças em ``elegiveis`` (None = todas). ``recusadas``: ids de ligações
+	(:func:`link_id`) que não contam (custo infinito antes de procurar o melhor)."""
+	M = M.copy()
+	row = {(ids[k], i): r for r, (k, i) in enumerate(meta)}
+	col = {pid: k for k, pid in enumerate(ids)}
+	for lid in recusadas:
+		m = _LINK.match(lid)
+		if not m:
+			continue
+		a, i, b, j = m.group(1), int(m.group(2)), m.group(3), int(m.group(4))
+		for (x, xi, y, yj) in ((a, i, b, j), (b, j, a, i)):
+			r = row.get((x, xi))
+			if r is not None and y in col:
+				M[r, col[y], yj] = np.inf
+	pm = M.min(2) if len(meta) else np.zeros((0, len(ids)))
+	pj = M.argmin(2) if len(meta) else np.zeros((0, len(ids)), int)
+	best = {}
+	for r in range(len(meta)):
+		o = np.argsort(pm[r])[:2]
+		c1 = float(pm[r][o[0]])
+		if not np.isfinite(c1):
+			continue
+		c2 = float(pm[r][o[1]]) if len(o) > 1 else np.inf
+		best[r] = (ids[o[0]], int(pj[r][o[0]]), c1, (c2 / c1) if c1 > 0 else np.inf)
+	out = []
+	for r, (b, j, c, mg) in best.items():
+		a, i = ids[meta[r][0]], meta[r][1]
+		r2 = row.get((b, j))
+		if r2 is None or r2 not in best or r2 < r:
+			continue
+		b2, j2, c2, mg2 = best[r2]
+		if (b2, j2) != (a, i):
+			continue
+		if elegiveis is not None and (a not in elegiveis or b not in elegiveis):
+			continue
+		cost, mrg = max(c, c2), min(mg, mg2)
+		if cost <= custo_max and mrg >= margem_min:
+			out.append({"a": a, "i": int(i), "b": b, "j": int(j), "custo": float(cost), "margem": float(mrg)})
+	out.sort(key=lambda l: (l["custo"], link_id(l["a"], l["i"], l["b"], l["j"])))
+	return out
+
+
+def _n_pecas(links) -> int:
+	return len({x["a"] for x in links} | {x["b"] for x in links})
+
+
+def agrupar(links: list, max_pecas: int = MAX_PECAS) -> list:
+	"""As ligações em grupos coerentes (puro), pela ordem dada (a mais barata primeiro): ``[[ligação, …]]``. Uma
+	ligação que tornasse o seu grupo incoerente (:func:`layout` None) ou maior do que ``max_pecas`` fica de fora."""
+	grupos: list = []
+	de: dict = {}
+	for l in links:
+		ga, gb = de.get(l["a"]), de.get(l["b"])
+		if ga is not None and ga is gb:
+			cand = ga + [l]
+			if layout([(x["a"], x["i"], x["b"], x["j"]) for x in cand]) is not None:
+				ga.append(l)
+			continue
+		cand = (ga or []) + (gb or []) + [l]
+		if _n_pecas(cand) > max_pecas or layout([(x["a"], x["i"], x["b"], x["j"]) for x in cand]) is None:
+			continue
+		novo = list(cand)
+		for g in (ga, gb):
+			if g is not None:
+				grupos[:] = [x for x in grupos if x is not g]
+		grupos.append(novo)
+		for x in novo:
+			de[x["a"]] = novo
+			de[x["b"]] = novo
+	return grupos
+
+
+def propostas(project, *, cache=None, calib=None, ids=None, elegiveis=None, custo_max: float = CUSTO_MAX,
+			  margem_min: float = MARGEM_MIN) -> dict:
+	"""As propostas de grupos entre soltas do projeto: ``{propostas: [...], n_ligacoes, n_pecas_monte, forma}``.
+
+	Cada proposta: ``{id, origem: 'soltas', custo (o da ligação mais cara), margem (a mais fraca), ligacoes, pecas}``
+	(``pecas`` como em ``grupos_propostos.json``), ordenadas pela ligação mais cara (a mais segura primeiro).
+	``cache``/``calib``: os de :mod:`src.fit` (por omissão os do projeto); ``ids``: o monte (por omissão
+	:func:`src.fit.pool_ids`); ``elegiveis``: as peças que podem entrar numa proposta (por omissão as do monte em
+	``solta``/``emparelhada``; a medição às cegas passa as colocadas que finge soltas)."""
+	from src import fit as F
+	calib = calib or (cache.calib if cache is not None else F.calibration(project))
+	cache = cache or F._Cache(project, calib)
+	pool = list(ids) if ids is not None else F.pool_ids(project)
+	items = F.pool_items(project, pieces=pool, cache=cache)
+	ids_ok = [it.id for it in items]
+	if elegiveis is not None:
+		eleg = set(elegiveis) & set(ids_ok)
+	else:
+		eleg = {pid for pid in ids_ok if project.pieces[pid].estado in LOOSE and not project.pieces[pid].same_as}
+	meta, M = custos(items, calib)
+	ls = ligacoes(ids_ok, meta, M, elegiveis=eleg, recusadas=ligacoes_recusadas(project), custo_max=custo_max,
+				  margem_min=margem_min)
+	out = []
+	for g in agrupar(ls):
+		tl = [(x["a"], x["i"], x["b"], x["j"]) for x in g]
+		lay = layout(tl)
+		out.append({"id": prop_id(tl), "origem": "soltas", "custo": round(max(x["custo"] for x in g), 4),
+					"margem": round(min(x["margem"] for x in g), 4), "ligacoes": [link_id(*t) for t in tl],
+					"pecas": _pecas(project, lay)})
+	out.sort(key=lambda p: (p["custo"], -len(p["pecas"]), p["id"]))
+	return {"propostas": out, "n_ligacoes": len(ls), "n_pecas_monte": len(ids_ok), "n_soltas": len(eleg),
+			"forma": getattr(calib, "forma", "") or "indice"}

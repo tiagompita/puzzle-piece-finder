@@ -23,7 +23,7 @@ import json
 import os
 from typing import Optional
 
-__all__ = ["FICHEIRO", "ler", "fundir_quadrados", "por_id", "disponiveis", "estado", "estados", "validar_escolha",
+__all__ = ["FICHEIRO", "ler", "fundir_quadrados", "por_id", "procurar", "disponiveis", "estado", "estados", "validar_escolha",
 		   "layout", "secao_hipotetica", "ESTADOS", "contagem"]
 
 FICHEIRO = "grupos_propostos.json"
@@ -125,6 +125,17 @@ def fundir_quadrados(grupos: list) -> list:
 def por_id(propostas: Optional[dict]) -> dict:
 	"""``{id: proposta}`` do ``grupos_propostos.json`` lido."""
 	return {p["id"]: p for p in ((propostas or {}).get("propostas") or [])}
+
+
+def procurar(project, prop_id) -> Optional[dict]:
+	"""A proposta ``prop_id``: a do ``grupos_propostos.json`` ou, para um id de grupo entre soltas (``J-…``,
+	:mod:`src.soltas`, ronda 2026-12-15), a refeita a partir do id. None quando não existe."""
+	if not prop_id:
+		return None
+	from src import soltas as SO
+	if SO.is_soltas_id(prop_id):
+		return SO.proposta_de_id(project, prop_id)
+	return por_id(ler(project)).get(prop_id)
 
 
 def _section_of(project, prop_id: str):

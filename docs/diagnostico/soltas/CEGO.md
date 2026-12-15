@@ -1,0 +1,51 @@
+# Grupos entre peças soltas: medição às cegas (2026-12-15)
+
+_Só leitura do projeto: correu numa cópia do projeto do PC do Tiago (log de 2026-12-15, 5359 linhas, modelo do corte aprendido `aprendido-2`). Guião: [`tools/diagnostico/soltas/cego.py`](../../../tools/diagnostico/soltas/cego.py). Resultados da validação: [`cego_semente11.json`](cego_semente11.json)._
+
+## Pergunta
+
+O programa sugere encaixes entre duas peças soltas que ainda não têm lugar? **Não sugeria** (o molde do buraco só sugere peça → lugar com vizinha montada; as gémeas entre soltas são a mesma forma, não vizinhas; os 17 quadrados 2×2 de 2026-11-10 saíram de um guião corrido uma vez, `tools/diagnostico/grupos_soltos/loose.py`). O saco amarelo que o Tiago vai digitalizar é sobretudo folhagem do vale: pela arte, ≈ 370 casas vazias amarelas, só 29 com vizinha colocada. Sem encaixe solta com solta quase nenhuma dessas peças dá sugestão.
+
+## Método
+
+Peças **colocadas** fingem-se soltas: numa zona escolhe-se uma região ligada de até 300 casas colocadas (a «zona do saco»), tira-se uma amostra de n peças ao acaso (o «saco digitalizado»), junta-se o monte real de hoje (2 soltas + 47 membros de grupos soltos) como distratores, e corre-se o caminho do produto (`src/soltas.py`: custo de lado do molde do buraco, `fit.side_costs`; ligações melhor-mútuas com custo ≤ c e margem ≥ m; grupos coerentes pela ordem do custo, no máximo 8 peças). Uma ligação é certa quando as duas peças são vizinhas no tabuleiro com esses lados virados um para o outro; uma proposta é certa quando todas as ligações o são. Peças com contorno manual ficam de fora (o corte aprendido foi treinado com elas). Forma: a das sugestões (`fit.calibration`, corte aprendido).
+
+Limite: quase não há peças colocadas no vale (11) nem na montanha (73); a folhagem amarela não tem verdade de terreno. Montanha + vale (84 peças, todas na amostra) é o substituto mais próximo de arte com textura; a relva é o pior caso (escura, sombra).
+
+## 1. Primeiro olhar (semente 0, ligações sem regra de grupo)
+
+Posição do parceiro verdadeiro entre todos os lados do monte (top-1), por lado com parceiro presente, n = 200:
+
+| zona | índice | corte aprendido |
+|---|---|---|
+| céu | 75 % | 94 % |
+| relva | 35 % | 45 % |
+
+Montanha + vale (n = 84, semente 2, peso da cor 1): top-1 87 %. Na relva a cor junto ao corte muda muito (ΔE mediano 13 nas ligações certas contra 4 no céu): o custo das ligações certas fica em 1,7 contra 0,7 no céu. Baixar o peso da cor na relva sobe o top-1 de 38 para 59 %, ainda fraco; não foi mudado.
+
+## 2. Regra escolhida e validação (semente 11, amostras novas; média por corrida, 3 corridas)
+
+Regra do produto: **custo ≤ 0,8, margem ≥ 1,1, máximo 8 peças por proposta** (custo e margem escolhidos na semente 0; o máximo de 8 porque no céu denso saíam propostas de 49 peças, 83 % certas, e uma ligação errada estraga a proposta inteira).
+
+| zona | n | pares vizinhos na amostra | ligações certas / propostas | propostas certas / total | peças em propostas certas / total |
+|---|---|---|---|---|---|
+| céu | 50 | 13 | 9,7 / 11,3 (85 %) | 6,3 / 7,7 (83 %) | 15 / 19 |
+| céu | 100 | 63 | 44 / 48 (91 %) | 14,7 / 17,7 (83 %) | 49 / 63 |
+| céu | 200 | 246 | 161 / 169 (95 %) | 31 / 35 (88 %) | 148 / 174 |
+| montanha + vale | 50 | 21 | 4,0 / 4,3 (92 %) | 3,0 / 3,3 (90 %) | 6 / 8 |
+| montanha + vale | 84 | 51 | 9 / 9 (100 %) | 8 / 8 (100 %) | 17 / 17 |
+| relva | 50–200 | 24–238 | 0 / 0 | 0 / 0 | 0 |
+
+Com corte 1,0 (margem 1,1): mais ligações mas menos certas (céu 50: 63 % das propostas; montanha + vale 84: 20/24 ligações, 73 % das propostas); na relva 12/12 certas a n = 200 só com corte 1,0. Ficou 0,8: menos sugestões e quase todas certas; uma proposta errada custa tempo na mesa.
+
+[V] nos números acima; [NT] em peças amarelas reais.
+
+## 3. O que isto diz sobre digitalizar 50 peças ou o saco inteiro
+
+O número de pares vizinhos dentro do que está digitalizado cresce com o quadrado das peças: com n peças tiradas de R casas há ≈ 2R·(n/R)² pares (R ≈ 370 casas amarelas: 50 peças → ≈ 14 pares, 200 → ≈ 216). Na montanha + vale a regra apanhou ≈ 1 em 5 dos pares presentes. Com 50 peças amarelas: espera-se ≈ 3 propostas de 2 peças. Com o saco inteiro (> 200): dezenas. Recomendação: digitalizar o saco amarelo inteiro, aos poucos (as sugestões crescem a cada folha), em vez de parar nas 50.
+
+## 4. O que falta
+
+- **Crescer um grupo confirmado**: hoje só se propõe entre duas peças soltas; uma solta que encaixe num grupo já confirmado não é proposta (as peças do grupo deixam de ser soltas). É o passo seguinte.
+- A cor junto ao corte na arte com textura (relva): a regra não erra, mas quase não sugere.
+- Quando a thread do recorte trocar o modelo para «+ textura», repetir este guião.

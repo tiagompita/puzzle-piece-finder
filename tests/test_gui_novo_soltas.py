@@ -1,0 +1,46 @@
+"""Grupos entre peças soltas na GUI nova (ronda 2026-12-15, src/soltas.py): o bloco «Peças soltas que encaixam entre si»
+em «Grupos soltos», separado de «Grupos que montaste: confirma», com «Encaixam» / «Só algumas» / «Não encaixam» e o
+desfazer; e a linha no Montar a apontar para lá.
+
+Playwright (Chromium headless, ``slow``) sobre o projeto de ``tests/test_server_f4b.py`` com uma proposta de soltas
+injetada (W com W2 lado a lado), como o servidor a publica a seguir ao ranking dos buracos."""
+
+import pytest
+
+pytestmark = pytest.mark.slow
+pytest.importorskip("fastapi")
+pytest.importorskip("uvicorn")
+pytest.importorskip("playwright.sync_api")
+
+from test_gui_novo import browser, _vista  # noqa: E402,F401
+from test_gui_novo_f4b import _abrir, _snap, gb  # noqa: E402,F401
+from test_server_soltas import _inject  # noqa: E402
+
+
+def test_bloco_soltas_encaixam_e_desfazer(gb, browser):
+	url, gui, ids = gb
+	prop = _inject(gui, ids)
+	before = _snap(gui.pr)
+	pg, errs = _abrir(browser, url, grupos=False)
+	try:
+		assert pg.inner_text("#vista-grupos .vista-badge") == "2"          # Q01 do ficheiro + a de soltas
+		_vista(pg, "grupos")
+		pg.wait_for_selector("#grp-soltas .prop-card[data-origem='soltas']")
+		assert "Peças soltas que encaixam entre si (1)" in pg.inner_text("#grp-soltas-tit")
+		assert pg.locator("#grp-propostas .prop-card[data-proposta='Q01']").count() == 1
+		card = pg.locator("#grp-soltas .prop-card")
+		txt = card.inner_text()
+		assert "Junta 2 peças" in txt and "Experimenta na mesa" in txt
+		assert card.locator("[data-acao='tenho']").inner_text().strip() == "Encaixam"
+		assert card.locator("[data-acao='diferente']").inner_text().strip() == "Só algumas"
+		assert card.locator("[data-acao='nao_tenho']").inner_text().strip() == "Não encaixam"
+		card.locator("[data-acao='tenho']").click()
+		pg.wait_for_function("!document.querySelector('#grp-soltas')", timeout=15_000)
+		assert any(s.proposta == prop["id"] for s in gui.pr.sections.values())
+		pg.click("#b-desfazer-ultimo")
+		pg.wait_for_selector("#grp-soltas .prop-card", timeout=15_000)
+		b = _snap(gui.pr)
+		assert b[0] == before[0] and b[1] == before[1]
+		assert not errs, errs
+	finally:
+		pg.close()

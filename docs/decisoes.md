@@ -1599,3 +1599,8 @@ Ressalva (2026-12-03, correção de registo): a afirmação de que a faixa escur
 - Regra do Tiago: um lado é reto, ou tem um buraco, ou tem um encaixe. `src/vetor.py` `vetor-10`, `_sem_entalhes` em `_ombro`: um troço que sai da reta do ombro (> `FORMA_MM`) e volta a ela antes do meio do lado, fundo ≤ 2,0 mm e comprimento ≤ 2,5 mm, não conta. Causa: o ombro acabava no entalhe e a curva da forma engolia-o (o corte aprendido não tem «borda vista»).
 - 2,5 mm e não 6,0: com 6,0 a regra endireitava ombros reais tortos em 3 recortes manuais (P0045, P0660, P1267); com 2,5 os 123 ficam iguais [V]. No desenho das 1237 colocadas sem recorte manual mudam 72 peças (97 troços); 12 vistas a olho, nenhuma pior, 2 com canto vivo junto ao pescoço [V a olho].
 - Não cobre as ondas na curva da cabeça (P0535), que ficam para a troca do modelo.
+## 2026-12-15 noite — grupos entre peças soltas (`docs/prompts/2026-12-15-grupos-entre-soltas-novas.md`)
+
+- Não existia encaixe solta com solta no produto (só o guião de 2026-11-10). Novo `src/soltas.py`, só leitura de `src/fit.py` (custo de lado, `pool_ids`, `_Cache`; corte aprendido quando há modelo): ligações melhor-mútuas com custo ≤ 0,8 e margem ≥ 1,1, grupos coerentes pela ordem do custo, máx. 8 peças. As propostas usam o caminho F4b (`tenho`/`diferente`/`nao_tenho`) com ids `J-…` que dizem as ligações; um «Não encaixam» recusa essas ligações para sempre (até «repor»).
+- Medido às cegas (`docs/diagnostico/soltas/CEGO.md`, semente 11): propostas certas céu 83–88 %, montanha + vale 90–100 %, relva 0 propostas [V]. Constantes no módulo, fora do `puzzle.json` (não mudam a chave das caches do encaixe).
+- Por fazer: crescer um grupo confirmado com uma solta (hoje só solta + solta); cor junto ao corte na relva.
