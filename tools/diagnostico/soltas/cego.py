@@ -84,6 +84,27 @@ def pares_verdadeiros(amostra, cell_of, at) -> int:
 	return n
 
 
+def componentes(amostra, cell_of, at) -> list:
+	"""Tamanhos dos grupos ligados que a amostra forma no tabuleiro (o que se podia montar com estas peças)."""
+	s, vistos, out = set(amostra), set(), []
+	for pid in amostra:
+		if pid in vistos:
+			continue
+		q, k = [pid], 0
+		vistos.add(pid)
+		while q:
+			x = q.pop()
+			k += 1
+			l, c = cell_of[x]
+			for a, b in F.STEP.values():
+				o = at.get((l + a, c + b))
+				if o in s and o not in vistos:
+					vistos.add(o)
+					q.append(o)
+		out.append(k)
+	return out
+
+
 def main(argv=None):
 	sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", line_buffering=True)
 	ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
@@ -95,6 +116,7 @@ def main(argv=None):
 	ap.add_argument("--cortes", default="0.6,0.8,1.0")
 	ap.add_argument("--margens", default="1.0,1.1,1.2")
 	ap.add_argument("--indice", action="store_true")
+	ap.add_argument("--min-pecas", type=int, default=4)
 	ap.add_argument("--json")
 	a = ap.parse_args(argv)
 	t0 = time.time()
@@ -123,6 +145,10 @@ def main(argv=None):
 				ids = [it.id for it in items]
 				meta, M = SO.custos(items, calib)
 				T = pares_verdadeiros(amostra, cell_of, at)
+				comp = componentes(amostra, cell_of, at)
+				K = a.min_pecas
+				T4 = sum(1 for x in comp if x >= K)
+				P4 = sum(x for x in comp if x >= K)
 				for (cut, mg) in grid:
 					ls = SO.ligacoes(ids, meta, M, elegiveis=set(amostra), custo_max=cut, margem_min=mg)
 					gs = SO.agrupar(ls)
@@ -133,7 +159,11 @@ def main(argv=None):
 					res[(zn, n)][(cut, mg)].append(dict(R=len(reg), T=T, lig=len(ls), lig_ok=ok_l, prop=len(props),
 														 prop_ok=sum(ok_p), pecas=sum(pecas),
 														 pecas_ok=sum(k for k, o in zip(pecas, ok_p) if o),
-														 maior=max(pecas) if pecas else 0))
+														 maior=max(pecas) if pecas else 0, T4=T4, P4=P4,
+														 prop4=sum(1 for k in pecas if k >= K),
+														 prop4_ok=sum(1 for k, o in zip(pecas, ok_p) if o and k >= K),
+														 pecas4_ok=sum(k for k, o in zip(pecas, ok_p) if o and k >= K),
+														 perdidas_ok=sum(1 for k, o in zip(pecas, ok_p) if o and k < K)))
 				r = res[(zn, n)][(SO.CUSTO_MAX, SO.MARGEM_MIN)][-1] if (SO.CUSTO_MAX, SO.MARGEM_MIN) in res[(zn, n)] else None
 				print(f"{zn} n={len(amostra)} R={len(reg)} pares verdadeiros {T}"
 					  + (f" | regra do produto: {r['lig_ok']}/{r['lig']} ligações certas, {r['prop_ok']}/{r['prop']} propostas certas" if r else "")
@@ -143,7 +173,8 @@ def main(argv=None):
 	for (zn, n), g in res.items():
 		for (cut, mg), rs in g.items():
 			k = len(rs)
-			s = {f: sum(r[f] for r in rs) / k for f in ("R", "T", "lig", "lig_ok", "prop", "prop_ok", "pecas", "pecas_ok")}
+			s = {f: sum(r[f] for r in rs) / k for f in ("R", "T", "lig", "lig_ok", "prop", "prop_ok", "pecas", "pecas_ok",
+																   "T4", "P4", "prop4", "prop4_ok", "pecas4_ok", "perdidas_ok")}
 			s["maior"] = max(r["maior"] for r in rs)
 			s["corridas"] = k
 			s["precisao_lig"] = (s["lig_ok"] / s["lig"]) if s["lig"] else None
@@ -154,6 +185,9 @@ def main(argv=None):
 			pp = f"{s['precisao_prop']:.0%}" if s["prop"] else "-"
 			print(f"{zn:13} n{n:<4}| c≤{cut} m≥{mg} | {s['T']:5.1f} | {s['lig_ok']:5.1f}/{s['lig']:5.1f} ({pl}) | "
 				  f"{s['prop_ok']:5.1f}/{s['prop']:5.1f} ({pp}) | {s['pecas_ok']:5.1f}/{s['pecas']:5.1f} | {s['maior']}{marca}")
+			print(f"{'':13}       {a.min_pecas}+ peças: grupos possíveis {s['T4']:5.1f} ({s['P4']:5.1f} peças) | propostas "
+				  f"{s['prop4_ok']:4.1f} certas / {s['prop4']:4.1f} ({s['pecas4_ok']:5.1f} peças) | certas escondidas (< {a.min_pecas}) "
+				  f"{s['perdidas_ok']:4.1f}")
 	if a.json:
 		with open(a.json, "w", encoding="utf-8") as f:
 			json.dump({"forma": calib.forma or "indice", "semente": a.semente, "resultados": out}, f, ensure_ascii=False, indent=1)

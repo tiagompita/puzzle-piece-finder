@@ -887,29 +887,44 @@ function propostaEl(p) {
   box.append(acts);
   return box;
 }
+/** «Grupos que montaste: confirma» (os grupos que o Tiago montou, ``origem`` montado); null sem nenhum. */
 function propostasEl() {
-  const todas = porResponder();
-  const frag = document.createDocumentFragment();
-  const ps = todas.filter((p) => !ehSoltas(p)), js = todas.filter(ehSoltas);
+  const ps = porResponder().filter((p) => !ehSoltas(p));
+  if (!ps.length) return null;
+  const box = h("section", { class: "prop-bloco", id: "grp-propostas", "aria-labelledby": "grp-propostas-tit" },
+    h("h3", { id: "grp-propostas-tit" }, `Grupos que montaste: confirma (${ps.length})`),
+    h("p", { class: "small muted" }, "O programa sabe que montaste estes grupos com peças soltas. Diz se ainda os tens assim na mesa."));
+  const ul = h("div", { class: "prop-lista", role: "list" });
+  for (const p of ps) ul.append(propostaEl(p));
+  box.append(ul);
+  return box;
+}
+
+// ------------------------------------------------------------ separador «Sugestões de grupos» (2026-12-15, pedido do Tiago)
+// As sugestões de grupos entre peças soltas (src/soltas.py: só 4 ou mais peças) vivem num separador próprio dentro de
+// «Grupos soltos», nunca no Montar peça a peça. O separador escolhido fica por aparelho (``novo-grupos-aba``).
+const ABA_KEY = "novo-grupos-aba";
+const sugestoesGrupos = () => porResponder().filter(ehSoltas);
+const abaGrupos = () => (lsGet(ABA_KEY) === "sugestoes" ? "sugestoes" : "grupos");
+function abasGrupos(nG) {
+  const a = abaGrupos(), nS = sugestoesGrupos().length;
+  const b = (k, txt, n) => h("button", { type: "button", class: "grp-aba", id: `grp-aba-${k}`, role: "tab",
+    "aria-selected": a === k ? "true" : "false", onclick: () => { lsSet(ABA_KEY, k); renderMontar(); } }, `${txt} · ${n}`);
+  return h("div", { class: "grp-abas", id: "grp-abas", role: "tablist" }, b("grupos", "Grupos soltos", nG), b("sugestoes", "Sugestões de grupos", nS));
+}
+function sugestoesEl() {
+  const js = sugestoesGrupos();
+  const box = h("section", { class: "prop-bloco", id: "grp-soltas", "aria-labelledby": "grp-soltas-tit" },
+    h("h3", { id: "grp-soltas-tit" }, `Sugestões de grupos (${js.length})`),
+    h("p", { class: "small muted" }, js.length
+      ? "Pela forma e pela cor, estas peças soltas devem encaixar umas nas outras, mesmo sem lugar no puzzle. Procura-as, tenta montá-las e diz se o grupo existe."
+      : "Ainda não há sugestões. Aparecem quando 4 ou mais peças soltas parecem encaixar umas nas outras."));
   if (js.length) {
-    const box = h("section", { class: "prop-bloco", id: "grp-soltas", "aria-labelledby": "grp-soltas-tit" },
-      h("h3", { id: "grp-soltas-tit" }, `Peças soltas que encaixam entre si (${js.length})`),
-      h("p", { class: "small muted" }, "Pela forma e pela cor, estas peças devem encaixar umas nas outras, mesmo sem lugar no puzzle. Experimenta na mesa."));
     const ul = h("div", { class: "prop-lista", role: "list" });
     for (const p of js) ul.append(propostaEl(p));
     box.append(ul);
-    frag.append(box);
   }
-  if (ps.length) {
-    const box = h("section", { class: "prop-bloco", id: "grp-propostas", "aria-labelledby": "grp-propostas-tit" },
-      h("h3", { id: "grp-propostas-tit" }, `Grupos que montaste: confirma (${ps.length})`),
-      h("p", { class: "small muted" }, "O programa sabe que montaste estes grupos com peças soltas. Diz se ainda os tens assim na mesa."));
-    const ul = h("div", { class: "prop-lista", role: "list" });
-    for (const p of ps) ul.append(propostaEl(p));
-    box.append(ul);
-    frag.append(box);
-  }
-  return frag.childNodes.length ? frag : null;
+  return box;
 }
 
 // ------------------------------------------------------------ ordenar a lista pelo nº de peças (ronda 2026-12-01, ponto 7)
@@ -948,6 +963,8 @@ function renderGrupos(T) {
   }
   const g = grupoEscolhido();
   if (g) { grupoPainel(T, g); return; }
+  T.append(abasGrupos(G.grupos.length));
+  if (abaGrupos() === "sugestoes") { T.append(sugestoesEl()); return; }
   const pb = propostasEl();
   if (pb) T.append(pb);
   if (!G.grupos.length) {

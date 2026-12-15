@@ -36,11 +36,12 @@ from typing import Optional
 
 import numpy as np
 
-__all__ = ["CUSTO_MAX", "MARGEM_MIN", "MAX_PECAS", "PREFIXO", "LOOSE", "link_id", "prop_id", "parse_id", "is_soltas_id", "layout",
-		   "proposta_de_id", "ligacoes_recusadas", "custos", "ligacoes", "agrupar", "propostas"]
+__all__ = ["CUSTO_MAX", "MARGEM_MIN", "MAX_PECAS", "MIN_PECAS", "PREFIXO", "LOOSE", "link_id", "prop_id", "parse_id", "is_soltas_id", "layout",
+		   "proposta_de_id", "ligacoes_recusadas", "custos", "ligacoes", "agrupar", "grandes", "propostas"]
 
 CUSTO_MAX = 0.8          # custo máximo de uma ligação (unidades do custo de lado de src.fit; medido às cegas, CEGO.md)
 MARGEM_MIN = 1.1         # margem mínima (2.ª / 1.ª) nos dois sentidos
+MIN_PECAS = 4            # pedido do Tiago (2026-12-15): só se mostram grupos de 4 ou mais peças (sem «spam» de pares)
 MAX_PECAS = 8            # peças por proposta: uma ligação errada estraga a proposta inteira e «Só algumas» num grupo
                          # grande é marcar peça a peça; uma ligação que passasse disto fica de fora (CEGO.md)
 PREFIXO = "J-"
@@ -262,12 +263,19 @@ def agrupar(links: list, max_pecas: int = MAX_PECAS) -> list:
 	return grupos
 
 
+def grandes(grupos: list, min_pecas: int = MIN_PECAS) -> tuple:
+	"""``(grupos com min_pecas peças ou mais, nº dos que ficaram de fora)`` (puro)."""
+	ok = [g for g in grupos if _n_pecas(g) >= min_pecas]
+	return ok, len(grupos) - len(ok)
+
+
 def propostas(project, *, cache=None, calib=None, ids=None, elegiveis=None, custo_max: float = CUSTO_MAX,
-			  margem_min: float = MARGEM_MIN) -> dict:
+			  margem_min: float = MARGEM_MIN, min_pecas: int = MIN_PECAS) -> dict:
 	"""As propostas de grupos entre soltas do projeto: ``{propostas: [...], n_ligacoes, n_pecas_monte, forma}``.
 
 	Cada proposta: ``{id, origem: 'soltas', custo (o da ligação mais cara), margem (a mais fraca), ligacoes, pecas}``
-	(``pecas`` como em ``grupos_propostos.json``), ordenadas pela ligação mais cara (a mais segura primeiro).
+	(``pecas`` como em ``grupos_propostos.json``), ordenadas pela ligação mais cara (a mais segura primeiro). Só grupos
+	com ``min_pecas`` peças ou mais (:data:`MIN_PECAS`); ``n_pequenas`` conta os que ficaram de fora por serem menores.
 	``cache``/``calib``: os de :mod:`src.fit` (por omissão os do projeto); ``ids``: o monte (por omissão
 	:func:`src.fit.pool_ids`); ``elegiveis``: as peças que podem entrar numa proposta (por omissão as do monte em
 	``solta``/``emparelhada``; a medição às cegas passa as colocadas que finge soltas)."""
@@ -285,12 +293,13 @@ def propostas(project, *, cache=None, calib=None, ids=None, elegiveis=None, cust
 	ls = ligacoes(ids_ok, meta, M, elegiveis=eleg, recusadas=ligacoes_recusadas(project), custo_max=custo_max,
 				  margem_min=margem_min)
 	out = []
-	for g in agrupar(ls):
+	gs, n_pequenas = grandes(agrupar(ls), min_pecas)
+	for g in gs:
 		tl = [(x["a"], x["i"], x["b"], x["j"]) for x in g]
 		lay = layout(tl)
 		out.append({"id": prop_id(tl), "origem": "soltas", "custo": round(max(x["custo"] for x in g), 4),
 					"margem": round(min(x["margem"] for x in g), 4), "ligacoes": [link_id(*t) for t in tl],
 					"pecas": _pecas(project, lay)})
 	out.sort(key=lambda p: (p["custo"], -len(p["pecas"]), p["id"]))
-	return {"propostas": out, "n_ligacoes": len(ls), "n_pecas_monte": len(ids_ok), "n_soltas": len(eleg),
+	return {"propostas": out, "n_pequenas": n_pequenas, "n_ligacoes": len(ls), "n_pecas_monte": len(ids_ok), "n_soltas": len(eleg),
 			"forma": getattr(calib, "forma", "") or "indice"}

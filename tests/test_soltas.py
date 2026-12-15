@@ -91,3 +91,14 @@ def test_agrupar_respeita_o_maximo_de_pecas():
 	ls = [l(f"P{k:04d}", f"P{k + 1:04d}", 0.1 * k) for k in range(1, 12)]
 	gs = SO.agrupar(ls, max_pecas=5)
 	assert [len({x["a"] for x in g} | {x["b"] for x in g}) for g in gs] == [5, 5, 2]
+
+
+def test_grandes_so_mostra_grupos_de_4_ou_mais_pecas():
+	"""Pedido do Tiago (2026-12-15): sem «spam» de pares; só grupos de MIN_PECAS (4) peças ou mais."""
+	l = lambda a, b, c: {"a": a, "i": 1, "b": b, "j": 3, "custo": c, "margem": 2.0}
+	ls = [l(f"P{k:04d}", f"P{k + 1:04d}", 0.1 * k) for k in range(1, 12)]
+	gs = SO.agrupar(ls, max_pecas=5)                                                 # 5, 5 e 2 peças
+	ok, fora = SO.grandes(gs)
+	assert SO.MIN_PECAS == 4
+	assert [len({x["a"] for x in g} | {x["b"] for x in g}) for g in ok] == [5, 5] and fora == 1
+	assert SO.grandes(gs, min_pecas=6) == ([], 3)

@@ -601,15 +601,13 @@ function emptyScreen(m) {
   const f = m.fora_da_fila || {};
   // F1d: conta as peças já guardadas à parte (posicao_conhecida, no tabuleiro «por confirmar»), não os cartões
   // «para guardar» da fila (com a fila vazia são sempre 0)
-  const nJ = soltasAJuntar();
-  const n = (f.guardadas || 0) + (f.grupos_sem_lugar || 0) + nJ;
+  const n = (f.guardadas || 0) + (f.grupos_sem_lugar || 0);
   if (!n) {
     return h("div", { class: "empty", "data-estado": "vazio" }, h("strong", {}, "Nada para ir buscar."), h("p", {}, "Digitaliza mais um saco."),
       h("button", { class: "btn primary", type: "button", onclick: () => showTab("importar") }, ico("scan-line"), "Importar scan"));
   }
   const ul = h("ul", { class: "resumo", id: "m-resumo" });
   if (f.guardadas) ul.append(h("li", { "data-k": "guardadas" }, `${plural(f.guardadas, "peça guardada", "peças guardadas")} à parte, no tabuleiro «por confirmar» até uma vizinha encaixar.`));
-  if (nJ) ul.append(h("li", { "data-k": "soltas" }, `${plural(nJ, "grupo", "grupos")} de peças soltas para experimentar: `, h("button", { class: "linkish", type: "button", id: "m-ver-soltas", onclick: () => verGruposSoltos() }, "ver em «Grupos soltos»")));
   if (f.grupos_sem_lugar) ul.append(h("li", { "data-k": "grupos" }, `${plural(f.grupos_sem_lugar, "grupo", "grupos")} sem lugar: `, h("button", { class: "linkish", type: "button", id: "m-ver-grupos", onclick: () => verGruposSoltos() }, "ver em «Grupos soltos»")));
   return h("div", { class: "empty", "data-estado": "vazio_com_propostas" },
     h("strong", {}, "Nenhuma peça para pôr agora."),
@@ -619,18 +617,12 @@ function emptyScreen(m) {
       h("button", { class: "btn", type: "button", id: "m-completa", onclick: () => abrirDiag("numeros") }, ico("stethoscope"), "Ver os números no Diagnóstico"),
       h("button", { class: "btn primary", type: "button", onclick: () => showTab("importar") }, ico("scan-line"), "Importar scan")));
 }
-/** Grupos de peças soltas que o programa acha que encaixam entre si e ainda sem resposta (2026-12-15, src/soltas.py). */
-function soltasAJuntar() {
-  return typeof porResponder === "function" ? porResponder().filter((p) => p.origem === "soltas").length : 0;
-}
 /** Os grupos soltos vivem no comutador «Peça a peça | Grupos soltos» do Montar. */
 function verGruposSoltos() { showTab("montar"); setVista("grupos"); }
 function groupsLine(m) {
   const n = (m.fora_da_fila || {}).grupos_sem_lugar || 0;
-  const nJ = soltasAJuntar();
-  if (!n && !nJ) return null;
-  if (!n) return h("p", { class: "small muted", id: "m-soltas" }, `${plural(nJ, "grupo", "grupos")} de peças soltas para experimentar: `, h("button", { class: "linkish", type: "button", id: "m-ver-soltas", onclick: () => verGruposSoltos() }, "ver em «Grupos soltos»"));
-  return h("p", { class: "small muted", id: "m-grupos" }, `${plural(n, "grupo", "grupos")} sem lugar` + (nJ ? ` e ${plural(nJ, "grupo", "grupos")} de peças soltas para experimentar` : "") + ": ", h("button", { class: "linkish", type: "button", id: "m-ver-grupos", onclick: () => verGruposSoltos() }, "ver em «Grupos soltos»"));
+  if (!n) return null;
+  return h("p", { class: "small muted", id: "m-grupos" }, `${plural(n, "grupo", "grupos")} sem lugar: `, h("button", { class: "linkish", type: "button", id: "m-ver-grupos", onclick: () => verGruposSoltos() }, "ver em «Grupos soltos»"));
 }
 function pauseLine() {
   return h("p", { class: "small muted", id: "m-pausa" }, "Algumas sugestões estão em pausa. ",
