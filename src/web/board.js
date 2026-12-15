@@ -298,9 +298,17 @@ function drawRaster() {
   const r = $("#raster");
   r.setAttribute("width", boardW()); r.setAttribute("height", boardH());
   const url = `/api/board.jpg?ppc=${S.ppc}&v=${S.ver}${S.dv || ""}${semContorno()}`;
-  if (r.getAttribute("href") !== url) {
+  // 2026-12-15 (auditoria): duas imagens a carregar ao mesmo tempo podem acabar fora de ordem; só a última pedida
+  // entra (antes a mais antiga podia ficar por cima da nova até à recarga seguinte)
+  if (r.getAttribute("href") !== url && S.rasterQuer !== url) {
+    S.rasterQuer = url;
+    const ver = S.ver;
     const img = new Image();
-    img.onload = () => { r.setAttribute("href", url); document.body.dataset.raster = String(S.ver); };
+    img.onload = () => {
+      if (S.rasterQuer !== url) return;
+      r.setAttribute("href", url); document.body.dataset.raster = String(ver);
+    };
+    img.onerror = () => { if (S.rasterQuer === url) S.rasterQuer = null; };
     img.src = url;
   }
   // a new version: the detail of the old one is stale. The same version (a reload after the GUI already moved to it,

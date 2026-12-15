@@ -130,3 +130,45 @@ def test_foreground_counts_nested_and_wakes_once_free(proj):
 		time.sleep(0.1)
 		assert not done.is_set()                 # still one request in progress
 	assert done.wait(5)
+
+
+def test_suspeitas_uma_avaliacao_por_versao_mesmo_em_simultaneo(proj, monkeypatch):
+	"""2026-12-15 (auditoria): o recálculo em fundo depois de uma escrita e um GET do browser ao mesmo tempo
+	avaliavam as suspeitas duas vezes para a mesma versão. Agora o segundo espera pelo primeiro."""
+	import threading
+	from src import consistency
+	pr, placed, tw, dec = proj
+	gui = _gui(pr)
+	real = consistency.evaluate
+	n = {"c": 0}
+	solta, espera = threading.Event(), threading.Event()
+
+	def lenta(*a, **k):
+		n["c"] += 1
+		assert solta.wait(30)
+		return real(*a, **k)
+	monkeypatch.setattr(consistency, "evaluate", lenta)
+	entra = gui._susp_flight_enter
+
+	def entra_e_avisa(key):
+		r = entra(key)
+		if r is not True:
+			espera.set()                                  # o 2.º encontrou a avaliação em curso
+		return r
+	monkeypatch.setattr(gui, "_susp_flight_enter", entra_e_avisa)
+	out = [None, None]
+
+	def run(i):
+		out[i] = gui.suspeitas_json()
+	ts = [threading.Thread(target=run, args=(i,)) for i in range(2)]
+	ts[0].start()
+	ts[1].start()
+	assert espera.wait(30)
+	solta.set()
+	for t in ts:
+		t.join(30)
+	assert n["c"] == 1
+	assert _dump(out[0]) == _dump(out[1])
+	gui.suspeitas_json()
+	assert n["c"] == 1                                   # e a mesma versão continua em cache
+	gui.stop()

@@ -101,12 +101,12 @@ function vjResponder(it, versao, resposta) {
     if (completa) V.i = Math.min(idx + 1, n);
     return { tipo: "validar", msg: `Peça ${idx + 1}, ${versao}: «${VJ_TXT[versao][resposta]}».`, inversa: res.inversa,
       depois: async () => { V.i = idx; setTimeout(() => { if (S.tab === "diagnostico") { drawDg(); dgContar(); } }, 0); } };
-  });
+  }, { tabuleiro: false });
 }
 function vjNota(it, txt) {
   const V = vj();
   const idx = V.i;
   dgAcao(dgPost("/api/validacao_juntas/responder", { item: it.item, versao: "nota", nota: txt }), "A gravar…", (res) => ({
     tipo: "validar_nota", msg: `Peça ${idx + 1}: nota guardada.`, inversa: res.inversa,
-    depois: async () => { V.i = idx; setTimeout(() => { if (S.tab === "diagnostico") { drawDg(); dgContar(); } }, 0); } }));
+    depois: async () => { V.i = idx; setTimeout(() => { if (S.tab === "diagnostico") { drawDg(); dgContar(); } }, 0); } }), { tabuleiro: false });
 }

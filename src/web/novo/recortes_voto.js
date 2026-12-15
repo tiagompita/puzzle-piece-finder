@@ -100,7 +100,7 @@ function rvVotar(it, voto) {
     if (voto !== "nenhum") V.i = Math.min(idx + 1, n);
     return { tipo: "validar", msg: `${rvNome(it)}: ${voto === "nenhum" ? "«Nenhum está bom»" : `escolheste o ${voto}`}.`, inversa: res.inversa,
       depois: async () => { V.i = idx; setTimeout(() => { if (S.tab === "diagnostico") { drawDg(); dgContar(); } }, 0); } };
-  });
+  }, { tabuleiro: false });
 }
 
 /** «Os teus votos»: por tipo de recorte, quantas vezes foi escolhido (fechado por omissão: diz o que é cada letra). */

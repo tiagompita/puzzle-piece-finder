@@ -119,6 +119,8 @@ SPAN_CELLS = 1.8               # piece PNG: the canvas spans this many cell widt
 PIECE_PX_MAX = 600
 SHEET_MAX_PX = 1400
 JPEG_Q = 86
+SUSP_WAIT_S = 120            # a GET of the suspects waits at most this for the same evaluation already running
+GZIP_LEVEL = 6               # 2026-12-15 (auditoria): o 9 do Starlette custava ≈ 7× o tempo do 6 para ≈ 1 % menos bytes
 REGION_LRU = 24
 PIECE_LRU = 600
 GRUPO_PPC = 96                 # group PNG (F4 B2): px per cell width of /api/grupos/{gid}.png
@@ -832,6 +834,8 @@ class Gui:
 		self.det_waits = {"n": 0, "s": 0.0}   # P-a: how often / how long /api/board, /api/ghosts, /api/montar waited
 		self._last_region = None              # the last detail region asked for (the warm-up starts around it)
 		self._susp_bg_lock = threading.Lock()   # P0b B: the suspects after a write, in one background thread
+		self._susp_flight_lock = threading.Lock()   # 2026-12-15: one evaluation of the suspects per version (in flight)
+		self._susp_flight = {}
 		self._susp_bg_thread = None
 		self._susp_bg_pending = False
 		self.n_susp_desatualizadas = 0   # suspects answers given as the previous result (seqlock gave up)
@@ -1231,6 +1235,44 @@ class Gui:
 		if c is not None and c[0] == key:
 			return c[1]
 		ev = getattr(self, "_susp_eval", None)
+		owner = None
+		if (ev is None or ev[0] != key) and not self.wlock.owned():
+			# 2026-12-15 (auditoria): one evaluation per version. The background pass after a write and a GET of the
+			# GUI arriving at the same moment both evaluated (seconds of CPU each); the second now waits for the first.
+			# A write (under ``wlock``) never waits: the evaluation in flight may be waiting for that write to end.
+			owner = self._susp_flight_enter(key)
+			if owner is not True:
+				owner.wait(SUSP_WAIT_S)
+				ev = getattr(self, "_susp_eval", None)
+				owner = None
+				if ev is None or ev[0] != key:
+					owner = self._susp_flight_enter(key)
+					if owner is not True:                  # another one started meanwhile: evaluate anyway
+						owner = None
+		try:
+			return self._suspeitas_eval(key, ev, pause)
+		finally:
+			if owner is True:
+				self._susp_flight_leave(key)
+
+	def _susp_flight_enter(self, key):
+		"""True when this thread now evaluates the suspects of ``key``; else the :class:`threading.Event` of the
+		evaluation in flight."""
+		with self._susp_flight_lock:
+			e = self._susp_flight.get(key)
+			if e is not None:
+				return e
+			self._susp_flight[key] = threading.Event()
+			return True
+
+	def _susp_flight_leave(self, key) -> None:
+		with self._susp_flight_lock:
+			e = self._susp_flight.pop(key, None)
+		if e is not None:
+			e.set()
+
+	def _suspeitas_eval(self, key, ev, pause) -> dict:
+		from src import consistency
 		if ev is not None and ev[0] == key:
 			r = ev[1]
 		else:
@@ -5959,7 +6001,7 @@ def create_app(gui: Gui):
 			return json.dumps(_finite(content), ensure_ascii=False, default=_json_default).encode("utf-8")
 
 	app = FastAPI(title="Puzzle Piece Finder — mesa de montagem", docs_url="/api/docs", openapi_url="/api/openapi.json")
-	app.add_middleware(GZipMiddleware, minimum_size=2000)
+	app.add_middleware(GZipMiddleware, minimum_size=2000, compresslevel=GZIP_LEVEL)
 	app.add_middleware(DetailFirst, gui=gui)      # P-a: the detail goes before /api/board, /api/ghosts, /api/montar, /api/grupos
 	app.add_middleware(Idempotent)                # frente B: a POST repeated by the browser (same X-Pedido) runs once
 	app.state.gui = gui

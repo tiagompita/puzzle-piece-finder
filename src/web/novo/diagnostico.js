@@ -127,8 +127,9 @@ function drawDg() {
     buracos: dgBuracos, manutencao: dgManutencao, juntas: dgJuntas, recortes: dgRecortes, votos: dgVotos }[D.sec];
   Promise.resolve(fn(box)).catch((e) => { if (box.isConnected) box.replaceChildren(h("p", { class: "note" }, `Não consegui ler: ${e.message}`)); });
 }
-/** Uma escrita do Diagnóstico: «A gravar…», depois a faixa «Desfazer» com o pedido inverso; a secção recarrega. */
-async function dgAcao(req, pend, undo) {
+/** Uma escrita do Diagnóstico: «A gravar…», depois a faixa «Desfazer» com o pedido inverso; a secção recarrega.
+ * ``opts.tabuleiro === false``: a escrita não toca no log (votos, validações): não espera pela recarga do tabuleiro. */
+async function dgAcao(req, pend, undo, opts = {}) {
   if (S.busy) return;
   S.busy = true; S.pendente = pend; drawDg();
   try {
@@ -139,7 +140,7 @@ async function dgAcao(req, pend, undo) {
     S.undo = { painel: true, dg: true, depois: async () => { setTimeout(() => { if (S.tab === "diagnostico") { drawDg(); dgContar(); } }, 0); }, ...u }; S.fixado = null;
     S.pendente = null;
     toast(u.msg);
-    await afterWrite();
+    if (opts.tabuleiro !== false) await afterWrite();   // um voto / validação não muda o tabuleiro: nada a recarregar
   } catch (e) { S.pendente = null; toast(e.message, true); }
   finally { S.busy = false; S.pendente = null; if (S.tab === "diagnostico") { drawDg(); dgContar(); } }
 }
