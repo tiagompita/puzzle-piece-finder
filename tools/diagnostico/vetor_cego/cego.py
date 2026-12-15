@@ -7,7 +7,7 @@ está. Duas contagens:
 * ligações (m = 1): cada vizinha sozinha (uma ligação já montada): a peça certa (ou a gémea, o mesmo corte) é a 1.ª?
 * lugar inteiro: todas as vizinhas juntas, como no tabuleiro.
 
-Três formas de cada peça: `indice` (o contorno de hoje, com a sombra do scanner), `face` (o corte traçado sem a sombra,
+Formas de cada peça (2026-12-15: + `aprendido`, o corte aprendido com os recortes manuais, quando há modelo): `indice` (o contorno de hoje, com a sombra do scanner), `face` (o corte traçado sem a sombra,
 `sombra.face_by_shift`), `vetor` (o desenho em vetor por cima da face, `src.vetor`). Uma peça com aresta pintada pelo
 Tiago usa a aresta nas duas últimas. A erosão do molde (calibrada para o índice: 0,60 mm) varre-se por forma numa
 amostra de afinação e o resultado final mede-se nas peças restantes. Nada é escrito no projeto.
@@ -22,11 +22,12 @@ import time
 import cv2
 import numpy as np
 
-from src import fit, overrides as OV, render as R, sombra as SB, vetor as VT
+from src import fit, overrides as OV, recorte_aprendido as APR, render as R, sombra as SB, vetor as VT
 from src.shape import analyse
 from src.state import Project
 
-EROSOES = {"indice": (0.4, 0.6, 0.8), "face": (0.0, 0.2, 0.4, 0.6), "vetor": (0.0, 0.2, 0.4, 0.6)}
+EROSOES = {"indice": (0.4, 0.6, 0.8), "face": (0.0, 0.2, 0.4, 0.6), "vetor": (0.0, 0.2, 0.4, 0.6),
+		   "aprendido": (0.0, 0.2, 0.4, 0.6)}
 
 
 class Formas:
@@ -63,7 +64,8 @@ def formas(pr):
 	"""``{nome: forma(pid)}`` das três formas, com memória."""
 	arestas = OV.latest_arestas(pr)
 	v, ex = SB.corte_mm(pr) or (1.0, -1.0), SB.corte_extra(pr)
-	memo = {"face": {}, "vetor": {}}
+	memo = {"face": {}, "vetor": {}, "aprendido": {}}
+	sem_modelo = set()
 
 	def _mask(pid):
 		p = pr.piece(pid)
@@ -102,7 +104,33 @@ def formas(pr):
 				memo["vetor"][pid] = analyse(c, mm) if c is not None and len(c) >= 10 else None
 		return memo["vetor"][pid]
 
-	return {"indice": pr.shape, "face": face, "vetor": vetor}
+	def aprendido(pid):
+		"""2026-12-15: o corte aprendido com os recortes manuais (`src.recorte_aprendido`), só quando há modelo; a
+		peça com aresta pintada usa a aresta, e onde o modelo não dá máscara fica a face (contadas em ``sem_modelo``)."""
+		if pid not in memo["aprendido"]:
+			if pid in arestas:
+				memo["aprendido"][pid] = face(pid)
+			else:
+				p = pr.piece(pid)
+				mm = R._scan_mmpp(pr, p.scan_id)
+				x0, y0, w, h = (int(v) for v in p.bbox[:4])
+				c = np.asarray(pr.contour_px(pid), float).reshape(-1, 2)
+				sil = np.zeros((h, w), np.uint8)
+				cv2.fillPoly(sil, [np.round(c - (x0, y0)).astype(np.int32)], 1)
+				m = APR.mascara_de(pr, pid, sil > 0, mm)
+				if m is None:
+					sem_modelo.add(pid)
+					memo["aprendido"][pid] = face(pid)
+				else:
+					cc = _contorno(m, np.array([x0, y0], float))
+					memo["aprendido"][pid] = analyse(cc, mm) if cc is not None and len(cc) >= 10 else None
+		return memo["aprendido"][pid]
+
+	fs = {"indice": pr.shape, "face": face, "vetor": vetor}
+	if APR.pronto(pr):
+		fs["aprendido"] = aprendido
+		fs["aprendido"].sem_modelo = sem_modelo
+	return fs
 
 
 def medir(pr, cache, pool_ids, alvos, cel):
@@ -184,7 +212,9 @@ def main(argv=None):
 	afin, val = perm[:a.afinar], perm[a.afinar:]
 	val = val[:a.validar] if a.validar else val
 	res = {"n_colocadas": len(colocadas), "n_pool": len(ok), "n_afinar": len(afin), "n_validar": len(val),
-		   "corte_mm": SB.corte_mm(pr), "corte_extra": SB.corte_extra(pr), "formas": {}}
+		   "corte_mm": SB.corte_mm(pr), "corte_extra": SB.corte_extra(pr), "formas": {},
+		   "aprendido": None if "aprendido" not in fs else {"modelo": APR.ident(pr), "sem_modelo": len(fs["aprendido"].sem_modelo),
+															"com_aresta": sum(1 for x in ok if R.has_aresta(pr, x))}}
 	for n in nomes:
 		tiras = {}
 		sweep = {}
