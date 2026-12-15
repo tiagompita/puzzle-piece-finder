@@ -1631,3 +1631,21 @@ Ressalva (2026-12-03, correção de registo): a afirmação de que a faixa escur
 - Validação pelas vizinhas sugeridas (o Tiago: «boa validação para sugestões futuras»): um cartão «guardar» cujas
   sugestões vizinhas não encaixam (e nenhuma encaixa) desce no Montar com o motivo; nenhum sai (uma das duas está
   errada, não se sabe qual). PC hoje: 25 de 73 descem.
+
+## 2026-12-15 noite: arranque lento («A preparar sugestões 0 de 2» durante minutos)
+
+- Registo do PC do Tiago (22:30–22:40): ranking dos buracos parado em «tiras e lados 0/2» mais de 10 min, detalhes do
+  tabuleiro de 90 a 387 s, a colocação das 22:34 gravada no log mas sem reconsulta. Os grupos entre soltas NÃO são a
+  causa (só correm depois do ranking; 2,3–3,7 s). Depois de reiniciar e esperar: 1.º ranking 65,5 s (56 s em «0/2»).
+- Causas medidas (cópia do projeto, py-spy e cProfile): (1) a forma lida no corte aprendido (`recorte_aprendido.forma`)
+  só vivia em memória: `shape.analyse` de ≈ 1800 peças em cada arranque, 38–52 s, a ceder à GUI (com o tabuleiro a
+  ser arrastado, o ranking ficava à espera indefinidamente); (2) desenhar uma peça a frio (`render.piece_ready`)
+  ≈ 0,09–0,12 s, dois terços no vetor (`vetor.mascara`: modelo + `analyse` + `is_simple`), e cada região do detalhe
+  desenhava centenas de peças depois de cada arranque.
+- Corrigido: `render/recorte_aprendido_shapes.npz` (formas por campo, chave = a do contorno + modelo + sha1 de
+  `src/shape.py`; ler 0,6 s em vez de 38–52 s) e `render/vetor_mascaras.npz` (a máscara do vetor por conteúdo: máscara,
+  mm/px, suporte, cantos, sha1 de `vetor.py` + `shape.py`; gravada a cada 150 novas e no fim do pré-aquecimento).
+  Peça a frio 90–120 → 31–36 ms. Iguais byte a byte: 150/150 peças prontas, 1777/1777 formas entre gravar e ler [V].
+- Não resolvido na raiz: o ranking continua a ceder a vez a cada pedido do tabuleiro; com o tabuleiro a ser arrastado
+  logo no arranque ainda atrasa, só que agora cada pedido é ≈ 3× mais curto. Nota à parte (anterior a isto): o
+  contorno aprendido guarda-se em float32, por isso 57 formas mudam ligeiramente entre a 1.ª vez e a leitura do disco.

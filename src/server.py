@@ -1490,6 +1490,8 @@ class Gui:
 			# 2026-12-15: o corte aprendido no desenho; os contornos calculados agora ficam em disco para o próximo arranque
 			from src import recorte_aprendido as APR
 			APR.guardar_formas(self.pr)
+			from src import render as _R
+			_R.guardar_vetores(self.pr)
 		except Exception as e:  # noqa: BLE001 - only a warm-up
 			self.log(f"[servidor] pré-aquecimento das peças parado: {e}")
 

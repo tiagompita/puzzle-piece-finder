@@ -28,7 +28,7 @@ import numpy as np
 __all__ = ["VERSAO", "MIN_EXEMPLOS", "FORA_MM", "DENTRO_MM", "ligado", "exemplos", "pode", "modelo_path", "meta",
 		   "pronto", "ident", "treinar", "treinar_em_fundo", "a_treinar", "sinais", "prever", "mascara_de", "mascara_desenho",
 		   "forma",
-		   "formas_path", "guardar_formas", "forget"]
+		   "formas_path", "shapes_path", "guardar_formas", "forget"]
 
 VERSAO = "aprendido-2"       # 2: a regra de mostrar a orla já não corta antes do corte aprendido (2026-12-15)
 MIN_EXEMPLOS = 20        # com menos recortes manuais do que isto não se treina
@@ -389,6 +389,10 @@ def _formas_de(project, mid: str) -> dict:
 			return d
 	d = {"ident": mid, "c": {}, "sh": {}, "ap": set(), "sujo": False, "novos": 0}
 	try:
+		d["sh"] = _ler_shapes(project, mid)
+	except Exception:                       # ficheiro das formas partido: analisam-se de novo
+		d["sh"] = {}
+	try:
 		with np.load(formas_path(project), allow_pickle=False) as z:
 			# sem a lista das peças cujo contorno é a máscara do modelo (ficheiro de antes de 2026-12-15 tarde) não
 			# serve: recalcula-se uma vez
@@ -406,6 +410,62 @@ def _formas_de(project, mid: str) -> dict:
 	with _lock:
 		_formas[k] = d
 	return d
+
+
+def shapes_path(project) -> str:
+	return os.path.join(project.p("render"), "recorte_aprendido_shapes.npz")
+
+
+_SHAPE_SIG = None
+
+
+def _shape_sig() -> str:
+	"""O código que analisa a forma (sha1 de ``src/shape.py``): mudá-lo deita fora as formas guardadas."""
+	global _SHAPE_SIG
+	if _SHAPE_SIG is None:
+		import hashlib
+		from src import shape as SH
+		with open(SH.__file__, "rb") as f:
+			_SHAPE_SIG = hashlib.sha1(f.read()).hexdigest()
+	return _SHAPE_SIG
+
+
+def _ler_shapes(project, mid: str) -> dict:
+	"""``{pid: (chave, Shape | None)}`` de :func:`shapes_path` (vazio se o modelo ou o código da forma mudou).
+	2026-12-15: a forma do corte aprendido analisava-se de novo em cada arranque (≈ 1800 peças × 35 ms, a 1.ª
+	consulta dos buracos parada em «0 de 2» quase um minuto no PC do Tiago)."""
+	from src.shape import Shape
+	out = {}
+	fp = shapes_path(project)
+	if not os.path.exists(fp):
+		return out
+	with np.load(fp, allow_pickle=False) as z:
+		if str(z["__ident"]) != mid or str(z["__shape"]) != _shape_sig():
+			return out
+		pids = [str(x) for x in z["__pids"].tolist()]
+		keys = [str(x) for x in z["__keys"].tolist()]
+		tem = z["__tem"].astype(bool)
+		campos = [str(x) for x in z["__campos"].tolist()]
+		dados = {f: (z[f"v__{f}"], z[f"f__{f}"]) for f in campos}
+	pos = {f: 0 for f in campos}
+	j = 0
+	for i, pid in enumerate(pids):
+		if not tem[i]:
+			out[pid] = (keys[i], None)
+			continue
+		a = {}
+		for f in campos:
+			flat, formas = dados[f]
+			sh = tuple(int(x) for x in formas[j])
+			n = int(np.prod(sh)) if sh else 1
+			a[f] = flat[pos[f]:pos[f] + n].reshape(sh)
+			pos[f] += n
+		j += 1
+		try:
+			out[pid] = (keys[i], Shape.from_arrays(a))
+		except (KeyError, ValueError, IndexError):
+			continue
+	return out
 
 
 def _contorno_aprendido(project, pid: str):
@@ -502,14 +562,19 @@ def forma(project, pid: str):
 			sh = None
 		if sh is not None and not sh.ok:
 			sh = None
-	d["sh"][pid] = (k, sh)
+	with _lock:
+		d["sh"][pid] = (k, sh)
+		d["sh_sujo"] = True
 	return sh
 
 
 def guardar_formas(project) -> None:
 	"""Grava os contornos calculados desde a última gravação (nada a fazer sem novos)."""
 	d = _formas.get(os.path.abspath(project.path))
-	if d is None or not d["sujo"]:
+	if d is None:
+		return
+	_guardar_shapes(project, d)
+	if not d["sujo"]:
 		return
 	with _lock:
 		itens, ap = list(d["c"].items()), sorted(d["ap"])
@@ -523,6 +588,38 @@ def guardar_formas(project) -> None:
 	from src.state import write_atomic
 	os.makedirs(os.path.dirname(formas_path(project)), exist_ok=True)
 	write_atomic(formas_path(project), lambda tmp: np.savez_compressed(tmp, **arrs))
+
+
+def _guardar_shapes(project, d: dict) -> None:
+	"""Grava as formas analisadas (:func:`forma`) quando há novas, para o próximo arranque."""
+	if not d.get("sh_sujo"):
+		return
+	with _lock:
+		itens = list(d["sh"].items())
+		d["sh_sujo"] = False
+	# um campo = todos os valores das peças em fila (+ a forma de cada um): poucos membros no ficheiro, que se lê em
+	# menos de um segundo (um membro por campo e peça eram 30 000 e 15 s)
+	pids, keys, tem, por = [], [], [], {}
+	for pid, (k, sh) in itens:
+		if pid not in project.pieces:
+			continue
+		pids.append(pid)
+		keys.append(k)
+		tem.append(sh is not None)
+		if sh is not None:
+			for campo, v in sh.to_arrays().items():
+				por.setdefault(campo, []).append(np.asarray(v))
+	arrs = {"__ident": np.array(d["ident"]), "__shape": np.array(_shape_sig()), "__pids": np.array(pids, dtype=str),
+			"__keys": np.array(keys, dtype=str), "__tem": np.array(tem, bool), "__campos": np.array(sorted(por), dtype=str)}
+	for campo, vs in por.items():
+		arrs[f"v__{campo}"] = np.concatenate([v.reshape(-1) for v in vs])
+		fs = np.zeros((len(vs), max(v.ndim for v in vs)), np.int64)
+		for i, v in enumerate(vs):
+			fs[i, :v.ndim] = v.shape
+		arrs[f"f__{campo}"] = fs
+	from src.state import write_atomic
+	os.makedirs(os.path.dirname(shapes_path(project)), exist_ok=True)
+	write_atomic(shapes_path(project), lambda tmp: np.savez(tmp, **arrs))
 
 
 def _main(argv=None) -> int:

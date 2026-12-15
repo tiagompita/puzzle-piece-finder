@@ -63,6 +63,7 @@ import argparse
 import json
 import os
 import sys
+import threading
 import time
 from typing import Optional
 
@@ -74,6 +75,7 @@ from src.locate import CellArt, body_beta_deg, body_center_mm, wrap_deg
 from src.state import read_retry, remove_file, write_atomic
 
 __all__ = [
+	"vetor_mascara", "guardar_vetores", "vetores_path",
 	"CORNER_RESIDUAL_MAX_MM", "F_ROTATION", "F_SPAN", "F_MAX_DEG", "F_LINE_RMS_MAX", "F_TRANSLATION", "F_TARGET_GROW", "f_side_line", "f_side_fit", "f_rotation", "f_translation", "IMG_SEARCH_CELL", "IMG_ROT_DEG", "IMG_ACCEPT_MM", "IMG_ACCEPT_DEG", "GRAD_W", "IMG_NCC_MIN",
 	"BAND_MM", "LIGHT_BAND_MAX_MM", "BG_DIST_MAX", "PIECE_P5_FRAC", "LIGHT_BAND_MM", "LIGHT_PIECE_P5_MIN", "is_light", "BG_LUMA_WEIGHT", "SHADOW_L_DELTA", "SHADOW_CHROMA_MAX", "SHADOW_DEFAULT",
 	"INTERIOR_MM", "SEAM_TRIM", "BLEED_MM", "RELAX_GAP_MM", "RELAX_MAX_MM", "DIRS",
@@ -1756,6 +1758,108 @@ def _bleed_rgba(rgba: np.ndarray, r_px: int, deep_px: float = 0.0):
 	return out, r_px
 
 
+# ---------------------------------------------------------------- the vector drawing, kept on disk (2026-12-15)
+VETOR_GUARDAR_CADA = 150          # new vector drawings between two writes of the file
+_vetores: dict = {}               # project path -> {"m": {key: alpha | None}, "usados": set, "novos": int}
+_vetores_lock = threading.Lock()
+_VETOR_CODIGO = None
+
+
+def vetores_path(project) -> str:
+	return os.path.join(project.p("render"), "vetor_mascaras.npz")
+
+
+def _vetor_codigo() -> str:
+	"""The code that draws the vector (sha1 of ``src/vetor.py`` and ``src/shape.py``): changing it drops the file."""
+	global _VETOR_CODIGO
+	if _VETOR_CODIGO is None:
+		import hashlib
+		from src import shape as SH, vetor as VT
+		h = hashlib.sha1()
+		for f in (VT.__file__, SH.__file__):
+			with open(f, "rb") as fh:
+				h.update(fh.read())
+		_VETOR_CODIGO = h.hexdigest()
+	return _VETOR_CODIGO
+
+
+def _vetores_de(project) -> dict:
+	k = os.path.abspath(project.path)
+	with _vetores_lock:
+		d = _vetores.get(k)
+		if d is not None:
+			return d
+	d = {"m": {}, "usados": set(), "novos": 0}
+	try:
+		with np.load(vetores_path(project), allow_pickle=False) as z:
+			if str(z["__codigo"]) == _vetor_codigo():
+				for n in z.files:
+					if n.startswith("k"):
+						a = z[n]
+						d["m"][n[1:]] = None if a.size == 0 else a
+	except Exception:  # noqa: BLE001 - missing or broken file: drawn again
+		d["m"] = {}
+	with _vetores_lock:
+		return _vetores.setdefault(k, d)
+
+
+def vetor_mascara(project, alpha_bool, mmpp: float, suporte=None, cantos=None):
+	""":func:`src.vetor.mascara` (same bytes), read from ``render/vetor_mascaras.npz`` when the same inputs were drawn
+	before (2026-12-15: drawing a piece cold cost ≈ 0.12 s, two thirds of it the vector; at each start every detail
+	region drew its pieces again while the hole ranking waited behind it). The key is the content: the mask, the mm
+	per px, the seen border, the given corners and the code (:func:`_vetor_codigo`)."""
+	import hashlib
+	from src import vetor as VETOR
+	a = np.ascontiguousarray(alpha_bool, dtype=bool)
+	h = hashlib.sha1()
+	h.update(repr((a.shape, float(mmpp), None if suporte is None else np.asarray(suporte).shape,
+				   None if cantos is None else np.asarray(cantos, float).round(6).tolist())).encode())
+	h.update(np.packbits(a).tobytes())
+	if suporte is not None:
+		h.update(np.ascontiguousarray(suporte, np.float32).tobytes())
+	key = h.hexdigest()
+	d = _vetores_de(project)
+	with _vetores_lock:
+		hit = key in d["m"]
+		v = d["m"].get(key)
+		if hit:
+			d["usados"].add(key)
+	if hit:
+		return None if v is None else v.copy()
+	v = VETOR.mascara(a, mmpp, suporte=suporte, cantos=cantos)
+	with _vetores_lock:
+		d["m"][key] = None if v is None else v.copy()
+		d["usados"].add(key)
+		d["novos"] += 1
+		cheio = d["novos"] >= VETOR_GUARDAR_CADA
+	if cheio:
+		guardar_vetores(project)
+	return v
+
+
+def guardar_vetores(project) -> None:
+	"""Writes the vector drawings made since the last write (nothing to do without new ones). Keeps the ones used in
+	this run, and the ones read from the file while it stays small (a re-cut piece leaves its old key behind)."""
+	d = _vetores.get(os.path.abspath(project.path))
+	if d is None:
+		return
+	with _vetores_lock:
+		if not d["novos"]:
+			return
+		d["novos"] = 0
+		itens = d["m"]
+		if len(itens) > 2 * len(project.pieces) + 100:
+			itens = {k: v for k, v in itens.items() if k in d["usados"]}
+			d["m"] = dict(itens)
+		itens = list(itens.items())
+	arrs = {"__codigo": np.array(_vetor_codigo())}
+	for k, v in itens:
+		arrs["k" + k] = np.zeros(0, np.uint8) if v is None else v
+	from src.state import write_atomic
+	os.makedirs(os.path.dirname(vetores_path(project)), exist_ok=True)
+	write_atomic(vetores_path(project), lambda tmp: np.savez_compressed(tmp, **arrs))
+
+
 def piece_ready(project, pid: str, *, clean: bool = True, board_shadow: Optional[bool] = None,
 				bleed_mm: float = BLEED_MM, face: Optional[bool] = None,
 				sem_sombra: Optional[bool] = None) -> Optional[tuple]:
@@ -1882,13 +1986,13 @@ def piece_ready(project, pid: str, *, clean: bool = True, board_shadow: Optional
 		# 2026-12-11 (calibration.desenho.vetor): a peça desenhada em vetor (cantos fixos, lados lisos retos, ombros retos,
 		# cabeça suave); a cor por baixo de um píxel que o vetor acrescenta vem da peça mais perto (nunca do papel)
 		if antes_cor is None:
-			vm = VETOR.mascara(rgba[..., 3] > 127, mmpp, suporte=sup)
+			vm = vetor_mascara(project, rgba[..., 3] > 127, mmpp, suporte=sup)
 		else:
 			# the colour cut never moves a corner nor adds to the drawing: the vector of the cut face keeps the corners
 			# of the traced one and is used only when it stays inside it (else the drawing of before the colour cut)
-			vm0 = VETOR.mascara(antes_cor[2] > 127, mmpp, suporte=antes_cor[1])
+			vm0 = vetor_mascara(project, antes_cor[2] > 127, mmpp, suporte=antes_cor[1])
 			cantos = VETOR.cantos_de(antes_cor[2] > 127, mmpp)
-			vm = VETOR.mascara(rgba[..., 3] > 127, mmpp, suporte=sup, cantos=cantos) if cantos is not None else None
+			vm = vetor_mascara(project, rgba[..., 3] > 127, mmpp, suporte=sup, cantos=cantos) if cantos is not None else None
 			ref = (vm0 > 127) if vm0 is not None else (antes_cor[2] > 127)      # no vector before: against the traced cut
 			if vm is None or not SOMBRA.cor_aceite(ref, vm > 127, mmpp):
 				vm = vm0

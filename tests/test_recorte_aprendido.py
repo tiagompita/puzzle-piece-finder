@@ -251,3 +251,49 @@ def test_desenho_do_tabuleiro_usa_o_corte_aprendido_so_com_interruptor_e_modelo(
 	assert chamadas == [pid] and (a == c).all()                                    # do disco, sem voltar ao modelo
 	pr.profile.calibration["desenho"]["aprendido"] = False
 	assert R.draw_params(pr) == chave0 and (R.piece_ready(pr, pid)[0] == antes).all()   # o interruptor
+
+
+def test_forma_e_desenho_em_vetor_ficam_no_disco_para_o_proximo_arranque(env, monkeypatch):
+	"""2026-12-15 (arranque lento no PC do Tiago): a forma analisada do corte aprendido e a máscara do desenho em vetor
+	gravam-se em ``render/``; depois de esquecer tudo (= novo arranque) lêem-se do disco iguais, sem analisar nem
+	desenhar de novo; mudar o código da forma deita-as fora."""
+	import cv2
+	from src import fit, render as R, shape as SHP, vetor as VT
+	gui, cl, ids = env
+	pr = gui.pr
+	cal = dict(pr.profile.calibration or {})
+	cal[fit.CALIB_KEY] = dict(cal.get(fit.CALIB_KEY) or {}, erosion_mm=0.6, t_abs=2.5, aprendido={"erosion_mm": 0.0})
+	pr.profile.calibration = cal
+	monkeypatch.setattr(APR, "pronto", lambda project: True)
+	monkeypatch.setattr(APR, "ident", lambda project: "teste")
+	monkeypatch.setattr(APR, "mascara_de",
+						lambda project, p, sil, mm: cv2.erode(sil.astype(np.uint8), np.ones((5, 5), np.uint8)) > 0)
+	APR.forget()
+	pids = [p for p in sorted(pr.pieces) if pr.shape(p) is not None and pr.shape(p).ok][:4]
+	formas = {p: APR.forma(pr, p) for p in pids}
+	assert all(s is not None and s.ok for s in formas.values())
+	pr.profile.calibration.setdefault("desenho", {})["vetor"] = True
+	R._vetores.clear()
+	prontas = {p: R.piece_ready(pr, p) for p in pids}
+	assert len(R._vetores_de(pr)["m"]) >= len(pids)                                # o desenho passou pelo vetor
+	APR.guardar_formas(pr)
+	R.guardar_vetores(pr)
+	assert os.path.exists(APR.shapes_path(pr)) and os.path.exists(R.vetores_path(pr))
+
+	def nao(*a, **k):
+		raise AssertionError("calculado de novo")
+	APR.forget()
+	R._vetores.clear()
+	monkeypatch.setattr(APR, "analyse", nao, raising=False)
+	monkeypatch.setattr(SHP, "analyse", nao)
+	monkeypatch.setattr(VT, "mascara", nao)
+	for p in pids:
+		s = APR.forma(pr, p)
+		assert s.cls == formas[p].cls and np.array_equal(s.c, formas[p].c) and np.array_equal(s.vec, formas[p].vec)
+		assert [x.chord_mm for x in s.sides] == [x.chord_mm for x in formas[p].sides]
+		r = R.piece_ready(pr, p)
+		assert all((x is None and y is None) or np.array_equal(np.asarray(x), np.asarray(y))
+				   for x, y in zip(r, prontas[p]))
+	APR.forget()
+	monkeypatch.setattr(APR, "_SHAPE_SIG", "outro código")
+	assert APR._formas_de(pr, "teste")["sh"] == {}                                # código da forma mudou: recalcula
