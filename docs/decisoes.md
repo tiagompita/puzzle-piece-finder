@@ -1649,3 +1649,33 @@ Ressalva (2026-12-03, correção de registo): a afirmação de que a faixa escur
 - Não resolvido na raiz: o ranking continua a ceder a vez a cada pedido do tabuleiro; com o tabuleiro a ser arrastado
   logo no arranque ainda atrasa, só que agora cada pedido é ≈ 3× mais curto. Nota à parte (anterior a isto): o
   contorno aprendido guarda-se em float32, por isso 57 formas mudam ligeiramente entre a 1.ª vez e a leitura do disco.
+
+## 2026-12-16 — peças escuras: contactos dos grupos, imagem na relva, gémeas que a imagem contradiz
+
+- Dados do PC do Tiago (log até 02:47): 6 propostas de grupos respondidas, 2 «tenho assim» e 4 «está diferente»
+  (29 peças propostas, 20 mantidas). G0118: o «encaixe contra encaixe» que o Tiago viu = P1794 lado 3 contra P1810
+  lado 0, T–T, um contacto do layout que NENHUMA ligação cobria: `soltas.layout` só testava as ligações escolhidas
+  [V; reconstrução em `docs/prompts/2026-12-16-pecas-escuras.md`]. A outra IA chegou ao mesmo par sozinha.
+- Corrigido: `soltas.contactos(lay)` (todos os pares lado a lado) e `soltas.contacto_de(ids, meta, M)` (custo finito
+  em `custos`: T↔B, corda dentro do corte, imagem válida; lado liso para dentro = não); `agrupar(..., contacto=)`
+  recusa a ligação que poria lado a lado duas peças que não podem encaixar. Só o «possível/impossível», sem limiar de
+  custo nos contactos implícitos (o custo das ligações não separa as confirmadas das não confirmadas nos dados do PC:
+  mediana 0,648 contra 0,670, números da outra IA; não verificado por mim).
+- Às cegas (`cego.py --sem-contactos` contra o novo, 5 repetições, c 0,8 m 1,1): céu n100 propostas certas 17,0/19,8
+  → 17,4/20,0, n200 (4+ peças) 18,4/20,6 → 18,0/20,4; montanha+vale igual (n 101 colocadas, 100 %); relva 0 propostas
+  nos dois. O teste às cegas não tem verdade nas zonas escuras onde o erro apareceu (as peças do Tiago são soltas):
+  a correção prova-se pela física (T–T é impossível), não pelo cego.
+- Cor: P1848 (41,62) e P1890 (43,29), gémeas `ambigua` na relva, buscadas e recusadas «imagem». As duas já tinham
+  `encaixe: incompativel` e a relva não tinha teste de imagem (sem `dE_p90` nem `rank_q`). Ligado: `image_zones.relva`
+  `rank_q` 0,02 `a_testar` (como montanha/vale: também dá cartões `imagem_zona` na relva) e
+  `query.RANK_CONTRADICTS` 0,05: uma gémea `ambigua` de uma zona «a testar» cujo posto da imagem passa de 5 % vai para
+  `suprimidas` (`motivo: imagem_contradiz`, `posto`). Critério fixado em `docs/diagnostico/imagem/zonas_rank.json` V1
+  antes de olhar para as duas: verdadeiras acima de 5 % 0/47 montanha, 0/26 vale, 1/90 relva. Numa cópia com o log
+  cortado antes da recusa: P1890 suprimida (posto 18,7 %), P1848 deixa (41,62) e passa a (34,35) com posto 0 %
+  [NT na mesa]; 15 gémeas suprimidas pelo posto (de 68).
+- Recorte das escuras (agente, 125 recortes manuais, validação cruzada por folha): escuras 0,096 / médias 0,099 /
+  claras 0,067 mm; o lado S/O é pior em todos os grupos (é a sombra, não a escuridão); nas escuras 67 % dos pontos
+  > 0,25 mm são pescoços e cabeças, quase tudo sobra; o comido só onde a orla é quase preta. Peso 2,5× às escuras sem
+  efeito; concavidade + textura −1,8 %; limiar global pior. Nada ligado. A outra IA (3 peças de S0048, 1,95×) e
+  proposta dela de digitalizar 30 escuras rodadas 180° para separar sombra de impressão: apoiada, por decidir.
+- «Modo mesa»: já existe «⋯ › Definições › Cor das peças» (brilho, saturação). Gama/contraste só se não chegar.

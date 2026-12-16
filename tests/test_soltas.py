@@ -148,3 +148,36 @@ def test_validacao_vizinhas_marca_as_duas_e_nao_tira_nenhuma():
 	assert v["B"] == {"encaixam": [{"peca": "A", "cell": [5, 5]}], "nao": []}
 	assert v["C"]["encaixam"] == [] and [x["peca"] for x in v["C"]["nao"]] == ["A", "D"]
 	assert v["D"] == {"encaixam": [], "nao": [{"peca": "C", "cell": [6, 5]}]}
+
+
+def test_contactos_de_um_quadrado_2x2():
+	lay = {"A": (0, 0, 0), "B": (0, 1, 0), "C": (1, 0, 0), "D": (1, 1, 0)}
+	cs = SO.contactos(lay)
+	assert sorted(cs) == sorted([("A", 1, "B", 3), ("A", 2, "C", 0), ("B", 2, "D", 0), ("C", 1, "D", 3)])
+	# os contactos de um layout são as ligações que o refazem
+	assert {SO.link_id(*c) for c in cs} == _links_of(lay)
+
+
+def test_agrupar_recusa_contacto_impossivel_que_nenhuma_ligacao_cobre():
+	"""G0118 do Tiago (2026-12-16): 3 ligações fazem um 2x2 e o 4.º contacto (nunca testado) era encaixe contra encaixe."""
+	l = lambda a, i, b, j, c: {"a": a, "i": i, "b": b, "j": j, "custo": c, "margem": 2.0}
+	ls = [l("A", 1, "B", 3, 0.1), l("A", 2, "C", 0, 0.2), l("B", 2, "D", 0, 0.3)]     # falta C|D: C.1 contra D.3
+	assert len(SO.agrupar(ls)[0]) == 3                                                # sem teste: o grupo junta tudo
+	mau = {frozenset((("C", 1), ("D", 3)))}
+	contacto = lambda a, i, b, j: frozenset(((a, i), (b, j))) not in mau
+	gs = SO.agrupar(ls, contacto=contacto)
+	assert [len(g) for g in gs] == [2]                                                # a ligação que põe D ao lado de C sai
+	assert {(x["a"], x["b"]) for x in gs[0]} == {("A", "B"), ("A", "C")}
+
+
+def test_contacto_de_lado_liso_ou_custo_infinito_nao_encaixa():
+	ids = ["A", "B"]
+	meta = [(0, 1), (1, 3)]                         # A.1 e B.3 são T/B; A.2 é liso (sem linha)
+	M = np.full((2, 2, 4), np.inf, np.float32)
+	M[0, 1, 3] = 0.4
+	M[1, 0, 1] = 0.4
+	ok = SO.contacto_de(ids, meta, M)
+	assert ok("A", 1, "B", 3) and ok("B", 3, "A", 1)
+	assert not ok("A", 2, "B", 0)                    # lado liso virado para dentro
+	M[1, 0, 1] = np.inf
+	assert not SO.contacto_de(ids, meta, M)("A", 1, "B", 3)
