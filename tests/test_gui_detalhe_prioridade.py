@@ -61,6 +61,7 @@ def test_novo_reload_waits_for_the_detail_at_most_the_limit(base, browser, monke
 	st = _regions(gui, monkeypatch)
 	pg, errs, _ = _open(browser, url)
 	try:
+		pg.evaluate("S.showGhost = true")  # a camada desligada já não pede /api/ghosts
 		_trace(pg)
 		_settle_on(pg, _away(pg))                         # zoomed in: a detail is on screen
 		pg.evaluate("window.__tr.length = 0")

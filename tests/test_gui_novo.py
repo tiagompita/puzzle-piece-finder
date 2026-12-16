@@ -81,6 +81,30 @@ def _montar_text(pg):
 		c.querySelectorAll('.pid, details.numeros').forEach((x) => x.remove()); return c.innerText + '\\n' + document.querySelector('#top').innerText; })()""")
 
 
+def test_imagem_do_cartao_segue_proposta_e_nao_versao_do_tabuleiro(base, browser):
+	url, gui, tw = base
+	pg, errs = _open(browser, url)
+	try:
+		pg.wait_for_function("document.querySelector('.card .pimg img')?.naturalWidth > 0")
+		assert pg.evaluate("""() => {
+		  const it = current(), src = document.querySelector('.card .pimg img').getAttribute('src');
+		  const q = new URL(src, location.href).searchParams;
+		  const v = S.ver;
+		  S.ver++;
+		  const igual = cardUrl(it) === src;
+		  S.ver = v;
+		  pecaMudou(it.piece);
+		  return igual && cardUrl(it) !== src && q.has('theta') && Number(q.get('theta')) === it.theta_deg
+		    && Number(q.get('l')) === it.cell[0] && Number(q.get('c')) === it.cell[1];
+		}""")
+		assert not pg.evaluate("performance.getEntriesByType('resource').some(r => r.name.endsWith('/api/ghosts'))")
+		pg.evaluate("document.querySelector('#m-fantasmas').click()")
+		pg.wait_for_function("S.ghosts.length > 0")
+		assert not errs
+	finally:
+		pg.close()
+
+
 def test_montar_card_words_and_switch(base, browser):
 	url, gui, tw = base
 	pg, errs = _open(browser, url)

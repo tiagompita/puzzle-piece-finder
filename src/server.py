@@ -502,6 +502,15 @@ class SeqLock:
 		return self.seq
 
 
+def _open_project(path: str):
+	""":meth:`Project.open` for the server: the sheets ``fetch_<lote>.jpg`` are not drawn on every write (2026-12-16:
+	no screen of the GUI reads them and redrawing them took 2–6 s of each «Encaixa»; ``python -m src.query`` still
+	draws them)."""
+	pr = Project.open(path)
+	pr.fetch_sheets = False
+	return pr
+
+
 class ReadyCache:
 	"""Pieces ready to draw (:func:`src.render.piece_ready`) kept in memory, LRU by bytes (2026-11-15, part E of the
 	performance phase): a cold board region spent ≈ 2/3 of its time preparing each piece's crop (clean, shadow rim,
@@ -781,7 +790,7 @@ class Gui:
 				 uploads: Optional[str] = None, log="activity", ring=None, queue: bool = True,
 				 ready_mb: float = READY_MB, patch_mb: float = PATCH_MB, previsoes: bool = False):
 		self.path = os.path.abspath(project_path)
-		self.pr = Project.open(self.path)
+		self.pr = _open_project(self.path)
 		self.use_image = use_image
 		# 2026-12-10: the browser keeps images by URL (``v=``); the log version alone does not change when the drawing
 		# does (another drawing rule, new code after a git pull): this start stamp goes into every image URL
@@ -1016,7 +1025,7 @@ class Gui:
 		try:
 			st = self._log_stat()
 			if st != self._known_stat:
-				self.pr = Project.open(self.path)
+				self.pr = _open_project(self.path)
 				self._known_stat = st
 				self._placements = None
 				self._alta = None
@@ -1474,6 +1483,13 @@ class Gui:
 			else:
 				cl, cc = pr.profile.rows / 2.0, pr.profile.cols / 2.0
 			order = sorted(cells, key=lambda pid: (cells[pid][0] - cl) ** 2 + (cells[pid][1] - cc) ** 2)
+			# 2026-12-16: first the pieces of the «Vai buscar» list (the Montar cards draw them as the board does,
+			# :func:`src.render.piece_rgba_final`): the next card's image is then ready before it is shown
+			try:
+				fila = [e["piece"] for e in self.fetch_entries() if e.get("piece") in pr.pieces]
+			except Exception:  # noqa: BLE001 - only a warm-up
+				fila = []
+			order = list(dict.fromkeys(fila + order))
 			n = 0
 			for pid in order:
 				if self.closing:
@@ -1588,13 +1604,13 @@ class Gui:
 			self._alta = c
 		return x[1]
 
-	def uma_json(self) -> dict:
+	def uma_json(self, *, drawings: bool = True) -> dict:
 		"""The ``uma_vizinha`` hole suggestions (ceu-regra-a, 2026-11-30): a hole with ONE mounted neighbour whose rank-1
 		candidate has margin >= ``margin_one`` and cost <= ``t_abs`` (:func:`src.fit.suggestion_rule`). Same shape as
 		:meth:`alta_json` (``decision='uma_vizinha'``, own counter and pause); never «quase certo» in the Montar."""
-		return self.alta_json(regra="uma_vizinha")
+		return self.alta_json(regra="uma_vizinha", drawings=drawings)
 
-	def testar_json(self) -> dict:
+	def testar_json(self, *, drawings: bool = True) -> dict:
 		"""The level «a testar» (ronda 2026-12-01): ``{faixas: {regra: alta_json(regra)}, ordem, desligadas}`` for the bands
 		of :data:`src.fit.TESTAR_RULES` that are on (``FitCalibration.testar_off``), each with its own counter and pause;
 		always «a confirmar» in the Montar, after the current levels."""
@@ -1606,9 +1622,9 @@ class Gui:
 		on = [r for r in rules if r not in off]
 		return {"ordem": on, "desligadas": [r for r in rules if r in off],
 				"rotulos": {r: t for r, t in F.TESTAR_LABELS.items() if F.rule_enabled(cal, r)},
-				"faixas": {r: dict(self.alta_json(regra=r), rotulo=F.TESTAR_LABELS[r]) for r in on}}
+				"faixas": {r: dict(self.alta_json(regra=r, drawings=drawings), rotulo=F.TESTAR_LABELS[r]) for r in on}}
 
-	def alta_json(self, regra: str = "alta") -> dict:
+	def alta_json(self, regra: str = "alta", *, drawings: bool = True) -> dict:
 		"""The ``alta`` hole suggestions for «Vai buscar» (M11_CRITERIOS §8): ``{a_calcular, em_pausa, contador,
 		progresso, entries, conflitos, n_alta}``. Each entry has the shape of a fetch entry (``origin='buraco'``,
 		``decision='alta'``, ``grupo='coloca_agora'``) plus ``hole`` (rank, J, margem, m, d1, d2, zona, vizinhas),
@@ -1683,7 +1699,8 @@ class Gui:
 				 "fundida_com_gemea": bool(same),
 				 **({"recusa_expirada": True, "aviso_txt": F.RECUSA_EXPIRA_TXT} if h.get("recusa_expirada") == pid else {}), "gemea_decision": (same[0].get("decision") if same else None),
 				 "twin_id": (same[0].get("twin_id") if same else None), "twin_cell": (same[0].get("twin_cell") if same else None),
-				 "conflito_gemea": (list(other[0]) if other else None), "desenho": self._hole_drawing(h)}
+				 "conflito_gemea": (list(other[0]) if other else None),
+				 "desenho": self._hole_drawing(h) if drawings else None}
 			if stale:
 				e["desatualizada"] = True
 			rows.append(e)
@@ -1850,7 +1867,7 @@ class Gui:
 		t0 = time.time()
 		try:
 			# 2026-12-15 noite: também as sugestões de lugar vizinhas (gémea, par) confirmadas pelo encaixe entre elas
-			r = self.read(lambda: SO.propostas(self.pr, cache=cache, previstas=self.fetch_entries()))
+			r = self.read(lambda: SO.propostas(self.pr, cache=cache, previstas=self.fetch_entries(), pause=self.yield_to_gui))
 		except Exception as e:  # noqa: BLE001 - informative
 			activity.get("buracos").warning(f"grupos entre soltas não calculados: {type(e).__name__}: {e}")
 			return
@@ -2419,15 +2436,34 @@ class Gui:
 		if self._ghosts is not None and self._ghosts[0] == ver:
 			return self._ghosts[1]
 
+		from src import render
+		memo = getattr(self, "_ghost_memo", None)
+		if memo is None:
+			memo = self._ghost_memo = {}
+
 		def run():
 			ctx = _Ctx(self.pr, use_image=False)
 			ctx.placements = self.placements()
 			out = []
+			seen = set()
+			rot = self.pr.profile.twin_rotation_deg()
 			for q, tw in self.pr.pending_twins():
 				pose = _pose(ctx, q.id)
-				g = ghost_contour(self.pr.shape(q.id), pose, self.pr.profile) if pose else None
+				if not pose:
+					continue
+				# 2026-12-16: the contour of a twin whose pose and cut did not change is the one of the last version
+				# (the reload after each write computed every ghost again: 1–2 s, up to 10 s with the GUI busy)
+				k = (q.id, tuple(tw), round(float(pose["theta_deg"]), 6), tuple(round(float(v), 6) for v in pose["pivot_mm"]),
+					 round(float(pose.get("dx_mm") or 0.0), 6), round(float(pose.get("dy_mm") or 0.0), 6), rot,
+					 render.piece_asset_sig(self.pr, q.id), self.pr._shape_gen.get(q.id, 0), id(self.pr))
+				seen.add(k)
+				g = memo.get(k)
+				if g is None:
+					g = memo[k] = ghost_contour(self.pr.shape(q.id), pose, self.pr.profile)
 				if g:
 					out.append({"cell": list(tw), "piece": q.id, "from": list(q.celula), "path": g})
+			for k in [k for k in memo if k not in seen]:
+				del memo[k]
 			return out
 
 		out = self.read(run)
@@ -2442,7 +2478,7 @@ class Gui:
 
 	# ------------------------------------------------------------ images of pieces / sheets / sections
 	def piece_png(self, pid: str, pose: str = "board", size: int = 220, theta: Optional[float] = None,
-				  desenho: bool = False) -> tuple:
+				  desenho: bool = False, *, cell=None, outline: bool = True) -> tuple:
 		"""PNG (RGBA) of the cleaned crop: ``pose='board'`` turned as it sits / will sit on the board
 		(placed: its registration; proposed: ``theta_deg`` of the list), else as scanned. The canvas
 		spans ``SPAN_CELLS`` cell widths with the body centre in the middle. Returns
@@ -2455,9 +2491,18 @@ class Gui:
 		why = "scan"
 		if theta is not None:
 			theta, why = float(theta), "pedido"            # «Pôr uma peça à mão»: the rotation the user chose (F2)
-		elif pose == "board":
+		elif pose == "board" and cell is None:
 			theta, why = self.read(lambda: self.board_pose(pid))
-		key = (pid, round(theta, 2) if theta is not None else None, size, self.render_version() if pose == "board" else 0)
+		if cell is not None:
+			# 2026-12-16: a proposal's card (cell + theta of the card): the piece registered in that cell as the board
+			# will draw it (:func:`src.render.card_rgba`); before, a hole card was drawn at the pose of the «Vai buscar»
+			# list or of the log, which a hole proposal does not have (P1642 at 0° on the card, −90° on the board)
+			if not self.pr.profile.in_grid(*cell) or theta is None or not math.isfinite(theta):
+				raise ValueError("célula ou rotação da proposta inválida")
+			key = (pid, "cartao", tuple(cell), float(theta), size, bool(outline), ReadyCache.key(self.pr, pid))
+		else:
+			key = (pid, round(theta, 2) if theta is not None else None, size, self.render_version() if pose == "board" else 0,
+				   ReadyCache.key(self.pr, pid))      # 2026-12-16: the drawing of the board (a corrected cut gets a new image)
 		if desenho:
 			key = key + ("face", FACE.FACE_VERSION)
 		c = self._pieces.get(key)
@@ -2465,8 +2510,22 @@ class Gui:
 			self._pieces.move_to_end(key)
 			return c
 		ppm = size / (SPAN_CELLS * float(self.pr.profile.cell_mm["w"]))
-		if desenho:
+		if cell is not None:
+			from src import render
+			pr = self.pr
+			bgra = self.read(lambda: render.card_rgba(pr, pid, tuple(cell), float(theta), size, ppm,
+													 lambda q: self.ready.get(pr, q), outline))
+			im = None if bgra is None else (bgra[..., :3].astype(float), bgra[..., 3:4].astype(float) / 255.0)
+		elif desenho:
 			im = self.read(lambda: self._piece_image_face(pid, theta or 0.0, size, ppm))
+		elif not FACE.enabled(self.pr):
+			# 2026-12-16 (o Tiago: «ver a peça final nesse ecrã»): the piece as the board draws it (the same cut, shadow
+			# out, vector drawing, outline), from the same ready cache as the board
+			from src import render
+			pr = self.pr
+			out = self.read(lambda: render.piece_rgba_final(pr, pid, theta_deg=theta or 0.0, size=size, px_per_mm=ppm,
+															ready=lambda q: self.ready.get(pr, q)))
+			im = None if out is None else (out[..., 2::-1].astype(float), out[..., 3:4].astype(float) / 255.0)
 		else:
 			im = self.read(lambda: _piece_image(self.pr, pid, theta or 0.0, _body_center(self.pr.shape(pid)), size, ppm))
 		if im is None:
@@ -2563,7 +2622,9 @@ class Gui:
 						   "margin_min": (prof.calibration or {}).get("margin_min")},
 		}
 
-	def fetch_json(self) -> dict:
+	def fetch_json(self, *, drawings: bool = True) -> dict:
+		"""``drawings=False`` (the Montar, 2026-12-16): the hole suggestions without the outlines of neighbours and
+		candidates (``montar._item`` drops them)."""
 		f = self.fetch()
 		prof = self.pr.profile
 		entries = []
@@ -2582,17 +2643,17 @@ class Gui:
 				e["lote"], e["n_no_lote"] = q.lote, q.n_no_lote
 			entries.append(e)
 		try:
-			alta = self.alta_json()
+			alta = self.alta_json(drawings=drawings)
 		except Exception as e:  # noqa: BLE001 - the twin list must never depend on the hole ranking
 			self.log(f"[servidor] sugestões de buraco indisponíveis: {e}")
 			alta = {"a_calcular": False, "em_pausa": False, "contador": None, "entries": [], "conflitos": [], "erro": str(e)}
 		try:
-			uma = self.uma_json()
+			uma = self.uma_json(drawings=drawings)
 		except Exception as e:  # noqa: BLE001 - idem
 			self.log(f"[servidor] sugestões de 1 vizinha indisponíveis: {e}")
 			uma = {"regra": "uma_vizinha", "a_calcular": False, "em_pausa": False, "contador": None, "entries": [], "conflitos": [], "erro": str(e)}
 		try:
-			testar = self.testar_json()
+			testar = self.testar_json(drawings=drawings)
 		except Exception as e:  # noqa: BLE001 - idem
 			self.log(f"[servidor] sugestões «a testar» indisponíveis: {e}")
 			testar = {"ordem": [], "desligadas": [], "faixas": {}, "erro": str(e)}
@@ -2784,7 +2845,7 @@ class Gui:
 		progresso do topo (P12) e o estado das sugestões pelo encaixe (a calcular / em pausa)."""
 		from src import grupos as GR
 		from src import montar as MT
-		f = self.fetch_json()
+		f = self.fetch_json(drawings=False)     # montar._item drops the outlines (2026-12-16)
 		pr = self.pr
 		evs = pr.events()
 		last_scan = next((e["scan"]["id"] for e in reversed(evs) if e.get("action") == "scan_added"), None)
@@ -5679,7 +5740,7 @@ class Gui:
 	def sync_locked(self) -> None:
 		st = self._log_stat()
 		if st != self._known_stat:
-			self.pr = Project.open(self.path)
+			self.pr = _open_project(self.path)
 			self._known_stat = st
 			self._placements = None
 
@@ -6292,11 +6353,16 @@ def create_app(gui: Gui):
 
 	@app.get("/api/pieces/{pid}.png")
 	def piece_png(pid: str, pose: str = "board", size: int = 220, v: Optional[str] = None, theta: Optional[float] = None,
-				  desenho: int = 0):
+				  desenho: int = 0, l: Optional[int] = None, c: Optional[int] = None, contorno: int = 1):
 		ready()
 		if pid not in gui.pr.pieces:
 			raise HTTPException(404, detail=f"peça desconhecida {pid}")
-		data, used, why, theta = guard(lambda: gui.piece_png(pid, pose, size, theta=theta, desenho=bool(desenho)))
+		if (l is None) != (c is None):
+			raise HTTPException(400, detail="a proposta precisa de linha e coluna")
+		cell = None if l is None else (l, c)
+		with gui.foreground() if cell is not None else contextlib.nullcontext():
+			data, used, why, theta = guard(lambda: gui.piece_png(pid, pose, size, theta=theta, desenho=bool(desenho),
+																cell=cell, outline=bool(contorno)))
 		r = img(data, "image/png", cache=v is not None)
 		r.headers["X-Pose"] = used
 		if theta is not None:

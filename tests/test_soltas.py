@@ -181,3 +181,39 @@ def test_contacto_de_lado_liso_ou_custo_infinito_nao_encaixa():
 	assert not ok("A", 2, "B", 0)                    # lado liso virado para dentro
 	M[1, 0, 1] = np.inf
 	assert not SO.contacto_de(ids, meta, M)("A", 1, "B", 3)
+
+def _itens_sinteticos(n: int, seed: int = 3) -> list:
+	from types import SimpleNamespace as NS
+	from src import fit as F
+	rng = np.random.default_rng(seed)
+	out = []
+	for k in range(n):
+		kinds = rng.choice(["T", "B", "F"], size=4, p=[0.45, 0.45, 0.1])
+		sides = [NS(kind=str(kd), chord_mm=float(18 + rng.normal(0, 0.6)), profile=rng.normal(0, 0.3, (F.N_SIDE, 2)))
+				 for kd in kinds]
+		strips = rng.uniform(0, 100, (4, F.N_STRIP, 3)).astype(np.float32)
+		out.append(NS(id=f"P{k:04d}", sides=sides, strips=strips))
+	return out
+
+
+def test_custos_memo_igual_ao_calculo_completo():
+	"""2026-12-16: os custos do monte reaproveitados da chamada anterior (peças que saem, entram ou mudam) são os
+	mesmos números, bit a bit, que o cálculo completo."""
+	from src import fit as F
+	calib = F.FitCalibration()
+	items = _itens_sinteticos(40)
+	SO._MEMO.clear()
+	SO.custos(items, calib, memo=True)
+	mudada = list(items)
+	mudada[7] = _itens_sinteticos(1, seed=99)[0]
+	mudada[7].id = items[7].id
+	novas = _itens_sinteticos(3, seed=5)
+	for k, it in enumerate(novas):
+		it.id = f"N{k}"
+	for nova in (items[:5] + items[6:], items[3:], items + novas, mudada):
+		m_inc, M_inc = SO.custos(nova, calib, memo=True)
+		m_full, M_full = SO.custos(nova, calib)
+		assert m_inc == m_full
+		assert np.array_equal(M_inc, M_full)
+		SO._MEMO.clear()
+		SO.custos(items, calib, memo=True)

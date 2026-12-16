@@ -1679,3 +1679,33 @@ Ressalva (2026-12-03, correção de registo): a afirmação de que a faixa escur
   efeito; concavidade + textura −1,8 %; limiar global pior. Nada ligado. A outra IA (3 peças de S0048, 1,95×) e
   proposta dela de digitalizar 30 escuras rodadas 180° para separar sombra de impressão: apoiada, por decidir.
 - «Modo mesa»: já existe «⋯ › Definições › Cor das peças» (brilho, saturação). Gama/contraste só se não chegar.
+
+## 2026-12-16 — pré-visualizações depois de «Encaixa» e a peça final no painel
+
+Pedido do Tiago: depois de pôr uma peça as pré-visualizações demoram imenso; a peça do painel é diferente da que fica
+no tabuleiro. Medido no registo do PC (`servidor-20261216.log`): `POST /api/confirm` 5–7 s, depois `/api/montar`,
+`/api/ghosts`, `/api/pecas` 8–12 s cada, com suspeitas (14,5 s), previsões (15,4 s) e especular (16 s ×2) em fundo.
+Numa cópia do projeto (Linux, py-spy por fio) a gravação gastava 4,3–6,5 s em `query.write_fetch` a redesenhar as
+folhas `fetch_<lote>.jpg` (nenhum ecrã as lê) e o fio dos buracos 3,4–5 s por escrita em `soltas.custos` (P × P).
+Decisões:
+- O servidor não desenha as folhas `fetch_<lote>.jpg` (`Project.fetch_sheets = False` em `server._open_project`;
+  `python -m src.query` continua a desenhá-las). Gravação 8,2 → 1,6–1,9 s [V, cópia].
+- `soltas.custos(memo=True)` reaproveita os pares de peças que não mudaram (assinatura dos lados e tiras), igual bit a
+  bit ao cálculo completo (dados reais: 4 casos; `tests/test_soltas.py::test_custos_memo_igual_ao_calculo_completo`);
+  4,4 → 0,03 s, passe completo 4,6 → 0,4 s [V]; cede à GUI entre peças.
+- Fantasmas das gémeas: contorno guardado por (peça, pose, recorte, forma) entre versões.
+- Pré-aquecimento: as peças da lista «Vai buscar» entram primeiro na cache das peças prontas.
+- Imagem da peça (`/api/pieces/{id}.png`): `render.piece_rgba_final` = `piece_ready` (o mesmo recorte, sem sombra,
+  vetor, corte aprendido) pelo ciclo de peças do tabuleiro, com o contorno cinzento; chave com `ReadyCache.key`.
+  Comparado lado a lado com o tabuleiro composto em 3 peças (`/mnt/project-files/previsualizacoes/antes_agora_tabuleiro.jpg`).
+Resultado na cópia: tudo assenta 3–5 s depois do clique (antes ≈ 15 s). Por fazer: o especulativo (2 estados por cartão
+de buraco, 5–8 s de CPU cada) e o remendo do tabuleiro (`sombra.offsets`, 1–2 s) continuam a disputar o processador.
+Validação da resposta da outra IA (mesmo pedido, em paralelo; patch dela guardado à parte no PC):
+- Aproveitado: o cartão de um buraco era desenhado na pose errada (P1642 a 0° no cartão, −90° no tabuleiro) porque
+  `board_pose` não conhece a rotação de uma proposta de buraco; agora o cartão manda célula + rotação e
+  `render.card_rgba` regista a peça nessa célula e desenha-a com o ciclo do tabuleiro (teste
+  `test_cartao_proposta_usa_pose_e_pixels_do_tabuleiro`: píxeis iguais ±1 à peça sozinha no tabuleiro). Também: o
+  Montar não pede os desenhos dos buracos (`fetch_json(drawings=False)`), `/api/ghosts` só com a camada ligada, o
+  especulativo só no separador Montar e a imagem do cartão seguinte descarregada antes.
+- Não aproveitado: desenhar as folhas `fetch_<lote>.jpg` num fio de fundo com validação de versão. Nenhum ecrã as
+  lê, por isso o servidor deixou de as desenhar (mais simples e não gasta o processador depois do clique).

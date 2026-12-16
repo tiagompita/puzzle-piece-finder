@@ -1274,6 +1274,8 @@ def write_fetch(project, entries: list, rest: list, notes: list, suppressed: Opt
 	# the GUI reads fetch.json outside the write lock (``/api/montar``, ``/api/fetch``): never half a file (DETALHE.md §8)
 	write_atomic(project.p("fetch.md"), w_md)
 	write_atomic(project.p("fetch.json"), w_json)
+	if not getattr(project, "fetch_sheets", True):
+		return                            # the server (2026-12-16): no screen reads the sheets, drawn by the CLI only
 	by_lote = {}
 	for e in entries:
 		if e.get("piece"):
