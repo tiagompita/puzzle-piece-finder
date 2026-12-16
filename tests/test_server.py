@@ -1176,3 +1176,26 @@ def test_gil_interval_on_by_default_and_zero_keeps_python_default(monkeypatch):
         assert S.apply_gil_interval(S._parser().parse_args([]).gil_intervalo) == pytest.approx(0.0005)
     finally:
         sys.setswitchinterval(old)
+
+
+def test_cartao_proposta_usa_pose_e_pixels_do_tabuleiro(env):
+    """2026-12-16 (da outra IA): o cartão de uma proposta (célula + rotação) tem os píxeis da peça sozinha no
+    tabuleiro composto, e não muda depois de a peça ser posta lá."""
+    from src import render
+    gui, cl, placed, tw, dec = env
+    e = next(x for x in gui.fetch_entries() if x["piece"] == tw)
+    url = f"/api/pieces/{tw}.png?size=216&l=3&c=4&theta="
+    assert cl.get(url + "nan").status_code == 400
+    assert cl.get(url.split("&theta")[0]).status_code == 400
+    assert cl.get(url + str(e["theta_deg"] + 90)).content != cl.get(url + str(e["theta_deg"])).content
+    card = cl.get(url + str(e["theta_deg"]))
+    assert card.status_code == 200
+    png = cv2.imdecode(np.frombuffer(card.content, np.uint8), cv2.IMREAD_UNCHANGED)
+    assert cl.post("/api/confirm", json={"acao": "place", "piece": tw, "cell": [3, 4]}).status_code == 200
+    assert cl.get(url + str(e["theta_deg"])).content == card.content
+    ref = render.compose_board(gui.pr, 120, region=(2, 3, 4, 5), piece_ids={tw}, layers=("pieces",),
+                               base_bgr=(0, 0, 0), placements=gui.placements())
+    y, x = (np.array(ref.shape[:2]) - 216) // 2
+    ref = ref[y:y + 216, x:x + 216]
+    actual = np.rint(png[..., :3].astype(float) * png[..., 3:] / 255)
+    assert np.max(np.abs(actual - ref)) <= 1

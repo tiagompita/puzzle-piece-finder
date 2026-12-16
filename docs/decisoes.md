@@ -1670,3 +1670,12 @@ Decisões:
   Comparado lado a lado com o tabuleiro composto em 3 peças (`/mnt/project-files/previsualizacoes/antes_agora_tabuleiro.jpg`).
 Resultado na cópia: tudo assenta 3–5 s depois do clique (antes ≈ 15 s). Por fazer: o especulativo (2 estados por cartão
 de buraco, 5–8 s de CPU cada) e o remendo do tabuleiro (`sombra.offsets`, 1–2 s) continuam a disputar o processador.
+Validação da resposta da outra IA (mesmo pedido, em paralelo; patch dela guardado à parte no PC):
+- Aproveitado: o cartão de um buraco era desenhado na pose errada (P1642 a 0° no cartão, −90° no tabuleiro) porque
+  `board_pose` não conhece a rotação de uma proposta de buraco; agora o cartão manda célula + rotação e
+  `render.card_rgba` regista a peça nessa célula e desenha-a com o ciclo do tabuleiro (teste
+  `test_cartao_proposta_usa_pose_e_pixels_do_tabuleiro`: píxeis iguais ±1 à peça sozinha no tabuleiro). Também: o
+  Montar não pede os desenhos dos buracos (`fetch_json(drawings=False)`), `/api/ghosts` só com a camada ligada, o
+  especulativo só no separador Montar e a imagem do cartão seguinte descarregada antes.
+- Não aproveitado: desenhar as folhas `fetch_<lote>.jpg` num fio de fundo com validação de versão. Nenhum ecrã as
+  lê, por isso o servidor deixou de as desenhar (mais simples e não gasta o processador depois do clique).

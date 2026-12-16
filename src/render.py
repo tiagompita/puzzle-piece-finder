@@ -88,7 +88,7 @@ __all__ = [
 	"warp_rgba", "resize_rgba", "piece_rgba_for_display", "piece_rgba_final", "aresta_rgba", "has_aresta", "shadow_paper_mask", "DISPLAY_SHADOW", "BOARD_SHADOW",
 	"paper_pocket_mask", "PAPER_POCKETS", "PAPER_POCKET_DIST_MAX",
 	"DISPLAY_SHADOW_BAND_MM", "DISPLAY_SHADOW_A_MAX", "DISPLAY_SHADOW_DIST_MAX", "DISPLAY_SHADOW_L_MAX",
-	"display_params", "draw_params", "draw_pose", "piece_asset_sig", "piece_ready", "ready_nbytes", "compose_patch", "PATCH_PAD_PX",
+	"display_params", "draw_params", "draw_pose", "piece_asset_sig", "piece_ready", "card_rgba", "ready_nbytes", "compose_patch", "PATCH_PAD_PX",
 	"REGISTER_IMAGE", "register_rule", "missing_placements", "register_missing", "commit_placements", "entry_token",
 ]
 
@@ -2252,6 +2252,36 @@ def _draw_jobs(acc: np.ndarray, zbuf: np.ndarray, jobs: list, prof, ppm: float, 
 		if alpha is not None:
 			alpha[out] = wt[..., 0] + alpha[out] * (1.0 - wt[..., 0])
 	return n
+
+
+def card_rgba(project, pid: str, cell, theta, size: int, ppm: float, ready, outline=True):
+	"""The card image of a proposal (2026-12-16, idea of the other AI, validated): the piece alone in the proposed
+	``cell`` with the board's registration from ``theta`` (:func:`_register_core`, corners), drawn by the board's piece
+	loop on the pixel grid of the 3 x 3 region around the cell (the same pixels as the board, before the push against
+	the neighbours, :mod:`src.sombra`), centred crop ``size`` x ``size``. BGRA uint8, straight alpha; None without a
+	shape or a crop."""
+	from src import contorno
+	prof = project.profile
+	sh = project.shape(pid)
+	rd = ready(pid)
+	if sh is None or rd is None:
+		return None
+	pl = _register_core(project, pid, sh, tuple(cell), theta, prof, art=None, image=False)
+	if "error" in pl:
+		return None
+	l, c = cell
+	_, _, ox, oy, w, h = _frame(prof, ppm * float(prof.cell_mm["w"]), (l - 1, c - 1, l + 1, c + 1))
+	x, y = (w - size) // 2, (h - size) // 2
+	alpha = np.zeros((size, size), np.float32)
+	acc = np.zeros((size, size, 3), np.float32)
+	cp = contorno.params(project) if outline else None
+	owner = np.zeros_like(alpha, dtype=np.int32) if cp is not None else None
+	_draw_jobs(acc, np.full_like(alpha, -np.inf), [(pid, pl, rd)], prof, ppm, ox, oy, w, h,
+			   ("bleed", "pieces"), True, clip=(x, y, x + size, y + size), alpha=alpha, owner=owner)
+	acc /= np.maximum(alpha[..., None], 1e-6)
+	if cp is not None:
+		contorno.apply(acc, owner, cp, ppm, float(prof.cell_mm["w"]))
+	return np.clip(np.dstack((acc, alpha * 255)) + 0.5, 0, 255).astype(np.uint8)
 
 
 def compose_board(project, px_per_cell: float, *, region=None, art_alpha: float = 0.34,

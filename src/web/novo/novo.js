@@ -97,8 +97,7 @@ function soEncaixeEl() {
     h("span", {}, "Só onde já há peças ao lado"),
     n ? h("span", { class: "muted", id: "m-so-encaixe-n" }, on ? ` (${plural(n, "sugestão escondida", "sugestões escondidas")})` : ` (${plural(n, "sem peças ao lado", "sem peças ao lado")})`) : null);
 }
-function queue() {
-  const m = S.montar;
+function queue(m = S.montar) {
   if (!m || S.aEspera) return [];
   const so = soEncaixe();
   const order = (m.ordem_sacos || []).map(String);
@@ -134,8 +133,8 @@ function current() {
 
 // ------------------------------------------------------------ dados
 async function loadBoard() {
-  const [b, gh] = await Promise.all([api("/api/board?ui=novo"), api("/api/ghosts").catch(() => ({ fantasmas: [] }))]);
-  S.board = b; S.ghosts = gh.fantasmas || [];
+  const [b, gh] = await Promise.all([api("/api/board?ui=novo"), S.showGhost ? api("/api/ghosts").catch(() => null) : null]);
+  S.board = b; S.ghosts = gh?.fantasmas || [];
   const first = !svg().getAttribute("viewBox");
   const nova = drawRaster(); drawGrid(); drawLayers(); drawLegend();
   if (first) { fitBoard(); refAltura(); } else setView(S.vb, nova && !S.gesto);   // versão nova: o detalhe já, sem 280 ms
@@ -428,10 +427,18 @@ function bars(n, label) {
   return b;
 }
 const passes = (it) => (it.tracos || []).filter((t) => t.tracos >= 2).length;
+// A pose vem do cartão. Um buraco pode não ter entrada na lista de gémeas ou ter outra rotação.
+let cardEpoch = Date.now();  // uma recarga ou religação pode ter perdido eventos piece_changed
+function cardUrl(it, size = 220, theta = it.theta_deg) {
+  const base = `/api/pieces/${it.piece}.png?size=${size * 2}`;
+  if (!it.pose_known || !it.cell || !Number.isFinite(theta))
+    return `${base}&pose=${it.pose_known ? "board" : "scan"}&v=${pv(it.piece)}`;
+  const [l, c] = it.cell;
+  return `${base}&theta=${theta}&l=${l}&c=${c}${semContorno()}&v=card${cardEpoch}${S.dv || ""}.${S.pecaV[it.piece] || 0}`;
+}
 function pieceImg(it, size = 220) {
-  const pose = it.pose_known ? "board" : "scan";
   const box = h("button", { type: "button", class: "pimg", "aria-label": "Ver a peça na folha", onclick: () => openSheet(it) },
-    h("img", { src: `/api/pieces/${it.piece}.png?pose=${pose}&size=${size * 2}&v=${S.ver}${S.dv || ""}`, alt: `${quem(it)}` }));
+    h("img", { src: cardUrl(it, size), "data-pv": it.piece, alt: `${quem(it)}` }));
   return box;
 }
 function openSheet(it) {
@@ -588,7 +595,7 @@ function renderMontar1() {
   // 2026-12-01 tarde (D, R0038): 1 vizinha e a 2.ª rotação da mesma peça quase tão boa: as duas orientações lado a lado
   const ambig = !g && cur.tipo === "buraco" && cur.rot_ambigua && cur.theta_alt !== null && cur.theta_alt !== undefined && cur.encaixa_alt;
   if (ambig) {
-    const im = (t, txt) => h("figure", { class: "orient" }, h("img", { src: `/api/pieces/${cur.piece}.png?theta=${Number(t).toFixed(2)}&size=160&v=${pv(cur.piece)}`,
+    const im = (t, txt) => h("figure", { class: "orient" }, h("img", { src: cardUrl(cur, 80, t),
       alt: `${quem(cur)}: ${txt}`, "data-pv": cur.piece }), h("figcaption", {}, txt));
     card.append(h("div", { class: "orient-box", id: "m-orient" },
       h("p", { class: "small" }, h("strong", {}, "Confirma a orientação: "), "a imagem tem de continuar a das vizinhas. As duas maneiras encaixam quase igual."),
@@ -898,7 +905,7 @@ function especular() {
   // a fila especulativa (versao < 0) espera pela verdadeira, que chega com a recarga da escrita; com cliques por gravar a
   // versão vai mudar: nada a calcular ainda
   if (!m || !(m.versao >= 0) || (m.a_preparar && m.a_preparar.buracos) || S.busy || S.pendente || S.fila.length || S.aEspera
-    || S.modo !== "cartao" || S.vista === "grupos") return;
+    || S.tab !== "montar" || S.modo !== "cartao" || S.vista === "grupos") return;
   const cur = current();
   if (!cur) return;
   for (const k of Object.keys(S.espec)) if (S.espec[k].versao !== m.versao) delete S.espec[k];
@@ -909,7 +916,15 @@ function especular() {
     const ent = { versao: m.versao, montar: null };
     S.espec[chave] = ent;
     const pede = (n) => post("/api/especular", { url: req.url, body: req.body, saco: especSaco(), espera: 25 }).then((r) => {
-      if (r.estado === "pronto" && r.versao === ent.versao) ent.montar = r.montar;
+      if (r.estado === "pronto" && r.versao === ent.versao && S.espec[chave] === ent) {
+        ent.montar = r.montar;
+        const next = queue(r.montar)[0];
+        if (next && next.tipo !== "grupo") {
+          ent.im = new Image();
+          ent.im.fetchPriority = "low";
+          ent.im.src = cardUrl(next);
+        }
+      }
       else if (r.estado === "a_calcular" && n > 0 && S.espec[chave] === ent) pede(n - 1);
       else if (S.espec[chave] === ent && r.estado !== "a_calcular") delete S.espec[chave];
     }).catch(() => { if (S.espec[chave] === ent) delete S.espec[chave]; });
@@ -1842,6 +1857,7 @@ function showTab(t) {
   if (t === "testar") renderTestar();
   else if (S.achado && S.tabAnterior === "testar") setAchado(null);   // o lugar marcado pelo «Testar» sai com o separador
   S.tabAnterior = t;
+  if (t === "montar") especular();
   if (t === "pecas") { renderPecas(); if (S.pecasSujo && S.pecas) loadPecas(); }
   aplicarCompacto();
   drawTarget(false);
@@ -2053,8 +2069,8 @@ function scheduleReload(board) {
 function connectEvents() {
   const es = new EventSource("/api/events");
   // F2b: ligação perdida → faixa; ao voltar (o servidor pode ter reiniciado) recarrega o tabuleiro e as sugestões
-  if (typeof watchConnection === "function") watchConnection(es, () => { S.lots = null; S.holesProgress = null; if (document.body.dataset.ready === "1") { loadAll().catch(() => {}); loadGrupos().catch(() => {}); pecasMudou(); if (S.tab === "importar") loadFila(); } });
-  es.addEventListener("board_changed", (e) => { const d = JSON.parse(e.data); pecasMudou(); if (d.versao !== S.ver) boardChanged(d.versao); });
+  if (typeof watchConnection === "function") watchConnection(es, () => { cardEpoch = Date.now(); S.lots = null; S.holesProgress = null; if (document.body.dataset.ready === "1") { loadAll().catch(() => {}); loadGrupos().catch(() => {}); pecasMudou(); if (S.tab === "importar") loadFila(); } });
+  es.addEventListener("board_changed", (e) => { const d = JSON.parse(e.data); if (d.externo) cardEpoch = Date.now(); pecasMudou(); if (d.versao !== S.ver) boardChanged(d.versao); });
   // o «fetch_changed» de uma escrita chega logo a seguir ao «board_changed»: a recarga dessa escrita já o cobre
   es.addEventListener("fetch_changed", () => { pecasMudou(); if (!(reloadV === S.ver && performance.now() - reloadT < 400)) scheduleReload(false); });
   // F5: um recorte gravado, reposto ou desfeito (ou uma pose): só as imagens dessa peça e dos grupos dela
@@ -2117,9 +2133,12 @@ function initMenu() {
     const el = $(id); el.checked = !!S[prop];
     el.onchange = () => { S[prop] = el.checked; lsSet(key, el.checked ? "1" : "0"); after(); };
   };
-  bind("#m-fantasmas", "novo-fantasmas", "showGhost", () => setView(S.vb));
+  bind("#m-fantasmas", "novo-fantasmas", "showGhost", () => {
+    setView(S.vb);
+    if (S.showGhost) loadBoard().catch(() => {});
+  });
   // o contorno escuro das peças (2026-12-10): o tabuleiro vem do servidor com ou sem ele; muda logo o inteiro e o detalhe
-  bind("#m-contorno", "novo-contorno", "contorno", () => { if (S.board) drawRaster(); S.detailKey = null; setView(S.vb); });
+  bind("#m-contorno", "novo-contorno", "contorno", () => { if (S.board) drawRaster(); S.detailKey = null; setView(S.vb); renderMontar(); });
   bind("#m-borda", "novo-borda", "showBorda", () => {
     drawLayers();
     if (S.showBorda && S.board && !S.board.borda_em_falta.length) toast("Não falta nenhuma peça de borda.");
