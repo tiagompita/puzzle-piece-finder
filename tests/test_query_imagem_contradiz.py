@@ -47,3 +47,24 @@ def test_nao_mexe_em_zona_com_p90_nem_em_aceite_nem_sem_imagem():
 	assert Q._image_contradiction(_pr(), "gemeo", _res("ambigua", float("nan")), (36, 4), "Q") is None
 	assert Q._image_contradiction(_pr(), "gemeo", _res("ambigua", None), (36, 4), "Q") is None
 	assert Q._image_contradiction(_pr(), "gemeo", _res("ambigua", 80.0), (20, 4), "Q") is None      # célula fora das zonas
+
+
+def _res_posto(decision, pct, passa):
+	r = _res(decision, 18.0)
+	r["candidates"][0]["image"]["rank"] = {"pct": pct, "q": 0.02, "passa": passa, "estado": "a_testar"}
+	return r
+
+
+def test_posto_da_imagem_acima_de_5_por_cento_suprime():
+	"""Ronda 2026-12-16 «peças escuras»: P1848 (81 %) e P1890 (8 %) na relva, buscadas e recusadas pela cor."""
+	for pct in (0.81, 0.08):
+		x = Q._image_contradiction(_pr(), "gemeo", _res_posto("ambigua", pct, False), (36, 4), "Q")
+		assert x is not None and x["motivo"] == "imagem_contradiz" and abs(x["posto"] - pct) < 1e-9
+		assert "fica melhor noutras" in x["reason"]
+
+
+def test_posto_entre_o_limite_e_5_por_cento_ou_a_passar_nao_suprime():
+	assert Q._image_contradiction(_pr(), "gemeo", _res_posto("ambigua", 0.04, False), (36, 4), "Q") is None
+	assert Q._image_contradiction(_pr(), "gemeo", _res_posto("ambigua", Q.RANK_CONTRADICTS, False), (36, 4), "Q") is None
+	assert Q._image_contradiction(_pr(), "gemeo", _res_posto("ambigua", 0.01, True), (36, 4), "Q") is None
+	assert Q._image_contradiction(_pr(), "gemeo", _res_posto("aceite", 0.5, False), (36, 4), "Q") is None

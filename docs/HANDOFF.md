@@ -4,6 +4,13 @@ Lê isto primeiro numa sessão nova; no fim, atualiza-o e fecha o ficheiro do pr
 
 ## Para o Tiago testar / decidir
 
+000000000000000000000000000000000000. **Grupos e sugestões nas peças escuras** (2026-12-16, `docs/prompts/2026-12-16-pecas-escuras.md`). Fecha o servidor, arranca de novo, recarrega.
+   1. Grupos soltos › «Sugestões de grupos»: nenhum grupo pode ter dois encaixes (ou dois buracos) virados um para o outro; se vires um, reporta.
+   2. No Montar, as gémeas da relva, montanha e vale cuja imagem fica claramente noutro sítio já não aparecem (P1890 em linha 43, coluna 29 não volta).
+   3. Procura a P1848 (saco e nº na lupa): se for sugerida para linha 34, coluna 35, experimenta lá.
+   4. Relva: podem aparecer cartões novos «zona nova» (imagem a testar); responde «Encaixa» / «Não encaixa» como na montanha.
+   5. Ecrã mais escuro: «⋯ › Definições › Cor das peças», baixa o brilho até as peças parecerem as da mesa.
+
 00000000000000000000000000000000000. **Parar e apagar uma importação** (2026-12-15, `docs/prompts/2026-12-15-parar-apagar-importacao.md`). Fecha o servidor, arranca de novo, recarrega.
    1. Importa uma folha de teste num saco novo e, enquanto corre, carrega em «Parar»: a linha diz «a parar depois desta folha…» e acaba «parada».
    2. Nessa linha carrega em «Apagar»: pergunta quantas peças vai pôr de lado; «Sim, apagar».

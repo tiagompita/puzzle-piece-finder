@@ -14,7 +14,11 @@ produto e com a forma das sugestões, :func:`src.fit.calibration`: o corte apren
   (custo da 2.ª peça / custo da 1.ª, nos dois sentidos) >= :data:`MARGEM_MIN`, entre duas peças ``solta``/``emparelhada``;
   as ligações que o Tiago recusou («Não encaixam») não contam e não tiram o melhor a ninguém;
 * as ligações juntam-se em grupos pela ordem do custo (a mais barata primeiro); uma ligação que pusesse duas peças na
-  mesma célula do grupo, uma peça em dois sítios, ou o grupo acima de :data:`MAX_PECAS` peças, fica de fora.
+  mesma célula do grupo, uma peça em dois sítios, o grupo acima de :data:`MAX_PECAS` peças, ou **duas peças lado a lado
+  que não podem encaixar** (encaixe contra encaixe, buraco contra buraco, lado liso virado para dentro: custo infinito
+  de :func:`src.fit.side_costs`), fica de fora. Todos os contactos do grupo contam, não só as ligações escolhidas: antes
+  de 2026-12-16 um contacto que nenhuma ligação cobria nunca era testado (G0118 do Tiago: P1794 e P1810 com dois
+  encaixes frente a frente, :func:`contactos`).
 
 Cada grupo é uma proposta com o formato de ``grupos_propostos.json`` (:mod:`src.propostas`) e responde-se pelo mesmo
 caminho («Encaixam» = ``tenho``, «Só algumas» = ``diferente``, «Não encaixam» = ``nao_tenho``). O id diz as ligações
@@ -39,7 +43,7 @@ from typing import Optional
 import numpy as np
 
 __all__ = ["CUSTO_MAX", "MARGEM_MIN", "MAX_PECAS", "MIN_PECAS", "PREFIXO", "LOOSE", "link_id", "prop_id", "parse_id", "is_soltas_id", "layout",
-		   "proposta_de_id", "ligacoes_recusadas", "custos", "ligacoes", "agrupar", "grandes", "pares_previstos", "ligacoes_previstas", "validacao_vizinhas", "propostas", "CUSTO_PREVISTO"]
+		   "proposta_de_id", "ligacoes_recusadas", "custos", "ligacoes", "contactos", "contacto_de", "agrupar", "grandes", "pares_previstos", "ligacoes_previstas", "validacao_vizinhas", "propostas", "CUSTO_PREVISTO"]
 
 CUSTO_MAX = 0.8          # custo máximo de uma ligação (unidades do custo de lado de src.fit; medido às cegas, CEGO.md)
 MARGEM_MIN = 1.1         # margem mínima (2.ª / 1.ª) nos dois sentidos
@@ -320,20 +324,67 @@ def _n_pecas(links) -> int:
 	return len({x["a"] for x in links} | {x["b"] for x in links})
 
 
-def agrupar(links: list, max_pecas: int = MAX_PECAS) -> list:
+def contactos(lay: dict) -> list:
+	"""Todos os pares de peças lado a lado num layout ``{peca: (r, c, rot)}`` (puro): ``[(a, i, b, j)]`` com o lado
+	``i`` de ``a`` virado para o lado ``j`` de ``b`` (convenção de :func:`_place`), cada par uma vez (``b`` a este ou a
+	sul de ``a``)."""
+	at = {(r, c): (p, rot) for p, (r, c, rot) in lay.items()}
+	out = []
+	for (r, c), (a, ra) in sorted(at.items()):
+		for d in ("E", "S"):
+			dr, dc = STEP[d]
+			q = at.get((r + dr, c + dc))
+			if q is None:
+				continue
+			k = DIRS.index(d)
+			out.append((a, (k + ra) % 4, q[0], ((k + 2) % 4 + q[1]) % 4))
+	return out
+
+
+def contacto_de(ids: list, meta: list, M: np.ndarray):
+	"""O teste de um contacto (puro): ``f(a, i, b, j) -> bool``, verdadeiro quando o lado ``i`` de ``a`` pode encaixar no
+	lado ``j`` de ``b`` (custo finito em :func:`custos`: T contra B, corda dentro do corte, imagem válida). Um lado liso
+	não tem linha em ``M``: virado para outra peça, não encaixa."""
+	row = {(ids[k], i): r for r, (k, i) in enumerate(meta)}
+	col = {pid: k for k, pid in enumerate(ids)}
+
+	def ok(a, i, b, j) -> bool:
+		for x, xi, y, yj in ((a, i, b, j), (b, j, a, i)):
+			r = row.get((x, int(xi)))
+			if r is None or y not in col or not np.isfinite(M[r, col[y], int(yj)]):
+				return False
+		return True
+	return ok
+
+
+def _coerente(cand: list, contacto) -> bool:
+	"""O grupo das ligações ``cand`` tem layout e, com ``contacto``, todos os contactos que nenhuma ligação cobre
+	podem encaixar."""
+	tl = [(x["a"], x["i"], x["b"], x["j"]) for x in cand]
+	lay = layout(tl)
+	if lay is None:
+		return False
+	if contacto is None:
+		return True
+	feitas = {frozenset(((a, int(i)), (b, int(j)))) for a, i, b, j in tl}
+	return all(contacto(a, i, b, j) for a, i, b, j in contactos(lay) if frozenset(((a, i), (b, j))) not in feitas)
+
+
+def agrupar(links: list, max_pecas: int = MAX_PECAS, contacto=None) -> list:
 	"""As ligações em grupos coerentes (puro), pela ordem dada (a mais barata primeiro): ``[[ligação, …]]``. Uma
-	ligação que tornasse o seu grupo incoerente (:func:`layout` None) ou maior do que ``max_pecas`` fica de fora."""
+	ligação que tornasse o seu grupo incoerente (:func:`layout` None), maior do que ``max_pecas``, ou (com
+	``contacto``, :func:`contacto_de`) pusesse lado a lado duas peças que não podem encaixar, fica de fora."""
 	grupos: list = []
 	de: dict = {}
 	for l in links:
 		ga, gb = de.get(l["a"]), de.get(l["b"])
 		if ga is not None and ga is gb:
 			cand = ga + [l]
-			if layout([(x["a"], x["i"], x["b"], x["j"]) for x in cand]) is not None:
+			if _coerente(cand, contacto):
 				ga.append(l)
 			continue
 		cand = (ga or []) + (gb or []) + [l]
-		if _n_pecas(cand) > max_pecas or layout([(x["a"], x["i"], x["b"], x["j"]) for x in cand]) is None:
+		if _n_pecas(cand) > max_pecas or not _coerente(cand, contacto):
 			continue
 		novo = list(cand)
 		for g in (ga, gb):
@@ -450,7 +501,7 @@ def propostas(project, *, cache=None, calib=None, ids=None, elegiveis=None, cust
 	vistas = {link_id(x["a"], x["i"], x["b"], x["j"]) for x in lp}
 	ls = lp + [x for x in ls if link_id(x["a"], x["i"], x["b"], x["j"]) not in vistas]
 	out = []
-	gs, n_pequenas = grandes(agrupar(ls), min_pecas)
+	gs, n_pequenas = grandes(agrupar(ls, contacto=contacto_de(ids_ok, meta, M)), min_pecas)
 	for g in gs:
 		tl = [(x["a"], x["i"], x["b"], x["j"]) for x in g]
 		lay = layout(tl)

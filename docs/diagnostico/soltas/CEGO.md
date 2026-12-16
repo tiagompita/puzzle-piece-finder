@@ -90,3 +90,11 @@ nele (custo ≤ 2,0) e as que não encaixam (custo maior ou lado impossível). S
 cartão desce para o fim dos «sem peça ao lado» e diz porquê; nenhum sai (não se sabe qual das duas está errada). Nos
 dados do PC: 73 sugestões com lugar, 35 sem vizinha sugerida, 25 só com vizinhas que não encaixam (descem), 10 mistas,
 3 só com vizinhas que encaixam.
+
+### Contactos que nenhuma ligação cobre (2026-12-16)
+
+O G0118 do Tiago tinha P1794 e P1810 lado a lado com dois encaixes frente a frente: `layout` só testava as ligações.
+Agora `agrupar(contacto=soltas.contacto_de(...))` recusa uma ligação que ponha lado a lado duas peças que não podem
+encaixar. `cego.py` (5 repetições; `--sem-contactos` = antes): céu n100 propostas certas 17,0/19,8 → 17,4/20,0; n200
+com 4+ peças 18,4/20,6 → 18,0/20,4; montanha+vale e relva iguais. Nos dados do PC (6 propostas respondidas):
+2 inteiras certas, 4 «está diferente», 14 das 23 ligações mantidas.

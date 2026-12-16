@@ -12,7 +12,7 @@ Só leitura: corre sobre uma CÓPIA do projeto (as caches de tiras e lados podem
 contorno manual ficam de fora (o corte aprendido foi treinado com elas).
 
 uso: python tools/diagnostico/soltas/cego.py <projeto-copia> [--ns 50,100,200] [--reps 3] [--semente 11]
-     [--regiao 300] [--cortes 0.6,0.8,1.0] [--margens 1.0,1.1,1.2] [--indice] [--json saida.json]
+     [--regiao 300] [--cortes 0.6,0.8,1.0] [--margens 1.0,1.1,1.2] [--indice] [--sem-contactos] [--json saida.json]
 """
 import argparse
 import collections
@@ -117,6 +117,7 @@ def main(argv=None):
 	ap.add_argument("--margens", default="1.0,1.1,1.2")
 	ap.add_argument("--indice", action="store_true")
 	ap.add_argument("--min-pecas", type=int, default=4)
+	ap.add_argument("--sem-contactos", action="store_true", help="como antes de 2026-12-16: não testa os contactos que nenhuma ligação cobre")
 	ap.add_argument("--json")
 	a = ap.parse_args(argv)
 	t0 = time.time()
@@ -144,6 +145,7 @@ def main(argv=None):
 				items = F.pool_items(pr, pieces=sorted(set(amostra) | set(real)), cache=cache)
 				ids = [it.id for it in items]
 				meta, M = SO.custos(items, calib)
+				contacto = None if a.sem_contactos else SO.contacto_de(ids, meta, M)
 				T = pares_verdadeiros(amostra, cell_of, at)
 				comp = componentes(amostra, cell_of, at)
 				K = a.min_pecas
@@ -151,7 +153,7 @@ def main(argv=None):
 				P4 = sum(x for x in comp if x >= K)
 				for (cut, mg) in grid:
 					ls = SO.ligacoes(ids, meta, M, elegiveis=set(amostra), custo_max=cut, margem_min=mg)
-					gs = SO.agrupar(ls)
+					gs = SO.agrupar(ls, contacto=contacto)
 					ok_l = sum(certa((x["a"], x["i"], x["b"], x["j"]), cell_of, dirs, at) for x in ls)
 					props = [[(x["a"], x["i"], x["b"], x["j"]) for x in g] for g in gs]
 					ok_p = [all(certa(t, cell_of, dirs, at) for t in p) for p in props]

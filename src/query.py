@@ -36,7 +36,11 @@ A twin query whose only surviving candidate is a lone one (``find_twin`` ->
 review in ``fetch.json`` -> ``suprimidas`` and counted in the footer of ``fetch.md``. So is an ``ambigua`` twin / border
 proposal whose cell lies in a zone without a calibrated ``dE_p90`` and whose first candidate's image dE on that cell is
 above :data:`IMAGE_CONTRADICTS_DE` (:func:`_image_contradiction`, ronda 2026-12-02 «o céu parou»: sky pieces proposed for
-valley cells, dE 54–77; the 278 placed true twin pairs in those zones never pass 22.6).
+valley cells, dE 54–77; the 278 placed true twin pairs in those zones never pass 22.6), and one whose first candidate
+fails the zone's image test by rank (:mod:`src.imagerank`, zone «a testar») with a rank above
+:data:`RANK_CONTRADICTS` (ronda 2026-12-16 «peças escuras»: P1848 at 81 % and P1890 at 8 % of the relva cells, both
+fetched and rejected by Tiago for the colour; criterion fixed on ``docs/diagnostico/imagem/zonas_rank.json`` V1 before
+looking at them: 1 of 163 placed pieces of montanha, vale and relva above 5 %).
 
 Every entry with a piece also carries what the GUI / the printed sheet need to fetch it and
 put it down (:func:`_enrich`): ``theta_deg`` (board pose of the loose piece, complex
@@ -86,6 +90,8 @@ MAX_BORDER_CANDIDATES = 12    # listed candidates per missing border cell withou
 MODALITY = "silhueta_silhueta"
 TOPK = 3
 IMAGE_CONTRADICTS_DE = 30.0   # dE above which the image contradicts a twin in a zone without dE_p90 (2x the largest positive p90, R7)
+RANK_CONTRADICTS = 0.05       # image rank above which a twin of a zone «a testar» is suppressed (2026-12-16; zonas_rank.json V1:
+                              # placed pieces above it 0/47 montanha, 0/26 vale, 1/90 relva; neighbouring cells passing <= it 9-13 %)
 THUMB = 210                   # px, main image of a tile of fetch_<lote>.jpg (the twin beside it at half size)
 TILE_CELLS = 1.8              # cells across THUMB (a piece with its tabs spans <= ~1.6 cells)
 GHOST_MAX_PTS = 120           # points of the twin ghost contour in a fetch entry
@@ -257,7 +263,17 @@ def _image_contradiction(pr, origin: str, res: dict, cell, query_id: Optional[st
 	if not cands:
 		return None
 	c0 = cands[0]
-	de = (c0.get("image") or {}).get("dE")
+	img = c0.get("image") or {}
+	rk = img.get("rank") or {}
+	if rk.get("pct") is not None and not rk.get("passa", True) and float(rk["pct"]) > RANK_CONTRADICTS:
+		p = pr.piece(c0["id"]) if c0["id"] in pr.pieces else None
+		reason = (f"a imagem contradiz: esta peça fica melhor noutras {100 * float(rk['pct']):.0f} % das células da zona "
+				  f"(limite para suprimir {100 * RANK_CONTRADICTS:.0f} %; para passar {100 * float(rk.get('q') or 0):.0f} %)")
+		return {"origin": origin, "query": query_id, "piece": c0["id"], "lote": p.lote if p else None,
+				"n_no_lote": p.n_no_lote if p else None, "cell": list(cell), "candidate": dict(c0), "d1_mm": c0.get("d1_mm"),
+				"decision_shape": res.get("decision_shape"), "reason": reason, "motivo": "imagem_contradiz",
+				"dE": img.get("dE"), "posto": float(rk["pct"]), "cand_ids": _cand_ids(res)}
+	de = img.get("dE")
 	if de is None or not np.isfinite(de) or de <= IMAGE_CONTRADICTS_DE:
 		return None
 	prof = pr.profile
