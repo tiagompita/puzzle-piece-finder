@@ -86,7 +86,16 @@ def test_validar_escolha():
 	assert PR.validar_escolha(p, ["A", "B"]) is None
 	assert PR.validar_escolha(p, ["A", "B", "C"]) is None
 	assert "duas" in PR.validar_escolha(p, ["A"])
-	assert "ligadas" in PR.validar_escolha(p, ["A", "C"])
+	assert "duas" in PR.validar_escolha(p, ["A", "C"])          # duas peças soltas (na diagonal): nenhum grupo
+	assert PR.validar_escolha(p, ["A"], recusa_possivel=True) is None
+	assert "duas" in PR.validar_escolha(p, [], recusa_possivel=True)
+
+
+def test_partes_uma_ponte_que_falta_parte_o_grupo():
+	p = {"id": "Q5", "pecas": [{"peca": x, "linha": 0, "coluna": i, "rot": 0} for i, x in enumerate("ABCDE")]}
+	assert PR.partes(p, ["A", "B", "D", "E"]) == [["A", "B"], ["D", "E"]]
+	assert PR.partes(p, ["A", "B", "C", "E"]) == [["A", "B", "C"], ["E"]]
+	assert PR.validar_escolha(p, ["A", "B", "D", "E"]) is None
 	assert "não são deste grupo" in PR.validar_escolha(p, ["A", "X"])
 
 

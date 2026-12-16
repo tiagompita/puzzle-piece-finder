@@ -65,3 +65,44 @@ def test_calculo_a_seguir_ao_ranking(env):
 	assert set(r) >= {"propostas", "n_ligacoes", "n_soltas", "forma"}
 	d = cl.get("/api/grupos/propostas").json()
 	assert d["soltas"]["calculado"] is True and d["soltas"]["atual"] is True
+
+
+def test_ponte_que_nao_encaixou_deixa_dois_grupos(tmp_path):
+	"""2026-12-16 (pedido do Tiago): 5 peças em fila, a do meio (a «ponte») não encaixou. «Só algumas» com as outras 4
+	marcadas regista dois grupos de 2 e recusa só as duas ligações da ponte; o inverso desfaz tudo (replay igual)."""
+	from fastapi.testclient import TestClient
+	from src import server as S
+	from src.query import run_query
+	from test_server_f4b import _extra_pieces
+	from test_server_grupos import _board_project, _cand
+	pr, ids = _board_project(tmp_path, cand1=_cand((2, 4)), cand2=_cand((3, 3), margin=1.0))
+	_extra_pieces(pr, ids, n=4)
+	run_query(pr, use_image=False)
+	gui = S.Gui(pr.path, prepare=False, use_image=False, uploads=str(tmp_path / "uploads"), log=None)
+	cl = TestClient(S.create_app(gui))
+	a, b, c, d, e = ids["W"], ids["W2"], ids["W3"], ids["W4"], ids["W5"]
+	links = [(a, 1, b, 3), (b, 1, c, 3), (c, 1, d, 3), (d, 1, e, 3)]
+	prop = SO.proposta_de_id(gui.pr, SO.prop_id(links))
+	gui._soltas_prev = {"propostas": [prop], "n_ligacoes": 4, "n_soltas": 5, "n_pecas_monte": 5, "forma": "indice"}
+	before = _snap(gui.pr)
+	r = cl.post("/api/confirm", json={"acao": "grupo", "grupo": {"acao": "diferente", "proposta": prop["id"],
+																  "pecas": [a, b, d, e]}}).json()
+	assert r.get("ok"), r
+	gs = r["grupo"]["grupos"]
+	assert [g["n"] for g in gs] == [2, 2]
+	assert sorted(sorted(gui.pr.sections[g["gid"]].cells_local) for g in gs) == sorted([sorted([a, b]), sorted([d, e])])
+	assert SO.ligacoes_recusadas(gui.pr) == {SO.link_id(*links[1]), SO.link_id(*links[2])}
+	assert gui.pr.piece(c).estado in ("solta", "emparelhada") and gui.pr.piece(c).seccao_id is None
+	row = next(p for p in cl.get("/api/grupos/propostas").json()["propostas"] if p["id"] == prop["id"])
+	assert row["estado"] == "diferente"
+	u = cl.post(r["inversa"]["url"], json=r["inversa"]["body"]).json()
+	assert u.get("ok"), u
+	b2 = _snap(gui.pr)
+	sec = lambda st: {k: v.get("seccao_id") for k, v in st.items()}  # noqa: E731 - os pares entre as cópias vêm da reconsulta
+	assert sec(b2[0]) == sec(before[0]) and b2[3] == before[3] and b2[2] == before[2]
+	# refazer (o inverso do inverso) volta ao mesmo
+	r2 = cl.post(u["inversa"]["url"], json=u["inversa"]["body"]).json()
+	assert r2.get("ok") and [g["n"] for g in r2["grupo"]["grupos"]] == [2, 2]
+	assert SO.ligacoes_recusadas(gui.pr) == {SO.link_id(*links[1]), SO.link_id(*links[2])}
+	assert gui.pr.check_invariants() == []
+

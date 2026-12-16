@@ -1736,3 +1736,23 @@ Medição da outra IA no Windows (b8c2b44): 2.º clique 650 ms depois do 1.º = 
 Dois cliques seguidos «Não pertence aqui» na cópia: tudo gravado 1,3–2,2 s depois do 1.º. Cartões de buraco não
 medidos aqui (a fila da cópia já não os tinha). O recorte «comido» que o Tiago marcou é o do desenho do tabuleiro (o
 cartão tem os mesmos píxeis, `test_cartao_proposta_usa_pose_e_pixels_do_tabuleiro`), não do cartão.
+
+## 2026-12-16 — grupos soltos: ver em grande e a peça «ponte» que não encaixou
+
+Pedido do Tiago (thread «Ampliar peças e subgrupos nos grupos soltos»):
+- Sugestões de grupos / Grupos que montaste: a imagem do grupo abre no lightbox com `ppc` à medida do ecrã (×dpr, ≤ 240)
+  e uma zona de toque por peça (`#lb-hot`, posições pelas células da proposta e `png_margem` = `grupos.PNG_MARGIN_CELLS`
+  vindo de `/api/grupos/propostas`); a peça abre em `pose=scan&size=700` com «Ver o grupo». A miniatura da peça no
+  cartão também abre. `.lb-close` com `z-index` e o lightbox com espaço por cima (a imagem tapava o «Fechar»).
+- «Está diferente» / «Só algumas» começa com todas as peças marcadas («Desmarca as que não encaixaram»). O servidor
+  (`confirm._grupo`, `propostas.partes`) regista cada parte ligada de ≥ 2 peças como um grupo do Tiago (várias secções
+  com a mesma `proposta`) e, num grupo de soltas (`J-…`), recusa só as ligações das peças disponíveis por marcar:
+  `group_proposal_declined` de um id `J-…` com só essas ligações (sem ação nova no log; `soltas.ligacoes_recusadas`
+  já o lê). O inverso é `dissolver` com `sections` + `recusa` + `marcadas`; o refazer é `diferente` com a mesma
+  `recusa` (exata). Antes uma escolha não ligada era recusada e nada era recusado nas peças por marcar (podiam voltar a
+  ser propostas com a mesma ligação errada).
+- «Não encaixam» continua a recusar todas as ligações do grupo (é o caso «nenhuma encaixou»); o caso parcial é o
+  «Só algumas». Um contacto (sem peça a falhar) que não encaixa entre duas partes não tem resposta própria: raro.
+- Testes: `tests/test_server_soltas.py::test_ponte_que_nao_encaixou_deixa_dois_grupos`,
+  `tests/test_propostas.py::test_partes_uma_ponte_que_falta_parte_o_grupo`,
+  `tests/test_gui_novo_f4b.py::test_imagem_do_grupo_e_pecas_em_grande` (1366 e 390 px) [V no contentor].

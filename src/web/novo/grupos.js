@@ -833,6 +833,7 @@ async function responderProposta(p, grupo, msg) {
   lockButtons(true);
   try {
     const r = await post("/api/confirm", { acao: "grupo", grupo });
+    if (typeof msg === "function") msg = msg(r);
     S.propDif = null;
     S.undo = { tipo: "grupo", msg, inversa: r.inversa, depois: () => loadGrupos() };
     toastUndo(msg);
@@ -843,15 +844,50 @@ async function responderProposta(p, grupo, msg) {
 // 2026-12-15: os grupos entre soltas que o PROGRAMA encontrou (``origem: "soltas"``, src/soltas.py) usam o mesmo cartão
 // e as mesmas respostas, com outras palavras: «Encaixam» (tenho), «Só algumas» (diferente), «Não encaixam» (nao_tenho).
 const ehSoltas = (p) => p.origem === "soltas";
+// 2026-12-16 (pedido do Tiago): tocar na imagem do grupo abre-a em grande, com cada peça tocável (Saco · nº em cima
+// dela); tocar numa peça (na imagem grande ou na lista do cartão) mostra-a em grande, como está na folha, para a procurar
+// na mesa sem dar zoom. As zonas de toque saem das células da proposta: a imagem do servidor é a grelha do grupo com
+// ``png_margem`` células de margem à volta (src/grupos.py ``group_frame``).
+const pecaGrandeSrc = (q) => `/api/pieces/${q.peca}.png?pose=scan&size=700&v=${pv(q.peca)}`;
+function verPecaGrande(q, p = null) {
+  lightboxPeca(pecaGrandeSrc(q), nomePropPeca(q));
+  if (p) $("#lb-cap").append(h("button", { type: "button", class: "btn", id: "lb-voltar-grupo", onclick: () => verGrupoGrande(p) }, "Ver o grupo"));
+}
+function verGrupoGrande(p) {
+  const ls = p.pecas.map((q) => +q.linha), cs = p.pecas.map((q) => +q.coluna);
+  const r0 = Math.min(...ls), c0 = Math.min(...cs), m = p.png_margem ?? 0.5;
+  const nr = Math.max(...ls) - r0 + 1 + 2 * m, nc = Math.max(...cs) - c0 + 1 + 2 * m;
+  const caixa = Math.max(120, Math.min(window.innerWidth - 24, window.innerHeight - 190));
+  const ppcCss = Math.max(40, Math.floor(caixa / Math.max(nr, nc)));
+  const ppc = Math.min(240, Math.round(ppcCss * Math.min(window.devicePixelRatio || 1, 2)));
+  lightboxPeca(`${p.png}&ppc=${ppc}&v=${S.ver}${S.dv || ""}`, "Toca numa peça para a ver em grande.");
+  $("#lb-img").style.width = `${Math.round(nc * ppcCss)}px`;
+  const hot = $("#lb-hot");
+  for (const q of p.pecas) {
+    if (q.motivo) continue;
+    hot.append(h("button", { type: "button", class: "lb-peca", "data-peca": q.peca, "aria-label": `Ver ${nomePropPeca(q)} em grande`,
+      style: `left:${((+q.coluna - c0 + m) / nc) * 100}%;top:${((+q.linha - r0 + m) / nr) * 100}%;width:${100 / nc}%;height:${100 / nr}%`,
+      onclick: () => verPecaGrande(q, p) }, h("span", { class: "lb-tag" }, q.saco !== null && q.saco !== undefined ? `${q.saco} · ${q.n_no_saco ?? "?"}` : "?")));
+  }
+}
+// «Só algumas» / «Está diferente» (2026-12-16): começa com todas marcadas e o Tiago desmarca as que não encaixaram; se a
+// peça desmarcada era a do meio, o servidor guarda cada parte de 2 ou mais peças como um grupo e recusa só as ligações dela.
+function msgPartes(r) {
+  const gs = (r.grupo && r.grupo.grupos) || [];
+  if (!gs.length) return "Fica registado que essas peças não encaixaram.";
+  if (gs.length === 1) return `Grupo de ${plural(gs[0].n, "peça", "peças")} registado.`;
+  return `${gs.length} grupos registados (${gs.map((g) => g.n).join(" + ")} peças).`;
+}
 function propostaEl(p) {
   const dif = S.propDif && S.propDif.id === p.id ? S.propDif : null;
   const sol = ehSoltas(p);
   const box = h("div", { class: "card prop-card", "data-proposta": p.id, "data-origem": sol ? "soltas" : "montado", role: "listitem" });
   box.append(h("div", { class: "prop-cab" },
-    h("img", { class: "prop-img", src: `${p.png}&v=${S.ver}${S.dv || ""}`,
-      alt: sol ? `As ${plural(p.n, "peça", "peças")} juntas como devem encaixar` : `O grupo de ${plural(p.n, "peça", "peças")} como o montaste`, loading: "lazy" }),
+    h("button", { type: "button", class: "prop-img-b", "aria-label": "Ver o grupo em grande", onclick: () => verGrupoGrande(p) },
+      h("img", { class: "prop-img", src: `${p.png}&v=${S.ver}${S.dv || ""}`,
+        alt: sol ? `As ${plural(p.n, "peça", "peças")} juntas como devem encaixar` : `O grupo de ${plural(p.n, "peça", "peças")} como o montaste`, loading: "lazy" })),
     h("div", { class: "prop-txt" }, h("strong", {}, sol ? `Junta ${plural(p.n, "peça", "peças")}` : `Grupo de ${plural(p.n, "peça", "peças")}`),
-      h("span", { class: "small muted" }, dif ? (sol ? "Marca as peças que encaixaram." : "Marca as peças que estão juntas na mesa.")
+      h("span", { class: "small muted" }, dif ? (sol ? "Desmarca as peças que não encaixaram." : "Desmarca as peças que não estão juntas na mesa.")
         : (sol ? "Experimenta na mesa: encaixam assim?" : "Tens este grupo montado assim na mesa?")))));
   const grade = h("div", { class: "prop-pecas" });
   for (const q of p.pecas) {
@@ -864,7 +900,8 @@ function propostaEl(p) {
         onchange: (ev) => { if (ev.currentTarget.checked) dif.sel.add(q.peca); else dif.sel.delete(q.peca); } });
       cb.checked = dif.sel.has(q.peca);
       el = h("label", { class: "prop-peca escolher", "data-peca": q.peca }, cb, img, lab);
-    } else el = h("div", { class: "prop-peca" + (indis ? " indisponivel" : ""), "data-peca": q.peca }, img, lab,
+    } else el = h("div", { class: "prop-peca" + (indis ? " indisponivel" : ""), "data-peca": q.peca },
+      h("button", { type: "button", class: "prop-peca-ver", "aria-label": `Ver ${nomePropPeca(q)} em grande`, onclick: () => verPecaGrande(q) }, img), lab,
       indis ? h("span", { class: "small muted" }, indis) : (q.estado === "colocada" ? h("span", { class: "small muted" }, "já no tabuleiro") : null));
     grade.append(el);
   }
@@ -874,14 +911,14 @@ function propostaEl(p) {
     acts.append(
       h("button", { type: "button", class: "btn primary", "data-acao": "gravar_diferente", onclick: () => {
         const pecas = p.pecas.map((q) => q.peca).filter((x) => dif.sel.has(x));
-        if (pecas.length < 2) { toast("Escolhe pelo menos duas peças que estejam juntas.", true); return; }
-        responderProposta(p, { acao: "diferente", proposta: p.id, pecas }, `Grupo de ${plural(pecas.length, "peça", "peças")} registado.`);
-      } }, ico("check"), sol ? "Estas encaixam" : "Estas estão juntas"),
+        if (!pecas.length) { toast(sol ? "Se nenhuma encaixou, usa «Não encaixam»." : "Se não tens nenhuma junta, usa «Não tenho».", true); return; }
+        responderProposta(p, { acao: "diferente", proposta: p.id, pecas }, msgPartes);
+      } }, ico("check"), "Gravar"),
       h("button", { type: "button", class: "btn", "data-acao": "cancelar_diferente", onclick: () => { S.propDif = null; renderMontar(); } }, ico("x"), "Cancelar"));
   } else {
     acts.append(
       h("button", { type: "button", class: "btn primary", "data-acao": "tenho", onclick: () => responderProposta(p, { acao: "tenho", proposta: p.id }, `Grupo de ${plural(p.n, "peça", "peças")} registado.`) }, ico("check"), sol ? "Encaixam" : "Tenho assim"),
-      h("button", { type: "button", class: "btn", "data-acao": "diferente", onclick: () => { S.propDif = { id: p.id, sel: new Set() }; renderMontar(); } }, sol ? "Só algumas" : "Está diferente"),
+      h("button", { type: "button", class: "btn", "data-acao": "diferente", onclick: () => { S.propDif = { id: p.id, sel: new Set(p.pecas.filter((q) => !q.motivo).map((q) => q.peca)) }; renderMontar(); } }, sol ? "Só algumas" : "Está diferente"),
       h("button", { type: "button", class: "btn", "data-acao": "nao_tenho", onclick: () => responderProposta(p, { acao: "nao_tenho", proposta: p.id }, sol ? "Fica registado que não encaixam." : "Fica registado que não tens esse grupo.") }, ico("x"), sol ? "Não encaixam" : "Não tenho / desmanchei"));
   }
   box.append(acts);

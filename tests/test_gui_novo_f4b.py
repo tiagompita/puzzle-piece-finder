@@ -5,7 +5,8 @@ provável ao lado de A, G2 = 2 peças, proposta Q01 = 3 peças soltas em L). Cob
 
 - o bloco no topo de «Grupos soltos» com a imagem, «Saco · nº» de cada peça e o contador no comutador;
 - «Tenho assim» → o grupo aparece na lista («montado por ti»); «Desfazer» → volta a proposta (replay igual);
-- «Está diferente» → caixas por peça; uma escolha não ligada dá a mensagem; uma ligada regista só essas;
+- «Está diferente» → caixas por peça, todas marcadas; uma escolha sem duas peças lado a lado dá a mensagem; uma ligada regista só essas;
+- tocar na imagem do grupo abre-a em grande com uma zona de toque por peça; tocar numa peça mostra-a em grande;
 - «Não tenho / desmanchei» e o desfazer;
 - ordenar pelo nº de peças: 1.º clique ascendente, 2.º descendente, guardado por aparelho (recarregar mantém), ícone e
   ``aria-label`` «Ordenar por nº de peças»;
@@ -93,10 +94,10 @@ def test_esta_diferente_e_nao_tenho(gb, browser):
 		card.locator("[data-acao='diferente']").click()
 		cbs = pg.locator(".prop-card[data-proposta='Q01'] input.prop-cb")
 		assert cbs.count() == 3
-		pg.check(f".prop-cb[data-peca='{ids['W2']}']")
-		pg.check(f".prop-cb[data-peca='{ids['W3']}']")
+		assert all(cbs.nth(i).is_checked() for i in range(3))        # 2026-12-16: começa com todas marcadas
+		pg.uncheck(f".prop-cb[data-peca='{ids['W']}']")              # W2 e W3 não estão lado a lado: nenhum grupo
 		pg.click("[data-acao='gravar_diferente']")
-		pg.wait_for_selector("#toast >> text=ligadas", timeout=10_000)
+		pg.wait_for_selector("#toast >> text=duas", timeout=10_000)
 		assert not [s for s in gui.pr.sections.values() if s.proposta == "Q01"]
 		pg.uncheck(f".prop-cb[data-peca='{ids['W2']}']")
 		pg.check(f".prop-cb[data-peca='{ids['W']}']")
@@ -177,3 +178,37 @@ def test_cartao_de_grupo_no_montar(gb, browser):
 		assert not errs, errs
 	finally:
 		pg.close()
+
+
+def test_imagem_do_grupo_e_pecas_em_grande(gb, browser):
+	"""2026-12-16 (pedido do Tiago): a imagem do grupo abre em grande, cada peça tem uma zona de toque com «saco · nº»
+	que a mostra em grande (com «Ver o grupo» para voltar); a miniatura de uma peça no cartão também; no telemóvel igual."""
+	url, gui, ids = gb
+	for vp in ((1366, 768), (390, 844)):
+		pg, errs = _abrir(browser, url, vp=vp)
+		try:
+			card = pg.locator(".prop-card[data-proposta='Q01']")
+			card.locator(".prop-img-b").click()
+			pg.wait_for_selector("#lightbox:not([hidden])")
+			assert "ppc=" in pg.get_attribute("#lb-img", "src")
+			hot = pg.locator("#lb-hot .lb-peca")
+			assert hot.count() == 3
+			pg.wait_for_function("document.querySelector('#lb-img').complete && document.querySelector('#lb-img').naturalWidth > 0")
+			caixa = pg.locator("#lb-img").bounding_box()
+			assert caixa["width"] <= vp[0]
+			for i in range(3):                                      # as zonas de toque ficam dentro da imagem
+				b = hot.nth(i).bounding_box()
+				assert b["x"] >= caixa["x"] - 1 and b["x"] + b["width"] <= caixa["x"] + caixa["width"] + 1
+			pg.locator(f"#lb-hot .lb-peca[data-peca='{ids['W2']}']").click()
+			pg.wait_for_function(f"document.querySelector('#lb-img').src.includes('/api/pieces/{ids['W2']}.png')")
+			assert "Saco 4" in pg.inner_text("#lb-cap")
+			assert pg.locator("#lb-hot .lb-peca").count() == 0
+			pg.click("#lb-voltar-grupo")
+			pg.wait_for_function("document.querySelectorAll('#lb-hot .lb-peca').length === 3")
+			pg.click("#lb-close")
+			card.locator(f".prop-peca[data-peca='{ids['W3']}'] .prop-peca-ver").click()
+			pg.wait_for_function(f"document.querySelector('#lb-img').src.includes('/api/pieces/{ids['W3']}.png')")
+			pg.click("#lb-close")
+			assert not errs, errs
+		finally:
+			pg.close()

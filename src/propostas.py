@@ -7,8 +7,9 @@ pelo Tiago, mas nunca registados no estado. ``projects/<id>/grupos_propostos.jso
 ``fonte='tiago'``) com a resposta do Tiago:
 
 * «Tenho assim»: o grupo inteiro (as peças disponíveis, :func:`disponiveis`);
-* «Está diferente»: as peças que ele marca como juntas, um subconjunto ligado com pelo menos 2 peças
-  (:func:`validar_escolha`), com as posições e rotações da proposta;
+* «Está diferente» / «Só algumas»: as peças que ele marca como encaixadas (:func:`validar_escolha`), com as posições e
+  rotações da proposta; desde 2026-12-16 a escolha pode partir-se em várias partes (uma peça do meio, a «ponte», que
+  não encaixou): cada parte de 2 ou mais peças fica um grupo (:func:`partes`);
 * «Não tenho / desmanchei»: ``group_proposal_declined`` (desfaz-se com ``group_proposal_restored``).
 
 Puro: as funções recebem o projeto (só leitura) e as propostas já lidas; :func:`ler` é a única que lê um ficheiro.
@@ -24,7 +25,7 @@ import os
 from typing import Optional
 
 __all__ = ["FICHEIRO", "ler", "fundir_quadrados", "por_id", "procurar", "disponiveis", "estado", "estados", "validar_escolha",
-		   "layout", "secao_hipotetica", "ESTADOS", "contagem"]
+		   "partes", "layout", "secao_hipotetica", "ESTADOS", "contagem"]
 
 FICHEIRO = "grupos_propostos.json"
 ESTADOS = ("por_responder", "confirmada", "diferente", "recusada", "sem_pecas")
@@ -192,28 +193,45 @@ def estados(project, propostas: Optional[dict]) -> dict:
 	return {pid: estado(project, p) for pid, p in por_id(propostas).items()}
 
 
-def validar_escolha(prop: dict, pecas) -> Optional[str]:
-	"""None quando ``pecas`` (as que o Tiago marcou como juntas em «Está diferente») podem formar um grupo: pelo menos 2
-	peças, todas da proposta, ligadas por lados na posição da proposta. Senão a frase para o ecrã."""
+def partes(prop: dict, pecas) -> list:
+	"""As partes ligadas de ``pecas`` na posição da proposta (peças lado a lado), cada uma uma lista pela ordem da
+	proposta, as maiores primeiro (2026-12-16: uma peça do meio que não encaixou parte o grupo em dois)."""
+	sel = set(pecas or [])
+	order = [p["peca"] for p in prop["pecas"] if p["peca"] in sel]
+	pos = {p["peca"]: (int(p["linha"]), int(p["coluna"])) for p in prop["pecas"] if p["peca"] in sel}
+	at = {rc: pid for pid, rc in pos.items()}
+	seen, out = set(), []
+	for start in order:
+		if start in seen:
+			continue
+		comp, todo = {start}, [start]
+		seen.add(start)
+		while todo:
+			r, c = pos[todo.pop()]
+			for dr, dc in _STEP:
+				n = at.get((r + dr, c + dc))
+				if n is not None and n not in seen:
+					seen.add(n)
+					comp.add(n)
+					todo.append(n)
+		out.append([x for x in order if x in comp])
+	out.sort(key=lambda c: -len(c))
+	return out
+
+
+def validar_escolha(prop: dict, pecas, recusa_possivel: bool = False) -> Optional[str]:
+	"""None quando ``pecas`` (as que o Tiago marcou como encaixadas em «Está diferente» / «Só algumas») dão uma
+	resposta: todas da proposta e pelo menos uma parte (:func:`partes`) de 2 peças ou mais. ``recusa_possivel``: as
+	peças por marcar têm ligações que se podem recusar (grupos entre soltas): então chega uma peça marcada. Senão a
+	frase para o ecrã."""
 	sel = list(dict.fromkeys(pecas or []))
-	mine = {p["peca"]: (int(p["linha"]), int(p["coluna"])) for p in prop["pecas"]}
-	if len(sel) < 2:
-		return "Escolhe pelo menos duas peças que estejam juntas."
-	fora = [pid for pid in sel if pid not in mine]
-	if fora:
+	mine = {p["peca"] for p in prop["pecas"]}
+	if [pid for pid in sel if pid not in mine]:
 		return "Há peças escolhidas que não são deste grupo."
-	cells = {mine[pid]: pid for pid in sel}
-	seen = {mine[sel[0]]}
-	todo = [mine[sel[0]]]
-	while todo:
-		r, c = todo.pop()
-		for dr, dc in _STEP:
-			n = (r + dr, c + dc)
-			if n in cells and n not in seen:
-				seen.add(n)
-				todo.append(n)
-	if len(seen) != len(cells):
-		return "As peças escolhidas não estão todas ligadas umas às outras: escolhe só as que estão juntas."
+	if recusa_possivel and sel:
+		return None
+	if not any(len(c) >= 2 for c in partes(prop, sel)):
+		return "Marca pelo menos duas peças que encaixaram uma na outra."
 	return None
 
 
