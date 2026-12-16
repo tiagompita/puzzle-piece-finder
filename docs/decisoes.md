@@ -1679,3 +1679,17 @@ Validação da resposta da outra IA (mesmo pedido, em paralelo; patch dela guard
   especulativo só no separador Montar e a imagem do cartão seguinte descarregada antes.
 - Não aproveitado: desenhar as folhas `fetch_<lote>.jpg` num fio de fundo com validação de versão. Nenhum ecrã as
   lê, por isso o servidor deixou de as desenhar (mais simples e não gasta o processador depois do clique).
+
+## 2026-12-16 (ronda 2) — dois cliques seguidos
+
+Medição da outra IA no Windows (b8c2b44): 2.º clique 650 ms depois do 1.º = 6,02 s (POST 4,41 s; `cell_scores` no
+`_step_twins` fora da cache; ranking da versão intermédia a correr até ao fim e deitado fora). Validado no código:
+- `query._Ctx` relia a arte a cada consulta e o objeto novo fazia falhar a cache de `imagerank` (chave `id(art)`):
+  `query._cached_art` (uma leitura por ficheiro/registo/grelha). Passo «gémeas» da consulta 0,7 → 0,1 s [V, cópia].
+- As escritas dos cartões (`/api/confirm`, `/api/holes/…`) correm como pedido da GUI (`Gui.card_write` =
+  `foreground()`): ranking, previsões, suspeitas e especulativo cedem-lhes a vez na pausa seguinte.
+- Um passe do ranking cruzado por uma escrita pára na pausa seguinte (`_Crossed`) e o ciclo usa o ranking que a
+  escrita entretanto publicou (o especulativo do clique) em vez de recalcular.
+Dois cliques seguidos «Não pertence aqui» na cópia: tudo gravado 1,3–2,2 s depois do 1.º. Cartões de buraco não
+medidos aqui (a fila da cópia já não os tinha). O recorte «comido» que o Tiago marcou é o do desenho do tabuleiro (o
+cartão tem os mesmos píxeis, `test_cartao_proposta_usa_pose_e_pixels_do_tabuleiro`), não do cartão.

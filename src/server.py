@@ -502,6 +502,10 @@ class SeqLock:
 		return self.seq
 
 
+class _Crossed(Exception):
+	"""A background pass crossed by a write: stopped, never published (it runs again)."""
+
+
 def _open_project(path: str):
 	""":meth:`Project.open` for the server: the sheets ``fetch_<lote>.jpg`` are not drawn on every write (2026-12-16:
 	no screen of the GUI reads them and redrawing them took 2–6 s of each «Encaixa»; ``python -m src.query`` still
@@ -1404,6 +1408,15 @@ class Gui:
 				if self._fg_n == 0:
 					self._fg_cond.notify_all()
 
+	def card_write(self, fn):
+		"""A card's write (``/api/confirm``, ``/api/holes/…/confirmar|rejeitar``) run as a GUI request (2026-12-16, the
+		other AI's measurement on Windows: a 2nd click waited 4,4 s in its POST while the hole ranking, the predictions
+		and the suspects of the 1st click took the processor): the background jobs yield to it at their next pause, as
+		they do to the board and the Montar. No job waits for a write while it yields (the write lock is taken by the
+		writes only; the suspects never wait under it)."""
+		with self.foreground():
+			return fn()
+
 	def yield_to_gui(self) -> None:
 		"""Called by the background jobs between pieces / holes: returns at once when no GUI request runs, else waits
 		until none runs (at most :data:`YIELD_MAX_S` per call, so a stream of requests cannot starve the job; the
@@ -1809,6 +1822,10 @@ class Gui:
 			if s0 % 2:
 				continue
 			key = self._holes_key()
+			# 2026-12-16: a write may have published this version's ranking meanwhile (the speculative one of its click)
+			cached = getattr(self, "_holes", None)
+			if cached is not None and cached[0] == key and self.wlock.seq == s0:
+				return cached[1]
 			torn_err, out = self._holes_pass(key, publish=lambda: self.wlock.seq == s0)
 			if out is not None:
 				if self.wlock.seq == s0:
@@ -1829,8 +1846,19 @@ class Gui:
 			cache = self._fit_cache()
 			# (b): from a background thread the ranking yields to the GUI's detail / «verificar» requests
 			pause = self.yield_to_gui if threading.current_thread() is getattr(self, "_holes_thread", None) else None
+			if pause is not None and publish is not None:
+				# 2026-12-16: a pass crossed by a write stops at its next pause instead of finishing a ranking that
+				# will not be published (the other AI saw the ranking of the version between two quick clicks run on)
+				y = pause
+
+				def pause():
+					y()
+					if not publish():
+						raise _Crossed()
 			r = self.read(lambda: F.rank_all(self.pr, calib=cache.calib, cache=cache, progress=self._holes_progress_cb,
 											 pause=pause))
+		except _Crossed:
+			return None, None
 		except Exception as e:  # noqa: BLE001 - the ranking is informative; the GUI shows the error
 			err = f"{type(e).__name__}: {e}"
 			r = {"error": str(e)}
@@ -6681,7 +6709,7 @@ def create_app(gui: Gui):
 			body = await request.json()
 		except ValueError:
 			raise HTTPException(400, detail="corpo JSON inválido")
-		r = await asyncio.to_thread(lambda: guard(lambda: gui.confirm(body)))
+		r = await asyncio.to_thread(lambda: guard(lambda: gui.card_write(lambda: gui.confirm(body))))
 		if "error" in r:
 			return JSON(r, status_code=400)
 		return JSON(r)
@@ -6918,7 +6946,7 @@ def create_app(gui: Gui):
 			raise HTTPException(400, detail="corpo JSON inválido")
 		if not isinstance(body, dict):
 			return JSON({"error": "o corpo deve ser um objeto JSON"}, status_code=400)
-		r = await asyncio.to_thread(lambda: guard(lambda: gui.hole_action(l, c, body, confirm_it=confirm_it)))
+		r = await asyncio.to_thread(lambda: guard(lambda: gui.card_write(lambda: gui.hole_action(l, c, body, confirm_it=confirm_it))))
 		if "error" in r:
 			return JSON(r, status_code=400)
 		return JSON(r)
