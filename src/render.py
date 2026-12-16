@@ -85,7 +85,7 @@ __all__ = [
 	"seam_gaps", "relax", "bg_distance", "fringe_masks", "decontaminate", "clean_crop", "clean_all", "compose_board",
 	"compose_zone_vs_art", "rebuild_assets", "rebuild_piece", "load_placements", "save_placements", "main",
 	"stale_assets", "rebuild_stale", "STALE_AREA_FRAC", "STALE_CHORD_MM",
-	"warp_rgba", "resize_rgba", "piece_rgba_for_display", "aresta_rgba", "has_aresta", "shadow_paper_mask", "DISPLAY_SHADOW", "BOARD_SHADOW",
+	"warp_rgba", "resize_rgba", "piece_rgba_for_display", "piece_rgba_final", "aresta_rgba", "has_aresta", "shadow_paper_mask", "DISPLAY_SHADOW", "BOARD_SHADOW",
 	"paper_pocket_mask", "PAPER_POCKETS", "PAPER_POCKET_DIST_MAX",
 	"DISPLAY_SHADOW_BAND_MM", "DISPLAY_SHADOW_A_MAX", "DISPLAY_SHADOW_DIST_MAX", "DISPLAY_SHADOW_L_MAX",
 	"display_params", "draw_params", "draw_pose", "piece_asset_sig", "piece_ready", "ready_nbytes", "compose_patch", "PATCH_PAD_PX",
@@ -1738,6 +1738,48 @@ def piece_rgba_for_display(project, pid: str, *, theta_deg: Optional[float] = No
 	ctr = np.full(2, (int(size) / 2.0 + 0.5) / ppm)
 	A = _crop_to_out(float(theta_deg or 0.0), pivot_mm, ctr, (0.0, 0.0), origin, mmpp, (ppm, ppm), (0, 0))
 	return warp_rgba(rgba, A, (int(size), int(size)))
+
+
+def piece_rgba_final(project, pid: str, *, theta_deg: Optional[float] = None, pivot_mm=None, size: int = 220,
+					 px_per_mm: Optional[float] = None, ready=None) -> Optional[np.ndarray]:
+	"""The piece alone as the board draws it (2026-12-16, the Tiago: «ver a peça final nesse ecrã»): straight RGBA uint8
+	(RGB order), ``size`` x ``size``, transparent around the piece. The crop of :func:`piece_ready` (``ready(pid)``, e.g.
+	the server's cache, or computed here: the same cut, shadow out, vector drawing, learned face), turned by
+	``theta_deg`` (default 0 = as scanned) about ``pivot_mm`` (scan mm; default the body centre) moved as the board moves
+	it (:func:`draw_pose`), that point at the canvas centre, through the piece loop of :func:`compose_board`
+	(:func:`_draw_jobs`) and with the board's outline (:mod:`src.contorno`). No bleed (a lone piece). None when the crop
+	is missing."""
+	rd = ready(pid) if ready is not None else piece_ready(project, pid)
+	if rd is None:
+		return None
+	prof = project.profile
+	if pivot_mm is None:
+		from src.query import _body_center
+		pivot_mm = _body_center(project.shape(pid))
+		if pivot_mm is None:
+			o = np.asarray(rd[4], float)
+			pivot_mm = (o + np.array(rd[0].shape[1::-1]) / 2.0) * float(rd[3])
+	size = int(size)
+	ppm = float(px_per_mm) if px_per_mm else 1.0 / float(rd[3])
+	cell = (1, 1)
+	ctr = cell_centre_mm(prof, *cell)
+	ox, oy = float(ctr[0]) * ppm - size / 2.0, float(ctr[1]) * ppm - size / 2.0
+	pl = {"cell": list(cell), "theta_deg": float(theta_deg or 0.0), "pivot_mm": np.asarray(pivot_mm, float).tolist(),
+		  "dx_mm": 0.0, "dy_mm": 0.0}
+	acc = np.zeros((size, size, 3), np.float32)       # BGR, premultiplied (from black)
+	alpha = np.zeros((size, size), np.float32)
+	zbuf = np.full((size, size), -np.inf, np.float32)
+	from src import contorno as CONTORNO
+	cp = CONTORNO.params(project)
+	owner = np.zeros((size, size), np.int32) if cp is not None else None
+	_draw_jobs(acc, zbuf, [(pid, pl, rd)], prof, ppm, ox, oy, size, size, ("pieces",), True, alpha=alpha, owner=owner)
+	a = alpha[..., None]
+	bgr = acc / np.maximum(a, 1e-6)
+	if owner is not None:
+		CONTORNO.apply(bgr, owner, cp, ppm, float(prof.cell_mm["w"]))
+	out = np.dstack([np.clip(bgr[..., ::-1] + 0.5, 0, 255), np.clip(a * 255 + 0.5, 0, 255)]).astype(np.uint8)
+	out[..., :3][out[..., 3] == 0] = 0
+	return out
 
 
 def _bleed_rgba(rgba: np.ndarray, r_px: int, deep_px: float = 0.0):

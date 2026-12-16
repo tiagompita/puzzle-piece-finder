@@ -322,6 +322,24 @@ def test_piece_image_no_green_rim(tmp_path, px_per_mm):
     assert ((out[..., 3] > 0) & (_bg_lab_dist(out[..., :3]) < 20)).sum() == 0
 
 
+def test_piece_rgba_final_desenha_como_o_tabuleiro(tmp_path):
+    """2026-12-16: the card image is the piece as the board draws it (:func:`piece_ready`, the board's piece loop):
+    RGBA uint8 of the asked size, the same area as the drawn crop (scaled) and no background-coloured rim."""
+    pr, pid, rgba, _ = _disc_project(tmp_path)
+    px_per_mm = 4.0
+    size = int(np.ceil(rgba.shape[0] * MMPP * px_per_mm)) + 8
+    out = R.piece_rgba_final(pr, pid, theta_deg=37.0, size=size, px_per_mm=px_per_mm)
+    assert out.dtype == np.uint8 and out.shape == (size, size, 4)
+    rd = R.piece_ready(pr, pid)
+    area_drawn = (rd[0][..., 3].astype(float) / 255.0).sum() * (rd[3] * px_per_mm) ** 2
+    area_out = (out[..., 3].astype(float) / 255.0).sum()
+    assert abs(area_out - area_drawn) <= 0.03 * area_drawn
+    assert ((out[..., 3] > 0) & (_bg_lab_dist(out[..., :3]) < 20)).sum() == 0
+    # the same piece through the server's cache gives the same bytes
+    again = R.piece_rgba_final(pr, pid, theta_deg=37.0, size=size, px_per_mm=px_per_mm, ready=lambda q: rd)
+    assert np.array_equal(out, again)
+
+
 def test_display_keeps_interior_green(tmp_path):
     """Grass: a green patch > 1.5 mm inside the piece survives the display pipeline (>= 99 %)."""
     pr, pid, rgba, pmask = _disc_project(tmp_path, colour=(95, 140, 60), patch=True)

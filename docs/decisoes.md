@@ -1649,3 +1649,24 @@ Ressalva (2026-12-03, correção de registo): a afirmação de que a faixa escur
 - Não resolvido na raiz: o ranking continua a ceder a vez a cada pedido do tabuleiro; com o tabuleiro a ser arrastado
   logo no arranque ainda atrasa, só que agora cada pedido é ≈ 3× mais curto. Nota à parte (anterior a isto): o
   contorno aprendido guarda-se em float32, por isso 57 formas mudam ligeiramente entre a 1.ª vez e a leitura do disco.
+
+## 2026-12-16 — pré-visualizações depois de «Encaixa» e a peça final no painel
+
+Pedido do Tiago: depois de pôr uma peça as pré-visualizações demoram imenso; a peça do painel é diferente da que fica
+no tabuleiro. Medido no registo do PC (`servidor-20261216.log`): `POST /api/confirm` 5–7 s, depois `/api/montar`,
+`/api/ghosts`, `/api/pecas` 8–12 s cada, com suspeitas (14,5 s), previsões (15,4 s) e especular (16 s ×2) em fundo.
+Numa cópia do projeto (Linux, py-spy por fio) a gravação gastava 4,3–6,5 s em `query.write_fetch` a redesenhar as
+folhas `fetch_<lote>.jpg` (nenhum ecrã as lê) e o fio dos buracos 3,4–5 s por escrita em `soltas.custos` (P × P).
+Decisões:
+- O servidor não desenha as folhas `fetch_<lote>.jpg` (`Project.fetch_sheets = False` em `server._open_project`;
+  `python -m src.query` continua a desenhá-las). Gravação 8,2 → 1,6–1,9 s [V, cópia].
+- `soltas.custos(memo=True)` reaproveita os pares de peças que não mudaram (assinatura dos lados e tiras), igual bit a
+  bit ao cálculo completo (dados reais: 4 casos; `tests/test_soltas.py::test_custos_memo_igual_ao_calculo_completo`);
+  4,4 → 0,03 s, passe completo 4,6 → 0,4 s [V]; cede à GUI entre peças.
+- Fantasmas das gémeas: contorno guardado por (peça, pose, recorte, forma) entre versões.
+- Pré-aquecimento: as peças da lista «Vai buscar» entram primeiro na cache das peças prontas.
+- Imagem da peça (`/api/pieces/{id}.png`): `render.piece_rgba_final` = `piece_ready` (o mesmo recorte, sem sombra,
+  vetor, corte aprendido) pelo ciclo de peças do tabuleiro, com o contorno cinzento; chave com `ReadyCache.key`.
+  Comparado lado a lado com o tabuleiro composto em 3 peças (`/mnt/project-files/previsualizacoes/antes_agora_tabuleiro.jpg`).
+Resultado na cópia: tudo assenta 3–5 s depois do clique (antes ≈ 15 s). Por fazer: o especulativo (2 estados por cartão
+de buraco, 5–8 s de CPU cada) e o remendo do tabuleiro (`sombra.offsets`, 1–2 s) continuam a disputar o processador.

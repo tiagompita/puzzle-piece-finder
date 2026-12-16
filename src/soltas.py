@@ -33,6 +33,7 @@ from __future__ import annotations
 
 import collections
 import re
+import threading
 from typing import Optional
 
 import numpy as np
@@ -169,14 +170,17 @@ def ligacoes_recusadas(project) -> set:
 
 
 # ------------------------------------------------------------------ custos e ligações
-def custos(items: list, calib) -> tuple:
-	"""``(meta, M)``: ``meta[r] = (k, i)`` (peça ``items[k]``, lado ``i``) dos lados T/B e ``M[r]`` = custo
-	(:func:`src.fit.side_costs`) desse lado contra cada lado de cada peça, ``(P, 4)``, infinito na própria peça."""
+def _custos_rows(items: list, cols: list, calib, pause=None) -> tuple:
+	"""``(meta, rows)`` of :func:`custos` for the T/B sides of ``items`` against the pool ``cols`` (the item itself, when
+	it is in ``cols``, infinite)."""
 	from src.fit import HoleSide, pool_arrays, side_costs
 	from src.shape import f_adjacent
-	pa = pool_arrays(items)
+	pa = pool_arrays(cols)
+	pos = {it.id: k for k, it in enumerate(cols)}
 	meta, rows = [], []
-	for k, it in enumerate(items):
+	for it in items:
+		if pause is not None:
+			pause()
 		fa = f_adjacent([s.kind for s in it.sides])
 		for i, s in enumerate(it.sides):
 			if s.kind not in ("T", "B"):
@@ -184,12 +188,87 @@ def custos(items: list, calib) -> tuple:
 			hs = HoleSide(piece_id=it.id, direction="N", side=s, f_adj=bool(fa[i]),
 						  strip=None if it.strips is None else it.strips[i])
 			c = side_costs(hs, pa, calib)["cost"].astype(np.float32)
-			c[k, :] = np.inf
+			if it.id in pos:
+				c[pos[it.id], :] = np.inf
 			rows.append(c)
-			meta.append((k, i))
-	if not rows:
-		return [], np.zeros((0, len(items), 4), np.float32)
-	return meta, np.stack(rows)
+			meta.append((it.id, i))
+	return meta, rows
+
+
+def _item_sig(it) -> bytes:
+	"""What the costs of a piece's row and column are made of (its sides and strips): equal bytes, equal costs."""
+	import hashlib
+	h = hashlib.sha1(it.id.encode("utf-8"))
+	for s in it.sides:
+		h.update(str(s.kind).encode("utf-8"))
+		h.update(np.float64(s.chord_mm).tobytes())
+		h.update(np.ascontiguousarray(np.asarray(s.profile, float)).tobytes())
+	h.update(b"-" if it.strips is None else np.ascontiguousarray(np.asarray(it.strips, np.float32)).tobytes())
+	return h.digest()
+
+
+_MEMO = {}                   # the last :func:`custos` (2026-12-16): {calib, ids, sigs, meta, M}
+_MEMO_LOCK = threading.Lock()
+
+
+def custos(items: list, calib, pause=None, memo: bool = False) -> tuple:
+	"""``(meta, M)``: ``meta[r] = (k, i)`` (peça ``items[k]``, lado ``i``) dos lados T/B e ``M[r]`` = custo
+	(:func:`src.fit.side_costs`) desse lado contra cada lado de cada peça, ``(P, 4)``, infinito na própria peça.
+
+	2026-12-16: the cost of one side against another depends only on the two pieces (and the calibration), so the
+	pairs of pieces that did not change since the last call are taken from it and only the rows and columns of the
+	pieces that are new or changed are computed (the same numbers: ``tests/test_soltas.py``); before, every write
+	(one piece placed) computed the whole P x P again (3–5 s, competing with the GUI). ``pause``: called between
+	pieces (the server yields to the GUI there). ``memo``: use and keep the last call's numbers (only the call on the
+	whole pool, :func:`propostas`, sets it; a small call does not replace them)."""
+	if not memo:
+		meta_id, rows = _custos_rows(items, items, calib, pause)
+		pos = {it.id: k for k, it in enumerate(items)}
+		return [(pos[pid], i) for pid, i in meta_id], (np.stack(rows) if rows else np.zeros((0, len(items), 4), np.float32))
+	ck = repr(calib)
+	sigs = [_item_sig(it) for it in items]
+	ids = [it.id for it in items]
+	with _MEMO_LOCK:
+		old = dict(_MEMO) if _MEMO.get("calib") == ck else None
+	keep = set()
+	if old is not None:
+		osig = dict(zip(old["ids"], old["sigs"]))
+		keep = {pid for pid, sg in zip(ids, sigs) if osig.get(pid) == sg}
+	if len(keep) < max(1, len(items) // 2):
+		meta_id, rows = _custos_rows(items, items, calib, pause)
+		M = np.stack(rows) if rows else np.zeros((0, len(items), 4), np.float32)
+	else:
+		ocol = {pid: k for k, pid in enumerate(old["ids"])}
+		orow = {key: r for r, key in enumerate(old["meta"])}
+		new_items = [it for it in items if it.id not in keep]
+		cidx = np.array([ocol.get(pid, 0) for pid in ids], int)
+		kept_col = np.array([pid in keep for pid in ids], bool)
+		# the columns of the new / changed pieces, for every row (old rows included)
+		_, cnew = _custos_rows(items, new_items, calib, pause) if new_items else ([], [])
+		meta_full, rnew = _custos_rows(new_items, items, calib, pause)
+		fresh = dict(zip(meta_full, rnew))
+		newpos = [k for k, pid in enumerate(ids) if pid not in keep]
+		meta_id, rows = [], []
+		r_c = 0
+		for it in items:
+			fa_rows = [(it.id, i) for i, s in enumerate(it.sides) if s.kind in ("T", "B")]
+			for key in fa_rows:
+				if it.id in keep:
+					c = old["M"][orow[key]][cidx].copy()
+					c[~kept_col] = np.inf
+					if newpos:
+						c[newpos] = cnew[r_c]
+				else:
+					c = fresh[key]
+				r_c += 1
+				rows.append(c)
+				meta_id.append(key)
+		M = np.stack(rows) if rows else np.zeros((0, len(items), 4), np.float32)
+	with _MEMO_LOCK:
+		_MEMO.clear()
+		_MEMO.update({"calib": ck, "ids": ids, "sigs": sigs, "meta": meta_id, "M": M})
+	pos = {pid: k for k, pid in enumerate(ids)}
+	return [(pos[pid], i) for pid, i in meta_id], M
 
 
 def ligacoes(ids: list, meta: list, M: np.ndarray, *, elegiveis=None, recusadas=(), custo_max: float = CUSTO_MAX,
@@ -342,7 +421,7 @@ def validacao_vizinhas(pares: list, custo_max: float = CUSTO_PREVISTO) -> dict:
 
 
 def propostas(project, *, cache=None, calib=None, ids=None, elegiveis=None, custo_max: float = CUSTO_MAX,
-			  margem_min: float = MARGEM_MIN, min_pecas: int = MIN_PECAS, previstas=None) -> dict:
+			  margem_min: float = MARGEM_MIN, min_pecas: int = MIN_PECAS, previstas=None, pause=None) -> dict:
 	"""As propostas de grupos entre soltas do projeto: ``{propostas: [...], n_ligacoes, n_pecas_monte, forma}``.
 
 	Cada proposta: ``{id, origem: 'soltas', custo (o da ligação mais cara), margem (a mais fraca), ligacoes, pecas}``
@@ -361,7 +440,7 @@ def propostas(project, *, cache=None, calib=None, ids=None, elegiveis=None, cust
 		eleg = set(elegiveis) & set(ids_ok)
 	else:
 		eleg = {pid for pid in ids_ok if project.pieces[pid].estado in LOOSE and not project.pieces[pid].same_as}
-	meta, M = custos(items, calib)
+	meta, M = custos(items, calib, pause=pause, memo=True)
 	rec = ligacoes_recusadas(project)
 	ls = ligacoes(ids_ok, meta, M, elegiveis=eleg, recusadas=rec, custo_max=custo_max, margem_min=margem_min)
 	# 2.ª fonte: as sugestões de lugar vizinhas confirmadas pelo encaixe entre elas (primeiro: o lugar já é uma prova)
