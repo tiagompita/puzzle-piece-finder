@@ -105,6 +105,9 @@ function toast(msg, err = false) {
 }
 
 function lightbox(src, cap) {
+  const hot = $("#lb-hot");
+  if (hot) hot.replaceChildren();               // as zonas de toque de uma imagem de grupo (grupos.js) não passam à seguinte
+  $("#lb-img").style.width = "";
   $("#lb-img").src = src;
   $("#lb-cap").textContent = cap || "";
   $("#lightbox").hidden = false;

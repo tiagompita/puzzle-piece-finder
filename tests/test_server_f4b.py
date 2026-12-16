@@ -70,7 +70,8 @@ def test_propostas_and_tenho_assim_round_trip(env):
 	r = cl.post("/api/confirm", json={"acao": "grupo", "grupo": {"acao": "tenho", "proposta": "Q01"}}).json()
 	assert r.get("ok"), r
 	gid = r["grupo"]["gid"]
-	assert r["inversa"] == {"url": "/api/confirm", "body": {"acao": "grupo", "grupo": {"acao": "dissolver", "section": gid}}}
+	assert r["inversa"]["url"] == "/api/confirm" and r["inversa"]["body"]["grupo"]["acao"] == "dissolver"
+	assert r["inversa"]["body"]["grupo"]["sections"] == [gid] and r["inversa"]["body"]["grupo"]["recusa"] is None
 	d = cl.get("/api/grupos/propostas").json()
 	assert d["n_por_responder"] == 0 and d["propostas"][0]["estado"] == "confirmada"
 	gj = cl.get("/api/grupos").json()
@@ -96,7 +97,7 @@ def test_nao_tenho_and_diferente(env):
 	assert _snap(gui.pr) == before
 	bad = cl.post("/api/confirm", json={"acao": "grupo", "grupo": {"acao": "diferente", "proposta": "Q01",
 																	"pecas": [ids["W2"], ids["W3"]]}}).json()
-	assert "ligadas" in bad["error"]
+	assert "duas" in bad["error"]
 	ok = cl.post("/api/confirm", json={"acao": "grupo", "grupo": {"acao": "diferente", "proposta": "Q01",
 																   "pecas": [ids["W"], ids["W3"]]}}).json()
 	gid = ok["grupo"]["gid"]

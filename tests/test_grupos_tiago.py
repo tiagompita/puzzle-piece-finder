@@ -227,7 +227,8 @@ def test_answers_round_trip(proj):
 	gid = r["grupo"]["gid"]
 	assert proj.sections[gid].proposta == "Q11" and set(proj.sections[gid].cells_local) == set(pids)
 	assert all(proj.piece(x).estado == "em_seccao" for x in pids)
-	assert r["grupo"]["inversa"] == {"acao": "grupo", "grupo": {"acao": "dissolver", "section": gid}}
+	assert r["grupo"]["inversa"] == {"acao": "grupo", "grupo": {"acao": "dissolver", "sections": [gid], "recusa": None,
+													 "proposta": "Q11", "marcadas": pids}}
 	assert "error" in confirm(proj, grupo={"acao": "tenho", "proposta": "Q11"}, requery=False)
 	r2 = confirm(proj, grupo={"acao": "dissolver", "section": gid}, requery=False)
 	assert "error" not in r2
@@ -237,7 +238,7 @@ def test_answers_round_trip(proj):
 	confirm(proj, **{"grupo": r3["grupo"]["inversa"]["grupo"]}, requery=False)
 	assert _snap(proj) == before
 	bad = confirm(proj, grupo={"acao": "diferente", "proposta": "Q11", "pecas": [pids[0], pids[3]]}, requery=False)
-	assert "ligadas" in bad["error"]
+	assert "duas" in bad["error"]
 	r4 = confirm(proj, grupo={"acao": "diferente", "proposta": "Q11", "pecas": [pids[1], pids[3]]}, requery=False)
 	assert proj.sections[r4["grupo"]["gid"]].cells_local == {pids[1]: (0, 0), pids[3]: (1, 0)}
 	assert proj.piece(pids[0]).estado == "solta"

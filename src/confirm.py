@@ -516,31 +516,47 @@ def _grupo(pr, g: dict) -> dict:
 	  loose group (``section_registered`` with ``rot_local``, ``proposta``, ``fonte='tiago'``; pieces already placed by
 	  hand join it and keep their cell), then its place candidates by colour (:func:`src.grupos.group_candidates`,
 	  ``section_candidates_updated``); inverse ``dissolver``;
-	* ``diferente``: «Está diferente»: only ``pecas`` (a connected subset of >= 2 pieces,
-	  :func:`src.propostas.validar_escolha`), with the proposal's cells and rotations; inverse ``dissolver``;
+	* ``diferente``: «Está diferente» / «Só algumas»: ``pecas`` = the pieces that fitted
+	  (:func:`src.propostas.validar_escolha`), with the proposal's cells and rotations. Since 2026-12-16 the choice
+	  may fall in several parts (a middle piece, the «bridge», did not fit): each part of >= 2 pieces becomes its own
+	  group (:func:`src.propostas.partes`), and for a group among loose pieces (``J-…``, :mod:`src.soltas`) the links
+	  of the available pieces left unmarked are refused (``group_proposal_declined`` of the ``J-…`` id of just those
+	  links, so :func:`src.soltas.ligacoes_recusadas` reads them and the rest of the proposal stays good). ``recusa``
+	  given (the redo of an undo) = that refusal id exactly (None = none). Inverse ``dissolver`` of every part;
 	* ``nao_tenho``: «Não tenho / desmanchei» (``group_proposal_declined``); inverse ``repor``;
 	* ``repor``: the undo of ``nao_tenho`` (``group_proposal_restored``); inverse ``nao_tenho``;
-	* ``dissolver``: the undo of ``tenho`` / ``diferente`` (``section_dissolved``, a group not anchored); inverse: the
-	  same pieces again (``diferente`` with the group's pieces).
+	* ``dissolver``: the undo of ``tenho`` / ``diferente`` (``section_dissolved`` of ``section`` or of every one of
+	  ``sections``, groups not anchored, and the ``recusa`` restored); inverse: the same pieces again (``diferente``
+	  with the groups' pieces and the same ``recusa``).
 
-	Returns ``{messages, pieces, gid?, inversa}`` or ``{'error'}`` (nothing written)."""
+	Returns ``{messages, pieces, gid?, grupos, recusa, inversa}`` or ``{'error'}`` (nothing written)."""
 	from src import grupos as GR
 	from src import propostas as PRO
+	from src import soltas as SO
 	acao = str(g.get("acao") or "")
 	if acao not in GRUPO_ACOES:
 		return {"error": f"ação de grupo desconhecida {acao!r}"}
 	if acao == "dissolver":
-		gid = g.get("section")
-		s = pr.sections.get(gid) if gid else None
-		if s is None or s.fonte != "tiago":
-			return {"error": f"grupo desconhecido {gid}"}
-		pecas, prop = sorted(s.cells_local), s.proposta
-		try:
-			pr.dissolve_section(gid)
-		except Exception as e:  # noqa: BLE001 - StateError: refused, nothing written
-			return {"error": str(e)}
-		return {"messages": [f"{gid} desfeito: as peças voltam a estar soltas"], "pieces": pecas, "gid": gid,
-				"inversa": {"acao": "grupo", "grupo": {"acao": "diferente", "proposta": prop, "pecas": pecas}}}
+		gids = list(g.get("sections") or ([g["section"]] if g.get("section") else []))
+		ss = [pr.sections.get(x) for x in gids]
+		recusa = g.get("recusa")
+		if (not gids and not recusa) or any(s is None or s.fonte != "tiago" for s in ss):
+			return {"error": f"grupo desconhecido {', '.join(map(str, gids)) or '?'}"}
+		if any(s.anchor.get("anchored") for s in ss):
+			return {"error": "Um destes grupos tem lugar no tabuleiro: tira-o do lugar primeiro."}
+		pecas = sorted(pid for s in ss for pid in s.cells_local)
+		marcadas = list(g.get("marcadas") or pecas)
+		prop = ss[0].proposta if ss else g.get("proposta")
+		for gid in gids:
+			try:
+				pr.dissolve_section(gid)
+			except Exception as e:  # noqa: BLE001 - StateError (checked above: does not happen)
+				return {"error": str(e)}
+		if recusa and recusa in pr.model.propostas_recusadas:
+			pr.restore_proposal(recusa)
+		return {"messages": [f"{', '.join(gids) or recusa} desfeito: as peças voltam a estar soltas"], "pieces": pecas,
+				"gid": gids[0] if gids else None, "grupos": [], "recusa": None,
+				"inversa": {"acao": "grupo", "grupo": {"acao": "diferente", "proposta": prop, "pecas": marcadas, "recusa": recusa}}}
 	prop = PRO.procurar(pr, g.get("proposta"))       # também os grupos entre soltas (J-…, src/soltas.py, 2026-12-15)
 	if prop is None:
 		return {"error": f"proposta desconhecida {g.get('proposta')}"}
@@ -563,38 +579,60 @@ def _grupo(pr, g: dict) -> dict:
 	if PRO.estado(pr, prop)["grupo"]:
 		return {"error": "Este grupo já está confirmado."}
 	disp = PRO.disponiveis(pr, prop)
+	recusa = None
 	if acao == "tenho":
 		sel = [x for x in pid_all if disp.get(x) is None]
 		if len(sel) < 2:
 			return {"error": "Este grupo já não tem duas peças disponíveis."}
+		partes = [sel]
 	else:
-		chosen = list(g.get("pecas") or [])
-		bad = PRO.validar_escolha(prop, chosen)
-		if bad:
-			return {"error": bad}
-		sel = [x for x in pid_all if x in set(chosen)]
+		chosen = set(g.get("pecas") or [])
+		sel = [x for x in pid_all if x in chosen]
 		fora = [x for x in sel if disp.get(x) is not None]
 		if fora:
 			return {"error": "Há peças escolhidas que já não estão disponíveis (" + ", ".join(fora) + ")."}
+		if "recusa" in g:
+			recusa = g.get("recusa") or None
+		else:
+			soltas_fora = {x for x in pid_all if disp.get(x) is None and x not in chosen}
+			links = [l for l in (SO.parse_id(prop["id"]) or []) if l[0] in soltas_fora or l[2] in soltas_fora]
+			recusa = SO.prop_id(links) if links else None
+		bad = PRO.validar_escolha(prop, [x for x in g.get("pecas") or []], recusa_possivel=recusa is not None)
+		if bad:
+			return {"error": bad}
+		partes = [c for c in PRO.partes(prop, sel) if len(c) >= 2]
 	if prop["id"] in pr.model.propostas_recusadas:
 		pr.restore_proposal(prop["id"])          # changed his mind: the «não tenho» stops counting
-	cl, rl = PRO.layout(prop, sel)
+	if recusa and recusa not in pr.model.propostas_recusadas:
+		fora_ids = sorted({x for l in SO.parse_id(recusa) or () for x in (l[0], l[2])})
+		pr.decline_proposal(recusa, fora_ids, nota="não encaixou")
 	nota = "tenho assim" if acao == "tenho" else "está diferente"
-	gid = pr.register_section(None, "seccao", cl, rot_local=rl, proposta=prop["id"], fonte="tiago", aceitar_colocadas=True,
-							  notes=f"montado pelo Tiago ({nota})")
-	msgs = [f"{gid}: grupo {prop['id']} registado com {len(sel)} peças"]
-	try:
-		cands = GR.group_candidates(pr, gid)
-	except Exception as e:  # noqa: BLE001 - no candidates is not an error of the answer
-		cands = []
-		msgs.append(f"AVISO: lugares candidatos não calculados ({e})")
-	if cands:
-		pr.update_section_candidates(gid, cands)
-	ia = GR.implied_anchor(pr, gid)
-	if ia and "error" in ia:
-		msgs.append(f"AVISO: {ia['error']}")
-	return {"messages": msgs, "pieces": sel, "gid": gid, "candidatos": cands,
-			"inversa": {"acao": "grupo", "grupo": {"acao": "dissolver", "section": gid}}}
+	gids, msgs, cands_all = [], [], {}
+	for parte in partes:
+		cl, rl = PRO.layout(prop, parte)
+		gid = pr.register_section(None, "seccao", cl, rot_local=rl, proposta=prop["id"], fonte="tiago",
+								  aceitar_colocadas=True, notes=f"montado pelo Tiago ({nota})")
+		gids.append(gid)
+		msgs.append(f"{gid}: grupo {prop['id']} registado com {len(parte)} peças")
+		try:
+			cands = GR.group_candidates(pr, gid)
+		except Exception as e:  # noqa: BLE001 - no candidates is not an error of the answer
+			cands = []
+			msgs.append(f"AVISO: lugares candidatos não calculados ({e})")
+		if cands:
+			pr.update_section_candidates(gid, cands)
+		cands_all[gid] = cands
+		ia = GR.implied_anchor(pr, gid)
+		if ia and "error" in ia:
+			msgs.append(f"AVISO: {ia['error']}")
+	if recusa:
+		msgs.append(f"ligações recusadas: {recusa}")
+	pecas = [x for c in partes for x in c]
+	inv = {"acao": "dissolver", "sections": gids, "recusa": recusa, "proposta": prop["id"], "marcadas": sel}
+	return {"messages": msgs, "pieces": pecas, "gid": gids[0] if gids else None,
+			"candidatos": cands_all.get(gids[0], []) if gids else [],
+			"grupos": [{"gid": x, "n": len(c)} for x, c in zip(gids, partes)], "recusa": recusa,
+			"inversa": {"acao": "grupo", "grupo": inv}}
 
 
 def _hole_meta_for(pr, piece_id: str, cell) -> dict:

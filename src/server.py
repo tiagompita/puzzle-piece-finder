@@ -3708,7 +3708,8 @@ class Gui:
 							 "quadrados": p.get("quadrados"), "margem": p.get("margem"), "estado": e["estado"],
 							 "grupo": e["grupo"], "pecas_grupo": e["pecas_grupo"], "colocadas": e["colocadas"],
 							 "n": len(p["pecas"]), "pecas": pcs,
-							 "png": f"/api/grupos/propostas/{p['id']}.png?r={GR.png_rule(self.pr)}"})
+							 "png": f"/api/grupos/propostas/{p['id']}.png?r={GR.png_rule(self.pr)}",
+							 "png_margem": GR.PNG_MARGIN_CELLS})
 			return {"versao": self.version(), "propostas": rows,
 					"n_por_responder": sum(1 for r in rows if r["estado"] == "por_responder"),
 					"soltas": {"calculado": sol is not None,
