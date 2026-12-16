@@ -1526,8 +1526,35 @@ class Gui:
 			APR.guardar_formas(self.pr)
 			from src import render as _R
 			_R.guardar_vetores(self.pr)
+			self._warm_thumbs()
 		except Exception as e:  # noqa: BLE001 - only a warm-up
 			self.log(f"[servidor] pré-aquecimento das peças parado: {e}")
+
+	THUMB_PX = 128          # the thumbnail size every list asks for (pecas.js PC_THUMB, grupos.js, novo.js, diagnostico.js)
+
+	def _warm_thumbs(self) -> None:
+		"""2026-12-16 (o Tiago: «ao abrir a página de peças tenho sempre de esperar»): every thumbnail of «Peças» made
+		in the background, on disk (:meth:`piece_png`), in the order of the page (newest bag first), yielding to the
+		GUI; a thumbnail already on disk costs one ``open``. A cold one costs ≈ 0,5–4 s (the final drawing), so the
+		first start after an update fills them over some minutes; then «Peças» opens from disk."""
+		t0 = time.time()
+		pr = self.pr
+		rem = {sid for sid, sc in list(pr.model.scans.items()) if sc.get("removida")}
+		pcs = [p for p in list(pr.pieces.values()) if p.scan_id not in rem]
+		pcs.sort(key=lambda p: (p.lote is None, -(p.lote or 0), p.scan_id or "", p.n_no_lote or 0, p.id))
+		n = feitas = 0
+		for p in pcs:
+			if self.closing:
+				return
+			self.yield_to_gui()
+			try:
+				t1 = time.perf_counter()
+				self.piece_png(p.id, "scan", self.THUMB_PX, background=True)
+				n += 1
+				feitas += time.perf_counter() - t1 > 0.05
+			except Exception:  # noqa: BLE001 - a piece without crop: no thumbnail, the page shows its fallback
+				continue
+		activity.get("cache").info(f"miniaturas de «Peças» prontas: {n} ({feitas} desenhadas agora) em {time.time() - t0:.0f} s")
 
 	def _suspeitas_bg(self) -> None:
 		"""Recompute the suspects and emit ``suspeitas_changed`` in a background thread, after the write answered
@@ -2523,7 +2550,7 @@ class Gui:
 		return self.pr.p(*self.THUMBS_DIR, f"{key[0]}_{h}.png")
 
 	def piece_png(self, pid: str, pose: str = "board", size: int = 220, theta: Optional[float] = None,
-				  desenho: bool = False, *, cell=None, outline: bool = True) -> tuple:
+				  desenho: bool = False, *, cell=None, outline: bool = True, background: bool = False) -> tuple:
 		"""PNG (RGBA) of the cleaned crop: ``pose='board'`` turned as it sits / will sit on the board
 		(placed: its registration; proposed: ``theta_deg`` of the list), else as scanned. The canvas
 		spans ``SPAN_CELLS`` cell widths with the body centre in the middle. Returns
@@ -2562,6 +2589,8 @@ class Gui:
 			try:
 				with open(disk, "rb") as f:
 					out = (f.read(), "scan", why, None)
+				if background:
+					return out
 				self._pieces[key] = out
 				while len(self._pieces) > PIECE_LRU:
 					self._pieces.popitem(last=False)
@@ -2582,8 +2611,12 @@ class Gui:
 			# out, vector drawing, outline), from the same ready cache as the board
 			from src import render
 			pr = self.pr
+			if background:          # the thumbnails warmed in the background never push the board's pieces out of memory
+				rdy = lambda q: self.ready.get(pr, q) if self.ready.has(pr, q) else render.piece_ready(pr, q)  # noqa: E731
+			else:
+				rdy = lambda q: self.ready.get(pr, q)  # noqa: E731
 			out = self.read(lambda: render.piece_rgba_final(pr, pid, theta_deg=theta or 0.0, size=size, px_per_mm=ppm,
-															ready=lambda q: self.ready.get(pr, q)))
+															ready=rdy))
 			im = None if out is None else (out[..., 2::-1].astype(float), out[..., 3:4].astype(float) / 255.0)
 		else:
 			im = self.read(lambda: _piece_image(self.pr, pid, theta or 0.0, _body_center(self.pr.shape(pid)), size, ppm))
@@ -2605,6 +2638,8 @@ class Gui:
 				write_atomic(disk, w)
 			except OSError as e:  # a full disk or a locked file never fails the image
 				self.log(f"[servidor] miniatura não guardada em disco: {e}")
+		if background:
+			return out
 		self._pieces[key] = out
 		while len(self._pieces) > PIECE_LRU:
 			self._pieces.popitem(last=False)

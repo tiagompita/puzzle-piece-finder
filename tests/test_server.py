@@ -110,6 +110,17 @@ def test_fetch_cell_pieces_sheets_ghosts_lots(env):
     assert [f for f in os.listdir(pasta) if f.startswith(placed + "_")]
     gui._pieces.clear()
     assert cl.get(f"/api/pieces/{placed}.png?pose=scan&size=64").content == png2.content
+    # e o pré-aquecimento em fundo faz as miniaturas de todas as peças (128 px), sem as pôr na memória
+    gui._pieces.clear()
+    gui._warm_thumbs()
+    assert not gui._pieces
+    for pid in (placed, tw, dec):
+        assert [f for f in os.listdir(pasta) if f.startswith(pid + "_")]
+    a = cl.get(f"/api/pieces/{tw}.png?pose=scan&size=128").content
+    gui._pieces.clear()
+    import shutil
+    shutil.rmtree(pasta)
+    assert cl.get(f"/api/pieces/{tw}.png?pose=scan&size=128").content == a     # o do disco = o desenhado na hora
     assert cl.get("/api/pieces/P9999").status_code == 404
     sh = cl.get(f"/api/sheets/{gui.pr.piece(tw).scan_id}.jpg?highlight={tw}&max=400")
     assert sh.status_code == 200 and max(_jpeg_shape(sh.content)[:2]) <= 400

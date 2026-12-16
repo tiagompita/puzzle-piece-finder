@@ -8,7 +8,7 @@ Lê isto primeiro numa sessão nova; no fim, atualiza-o e fecha o ficheiro do pr
    1. Corrige o recorte de uma peça e carrega em «Guardar»: volta ao ecrã em poucos segundos.
    2. «Peças» › saco 18: só aparecem as peças da importação nova (as 51 apagadas já não).
    3. Abre uma peça do saco 18 › «Mudar de saco», escreve 18: diz «Fica no saco 18, com os nº 1 a 51» › «Renumerar».
-   4. «Peças»: faz scroll até ao fim, fecha e reabre o servidor, volta a fazer scroll: a 2.ª vez as miniaturas aparecem logo.
+   4. (2.ª volta) Arranca o servidor e deixa-o uns minutos parado (prepara as miniaturas de todas as peças); depois abre «Peças» e faz scroll: aparecem logo.
 
 000000000000000000000000000000000000. **Grupos e sugestões nas peças escuras** (2026-12-16, `docs/prompts/2026-12-16-pecas-escuras.md`). Fecha o servidor, arranca de novo, recarrega.
    1. Grupos soltos › «Sugestões de grupos»: nenhum grupo pode ter dois encaixes (ou dois buracos) virados um para o outro; se vires um, reporta.

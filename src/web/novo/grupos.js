@@ -893,7 +893,7 @@ function propostaEl(p) {
   for (const q of p.pecas) {
     const indis = q.motivo ? { descartada: "descartada", repetida: "repetida", noutro_grupo: "noutro grupo", guardada: "guardada à parte", desconhecida: "desconhecida" }[q.motivo] || q.motivo : null;
     const lab = h("span", { class: "prop-peca-nome small" }, nomePropPeca(q));
-    const img = h("img", { class: "prop-peca-img", src: `/api/pieces/${q.peca}.png?pose=scan&size=112&v=${pv(q.peca)}`, alt: "", width: 56, height: 56, loading: "lazy" });
+    const img = h("img", { class: "prop-peca-img", src: `/api/pieces/${q.peca}.png?pose=scan&size=128&v=${pv(q.peca)}`, alt: "", width: 56, height: 56, loading: "lazy" });
     let el;
     if (dif && !indis) {
       const cb = h("input", { type: "checkbox", class: "prop-cb", "data-peca": q.peca, "aria-label": `${nomePropPeca(q)} está junta`,

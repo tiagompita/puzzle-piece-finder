@@ -48,3 +48,13 @@ inteira de sugestões continua a demorar uns minutos quando é refeita (agora em
   extensões em `test_server_apagar_importacao.py` e `test_server.py` (miniatura em disco).
 - NT no PC: tempo real do passe em fundo (≈ 4 min de CPU, compete com o ranking no arranque); `tools.verify` não
   corre no contentor (sem `pieces/`).
+
+## 2.ª volta (18:49) — «pré-load das peças»
+Pedido: «Nao seria possivel colocar o programa dar pre-load das peças? é que ao abrir a pagina de peças eu tenho
+sempre de esperar que elas carreguem». Registo do PC: a cache em disco funcionava (354 ficheiros, 1 por peça), mas
+só se enchia com as peças que ele via; às 18:48 vieram 214 peças novas, cada uma 1–4 s a frio. Correção: depois do
+pré-aquecimento do arranque, `Gui._warm_thumbs` faz em fundo (a ceder à GUI, sem encher a memória das peças do
+tabuleiro: `piece_png(background=True)`) as miniaturas de todas as peças vivas pela ordem de «Peças»; todas as
+listas pedem o mesmo tamanho (128 px: grupos, lupa e Diagnóstico estavam em 112/120 e faziam outra imagem).
+Teste: `test_server.py::test_fetch_cell_pieces_sheets_ghosts_lots` (todas as miniaturas em disco, nenhuma em
+memória, igual à desenhada na hora). NT no PC: tempo do 1.º enchimento (≈ 1600 peças × 0,5–4 s em fundo).

@@ -843,7 +843,7 @@ async function dgBuracoFill(body, cell) {
   const ul = h("ul", { class: "dg-cand-l" });
   for (const cd of hd.candidatas || []) {
     ul.append(h("li", { class: "dg-card dg-cand", "data-piece": cd.piece, "data-rank": cd.rank },
-      h("img", { class: "dg-thumb peca-img", loading: "lazy", src: `/api/pieces/${cd.piece}.png?pose=scan&size=120&v=${pv(cd.piece)}`, alt: "", "data-pv": cd.piece }),
+      h("img", { class: "dg-thumb peca-img", loading: "lazy", src: `/api/pieces/${cd.piece}.png?pose=scan&size=128&v=${pv(cd.piece)}`, alt: "", "data-pv": cd.piece }),
       h("div", {}, h("strong", {}, `${cd.rank}.ª · ${dgSaco(cd).replace(/^saco/, "Saco")}`),
         cd.melhor_para ? h("div", { class: "small muted" }, `Encaixa melhor em ${lugarTxt(cd.melhor_para).toLowerCase()}`) : null,
         h("details", { class: "dg-razoes" }, h("summary", {}, "Números"),

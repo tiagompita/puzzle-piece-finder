@@ -1654,7 +1654,7 @@ function gradeEl(M) {
   for (const p of pcs) {
     g.append(h("button", { type: "button", "data-piece": p.id, class: M.look && M.look.piece === p.id ? "on" : "", "aria-label": `nº ${p.n_no_lote}`,
       onclick: () => { M.n = String(p.n_no_lote); $("#pm-n").value = M.n; scheduleLookup(true); } },
-    h("img", { src: `/api/pieces/${p.id}.png?pose=scan&size=112&v=${S.ver}${S.dv || ""}`, alt: "", loading: "lazy" }), `nº ${p.n_no_lote}`));
+    h("img", { src: `/api/pieces/${p.id}.png?pose=scan&size=128&v=${S.ver}${S.dv || ""}`, alt: "", loading: "lazy" }), `nº ${p.n_no_lote}`));
   }
   return g;
 }

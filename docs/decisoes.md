@@ -1766,3 +1766,5 @@ Pedido do Tiago (thread «Ampliar peças e subgrupos nos grupos soltos»):
   invariante, `lote_plan`); «Repor» renumera depois do último nº se houver colisão; «Peças» esconde-as.
 - Miniaturas «como digitalizada» em `render/gui/miniaturas/` (206 pedidos > 1 s hoje, 0 ontem: a miniatura passou
   a desenhar a peça final em b8c2b44).
+- (18:49) Miniaturas pré-carregadas em fundo no arranque (`Gui._warm_thumbs`, depois do `_prewarm`), todas a 128 px;
+  `piece_png(background=True)` não mete nada nas caches em memória.
