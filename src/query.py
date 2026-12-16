@@ -70,6 +70,7 @@ import glob
 import json
 import os
 import sys
+import threading
 import time
 from typing import Optional
 
@@ -138,6 +139,35 @@ def _cl(v):
 	return None if v is None else (int(v[0]), int(v[1]))
 
 
+_ART_MEMO = {}          # 2026-12-16: {key: CellArt} (the art read once per file / registration, not once per query)
+_ART_LOCK = threading.Lock()
+
+
+def _cached_art(profile):
+	""":meth:`src.locate.CellArt.load` of ``profile`` read once while the art file, its registration and the grid stay
+	the same (2026-12-16). Every query read it again (≈ 0,3 s), and the new object made the image caches keyed by it
+	(:mod:`src.imagerank`, ``id(art)``) miss: the twin image test ran its correlations over the whole art again on every
+	«Encaixa» (≈ 1 s of the write, measured by the other AI on Windows). Read-only for the callers."""
+	from src.locate import CellArt
+	art = profile.art or {}
+	fp = os.path.join(REPO, art.get("file") or "")
+	try:
+		st = os.stat(fp)
+		stamp = (st.st_size, st.st_mtime_ns)
+	except OSError:
+		stamp = None
+	key = (fp, stamp, json.dumps(art, sort_keys=True, default=str), profile.rows, profile.cols,
+		   json.dumps(profile.cell_mm, sort_keys=True))
+	with _ART_LOCK:
+		a = _ART_MEMO.get(key)
+	if a is None:
+		a = CellArt.load(profile, REPO)
+		with _ART_LOCK:
+			_ART_MEMO.clear()
+			_ART_MEMO[key] = a
+	return a
+
+
 class _Ctx:
 	"""Per-run caches: TwinItems (shape + crop), art, call counters."""
 
@@ -157,8 +187,7 @@ class _Ctx:
 		self.pair_allowed = None     # lazy (rows, cols) mask of _step_pairs
 		if use_image:
 			try:
-				from src.locate import CellArt
-				self.art = CellArt.load(project.profile, REPO)
+				self.art = _cached_art(project.profile)
 			except Exception as e:  # noqa: BLE001 - image is optional for the list, reported
 				self.notes.append(f"arte indisponível ({type(e).__name__}: {e}); sem desempate pela imagem")
 

@@ -1722,3 +1722,17 @@ Validação da resposta da outra IA (mesmo pedido, em paralelo; patch dela guard
 - Fundo de plástico em vez de papel: não recomendado (a sombra vem da espessura da peça e da luz do scanner, não do
   papel; brilho e fluorescência mudam a cor; o modelo e os 125 recortes manuais são em papel verde; «mais
   experiências de cor de fundo» está fora de âmbito no CLAUDE.md). Segunda digitalização a 180°: recusada pelo Tiago.
+
+## 2026-12-16 (ronda 2) — dois cliques seguidos
+
+Medição da outra IA no Windows (b8c2b44): 2.º clique 650 ms depois do 1.º = 6,02 s (POST 4,41 s; `cell_scores` no
+`_step_twins` fora da cache; ranking da versão intermédia a correr até ao fim e deitado fora). Validado no código:
+- `query._Ctx` relia a arte a cada consulta e o objeto novo fazia falhar a cache de `imagerank` (chave `id(art)`):
+  `query._cached_art` (uma leitura por ficheiro/registo/grelha). Passo «gémeas» da consulta 0,7 → 0,1 s [V, cópia].
+- As escritas dos cartões (`/api/confirm`, `/api/holes/…`) correm como pedido da GUI (`Gui.card_write` =
+  `foreground()`): ranking, previsões, suspeitas e especulativo cedem-lhes a vez na pausa seguinte.
+- Um passe do ranking cruzado por uma escrita pára na pausa seguinte (`_Crossed`) e o ciclo usa o ranking que a
+  escrita entretanto publicou (o especulativo do clique) em vez de recalcular.
+Dois cliques seguidos «Não pertence aqui» na cópia: tudo gravado 1,3–2,2 s depois do 1.º. Cartões de buraco não
+medidos aqui (a fila da cópia já não os tinha). O recorte «comido» que o Tiago marcou é o do desenho do tabuleiro (o
+cartão tem os mesmos píxeis, `test_cartao_proposta_usa_pose_e_pixels_do_tabuleiro`), não do cartão.
