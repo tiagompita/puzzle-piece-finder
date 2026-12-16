@@ -43,7 +43,7 @@ from typing import Optional
 import numpy as np
 
 __all__ = ["CUSTO_MAX", "MARGEM_MIN", "MAX_PECAS", "MIN_PECAS", "PREFIXO", "LOOSE", "link_id", "prop_id", "parse_id", "is_soltas_id", "layout",
-		   "proposta_de_id", "ligacoes_recusadas", "custos", "ligacoes", "contactos", "contacto_de", "agrupar", "grandes", "pares_previstos", "ligacoes_previstas", "validacao_vizinhas", "propostas", "CUSTO_PREVISTO"]
+		   "proposta_de_id", "ligacoes_recusadas", "custos", "ligacoes", "contactos", "contacto_de", "cabe_no_tabuleiro", "agrupar", "grandes", "pares_previstos", "ligacoes_previstas", "validacao_vizinhas", "propostas", "CUSTO_PREVISTO"]
 
 CUSTO_MAX = 0.8          # custo máximo de uma ligação (unidades do custo de lado de src.fit; medido às cegas, CEGO.md)
 MARGEM_MIN = 1.1         # margem mínima (2.ª / 1.ª) nos dois sentidos
@@ -341,14 +341,19 @@ def contactos(lay: dict) -> list:
 	return out
 
 
-def contacto_de(ids: list, meta: list, M: np.ndarray):
+def contacto_de(ids: list, meta: list, M: np.ndarray, recusadas=()):
 	"""O teste de um contacto (puro): ``f(a, i, b, j) -> bool``, verdadeiro quando o lado ``i`` de ``a`` pode encaixar no
 	lado ``j`` de ``b`` (custo finito em :func:`custos`: T contra B, corda dentro do corte, imagem válida). Um lado liso
-	não tem linha em ``M``: virado para outra peça, não encaixa."""
+	não tem linha em ``M``: virado para outra peça, não encaixa. Uma ligação em ``recusadas`` (ids de :func:`link_id`,
+	:func:`ligacoes_recusadas`) também não: sem isto, uma ligação que o Tiago recusou voltava como contacto implícito
+	de outro grupo (2.ª ronda da outra IA, 2026-12-16)."""
 	row = {(ids[k], i): r for r, (k, i) in enumerate(meta)}
 	col = {pid: k for k, pid in enumerate(ids)}
+	rec = set(recusadas or ())
 
 	def ok(a, i, b, j) -> bool:
+		if rec and link_id(a, i, b, j) in rec:
+			return False
 		for x, xi, y, yj in ((a, i, b, j), (b, j, a, i)):
 			r = row.get((x, int(xi)))
 			if r is None or y not in col or not np.isfinite(M[r, col[y], int(yj)]):
@@ -357,12 +362,40 @@ def contacto_de(ids: list, meta: list, M: np.ndarray):
 	return ok
 
 
-def _coerente(cand: list, contacto) -> bool:
-	"""O grupo das ligações ``cand`` tem layout e, com ``contacto``, todos os contactos que nenhuma ligação cobre
-	podem encaixar."""
+def cabe_no_tabuleiro(lay: dict, lisos: dict) -> bool:
+	"""O grupo ``lay`` (:func:`layout`) pode estar no tabuleiro com os lados lisos ``lisos`` (``{peça: {lado, …}}``)
+	(puro). Um lado liso virado para a direção d põe a peça na borda d do tabuleiro, por isso: (1) nenhuma peça do
+	grupo fica para lá dela (a peça está na linha/coluna extrema do grupo em d); (2) todas as peças nessa linha/coluna
+	extrema estão também na borda e têm de ter um lado liso virado para d; (3) um grupo pequeno não toca em duas
+	bordas opostas (N e S, E e W: o tabuleiro tem dezenas de células). Vale para qualquer rotação do grupo inteiro
+	(2.ª ronda da outra IA, 2026-12-16: um grupo com um lado liso virado para uma casa interior passava)."""
+	por_dir: dict = {}
+	for p, (r, c, rot) in lay.items():
+		for k in lisos.get(p, ()):
+			por_dir.setdefault(DIRS[(int(k) - rot) % 4], set()).add(p)
+	if not por_dir:
+		return True
+	if ("N" in por_dir and "S" in por_dir) or ("E" in por_dir and "W" in por_dir):
+		return False
+	for d, ps in por_dir.items():
+		eixo = 0 if d in ("N", "S") else 1
+		vals = [v[eixo] for v in lay.values()]
+		ext = min(vals) if d in ("N", "W") else max(vals)
+		for p, v in lay.items():
+			na_linha = v[eixo] == ext
+			if (p in ps) != na_linha:
+				return False
+	return True
+
+
+def _coerente(cand: list, contacto, lisos=None) -> bool:
+	"""O grupo das ligações ``cand`` tem layout, cabe no tabuleiro pelos lados lisos (:func:`cabe_no_tabuleiro`, com
+	``lisos``) e, com ``contacto``, todos os contactos que nenhuma ligação cobre podem encaixar."""
 	tl = [(x["a"], x["i"], x["b"], x["j"]) for x in cand]
 	lay = layout(tl)
 	if lay is None:
+		return False
+	if lisos is not None and not cabe_no_tabuleiro(lay, lisos):
 		return False
 	if contacto is None:
 		return True
@@ -370,21 +403,22 @@ def _coerente(cand: list, contacto) -> bool:
 	return all(contacto(a, i, b, j) for a, i, b, j in contactos(lay) if frozenset(((a, i), (b, j))) not in feitas)
 
 
-def agrupar(links: list, max_pecas: int = MAX_PECAS, contacto=None) -> list:
+def agrupar(links: list, max_pecas: int = MAX_PECAS, contacto=None, lisos=None) -> list:
 	"""As ligações em grupos coerentes (puro), pela ordem dada (a mais barata primeiro): ``[[ligação, …]]``. Uma
 	ligação que tornasse o seu grupo incoerente (:func:`layout` None), maior do que ``max_pecas``, ou (com
-	``contacto``, :func:`contacto_de`) pusesse lado a lado duas peças que não podem encaixar, fica de fora."""
+	``contacto``, :func:`contacto_de`) pusesse lado a lado duas peças que não podem encaixar, ou (com ``lisos``) não
+	coubesse no tabuleiro pelos lados lisos (:func:`cabe_no_tabuleiro`), fica de fora."""
 	grupos: list = []
 	de: dict = {}
 	for l in links:
 		ga, gb = de.get(l["a"]), de.get(l["b"])
 		if ga is not None and ga is gb:
 			cand = ga + [l]
-			if _coerente(cand, contacto):
+			if _coerente(cand, contacto, lisos):
 				ga.append(l)
 			continue
 		cand = (ga or []) + (gb or []) + [l]
-		if _n_pecas(cand) > max_pecas or not _coerente(cand, contacto):
+		if _n_pecas(cand) > max_pecas or not _coerente(cand, contacto, lisos):
 			continue
 		novo = list(cand)
 		for g in (ga, gb):
@@ -501,7 +535,8 @@ def propostas(project, *, cache=None, calib=None, ids=None, elegiveis=None, cust
 	vistas = {link_id(x["a"], x["i"], x["b"], x["j"]) for x in lp}
 	ls = lp + [x for x in ls if link_id(x["a"], x["i"], x["b"], x["j"]) not in vistas]
 	out = []
-	gs, n_pequenas = grandes(agrupar(ls, contacto=contacto_de(ids_ok, meta, M)), min_pecas)
+	lisos = {it.id: {k for k, sd in enumerate(it.sides) if sd.kind == "F"} for it in items}
+	gs, n_pequenas = grandes(agrupar(ls, contacto=contacto_de(ids_ok, meta, M, recusadas=rec), lisos=lisos), min_pecas)
 	for g in gs:
 		tl = [(x["a"], x["i"], x["b"], x["j"]) for x in g]
 		lay = layout(tl)

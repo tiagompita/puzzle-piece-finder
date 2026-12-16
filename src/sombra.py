@@ -257,6 +257,9 @@ def cor_aceite(antes: np.ndarray, depois: np.ndarray, mmpp: float) -> bool:
 	return (not fora.any()) or float(_depth_mm(antes, mmpp)[fora].max()) <= COR_FUNDO_MM
 
 
+APRENDIDO_DESENHO = 2        # 2026-12-16: the learned face cut from the crop's alpha, not the cleaned one (render.piece_ready)
+
+
 def draw_token(project) -> tuple:
 	"""The part of the drawing rule for cache keys: ``()`` when off (keys as before), else ``("sem_sombra", version)``
 	(plus the translation of :func:`corte_mm` when it is set)."""
@@ -270,7 +273,7 @@ def draw_token(project) -> tuple:
 	from src import recorte_aprendido as APR
 	mid = APR.ident(project) if APR.ligado(project) else ""
 	return (("sem_sombra", SOMBRA_VERSION) + (("corte", v[0], v[1]) if v else ()) + ((("extra",) + ex) if ex else ())
-			+ (("cor", cor, COR_VERSION) if cor else ()) + (("aprendido", mid) if mid else ()))
+			+ (("cor", cor, COR_VERSION) if cor else ()) + (("aprendido", mid, APRENDIDO_DESENHO) if mid else ()))
 
 
 # ---------------------------------------------------------------- the band (pure)

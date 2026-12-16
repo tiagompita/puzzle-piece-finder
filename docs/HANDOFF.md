@@ -10,6 +10,8 @@ Lê isto primeiro numa sessão nova; no fim, atualiza-o e fecha o ficheiro do pr
    3. Procura a P1848 (saco e nº na lupa): se for sugerida para linha 34, coluna 35, experimenta lá.
    4. Relva: podem aparecer cartões novos «zona nova» (imagem a testar); responde «Encaixa» / «Não encaixa» como na montanha.
    5. Ecrã mais escuro: «⋯ › Definições › Cor das peças», baixa o brilho até as peças parecerem as da mesa.
+   6. (2.ª volta) No tabuleiro, olha para a P1642, P1634 e P1734: as cabeças dos encaixes e os lados dos buracos já não estão comidos (o 1.º arranque volta a compor o tabuleiro, minutos).
+   7. (2.ª volta) Grupos soltos: nenhum grupo sugerido com um lado liso virado para dentro do tabuleiro; um grupo que recusaste não volta com as mesmas duas peças lado a lado.
 
 00000000000000000000000000000000000. **Parar e apagar uma importação** (2026-12-15, `docs/prompts/2026-12-15-parar-apagar-importacao.md`). Fecha o servidor, arranca de novo, recarrega.
    1. Importa uma folha de teste num saco novo e, enquanto corre, carrega em «Parar»: a linha diz «a parar depois desta folha…» e acaba «parada».

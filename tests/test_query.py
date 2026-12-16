@@ -161,3 +161,31 @@ def test_ghost_contour_uses_profile_rotation():
     tra = ghost_contour(sq, pose, synth.profile(symmetry={"type": "translate", "cols": 2}))   # 0 deg
     assert np.mean(np.asarray(rot)[:, 0]) == pytest.approx(-0.5 / synth.PITCH_MM, abs=0.01)
     assert np.mean(np.asarray(tra)[:, 0]) == pytest.approx(0.5 / synth.PITCH_MM, abs=0.01)
+
+
+def test_lista_feita_com_outras_regras_refaz_se_toda(tmp_path):
+    """2026-12-16 (2.ª ronda da outra IA): uma consulta incremental guarda as entradas da lista antiga como estão; se
+    a lista foi feita com outras regras (``regras`` do ``fetch.json`` diferente), a consulta corre inteira."""
+    from src.query import regras_assinatura, run_query
+    pr, placed, tw, dec = _project(tmp_path)
+    run_query(pr, use_image=False)
+    js = _fetch_json(pr)
+    assert js["regras"] == regras_assinatura(pr)
+
+    def mexe(regras):
+        d = _fetch_json(pr)
+        for e in d["entries"]:
+            if e["piece"] == tw:
+                e["decision"] = "velha"
+        d["regras"] = regras
+        with open(pr.p("fetch.json"), "w", encoding="utf-8") as f:
+            json.dump(d, f)
+
+    mexe(js["regras"])                                  # mesmas regras: a entrada antiga fica como estava
+    run_query(pr, use_image=False, only_cells=[], only_pieces=[])
+    assert next(e for e in _fetch_json(pr)["entries"] if e["piece"] == tw)["decision"] == "velha"
+    mexe("outras")                                      # outras regras: refeita de raiz
+    run_query(pr, use_image=False, only_cells=[], only_pieces=[])
+    js2 = _fetch_json(pr)
+    assert next(e for e in js2["entries"] if e["piece"] == tw)["decision"] == "aceite"
+    assert js2["regras"] == regras_assinatura(pr)

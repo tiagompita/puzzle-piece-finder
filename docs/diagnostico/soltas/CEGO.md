@@ -98,3 +98,9 @@ Agora `agrupar(contacto=soltas.contacto_de(...))` recusa uma ligação que ponha
 encaixar. `cego.py` (5 repetições; `--sem-contactos` = antes): céu n100 propostas certas 17,0/19,8 → 17,4/20,0; n200
 com 4+ peças 18,4/20,6 → 18,0/20,4; montanha+vale e relva iguais. Nos dados do PC (6 propostas respondidas):
 2 inteiras certas, 4 «está diferente», 14 das 23 ligações mantidas.
+
+
+## 2026-12-16 (2.ª volta): grupos que cabem no tabuleiro pelos lados lisos
+
+`cego.py --sem-lisos` = antes. 5 repetições, corte 0,8 margem 1,1: céu n100 propostas certas 15,6/19,8 → 16,2/19,6
+(79 → 83 %); céu n200 4+ peças 15,4/19,6 → 15,4/19,2; montanha+vale (6/6) e relva (0) iguais. Nenhuma certa perdida.

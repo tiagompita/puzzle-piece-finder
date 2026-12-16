@@ -1997,7 +1997,13 @@ def piece_ready(project, pid: str, *, clean: bool = True, board_shadow: Optional
 				# support to be bridged here and would be drawn as if they were the cut (2026-12-15)
 				fc, sup, cor = fa, None, None
 				rgba = np.array(rgba, np.uint8, copy=True)
-				rgba[..., 3] = alfa0
+				# 2026-12-16 (P1642/P1634/P1734 of Tiago): cut from the crop's alpha (the silhouette), not the cleaned
+				# one: the green-fringe band of the cleaning, made for the read silhouette, ate the learned face again
+				# (3-12 mm² a piece, tab heads included; against his 125 manual cuts, cross-validated by sheet: eaten
+				# 13.9 -> 7.6 mm², mean distance 0.148 -> 0.097 mm). Under the pixels the cleaning dropped the colour
+				# is its nearest deep colour (:func:`clean_crop`), never paper green.
+				cr = project.crop_rgba(pid)
+				rgba[..., 3] = cr[..., 3] if cr is not None and cr.shape[:2] == rgba.shape[:2] else alfa0
 			if cor is not None:
 				# 2026-12-14 (calibration.desenho.corte_cor): the near-black block the traced cut leaves in a neck that
 				# looks at the shadow, cut by its colour (smooth light pieces only); the new border counts as seen

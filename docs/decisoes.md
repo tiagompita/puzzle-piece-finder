@@ -1709,3 +1709,16 @@ Validação da resposta da outra IA (mesmo pedido, em paralelo; patch dela guard
   especulativo só no separador Montar e a imagem do cartão seguinte descarregada antes.
 - Não aproveitado: desenhar as folhas `fetch_<lote>.jpg` num fio de fundo com validação de versão. Nenhum ecrã as
   lê, por isso o servidor deixou de as desenhar (mais simples e não gasta o processador depois do clique).
+
+
+## 2026-12-16 (2.ª volta) — desenho sem a limpeza da orla por cima da face aprendida; grupos que cabem no tabuleiro
+
+- O desenho com a face aprendida cortava-a do alfa já limpo da orla verde (regra de 2026-11 para a silhueta lida):
+  duas erosões em série. Agora corta-se do alfa do recorte. Contra os 125 recortes manuais em validação cruzada:
+  0,148 → 0,097 mm, comido 13,9 → 7,6 mm² (`docs/prompts/2026-12-16-pecas-escuras.md`, 2.ª volta).
+- Grupos de soltas só com lados lisos possíveis no tabuleiro (`soltas.cabe_no_tabuleiro`) e sem ligações recusadas
+  como contacto implícito; propostas vindas da 2.ª ronda da outra IA, verificadas às cegas (sem perda de certas).
+- `fetch.json` guarda a assinatura das regras; mudar regras ou zonas refaz a lista inteira na consulta seguinte.
+- Fundo de plástico em vez de papel: não recomendado (a sombra vem da espessura da peça e da luz do scanner, não do
+  papel; brilho e fluorescência mudam a cor; o modelo e os 125 recortes manuais são em papel verde; «mais
+  experiências de cor de fundo» está fora de âmbito no CLAUDE.md). Segunda digitalização a 180°: recusada pelo Tiago.

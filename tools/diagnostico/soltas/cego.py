@@ -118,6 +118,7 @@ def main(argv=None):
 	ap.add_argument("--indice", action="store_true")
 	ap.add_argument("--min-pecas", type=int, default=4)
 	ap.add_argument("--sem-contactos", action="store_true", help="como antes de 2026-12-16: não testa os contactos que nenhuma ligação cobre")
+	ap.add_argument("--sem-lisos", action="store_true", help="como antes de 2026-12-16 (2.ª correção): não testa se o grupo cabe no tabuleiro pelos lados lisos")
 	ap.add_argument("--json")
 	a = ap.parse_args(argv)
 	t0 = time.time()
@@ -146,6 +147,7 @@ def main(argv=None):
 				ids = [it.id for it in items]
 				meta, M = SO.custos(items, calib)
 				contacto = None if a.sem_contactos else SO.contacto_de(ids, meta, M)
+				lisos = None if a.sem_lisos else {it.id: {k for k, sd in enumerate(it.sides) if sd.kind == "F"} for it in items}
 				T = pares_verdadeiros(amostra, cell_of, at)
 				comp = componentes(amostra, cell_of, at)
 				K = a.min_pecas
@@ -153,7 +155,7 @@ def main(argv=None):
 				P4 = sum(x for x in comp if x >= K)
 				for (cut, mg) in grid:
 					ls = SO.ligacoes(ids, meta, M, elegiveis=set(amostra), custo_max=cut, margem_min=mg)
-					gs = SO.agrupar(ls, contacto=contacto)
+					gs = SO.agrupar(ls, contacto=contacto, lisos=lisos)
 					ok_l = sum(certa((x["a"], x["i"], x["b"], x["j"]), cell_of, dirs, at) for x in ls)
 					props = [[(x["a"], x["i"], x["b"], x["j"]) for x in g] for g in gs]
 					ok_p = [all(certa(t, cell_of, dirs, at) for t in p) for p in props]

@@ -77,7 +77,7 @@ import numpy as np
 
 __all__ = ["ORIGIN_STEP", "CROSS_ORIGINS", "ENC_TAG", "MAX_MISSING_BORDER", "MAX_BORDER_CANDIDATES", "run_query", "write_fetch",
 		   "load_fetch", "render_fetch_md", "ghost_contour", "wrap180", "GHOST_MAX_PTS", "mounted_neighbours", "fetch_group", "fit_check",
-		   "main"]
+		   "regras_assinatura", "REGRAS_VERSAO", "main"]
 
 CROSS_ORIGINS = ("gemeo", "borda", "par")   # entries checked against the mounted neighbours (_cross_check)
 ENC_TAG = "encaixe"                         # reasons written by _cross_check start with this word
@@ -91,6 +91,7 @@ TOPK = 3
 IMAGE_CONTRADICTS_DE = 30.0   # dE above which the image contradicts a twin in a zone without dE_p90 (2x the largest positive p90, R7)
 RANK_CONTRADICTS = 0.05       # image rank above which a twin of a zone «a testar» is suppressed (2026-12-16; zonas_rank.json V1:
                               # placed pieces above it 0/47 montanha, 0/26 vale, 1/90 relva; neighbouring cells passing <= it 9-13 %)
+REGRAS_VERSAO = 1             # bump when a rule of the list changes without a constant or profile key changing
 THUMB = 210                   # px, main image of a tile of fetch_<lote>.jpg (the twin beside it at half size)
 TILE_CELLS = 1.8              # cells across THUMB (a piece with its tabs spans <= ~1.6 cells)
 GHOST_MAX_PTS = 120           # points of the twin ghost contour in a fetch entry
@@ -891,6 +892,9 @@ def run_query(project, *, lote: Optional[int] = None, use_image: bool = True, on
 	if spec:
 		write = False
 	incremental = only_cells is not None or only_pieces is not None
+	regras = regras_assinatura(pr)
+	if incremental and load_fetch(pr).get("regras") != regras:
+		incremental, only_cells, only_pieces = False, None, None      # list made with other rules: redo it whole
 	oc = {tuple(c) for c in only_cells} if only_cells is not None else None
 	op = set(only_pieces) if only_pieces is not None else None
 	ctx = _Ctx(pr, use_image)
@@ -979,10 +983,11 @@ def run_query(project, *, lote: Optional[int] = None, use_image: bool = True, on
 			suppressed.append(s)
 	t = lap("enriquecer+folhas", t)
 	if write:
-		write_fetch(pr, uniq, rest, ctx.notes, suppressed)
+		write_fetch(pr, uniq, rest, ctx.notes, suppressed, regras=regras)
 	if spec:
 		# what write_fetch would put in fetch.json, as the server reads it back (JSON round trip, no time stamp)
-		pr.spec_fetch = json.loads(json.dumps({"entries": uniq, "rest": rest, "notes": ctx.notes, "suprimidas": suppressed},
+		pr.spec_fetch = json.loads(json.dumps({"entries": uniq, "rest": rest, "notes": ctx.notes, "suprimidas": suppressed,
+												"regras": regras},
 											  ensure_ascii=False, default=float))
 	if log:
 		pr.fetch_listed(uniq)
@@ -1001,6 +1006,20 @@ def run_query(project, *, lote: Optional[int] = None, use_image: bool = True, on
 	except Exception:  # noqa: BLE001 - a log line never fails the query
 		pass
 	return uniq
+
+
+def regras_assinatura(project) -> str:
+	"""Signature of the rules that decide the list (2.ª ronda da outra IA, 2026-12-16): the image zones and the
+	calibration of the profile (without the drawing), the suppression thresholds and :data:`REGRAS_VERSAO`. Stored in
+	``fetch.json`` (``regras``); an incremental run over a list made with other rules runs in full, otherwise the
+	entries kept from the old list keep the old decision (P1848/P1890: the relva image test was switched on and the
+	two twins the image contradicts stayed listed until the next full run)."""
+	import hashlib
+	prof = project.profile
+	cal = {k: v for k, v in (getattr(prof, "calibration", None) or {}).items() if k != "desenho"}
+	src = {"v": REGRAS_VERSAO, "zonas": getattr(prof, "image_zones", None) or {}, "cal": cal,
+		   "dE": IMAGE_CONTRADICTS_DE, "posto": RANK_CONTRADICTS}
+	return hashlib.sha1(json.dumps(src, sort_keys=True, default=str).encode("utf-8")).hexdigest()[:12]
 
 
 # ---------------------------------------------------------------- output
@@ -1251,14 +1270,17 @@ def _sheet_sig(project, lote, rows: list) -> str:
 	return hashlib.sha1(json.dumps(parts, sort_keys=True, default=str, ensure_ascii=False).encode()).hexdigest()
 
 
-def write_fetch(project, entries: list, rest: list, notes: list, suppressed: Optional[list] = None) -> None:
+def write_fetch(project, entries: list, rest: list, notes: list, suppressed: Optional[list] = None,
+				regras: Optional[str] = None) -> None:
 	"""Write ``fetch.md``, ``fetch.json`` and one ``fetch_<lote>.jpg`` per bag with entries.
 
 	``suppressed``: twin queries not proposed because of a lone candidate (``fetch.json`` ->
 	``suprimidas``, records ``{origin, query, piece, lote, n_no_lote, cell, candidate, d1_mm,
-	decision_shape, reason}``); they get no tile in the sheets.
+	decision_shape, reason}``); they get no tile in the sheets. ``regras``: :func:`regras_assinatura` (default: the
+	project's now).
 	"""
 	import cv2
+	regras = regras or regras_assinatura(project)
 	suppressed = list(suppressed or [])
 	from src.state import remove_file, write_atomic
 	md = render_fetch_md(project, entries, rest, notes, suppressed)
@@ -1270,7 +1292,8 @@ def write_fetch(project, entries: list, rest: list, notes: list, suppressed: Opt
 	def w_json(tmp):
 		with open(tmp, "w", encoding="utf-8", newline="\n") as f:
 			json.dump({"t": _dt.datetime.now().isoformat(timespec="seconds"), "entries": entries, "rest": rest,
-					   "notes": notes, "suprimidas": suppressed}, f, ensure_ascii=False, indent=1, default=float)
+					   "notes": notes, "suprimidas": suppressed, "regras": regras}, f, ensure_ascii=False, indent=1,
+					  default=float)
 	# the GUI reads fetch.json outside the write lock (``/api/montar``, ``/api/fetch``): never half a file (DETALHE.md §8)
 	write_atomic(project.p("fetch.md"), w_md)
 	write_atomic(project.p("fetch.json"), w_json)

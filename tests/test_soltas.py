@@ -182,6 +182,44 @@ def test_contacto_de_lado_liso_ou_custo_infinito_nao_encaixa():
 	M[1, 0, 1] = np.inf
 	assert not SO.contacto_de(ids, meta, M)("A", 1, "B", 3)
 
+
+def test_contacto_de_ligacao_recusada_nao_volta_como_contacto():
+	"""2.ª ronda da outra IA (2026-12-16): uma ligação recusada pelo Tiago não pode voltar como contacto implícito."""
+	ids = ["A", "B"]
+	meta = [(0, 1), (1, 3)]
+	M = np.full((2, 2, 4), np.inf, np.float32)
+	M[0, 1, 3] = M[1, 0, 1] = 0.4
+	ok = SO.contacto_de(ids, meta, M, recusadas={SO.link_id("B", 3, "A", 1)})
+	assert not ok("A", 1, "B", 3) and not ok("B", 3, "A", 1)
+
+
+def test_cabe_no_tabuleiro_lados_lisos():
+	"""Um lado liso põe a peça na borda do tabuleiro: nada do grupo para lá dela, e toda a linha extrema na borda."""
+	# fila de 3 na horizontal, todas rot 0: lado 0 = N
+	lay = {"A": (0, 0, 0), "B": (0, 1, 0), "C": (0, 2, 0)}
+	assert SO.cabe_no_tabuleiro(lay, {})
+	assert SO.cabe_no_tabuleiro(lay, {"A": {0}, "B": {0}, "C": {0}})            # borda de cima
+	assert not SO.cabe_no_tabuleiro(lay, {"A": {0}, "B": {0}})                  # C na mesma fila sem liso a N
+	assert SO.cabe_no_tabuleiro(lay, {"A": {0, 3}, "B": {0}, "C": {0}})         # canto NW
+	assert not SO.cabe_no_tabuleiro(lay, {"B": {3}})                            # liso a W com A à esquerda
+	assert not SO.cabe_no_tabuleiro(lay, {"A": {0}, "B": {0}, "C": {0, 2}})     # N e S no mesmo grupo
+	# escada: A em cima, B por baixo de A, C à direita de B; A com liso a N, B e C não
+	escada = {"A": (0, 0, 0), "B": (1, 0, 0), "C": (1, 1, 0)}
+	assert SO.cabe_no_tabuleiro(escada, {"A": {0}})
+	assert not SO.cabe_no_tabuleiro(escada, {"C": {0}})                         # C diz «borda de cima», mas A está numa linha acima
+	# rotação: lado 1 com rot 1 olha para N
+	assert SO.cabe_no_tabuleiro({"A": (0, 0, 1), "B": (0, 1, 1)}, {"A": {1}, "B": {1}})
+	assert not SO.cabe_no_tabuleiro({"A": (0, 0, 1), "B": (1, 0, 1)}, {"B": {1}})
+
+
+def test_agrupar_recusa_grupo_que_nao_cabe_no_tabuleiro():
+	l = lambda a, i, b, j, c: {"a": a, "i": i, "b": b, "j": j, "custo": c, "margem": 2.0}
+	ls = [l("A", 2, "B", 0, 0.1), l("B", 1, "C", 3, 0.2)]                      # A em cima de B, C à direita de B
+	assert len(SO.agrupar(ls)[0]) == 2
+	gs = SO.agrupar(ls, lisos={"B": {0}})                                     # B diz «borda de cima», mas A está por cima
+	assert gs == []                                                           # e B com C sozinhos: C, na fila de cima, sem liso a N
+	assert len(SO.agrupar(ls, lisos={"B": {0}, "C": {0}})) == 1 and len(SO.agrupar(ls, lisos={"B": {0}, "C": {0}})[0]) == 1
+
 def _itens_sinteticos(n: int, seed: int = 3) -> list:
 	from types import SimpleNamespace as NS
 	from src import fit as F
