@@ -451,7 +451,7 @@ def commit_sheet(project, result: SheetResult, lote: Optional[int], *, known_cel
 	except StateError:
 		return _skipped(project, project.scan_by_sha256(result.sha256))
 	n0 = max([q.n_no_lote or 0 for q in project.pieces.values() if lote is not None and q.lote == lote
-			  and q.scan_id != sid] or [0])
+			  and q.scan_id != sid and not project.scan_removed(q.scan_id)] or [0])   # a deleted import frees its numbers
 	os.makedirs(project.p("crops"), exist_ok=True)
 	ids, numbers, double = [], {}, []
 	for p in result.pieces:

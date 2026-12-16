@@ -512,6 +512,7 @@ def _open_project(path: str):
 	draws them)."""
 	pr = Project.open(path)
 	pr.fetch_sheets = False
+	pr.rules_full = False      # a click never redoes the whole list (Gui._relista_start does it in the background)
 	return pr
 
 
@@ -863,6 +864,9 @@ class Gui:
 		self._spec_queue = collections.deque()
 		self._spec_cond = threading.Condition()
 		self._spec_thread = None
+		# the whole «Vai buscar» list redone in the background when its rules changed (2026-12-16, :meth:`_relista_start`)
+		self._relista_lock = threading.Lock()
+		self._relista_thread = None
 		self._spec_verify = bool(os.environ.get("PPF_ESPEC_VERIFICAR"))   # measurement: recompute and compare, never reuse
 		self._spec_verify_pending = None
 		self.spec_stats = {"calculadas": 0, "usadas": 0, "sem": 0, "descartadas": 0, "verificadas": 0, "diferentes": 0}
@@ -1183,6 +1187,7 @@ class Gui:
 			# With a fill, the hole ranking starts when it ends (_fill_then_holes): its commit takes the write lock, and a
 			# ranking running meanwhile was torn and computed again (measured, DETALHE.md §13.9)
 			filling = self._start_fill(then_holes=True)
+			self._relista_start()
 			# 1d (2026-11-15, performance phase): the hole ranking starts now, in the background, instead of with the
 			# first /api/montar of the GUI (the first jump after opening shared the process with it). «pronto» does not
 			# wait for it; the Montar already works without it (``a_preparar.buracos``, «A preparar sugestões… n de N»).
@@ -2505,6 +2510,18 @@ class Gui:
 		return None
 
 	# ------------------------------------------------------------ images of pieces / sheets / sections
+	THUMBS_DIR = ("render", "gui", "miniaturas")
+
+	def _thumb_path(self, key: tuple) -> Optional[str]:
+		"""``render/gui/miniaturas/<pid>_<sha1 of the key>.png`` (see :meth:`piece_png`); an old file of the same piece
+		under another key is simply not read again (a re-cut gives a new key)."""
+		import hashlib
+		try:
+			h = hashlib.sha1(repr(key).encode("utf-8")).hexdigest()[:20]
+		except Exception:  # noqa: BLE001 - an odd key: no disk cache
+			return None
+		return self.pr.p(*self.THUMBS_DIR, f"{key[0]}_{h}.png")
+
 	def piece_png(self, pid: str, pose: str = "board", size: int = 220, theta: Optional[float] = None,
 				  desenho: bool = False, *, cell=None, outline: bool = True) -> tuple:
 		"""PNG (RGBA) of the cleaned crop: ``pose='board'`` turned as it sits / will sit on the board
@@ -2537,6 +2554,20 @@ class Gui:
 		if c is not None:
 			self._pieces.move_to_end(key)
 			return c
+		# 2026-12-16: a piece as scanned (the thumbnails of «Peças» and of the bags) is kept on disk too: since the
+		# thumbnails draw the final piece (cut learned, vector drawing) a cold one costs 1–4 s, and «Peças» asks for
+		# hundreds at its first scroll after every start. Same key as the memory cache, so the same image.
+		disk = self._thumb_path(key) if cell is None and not desenho and theta is None and pose != "board" else None
+		if disk is not None:
+			try:
+				with open(disk, "rb") as f:
+					out = (f.read(), "scan", why, None)
+				self._pieces[key] = out
+				while len(self._pieces) > PIECE_LRU:
+					self._pieces.popitem(last=False)
+				return out
+			except OSError:
+				pass
 		ppm = size / (SPAN_CELLS * float(self.pr.profile.cell_mm["w"]))
 		if cell is not None:
 			from src import render
@@ -2562,6 +2593,18 @@ class Gui:
 		rgba = np.dstack([np.clip(bgr + 0.5, 0, 255).astype(np.uint8), np.clip(al[..., 0] * 255 + 0.5, 0, 255).astype(np.uint8)])
 		ok, buf = cv2.imencode(".png", rgba)
 		out = (buf.tobytes(), "board" if theta is not None else "scan", why, theta)    # ``why`` «pedido» = theta given
+		if disk is not None:
+			try:
+				from src.state import write_atomic
+				os.makedirs(os.path.dirname(disk), exist_ok=True)
+				data = out[0]
+
+				def w(tmp):
+					with open(tmp, "wb") as f:
+						f.write(data)
+				write_atomic(disk, w)
+			except OSError as e:  # a full disk or a locked file never fails the image
+				self.log(f"[servidor] miniatura não guardada em disco: {e}")
 		self._pieces[key] = out
 		while len(self._pieces) > PIECE_LRU:
 			self._pieces.popitem(last=False)
@@ -3139,7 +3182,8 @@ class Gui:
 			saco, n = int(saco), int(n)
 		except (TypeError, ValueError):
 			return {"error": "saco e nº têm de ser números"}
-		p = next((q for q in self.pr.pieces.values() if q.lote == saco and q.n_no_lote == n), None)
+		hits = [q for q in self.pr.pieces.values() if q.lote == saco and q.n_no_lote == n]
+		p = next((q for q in hits if not self.pr.scan_removed(q.scan_id)), hits[0] if hits else None)   # a deleted import frees its nº
 		if p is None:
 			return {"piece": None, "lote": saco, "n_no_lote": n, "estado": None, "pode_por": False,
 					"frase": f"Saco {saco} · nº {n} não existe."}
@@ -3287,7 +3331,15 @@ class Gui:
 		m = self.montar_json()
 		soltos = [gid for gid in self.pr.sections if ME.is_loose(self.pr, gid)]
 		reportadas = self._open_reports_by_piece()                # 2026-12-01: o filtro «Reportadas»
-		return dict(PC.vista(self.lots_json(), m["itens"], soltos, reportadas), versao=self.version(), a_preparar=m["a_preparar"])
+		# 2026-12-16: the pieces of an import deleted by «Apagar esta importação» are not shown (they stay in the log and
+		# come back with «Repor» in the import queue; before, saco 18 nº 1–51 showed as «postas de lado»)
+		rem = {sid for sid, sc in list(self.pr.model.scans.items()) if sc.get("removida")}
+		lots = self.lots_json()
+		if rem:
+			lots = [dict(L, pecas=[p for p in L.get("pecas") or [] if p.get("scan_id") not in rem],
+						 folhas=[f for f in L.get("folhas") or [] if f.get("scan_id") not in rem]) for L in lots]
+			lots = [L for L in lots if L["pecas"] or L["folhas"]]
+		return dict(PC.vista(lots, m["itens"], soltos, reportadas), versao=self.version(), a_preparar=m["a_preparar"])
 
 	def proximo_saco(self) -> int:
 		"""O nº de saco proposto em «Importar scan»: 1 + o maior saco do projeto e dos trabalhos em fila / a correr
@@ -4024,6 +4076,90 @@ class Gui:
 			out["erro"] = sp.get("erro")
 		return out
 
+	# ------------------------------------------------------------ list redone with new rules (2026-12-16)
+	def _relista_start(self) -> bool:
+		"""``fetch.json`` made with other rules (:func:`src.query.regras_assinatura`, e.g. after a ``git pull``): redo
+		the whole list in the background. Before, the first write after the pull did it inside the click, under the
+		write lock: a «Guardar» of the recorte took 239 s (2026-12-16 05:03, «a guardar…» until a refresh). The pass
+		computes on a speculative copy (:class:`src.especular.SpecProject`) outside every lock, then, under the lock,
+		writes the list and re-queries incrementally the pieces / cells of the writes that came meanwhile. Returns
+		True when a pass was started."""
+		from src.query import load_fetch, regras_assinatura
+		try:
+			if not os.path.exists(self.pr.p("fetch.json")):
+				return False                  # no list yet: the first import / CLI query makes it whole
+			if load_fetch(self.pr).get("regras") == regras_assinatura(self.pr):
+				return False
+		except Exception:  # noqa: BLE001 - a broken fetch.json is redone by the next import / CLI query
+			return False
+		with self._relista_lock:
+			th = self._relista_thread
+			if th is not None and th.is_alive():
+				return False
+			th = threading.Thread(target=self._relista_worker, name="lista-regras", daemon=True)
+			self._relista_thread = th
+			th.start()
+		return True
+
+	def _relista_worker(self) -> None:
+		from src import confirm as CF
+		from src.especular import SpecProject
+		from src.query import load_fetch, regras_assinatura, run_query, write_fetch
+		alog = activity.get("consulta")
+		try:
+			t0 = time.perf_counter()
+			alog.info("lista de sugestões: regras novas, a refazer a lista inteira em fundo (pode demorar alguns minutos)")
+			with self.wlock:
+				self.sync_locked()
+				base = self.pr
+				n0 = len(base.events())
+				sp = SpecProject(base)
+			run_query(sp, use_image=self.use_image)
+			res = sp.spec_fetch or {}
+			if self.closing or self._qstop or not res:
+				return
+			with self.wlock:
+				self.sync_locked()
+				pr = self.pr
+				if load_fetch(pr).get("regras") == regras_assinatura(pr):
+					return                        # an import (full query) did it meanwhile
+				if res.get("regras") != regras_assinatura(pr):
+					return                        # the rules changed again (another pull): the next start redoes it
+				before = board_snapshot(pr.board, pr.pieces, OV.latest_arestas(pr))
+				write_fetch(pr, res["entries"], res.get("rest") or [], res.get("notes") or [], res.get("suprimidas") or [],
+							regras=res["regras"])
+				pr.fetch_listed(res["entries"])
+				pr.save()
+				novos = pr.events()[n0:]
+				pieces, cells = set(), set()
+				for ev in novos:
+					if ev.get("action") in ("fetch_listed", "report", "report_edited", "report_closed", "report_reopened",
+											"report_deleted", "report_restored"):
+						continue
+					for k in ("piece", "a", "b"):
+						if isinstance(ev.get(k), str) and ev[k] in pr.pieces:
+							pieces.add(ev[k])
+					for k in ("pieces", "membros"):
+						for x in ev.get(k) or []:
+							if isinstance(x, str) and x in pr.pieces:
+								pieces.add(x)
+					for k in ("cell", "to_cell", "from_cell"):
+						c = ev.get(k)
+						if isinstance(c, (list, tuple)) and len(c) == 2:
+							cells |= CF._around(pr, tuple(c))
+				for pid in pieces:
+					c = pr.piece(pid).celula
+					if c is not None:
+						cells |= CF._around(pr, tuple(c))
+				if pieces or cells:
+					run_query(pr, only_cells=cells, only_pieces={p for p in pieces if p in pr.pieces}, use_image=self.use_image)
+				self._after_write(before, [])
+			alog.info(f"lista de sugestões refeita com as regras novas em {time.perf_counter() - t0:.0f} s"
+					  + (f" ({len(pieces)} peças e {len(cells)} lugares mudados entretanto, refeitos)" if pieces or cells else ""))
+		except Exception as e:  # noqa: BLE001 - the old list stays; the next start tries again
+			alog.warning(f"lista de sugestões não refeita: {type(e).__name__}: {e}")
+			self.log(traceback.format_exc())
+
 	def _spec_start(self) -> None:
 		th = self._spec_thread
 		if th is None or not th.is_alive():
@@ -4549,7 +4685,9 @@ class Gui:
 			return {"error": str(e)}
 		pcs = sorted((p for p in pr.pieces.values() if p.scan_id == str(scan)), key=lambda q: (q.n_no_lote or 0, q.id))
 		return {"scan": str(scan), "n_pecas": len(pcs), "lote_atual": sc.get("lote"), "lote_novo": lt,
-				"igual": lt == sc.get("lote"),
+				# the same bag is still a change when the numbers change (2026-12-16: a deleted import freed nº 1–51 of
+				# saco 18 and the sheet imported again kept nº 52–102)
+				"igual": lt == sc.get("lote") and all(nums.get(p.id) == p.n_no_lote for p in pcs),
 				"numeros": {p.id: [p.n_no_lote, nums.get(p.id)] for p in pcs},
 				"sacos": sorted({int(x.get("lote")) for x in pr.model.scans.values() if x.get("lote") is not None})}
 

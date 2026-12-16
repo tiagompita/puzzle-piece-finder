@@ -105,6 +105,11 @@ def test_fetch_cell_pieces_sheets_ghosts_lots(env):
     assert png.status_code == 200 and png.headers["x-pose"] == "board" and png.content[:4] == b"\x89PNG"
     png2 = cl.get(f"/api/pieces/{placed}.png?pose=scan&size=64")
     assert png2.headers["x-pose"] == "scan"
+    # 2026-12-16: a miniatura «como digitalizada» fica em disco e um servidor novo devolve-a igual sem a redesenhar
+    pasta = gui.pr.p("render", "gui", "miniaturas")
+    assert [f for f in os.listdir(pasta) if f.startswith(placed + "_")]
+    gui._pieces.clear()
+    assert cl.get(f"/api/pieces/{placed}.png?pose=scan&size=64").content == png2.content
     assert cl.get("/api/pieces/P9999").status_code == 404
     sh = cl.get(f"/api/sheets/{gui.pr.piece(tw).scan_id}.jpg?highlight={tw}&max=400")
     assert sh.status_code == 200 and max(_jpeg_shape(sh.content)[:2]) <= 400

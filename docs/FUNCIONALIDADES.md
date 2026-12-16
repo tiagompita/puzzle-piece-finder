@@ -4,6 +4,7 @@ Atualizado no fim de cada ronda (regra de 2026-11-28 no `CLAUDE.md`, «Sessões�
 
 ## Pronto
 
+- Importação apagada liberta os números do saco (2026-12-16): as peças apagadas deixam de aparecer em «Peças», uma importação nova do mesmo saco começa no nº 1 e «Mudar de saco» para o mesmo saco renumera a folha; guardar um recorte já não espera pela lista de sugestões; miniaturas de «Peças» guardadas no disco.
 - Parar e apagar uma importação (2026-12-15): na fila, «Parar» acaba a folha em que vai e pára; «Apagar» põe de lado todas as peças dessa importação (com pergunta antes e «Desfazer» depois) e deixa importar as mesmas folhas de novo; recusa se alguma peça já está no tabuleiro ou num grupo.
 - Diagnóstico arrumado em três blocos (2026-12-15): «Precisa de ti» (problemas reportados, peças suspeitas, escolher recortes), «Consultar» (procurar peça ou lugar, buracos, atividade) e «Manutenção», onde fica também «Anular um Não encaixa». «Validar juntas» e «Validar recortes» saíram (rondas fechadas; as respostas dadas ficam guardadas).
 - O ecrã já não salta debaixo do rato (2026-12-15): a folha digitalizada e os outros desenhos que chegam depois têm o espaço guardado; se mesmo assim a página mexer e o clique cair noutro botão, não acontece nada e aparece «O ecrã mexeu-se: clica outra vez.». Reportar duas vezes o mesmo problema da mesma peça fica um report só (o texto junta-se), e «Enviar» mostra «A enviar…».

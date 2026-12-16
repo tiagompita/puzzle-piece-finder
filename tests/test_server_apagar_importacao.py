@@ -67,7 +67,12 @@ def test_apagar_repor_e_importar_de_novo(env):
 	_wait_idle(gui)
 	j = _job(gui, jid)
 	assert j["estado"] == "concluido" and [r["estado"] for r in j["resultados"]] == ["ok"] and j["n_vivas"] == 3
-	assert not set(p.id for p in gui.pr.pieces.values() if p.scan_id in j["scans"]) & set(pecas)
+	novas = [p for p in gui.pr.pieces.values() if p.scan_id in j["scans"]]
+	assert not {p.id for p in novas} & set(pecas)
+	# 2026-12-16: a importação apagada liberta os números (a nova recomeça no 1) e sai do ecrã «Peças»
+	assert sorted(p.n_no_lote for p in novas) == [1, 2, 3]
+	vistas = {t["id"] for b in cl.get("/api/pecas").json()["blocos"] for t in b["pecas"]}
+	assert not vistas & set(pecas) and {p.id for p in novas} <= vistas
 	_ok_on_disk(gui.path)
 
 

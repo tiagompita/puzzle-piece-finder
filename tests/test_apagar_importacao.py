@@ -101,3 +101,26 @@ def test_nao_apaga_duas_vezes_nem_repoe_o_que_nao_foi_apagado(tmp_path):
 	pr.remove_scans([sid])
 	with pytest.raises(StateError, match="já apagada"):
 		pr.remove_scans([sid])
+
+
+def test_importacao_apagada_liberta_os_numeros_do_saco(tmp_path):
+	"""2026-12-16 (pedido do Tiago, saco 18): as peças de uma importação apagada deixam de ocupar os números do saco;
+	um «Mudar de saco» / nova numeração recomeça no 1, os invariantes aceitam o nº repetido com a folha apagada e o
+	«Repor» renumera a folha reposta depois do último nº do saco quando os números já foram tomados."""
+	pr, ids = _board_project(tmp_path)
+	sid, novas, _ = _segunda_folha(pr, tmp_path, lote=7)
+	pr.remove_scans([sid])
+	pr.save()
+	sid2, outras, _ = _segunda_folha(pr, tmp_path, lote=8, cor=(30, 150, 70))
+	# o que a importação faz ao numerar: nenhuma peça viva no saco 7, por isso começa no 1
+	_, _, nums = pr.lote_plan([sid2], 7)
+	assert sorted(nums.values()) == [1, 2, 3]
+	pr.set_lote([sid2], 7)
+	pr.save()
+	assert sorted(pr.piece(p).n_no_lote for p in outras) == [1, 2, 3]
+	assert pr.check_invariants(disk=True) == []
+	r = pr.restore_scans([sid])
+	pr.save()
+	assert r["renumeradas"] == [sid]
+	assert sorted(pr.piece(p).n_no_lote for p in novas) == [4, 5, 6]
+	assert pr.check_invariants(disk=True) == []

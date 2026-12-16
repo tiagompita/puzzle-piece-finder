@@ -1305,14 +1305,14 @@ class Project:
 			used = set()
 			if lote is not None:
 				used = {q.n_no_lote for q in self.pieces.values()
-						if q.lote == lote and q.scan_id not in allsids and q.n_no_lote is not None}
+						if q.lote == lote and q.scan_id not in allsids and not self.scan_removed(q.scan_id) and q.n_no_lote is not None}
 			clash = sorted((used & set(vals)) | {n for n in vals if vals.count(n) > 1})
 			if clash or any(n < 1 for n in vals):
 				raise StateError(f"set_lote com números: números {clash or vals} inválidos ou repetidos no lote {lote}")
 		elif renumber:
 			n0 = 0
 			if lote is not None:
-				n0 = max([q.n_no_lote or 0 for q in self.pieces.values() if q.lote == lote and q.scan_id not in allsids]
+				n0 = max([q.n_no_lote or 0 for q in self.pieces.values() if q.lote == lote and q.scan_id not in allsids and not self.scan_removed(q.scan_id)]
 						 or [0])
 			for sid in sids:
 				if lote is None:
@@ -1324,7 +1324,7 @@ class Project:
 			nums = {q.id: q.n_no_lote for sid in sids for q in by_scan[sid]}
 			if lote is not None:
 				used = {q.n_no_lote for q in self.pieces.values()
-						if q.lote == lote and q.scan_id not in allsids and q.n_no_lote is not None}
+						if q.lote == lote and q.scan_id not in allsids and not self.scan_removed(q.scan_id) and q.n_no_lote is not None}
 				mine = [n for n in nums.values() if n is not None]
 				clash = sorted((used & set(mine)) | {n for n in mine if mine.count(n) > 1})
 				if clash:
@@ -1954,6 +1954,11 @@ class Project:
 
 	REMOVE_REASON = "importacao_apagada"
 
+	def scan_removed(self, scan_id) -> bool:
+		"""The sheet was deleted by «Apagar esta importação» (:meth:`remove_scans`): its pieces no longer hold their
+		numbers in the bag (2026-12-16: a new import of the bag starts again at nº 1)."""
+		return bool((self.model.scans.get(scan_id) or {}).get("removida"))
+
 	def remove_plan(self, scan_ids) -> dict:
 		"""What :meth:`remove_scans` would do, without writing: ``{scans, pieces (to discard), ja_descartadas, bloqueadas:
 		[{piece, estado, lote, n_no_lote}], ja_removidas}``. Raises :class:`StateError` for an unknown sheet."""
@@ -2032,7 +2037,20 @@ class Project:
 					self._emit("piece_undiscarded", **self._undiscard_target(pid, to, cell), falsos_alarmes=a.get("falsos_alarmes") or [],
 							   desfaz=True, scan=sid)
 				out.append(pid)
-		return {"scans": sids, "pieces": out}
+		# a deleted import freed its numbers; when another sheet of the bag took them meanwhile, the restored sheet is
+		# numbered after the bag's last number (same rule as an import)
+		ren = []
+		for sid, _a, _p in todo:
+			lote = self.model.scans[sid].get("lote")
+			if lote is None:
+				continue
+			mine = {q.n_no_lote for q in self.pieces.values() if q.scan_id == sid and q.n_no_lote is not None}
+			used = {q.n_no_lote for q in self.pieces.values() if q.lote == lote and q.scan_id != sid
+					and not self.scan_removed(q.scan_id) and q.n_no_lote is not None}
+			if mine & used:
+				self.set_lote([sid], lote, renumber=True)
+				ren.append(sid)
+		return {"scans": sids, "pieces": out, "renumeradas": ren}
 
 	def mark_same_as(self, piece_id: str, other_id: str, *, motivo: str = "") -> dict:
 		"""``piece_id`` is a re-scan of ``other_id`` (it leaves the loose pool; a section piece is not placed by its
@@ -2222,7 +2240,7 @@ class Project:
 				errs.append(f"{p.id}: scan {p.scan_id} desconhecido")
 			elif p.lote != scan.get("lote"):
 				errs.append(f"{p.id}: lote {p.lote} != lote {scan.get('lote')} do scan {p.scan_id}")
-			if p.lote is not None:
+			if p.lote is not None and not (scan or {}).get("removida"):     # a deleted import frees its numbers
 				k = (p.lote, p.n_no_lote)
 				if k in num:
 					errs.append(f"lote {p.lote} nº {p.n_no_lote} repetido ({num[k]}, {p.id})")

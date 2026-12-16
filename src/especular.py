@@ -47,6 +47,7 @@ class SpecProject(Project):
 		self._events = list(base.events() if events is None else events)
 		self.n_base_events = len(self._events)
 		self.spec_fetch = None                         # the list run_query would have written to fetch.json
+		self.rules_full = getattr(base, "rules_full", True)   # as the base: the server never redoes the list in a click
 
 	def _emit(self, action: str, **data) -> dict:
 		if action not in ACTIONS:

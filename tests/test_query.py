@@ -189,3 +189,51 @@ def test_lista_feita_com_outras_regras_refaz_se_toda(tmp_path):
     js2 = _fetch_json(pr)
     assert next(e for e in js2["entries"] if e["piece"] == tw)["decision"] == "aceite"
     assert js2["regras"] == regras_assinatura(pr)
+
+
+def test_servidor_nao_refaz_a_lista_dentro_de_um_clique(tmp_path):
+    """2026-12-16 (R «Guardar» preso 239 s): com ``rules_full = False`` (o servidor) uma consulta incremental sobre uma
+    lista de outras regras continua incremental e a lista fica marcada com as regras antigas (o servidor refá-la em
+    fundo); o CLI (por omissão) continua a refazê-la inteira."""
+    from src.query import run_query
+    pr, placed, tw, dec = _project(tmp_path)
+    run_query(pr, use_image=False)
+    d = _fetch_json(pr)
+    for e in d["entries"]:
+        if e["piece"] == tw:
+            e["decision"] = "velha"
+    d["regras"] = "outras"
+    with open(pr.p("fetch.json"), "w", encoding="utf-8") as f:
+        json.dump(d, f)
+    pr.rules_full = False
+    run_query(pr, use_image=False, only_cells=[], only_pieces=[])
+    js = _fetch_json(pr)
+    assert next(e for e in js["entries"] if e["piece"] == tw)["decision"] == "velha"
+    assert js["regras"] == "outras"
+
+
+def test_servidor_refaz_a_lista_em_fundo_com_regras_novas(tmp_path):
+    """O servidor refaz em fundo (cópia especulativa, fora do bloqueio) uma lista feita com outras regras e grava-a com
+    as regras de agora."""
+    from src import server as S
+    from src.query import regras_assinatura, run_query
+    pr, placed, tw, dec = _project(tmp_path)
+    run_query(pr, use_image=False)
+    d = _fetch_json(pr)
+    for e in d["entries"]:
+        if e["piece"] == tw:
+            e["decision"] = "velha"
+    d["regras"] = "outras"
+    with open(pr.p("fetch.json"), "w", encoding="utf-8") as f:
+        json.dump(d, f)
+    gui = S.Gui(pr.path, prepare=False, use_image=False, uploads=str(tmp_path / "uploads"), log=None, queue=False)
+    try:
+        assert gui.pr.rules_full is False
+        assert gui._relista_start()
+        gui._relista_thread.join(120)
+        js = _fetch_json(pr)
+        assert js["regras"] == regras_assinatura(gui.pr)
+        assert next(e for e in js["entries"] if e["piece"] == tw)["decision"] == "aceite"
+        assert not gui._relista_start()                 # já com as regras de agora: nada a fazer
+    finally:
+        gui.stop()

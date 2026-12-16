@@ -922,8 +922,15 @@ def run_query(project, *, lote: Optional[int] = None, use_image: bool = True, on
 		write = False
 	incremental = only_cells is not None or only_pieces is not None
 	regras = regras_assinatura(pr)
-	if incremental and load_fetch(pr).get("regras") != regras:
-		incremental, only_cells, only_pieces = False, None, None      # list made with other rules: redo it whole
+	if incremental:
+		antigas = load_fetch(pr).get("regras")
+		if antigas != regras:
+			if getattr(pr, "rules_full", True):
+				incremental, only_cells, only_pieces = False, None, None      # list made with other rules: redo it whole
+			else:
+				# the server (2026-12-16): a click never waits for the whole list (237 s inside a «Guardar» of the
+				# recorte); the list keeps the old signature, so the server's background pass still redoes it whole
+				regras = antigas or "desatualizadas"
 	oc = {tuple(c) for c in only_cells} if only_cells is not None else None
 	op = set(only_pieces) if only_pieces is not None else None
 	ctx = _Ctx(pr, use_image)

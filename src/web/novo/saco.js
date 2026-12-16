@@ -49,6 +49,13 @@ function sacoDesenhar(pc, P) {
   const meu = (pv.numeros[pc.id] || [])[1];
   const existe = (pv.sacos || []).includes(st.lote);
   el.dataset.estado = "ok";
+  if (pv.lote_atual === st.lote) {                     // o mesmo saco: só a numeração muda (números libertados)
+    el.textContent = `Fica no saco ${st.lote}` + (ns.length > 1 ? `, com os nº ${ns[0]} a ${ns[ns.length - 1]}` : "") +
+      `. Esta peça passa a ser o nº ${meu ?? "?"}.`;
+    b.disabled = false;
+    b.textContent = "Renumerar";
+    return;
+  }
   el.textContent = `${pv.n_pecas === 1 ? "Esta folha tem 1 peça" : `Esta folha tem ${pv.n_pecas} peças`}: ` +
     `${pv.n_pecas === 1 ? "muda" : "mudam todas"} do saco ${pv.lote_atual} para o saco ${st.lote}${existe ? " (que já existe)" : " (novo)"}` +
     (ns.length > 1 ? `, com os nº ${ns[0]} a ${ns[ns.length - 1]}` : "") + `. Esta peça passa a ser o nº ${meu ?? "?"}.`;
@@ -76,6 +83,7 @@ function sacoMudar(pc, P, acao) {
   P.saco = null;
   S.lots = null;                                     // a lupa lê os sacos de novo
   return acao(confirmReq({ acao: "relot", scans: [pc.scan_id], lote: para }), `A mudar a folha para o saco ${para}…`,
-    (r) => ({ tipo: "relot", msg: `Folha mudada do saco ${de} para o saco ${para}: esta peça é agora o nº ${meu ?? "?"}.`,
+    (r) => ({ tipo: "relot", msg: de === para ? `Saco ${para} renumerado: esta peça é agora o nº ${meu ?? "?"}.`
+      : `Folha mudada do saco ${de} para o saco ${para}: esta peça é agora o nº ${meu ?? "?"}.`,
       inversa: r.inversa }));
 }

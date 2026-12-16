@@ -1736,3 +1736,14 @@ Medição da outra IA no Windows (b8c2b44): 2.º clique 650 ms depois do 1.º = 
 Dois cliques seguidos «Não pertence aqui» na cópia: tudo gravado 1,3–2,2 s depois do 1.º. Cartões de buraco não
 medidos aqui (a fila da cópia já não os tinha). O recorte «comido» que o Tiago marcou é o do desenho do tabuleiro (o
 cartão tem os mesmos píxeis, `test_cartao_proposta_usa_pose_e_pixels_do_tabuleiro`), não do cartão.
+
+## 2026-12-16 — «Guardar» preso no recorte; importação apagada liberta os números; miniaturas em disco
+
+- Causa do «A guardar…» preso: `POST /api/pieces/P1734/contorno` 239,0 s → 200 (gravou às 04:59:34); a consulta
+  incremental viu `fetch.json` sem `regras` (609362f) e correu completa (gémeas 223,8 s) dentro do `wlock`. Decisão:
+  o servidor nunca refaz a lista inteira dentro de um clique; um passe em fundo (`Gui._relista_start`, cópia
+  `SpecProject`) refá-la e grava-a, reconsultando o que mudou entretanto. O CLI continua a refazê-la na hora.
+- Ids `P####` nunca se renumeram. Uma importação apagada (`scan_removed`) liberta os nº do saco (numeração,
+  invariante, `lote_plan`); «Repor» renumera depois do último nº se houver colisão; «Peças» esconde-as.
+- Miniaturas «como digitalizada» em `render/gui/miniaturas/` (206 pedidos > 1 s hoje, 0 ontem: a miniatura passou
+  a desenhar a peça final em b8c2b44).
