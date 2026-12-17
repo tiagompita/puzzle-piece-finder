@@ -1935,12 +1935,16 @@ class Gui:
 		self._soltas = (key, r)
 		self._soltas_prev = r
 		activity.get("buracos").info(f"grupos entre soltas: {len(r['propostas'])} propostas, {r['n_ligacoes']} ligações ({r.get('n_ligacoes_lugar', 0)} pelo lugar) entre "
-									 f"{r['n_soltas']} soltas (forma {r['forma']}) em {time.time() - t0:.1f} s")
+									 f"{r['n_soltas']} soltas (forma {r['forma']}); crescer/juntar grupos soltos: {len(r.get('juntar') or [])} "
+									 f"em {time.time() - t0:.1f} s")
 		if antes is None or [x["id"] for x in antes["propostas"]] != [x["id"] for x in r["propostas"]]:
 			self.emit("grupos_changed", {"grupo": None, "acao": "soltas"})
 		# 2026-12-15 noite: a validação das sugestões de lugar pelas vizinhas sugeridas muda a ordem do Montar
 		if (antes or {}).get("vizinhas") != r.get("vizinhas"):
 			self.emit("fetch_changed", {"motivo": "vizinhas_sugeridas"})
+		# 2026-12-17: as sugestões «crescer / juntar grupos soltos» são cartões do Montar
+		elif [x["id"] for x in (antes or {}).get("juntar") or []] != [x["id"] for x in r.get("juntar") or []]:
+			self.emit("fetch_changed", {"motivo": "juntar"})
 
 	@staticmethod
 	def _hole_row(h: dict) -> dict:
@@ -2959,7 +2963,8 @@ class Gui:
 		rec = MT.track_record(evs, pr.profile)
 		gc = self.grupo_cards(f)
 		q = MT.fila(f["entries"], f.get("buracos_alta"), rec, pr.profile, saco_atual=saco_atual, ultimo_saco=ultimo_saco,
-					uma=f.get("buracos_uma_vizinha"), grupos=gc["cartoes"], testar=f.get("buracos_testar"))
+					uma=f.get("buracos_uma_vizinha"), grupos=gc["cartoes"], testar=f.get("buracos_testar"),
+					juntar=self.juntar_por_responder())
 		# 2026-12-15 noite (o Tiago: «boa validação para sugestões futuras»): um cartão sem peça ao lado leva as sugestões
 		# vizinhas que encaixam nele e as que não encaixam (:func:`src.soltas.validacao_vizinhas`); o browser desce na
 		# fila as que só têm vizinhas que não encaixam (uma das duas está errada, não se sabe qual: nenhuma sai)
@@ -2978,6 +2983,21 @@ class Gui:
 							  for k, v in sorted(rec.items(), key=lambda kv: (str(kv[0][0]), str(kv[0][1])))],
 				"grupos_caidos": gc["caidos"],
 				"regra": {"n_min": MT.QUASE_CERTO_N, "wilson_min": MT.QUASE_CERTO_WILSON}}
+
+	def juntar_por_responder(self) -> list:
+		"""As sugestões «crescer / juntar grupos soltos» (:mod:`src.juntar`, 2026-12-17) do último cálculo dos grupos
+		entre soltas (a lista anterior enquanto se recalcula) que ainda estão por responder com o projeto de agora
+		(:func:`src.juntar.estado`; refeitas pelo id: uma peça que mudou tira a sugestão)."""
+		from src import juntar as JU
+		sol = getattr(self, "_soltas_prev", None) or {}
+		out = []
+		for p in sol.get("juntar") or []:
+			try:
+				if JU.estado(self.pr, p["id"]) == "por_responder":
+					out.append(p)
+			except Exception:  # noqa: BLE001 - uma sugestão que já não se refaz não aparece
+				continue
+		return out
 
 	def grupo_cards(self, f: Optional[dict] = None) -> dict:
 		"""The group cards of the Montar (F4b, ronda 2026-12-01; :func:`src.montar.fila` ``grupos=``): ``{cartoes,

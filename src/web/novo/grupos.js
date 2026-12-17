@@ -1092,3 +1092,52 @@ async function doNaoGrupo(it) {
   await act(it, it.nao_encaixa, "A gravar…", (r) => ({ tipo: "nao_grupo", msg: `O grupo de ${pecasTxt(it.n_pecas)} não vai na ${lugarTxt(it.cell).toLowerCase()}.`,
     inversa: r.inversa }), "cartao");
 }
+// ------------------------------------------------------------ 2026-12-17: crescer e juntar grupos soltos (src/juntar.py)
+// Cartão do Montar «peça a peça»: uma peça solta que encaixa num grupo solto, uma que liga dois grupos (conectora), ou dois
+// grupos que encaixam um no outro. «Encaixa» junta tudo num só grupo (desfazível); «Não encaixa» recusa estas ligações.
+function juntarTitulo(cur) {
+  if (cur.conectora) return "Liga dois grupos";
+  if (cur.juntar_tipo === "juntar") return "Junta dois grupos";
+  return "Junta a um grupo";
+}
+function juntarFrase(cur) {
+  const ns = (cur.grupos || []).map((g) => pecasTxt((cur.n_por_grupo || {})[g] || 0));
+  if (cur.conectora) return `Liga o grupo de ${ns[0]} ao grupo de ${ns[1]}.`;
+  if (cur.solta) return `Encaixa no grupo de ${ns[0]}.`;
+  return `O grupo de ${ns[0]} encaixa no grupo de ${ns[1]}.`;
+}
+function juntarCartao(cur, q) {
+  const nJ = q.filter((x) => x.tipo === "juntar").length, k = q.filter((x) => x.tipo === "juntar").indexOf(cur) + 1;
+  const card = h("div", { class: "card card-juntar", "data-piece": cur.piece, "data-tipo": "juntar", "data-juntar": cur.juntar_tipo,
+    "data-conectora": cur.conectora ? "1" : "0", "data-confianca": cur.confianca });
+  card.append(h("div", { class: "card-head" }, h("span", { class: "kicker" }, juntarTitulo(cur)),
+    h("span", { class: "count", id: "m-count" }, `${k} de ${nJ} · ${q.length} no total`), botaoMais(cur, null)));
+  const u = `${cur.png}&v=${S.ver}${S.dv || ""}`;
+  const img = h("button", { type: "button", class: "pimg grp-cartao-img", "aria-label": "Ver em grande",
+    onclick: () => verGrupoGrande({ pecas: (cur.pecas || []).map((p) => ({ ...p, saco: p.saco, n_no_saco: p.n_no_saco })), png: cur.png, png_margem: cur.png_margem }) },
+    h("img", { class: "grp-cartao-png", src: u, alt: "Como ficam juntas" }));
+  const who = h("div", { class: "who" },
+    cur.solta ? h("div", { class: "bag" }, cur.lote !== null && cur.lote !== undefined ? `Saco ${cur.lote}` : "Peça sem saco") : h("div", { class: "bag" }, "Dois grupos da mesa"),
+    cur.solta ? h("div", { class: "num" }, `peça nº ${cur.n_no_lote ?? "?"}`) : null,
+    h("div", { class: "where-row" }, h("span", { class: "where", id: "m-juntar-frase" }, juntarFrase(cur))),
+    h("div", { class: "small muted" }, cur.fortes >= 2 ? `Encaixa em ${cur.fortes} lados.` : "Encaixa num lado: confirma na mesa."));
+  card.append(h("div", { class: "card-top" }, img, who));
+  card.append(h("div", { class: "conf", "data-conf": cur.confianca }, bars(cur.fortes >= 2 ? 2 : 1), h("span", {}, CONF_LONG[cur.confianca])));
+  const acts = h("div", { class: "actions" });
+  acts.append(h("button", { class: "btn primary big", type: "button", id: "b-encaixa", onclick: () => doJuntar(cur) }, ico("check"), "Encaixa"));
+  acts.append(h("button", { class: "btn big", type: "button", id: "b-nao", onclick: () => doNaoJuntar(cur) }, ico("x"), "Não encaixa"));
+  card.append(acts);
+  card.append(h("div", { class: "links" },
+    h("button", { class: "linkish", type: "button", id: "b-saltar", onclick: () => doSaltar(cur) }, ico("skip-forward"), "Saltar por agora")));
+  return card;
+}
+async function doJuntar(it) {
+  if (S._busy || !it || !it.encaixa) return;
+  await act(it, it.encaixa, "A juntar…", (r) => ({ tipo: "juntar", msg: `Agora é um grupo de ${pecasTxt(it.n_pecas)}.`, inversa: r.inversa,
+    depois: () => loadGrupos() }));
+  loadGrupos();
+}
+async function doNaoJuntar(it) {
+  if (S._busy || !it || !it.nao_encaixa) return;
+  await act(it, it.nao_encaixa, "A gravar…", (r) => ({ tipo: "nao_juntar", msg: "Fica registado que não encaixa.", inversa: r.inversa }));
+}

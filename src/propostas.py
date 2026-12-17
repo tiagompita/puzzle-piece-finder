@@ -133,7 +133,10 @@ def procurar(project, prop_id) -> Optional[dict]:
 	:mod:`src.soltas`, ronda 2026-12-15), a refeita a partir do id. None quando não existe."""
 	if not prop_id:
 		return None
+	from src import juntar as JU
 	from src import soltas as SO
+	if JU.is_juntar_id(prop_id):
+		return JU.proposta_de_id(project, prop_id)      # 2026-12-17: crescer / juntar grupos soltos
 	if SO.is_soltas_id(prop_id):
 		return SO.proposta_de_id(project, prop_id)
 	return por_id(ler(project)).get(prop_id)

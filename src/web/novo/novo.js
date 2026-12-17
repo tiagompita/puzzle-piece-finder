@@ -78,7 +78,7 @@ function saveSess() { ssSet("novo-saltos", sess.saltos); ssSet("novo-saco", sess
 const CONF_TXT = { quase_certo: "quase certo", a_confirmar: "a confirmar por ti" };
 const CONF_LONG = { quase_certo: "O programa tem quase a certeza", a_confirmar: "A confirmar por ti" };
 const lugarTxt = (cell) => (cell ? `Linha ${cell[0]} · coluna ${cell[1]}` : "sem lugar");
-const quem = (it) => (it.tipo === "grupo" ? `Grupo de ${it.n_pecas} ${it.n_pecas === 1 ? "peça" : "peças"}`
+const quem = (it) => (it.tipo === "juntar" && !it.solta ? "Dois grupos da mesa" : it.tipo === "grupo" ? `Grupo de ${it.n_pecas} ${it.n_pecas === 1 ? "peça" : "peças"}`
   : (it.lote !== null && it.lote !== undefined ? `Saco ${it.lote} · nº ${it.n_no_lote ?? "?"}` : "Peça sem saco"));
 
 // ------------------------------------------------------------ fila com os saltos da sessão
@@ -558,6 +558,13 @@ function renderMontar1() {
     return;
   }
   if (S.modo === "porque") { renderPorque(T, cur); drawTarget(); return; }
+  if (cur.tipo === "juntar") {                    // 2026-12-17: crescer e juntar grupos soltos
+    S.compacto = cartaoCompacto(cur);
+    T.append(juntarCartao(cur, q));
+    if (m.em_pausa) T.append(pauseLine());
+    drawTarget(false);
+    return;
+  }
   if (cur.tipo === "grupo") {                     // F4b: o grupo inteiro, nunca uma peça dele sozinha
     S.compacto = cartaoCompacto(cur);
     T.append(grupoCartao(cur, q));

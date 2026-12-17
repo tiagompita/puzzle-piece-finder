@@ -1781,3 +1781,21 @@ contradição com rms > 0,8, dE > 35 ou custo infinito; no céu o custo como ant
 nunca ficam lado a lado num grupo. Resultado nos dados dele: 0 → 3 grupos (6, 5, 4 peças); 25 → 4 cartões «não
 encaixa». Números e limites em `docs/diagnostico/soltas/VIZINHAS.md`. O cartão do Montar diz «forma um grupo de N» e
 sobe; a proposta diz as linhas/colunas sugeridas. Constantes no módulo (fora do `puzzle.json`, como as outras de soltas).
+
+## 2026-12-17 — crescer e juntar grupos soltos
+
+**Decisão:** sugestões novas no Montar «peça a peça» (pedido do Tiago): uma peça solta que encaixa num grupo solto,
+dois grupos soltos que encaixam um no outro, e uma solta que liga dois grupos (conectora). «Encaixa» junta tudo num só
+grupo (o maior, no seu referencial: a posição na mesa mantém-se); «Não encaixa» recusa essas ligações. As sugestões
+para o tabuleiro (peças e grupos) não mudam (os cartões novos vêm no fim do saco da solta e nunca para uma peça que já
+tem cartão). Ação nova no log `section_reshaped` (`Project.reshape_section` / `unreshape_section`, desfazível; os grupos
+absorvidos voltam com o mesmo id): checkouts antigos deixam de ler um log que a tenha.
+
+**Regra:** ligação melhor-mútua com custo <= 1,2 e margem >= 1,5 (mais exigente na margem do que os grupos entre soltas,
+0,8 / 1,1). Às cegas (`docs/diagnostico/juntar/CEGO.md`): com 0,8 / 1,1 só 10/16 certas na montanha + vale (a peça
+certa quase nunca está no monte); com 1,2 / 1,5, 27/29 na escolha e 42/47 na validação noutra semente (céu 28/29,
+montanha + vale 11/15, relva 3/3) [V às cegas, NT na mesa]. Ligações das propostas `J-` de onde o grupo saiu que ligam
+uma peça deixada de fora («Só algumas») contam como recusadas.
+
+**Nos dados de hoje:** 0 sugestões (as únicas duas fortes são peças que o Tiago tirou do G0118). Aparecem com sacos
+novos.

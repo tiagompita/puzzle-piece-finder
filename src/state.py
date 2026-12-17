@@ -155,7 +155,7 @@ ACTIONS = (
 	"piece_resegmented", "suspect_dismissed", "suspect_restored", "pose_set", "pose_cleared", "holes_alta_resumed",
 	"rejection_undone", "pair_unrejected", "rejection_noted", "position_cleared", "pair_unconfirmed",
 	"same_as_cleared", "piece_undiscarded", "section_dissolved", "group_proposal_declined", "group_proposal_restored",
-	"piece_rotated", "piece_rescanned", "scan_removed", "scan_restored",
+	"piece_rotated", "piece_rescanned", "scan_removed", "scan_restored", "section_reshaped",
 )
 REJECTION_MOTIVES = ("forma", "imagem", "nao_sei")   # rejection_noted: «Porquê?» after «Não encaixa» (ESPEC §4.2)
 RESEGMENT_FIELDS = ("bbox", "cls", "n_flat", "chords_mm", "area_mm2", "shape_ok", "flags", "mean_lab")  # piece_resegmented
@@ -321,7 +321,7 @@ class Pair:
 		return cls(**copy.deepcopy(d))
 
 
-_SECTION_OPTIONAL = ("rot_local", "proposta", "fonte")   # left out of Section.to_dict when empty (legacy dicts unchanged)
+_SECTION_OPTIONAL = ("rot_local", "proposta", "fonte", "juntas")   # left out of Section.to_dict when empty (legacy dicts unchanged)
 
 
 def _default_anchor() -> dict:
@@ -354,6 +354,7 @@ class Section:
 	rot_local: dict = field(default_factory=dict)
 	proposta: Optional[str] = None
 	fonte: Optional[str] = None
+	juntas: list = field(default_factory=list)      # 2026-12-17: ids das sugestões «crescer / juntar» aceites (src/juntar.py)
 
 	def to_dict(self) -> dict:
 		d = {f.name: copy.deepcopy(getattr(self, f.name)) for f in fields(self)}
@@ -616,6 +617,20 @@ def apply(m: Model, ev: dict) -> None:
 			if to:
 				p.estado = to
 		m.sections.pop(ev["section"], None)
+	elif a == "section_reshaped":
+		# 2026-12-17 (src/juntar.py): a loose group grew by loose pieces and/or absorbed other loose groups (or the undo of
+		# that): the group becomes ``depois``, the groups ``removidas`` go, the ``repostas`` come back, pieces as ``pecas``
+		for gid in ev.get("removidas") or ():
+			m.sections.pop(gid, None)
+		for d in ev.get("repostas") or ():
+			s = Section.from_dict(d)
+			m.sections[s.id] = s
+		s = Section.from_dict(ev["depois"])
+		m.sections[s.id] = s
+		for pid, v in (ev.get("pecas") or {}).items():
+			p = _piece(m, pid)
+			p.estado = v["estado"]
+			p.seccao_id = v.get("seccao_id")
 	elif a == "group_proposal_declined":
 		m.propostas_recusadas[ev["proposta"]] = list(ev.get("pecas") or [])
 	elif a == "group_proposal_restored":
@@ -1562,6 +1577,99 @@ class Project:
 				pecas[pid] = None
 		extra = {"desfaz": True} if desfaz else {}
 		return self._emit("section_dissolved", section=section_id, proposta=s.proposta, pecas=pecas, **extra)
+
+	def reshape_section(self, section_id: str, cells_local: dict, rot_local: dict, *, absorver=(), proposta: str = "",
+						nota: str = "") -> dict:
+		"""A loose group grows (2026-12-17, :mod:`src.juntar`): ``cells_local`` / ``rot_local`` = the whole group after
+		(the members of now, those of the groups in ``absorver`` and loose pieces that join, every one with its cell and
+		rotation in this group's frame). The groups in ``absorver`` stop existing; the loose pieces go to ``em_seccao``;
+		``proposta`` (the ``X-…`` id) is added to the group's ``juntas``; a legacy group gets ``rot_local`` and ``fonte
+		tiago`` (the user assembled it now). Event ``section_reshaped``; undo: :meth:`unreshape_section`. New action: a
+		checkout older than 2026-12-17 cannot read a log with it."""
+		s = self.sections.get(section_id)
+		if s is None:
+			raise StateError(f"grupo desconhecido {section_id}")
+		absorver = [g for g in dict.fromkeys(absorver or ()) if g != section_id]
+		ss = [s] + [self.sections.get(g) for g in absorver]
+		if any(x is None for x in ss):
+			raise StateError("grupo desconhecido em " + ", ".join(absorver))
+		if any(x.anchor.get("anchored") for x in ss):
+			raise StateError("um destes grupos tem lugar no tabuleiro: tira-o do lugar primeiro")
+		velhas = {pid for x in ss for pid in x.cells_local}
+		if not velhas <= set(cells_local):
+			raise StateError("o grupo novo tem de ter todas as peças dos grupos que junta")
+		if set(rot_local) != set(cells_local):
+			raise StateError("rot_local tem de dar a rotação de cada peça do grupo (e só dessas)")
+		if len({tuple(map(int, v)) for v in cells_local.values()}) != len(cells_local):
+			raise StateError("duas peças com a mesma célula local")
+		for pid, r in rot_local.items():
+			if isinstance(r, bool) or not isinstance(r, int) or not 0 <= r <= 3:
+				raise StateError(f"{pid}: rotação local {r!r} (0 a 3)")
+		pecas, antes_pecas = {}, {}
+		for pid in sorted(cells_local):
+			q = self.piece(pid)
+			if pid in velhas:
+				if q.estado != "em_seccao":
+					raise StateError(f"{pid} está '{q.estado}': só grupos com todas as peças soltas na mesa")
+				if q.seccao_id != section_id:
+					antes_pecas[pid] = {"estado": q.estado, "seccao_id": q.seccao_id}
+					pecas[pid] = {"estado": "em_seccao", "seccao_id": section_id}
+				continue
+			if q.estado not in LOOSE_STATES or q.same_as:
+				raise StateError(f"{pid} está '{q.estado}': não pode entrar no grupo")
+			if q.seccao_id is not None and q.seccao_id in self.sections:
+				raise StateError(f"{pid} já está no grupo {q.seccao_id}")
+			antes_pecas[pid] = {"estado": q.estado, "seccao_id": q.seccao_id}
+			pecas[pid] = {"estado": "em_seccao", "seccao_id": section_id}
+		depois = Section.from_dict(s.to_dict())
+		depois.cells_local = {k: _cell(v) for k, v in cells_local.items()}
+		depois.rot_local = {k: int(v) for k, v in rot_local.items()}
+		if proposta:
+			depois.juntas = list(depois.juntas) + [str(proposta)]
+		depois.fonte = "tiago"
+		if nota:
+			depois.notes = (depois.notes + "; " if depois.notes else "") + nota
+		return self._emit("section_reshaped", section=section_id, antes=s.to_dict(), depois=depois.to_dict(),
+						  removidas=list(absorver), absorvidas=[self.sections[g].to_dict() for g in absorver], repostas=[],
+						  pecas=pecas, pecas_antes=antes_pecas, proposta=proposta or None)
+
+	def _reshape_stack(self, section_id: str) -> list:
+		"""The ``section_reshaped`` events of ``section_id`` still in force (forward ones not undone), oldest first."""
+		st = []
+		for ev in self.events():
+			if ev.get("action") != "section_reshaped" or ev.get("section") != section_id:
+				continue
+			if ev.get("desfaz"):
+				if st:
+					st.pop()
+			else:
+				st.append(ev)
+		return st
+
+	def unreshape_section(self, section_id: str) -> dict:
+		"""Undo the last :meth:`reshape_section` of ``section_id`` still in force (event ``section_reshaped`` with
+		``desfaz: true``): the group gets back its cells and rotations, the absorbed groups come back as they were (same
+		ids), the pieces that joined get back their state. Refused when the group changed since (another answer after)."""
+		st = self._reshape_stack(section_id)
+		if not st:
+			raise StateError(f"{section_id}: nada para desfazer")
+		ev = st[-1]
+		s = self.sections.get(section_id)
+		if s is None or s.anchor.get("anchored"):
+			raise StateError(f"{section_id} tem lugar no tabuleiro: tira-o do lugar primeiro")
+		if s.cells_local != Section.from_dict(ev["depois"]).cells_local:
+			raise StateError(f"{section_id} mudou depois disto: desfaz primeiro o que veio depois")
+		for d in ev.get("absorvidas") or ():
+			if d["id"] in self.sections:
+				raise StateError(f"o grupo {d['id']} já existe outra vez")
+		for pid in ev.get("pecas_antes") or {}:
+			q = self.piece(pid)
+			if q.estado != "em_seccao" or q.seccao_id != section_id:
+				raise StateError(f"{pid} já não está neste grupo")
+		antes = dict(ev["antes"])
+		return self._emit("section_reshaped", section=section_id, antes=s.to_dict(), depois=antes, removidas=[],
+						  absorvidas=[], repostas=list(ev.get("absorvidas") or []), pecas=dict(ev.get("pecas_antes") or {}),
+						  pecas_antes={}, proposta=ev.get("proposta"), desfaz=True)
 
 	def decline_proposal(self, proposta: str, pecas: list, nota: str = "") -> dict:
 		"""«Não tenho / desmanchei» of a proposed group (F4b; event ``group_proposal_declined``, informative for the

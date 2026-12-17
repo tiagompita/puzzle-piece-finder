@@ -334,8 +334,27 @@ _GROUP_KEEP = ("gid", "anchor", "footprint", "pecas", "n_pecas", "proposta", "vi
 			   "lote", "n_no_lote", "razoes_txt", "origem_txt", "decision", "piece", "cell", "origin", "theta_deg")
 
 
+def _juntar_item(p: dict) -> dict:
+	"""O cartão do Montar de uma sugestão «crescer / juntar grupos soltos» (:mod:`src.juntar`)."""
+	sol = p.get("soltas") or []
+	ps = {x["peca"]: x for x in p.get("pecas") or []}
+	s0 = ps.get(sol[0]) if sol else None
+	n_grupo = {g: sum(1 for x in p.get("pecas") or [] if x.get("grupo") == g) for g in p.get("grupos") or []}
+	body = {"acao": "grupo", "grupo": {"acao": "juntar", "proposta": p["id"]}}
+	nao = {"acao": "grupo", "grupo": {"acao": "nao_tenho", "proposta": p["id"]}}
+	return {"tipo": "juntar", "piece": p["id"], "id": p["id"], "juntar_tipo": p.get("tipo"), "conectora": bool(sol) and len(p.get("grupos") or []) >= 2,
+			"grupos": list(p.get("grupos") or []), "n_por_grupo": n_grupo, "receptor": p.get("receptor"), "soltas": list(sol),
+			"solta": sol[0] if sol else None, "lote": (s0 or {}).get("saco"), "n_no_lote": (s0 or {}).get("n_no_saco"),
+			"n_pecas": len(ps), "contactos": p.get("contactos"), "fortes": p.get("fortes"), "custo": p.get("custo"),
+			"pecas": list(p.get("pecas") or []), "cell": None, "confianca": "a_confirmar", "tracos": [],
+			"png": f"/api/grupos/propostas/{p['id']}.png?j=1", "png_margem": 0.5,
+			"encaixa": {"url": "/api/confirm", "body": body}, "nao_encaixa": {"url": "/api/confirm", "body": nao},
+			"encaixa_alt": None, "guardar": None}
+
+
 def fila(entries: list, alta: Optional[dict], record: dict, profile=None, *, saco_atual=None,
-		 ultimo_saco=None, uma: Optional[dict] = None, grupos: Optional[list] = None, testar: Optional[dict] = None) -> dict:
+		 ultimo_saco=None, uma: Optional[dict] = None, grupos: Optional[list] = None, testar: Optional[dict] = None,
+		 juntar: Optional[list] = None) -> dict:
 	"""A fila do Montar. ``entries``: entradas de ``/api/fetch`` (com ``grupo`` e ``estado_atual``); ``alta``: o
 	``buracos_alta`` de ``/api/fetch`` (``em_pausa``, ``entries``); ``uma``: o ``buracos_uma_vizinha`` (regra (a) do céu,
 	2026-11-30: buracos de 1 vizinha com margem; cartões ``buraco`` com ``decision == 'uma_vizinha'``, sempre «a
@@ -349,7 +368,11 @@ def fila(entries: list, alta: Optional[dict], record: dict, profile=None, *, sac
 	em pausa ficam de fora. ``testar`` (nível «a testar», 2026-12-01): o ``buracos_testar`` de ``/api/fetch`` (``{ordem,
 	faixas: {regra: bloco como o de uma}}``); cartões ``buraco`` com ``decision`` = a faixa, sempre «a confirmar por ti»,
 	no fim do seu saco (depois dos níveis de cima desse saco; 2026-12-01 tarde: o saco atual continua enquanto tiver cartões de qualquer nível) e antes dos «Guardar à parte», uma vez
-	por peça, fora da fila a faixa em pausa; ``em_pausa_testar`` = as faixas em pausa."""
+	por peça, fora da fila a faixa em pausa; ``em_pausa_testar`` = as faixas em pausa. ``juntar`` (2026-12-17,
+	:func:`src.juntar.propostas`, por responder): cartões ``tipo == 'juntar'`` («esta peça solta encaixa neste grupo
+	solto», «estes dois grupos encaixam um no outro»), sempre «a confirmar por ti», no fim do saco da peça solta (os de
+	dois grupos sem solta no fim de todos os sacos), antes dos «Guardar à parte»; uma solta que já tem outro cartão na
+	fila não tem cartão destes (o do tabuleiro manda). ``piece`` = o id da sugestão (``X-…``)."""
 	alta = alta or {}
 	uma = uma or {}
 	paused = bool(alta.get("em_pausa"))
@@ -425,6 +448,11 @@ def fila(entries: list, alta: Optional[dict], record: dict, profile=None, *, sac
 		it["tipo"] = "grupo"
 		gitems.append(it)
 	in_queue = {it["piece"] for it in items + titems}
+	jitems = []
+	for p in juntar or []:
+		if any(x in in_queue for x in p.get("soltas") or ()):
+			continue
+		jitems.append(_juntar_item(p))
 	keep = []
 	for e in entries:
 		if not e.get("piece") or not e.get("cell") or e.get("grupo") != "guarda_posicao":
@@ -438,6 +466,8 @@ def fila(entries: list, alta: Optional[dict], record: dict, profile=None, *, sac
 		it["tipo_base"] = _kind(e)
 		keep.append(it)
 	for it in gitems + items + titems + keep:
+		if it["tipo"] == "juntar":
+			continue
 		it["tracos"] = tracos(it, profile)
 		it["confianca"] = confidence(it, record, profile)
 		it["encaixa"], it["nao_encaixa"] = _actions(it)
@@ -464,7 +494,10 @@ def fila(entries: list, alta: Optional[dict], record: dict, profile=None, *, sac
 
 	# 2026-12-01 tarde (F): a regra «mesmo saco até acabar as sugestões desse saco» vale em todos os níveis: um saco que só
 	# tem cartões «a testar» continua a ser o saco atual (antes a ordem dos sacos só via os níveis de cima e saltava de saco)
-	bags = set(by) | set(tby)
+	jby: dict = {}
+	for it in jitems:
+		jby.setdefault(it.get("lote"), []).append(it)
+	bags = set(by) | set(tby) | {k for k in jby if k is not None}
 	rest = sorted(bags, key=lambda k: (k is None, -nq(k), -len(by.get(k, [])), -len(tby.get(k, [])), k if k is not None else 0))
 	order = []
 	if rest:
@@ -473,7 +506,8 @@ def fila(entries: list, alta: Optional[dict], record: dict, profile=None, *, sac
 	gitems.sort(key=lambda it: (it["confianca"] != "quase_certo", {"alta": 0, "colocadas": 1, "uma_vizinha": 2}.get(
 		it.get("decision"), 3), -(it.get("margin") or 0.0), it["gid"]))
 	# dentro de cada saco: os níveis de cima, depois os «a testar» desse saco
-	out = gitems + [it for k in order for it in by.get(k, []) + tby.get(k, [])]
+	out = gitems + [it for k in order for it in by.get(k, []) + tby.get(k, []) + jby.get(k, [])] + \
+		(jby.get(None, []) if None not in order else [])
 	rank = {k: i for i, k in enumerate(order)}
 	n_coloca = len(out)
 	keep.sort(key=lambda it: (rank.get(it.get("lote"), len(order)), it.get("lote") is None, it.get("lote") or 0,
@@ -482,7 +516,7 @@ def fila(entries: list, alta: Optional[dict], record: dict, profile=None, *, sac
 	for i, it in enumerate(out):
 		it["posicao"] = i
 	return {"itens": out, "saco": (order[0] if order else None), "ordem_sacos": order, "total": len(out),
-			"n_coloca": n_coloca, "n_guardar": len(keep), "n_grupos": len(gitems), "em_pausa": paused or paused_uma or bool(paused_t),
+			"n_coloca": n_coloca, "n_guardar": len(keep), "n_grupos": len(gitems), "n_juntar": len(jitems), "em_pausa": paused or paused_uma or bool(paused_t),
 			"em_pausa_alta": paused, "em_pausa_uma_vizinha": paused_uma, "em_pausa_testar": paused_t, "n_testar": len(titems),
 			"n_por_saco": {str(k): len(by.get(k, [])) + len(tby.get(k, [])) for k in order}}
 

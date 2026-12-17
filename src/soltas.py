@@ -170,9 +170,10 @@ def proposta_de_id(project, pid: str) -> Optional[dict]:
 
 def ligacoes_recusadas(project) -> set:
 	"""Ids das ligações das propostas de soltas com «Não encaixam» em vigor (``propostas_recusadas`` do modelo)."""
+	from src import juntar as JU
 	out = set()
 	for pid in (getattr(project.model, "propostas_recusadas", None) or {}):
-		for l in parse_id(pid) or ():
+		for l in (parse_id(pid) or JU.parse_id(pid) or ()):     # 2026-12-17: também as «crescer / juntar» (X-…)
 			out.add(link_id(*l))
 	return out
 
@@ -619,6 +620,15 @@ def propostas(project, *, cache=None, calib=None, ids=None, elegiveis=None, cust
 		if p.get("pelo_lugar"):
 			p["lugares"] = {x["peca"]: cel[x["peca"]] for x in p["pecas"] if x["peca"] in cel}
 	grupo_de = {x["peca"]: {"id": p["id"], "n": len(p["pecas"])} for p in out if p.get("pelo_lugar") for x in p["pecas"]}
-	return {"propostas": out, "n_pequenas": n_pequenas, "n_ligacoes": len(ls), "n_ligacoes_lugar": len(lp),
+	# 2026-12-17 (src/juntar.py): soltas que encaixam num grupo solto e grupos soltos que encaixam entre si, com os
+	# mesmos custos (o monte já tem os membros dos grupos soltos)
+	from src import juntar as JU
+	try:
+		jun = JU.propostas(project, ids_ok, meta, M, items=items, recusadas=rec, contra=contra)
+	except Exception as e:  # noqa: BLE001 - nunca estraga os grupos entre soltas
+		jun = []
+		import logging
+		logging.getLogger("ppf.buracos").warning(f"crescer/juntar grupos soltos não calculado: {type(e).__name__}: {e}")
+	return {"propostas": out, "juntar": jun, "n_pequenas": n_pequenas, "n_ligacoes": len(ls), "n_ligacoes_lugar": len(lp),
 			"vizinhas": validacao_vizinhas(pares, grupo_de), "n_pecas_monte": len(ids_ok), "n_soltas": len(eleg),
 			"forma": getattr(calib, "forma", "") or "indice"}

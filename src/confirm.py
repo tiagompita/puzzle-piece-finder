@@ -506,7 +506,7 @@ def _hand_placed_member(pr, p) -> bool:
 	return bool(g is not None and g.fonte == "tiago" and not g.anchor.get("anchored"))
 
 
-GRUPO_ACOES = ("tenho", "diferente", "nao_tenho", "repor", "dissolver")
+GRUPO_ACOES = ("tenho", "diferente", "nao_tenho", "repor", "dissolver", "juntar", "desjuntar")
 
 
 def _grupo(pr, g: dict) -> dict:
@@ -557,6 +557,8 @@ def _grupo(pr, g: dict) -> dict:
 		return {"messages": [f"{', '.join(gids) or recusa} desfeito: as peças voltam a estar soltas"], "pieces": pecas,
 				"gid": gids[0] if gids else None, "grupos": [], "recusa": None,
 				"inversa": {"acao": "grupo", "grupo": {"acao": "diferente", "proposta": prop, "pecas": marcadas, "recusa": recusa}}}
+	if acao in ("juntar", "desjuntar"):
+		return _juntar(pr, g)
 	prop = PRO.procurar(pr, g.get("proposta"))       # também os grupos entre soltas (J-…, src/soltas.py, 2026-12-15)
 	if prop is None:
 		return {"error": f"proposta desconhecida {g.get('proposta')}"}
@@ -633,6 +635,61 @@ def _grupo(pr, g: dict) -> dict:
 			"candidatos": cands_all.get(gids[0], []) if gids else [],
 			"grupos": [{"gid": x, "n": len(c)} for x, c in zip(gids, partes)], "recusa": recusa,
 			"inversa": {"acao": "grupo", "grupo": inv}}
+
+
+def _juntar(pr, g: dict) -> dict:
+	"""«Encaixa» / desfazer de uma sugestão «crescer / juntar grupos soltos» (2026-12-17, :mod:`src.juntar`):
+
+	* ``juntar`` (``proposta`` = o id ``X-…``): a sugestão refeita com o projeto de agora; o grupo que fica
+	  (``receptor``) passa a ter as peças da sugestão (a solta, os grupos que absorve) com as células e rotações dela
+	  (:meth:`src.state.Project.reshape_section`); um «Não encaixa» anterior desta sugestão deixa de contar; os lugares
+	  candidatos do grupo voltam a calcular-se. Inversa ``desjuntar``;
+	* ``desjuntar`` (``section``): desfaz o último (:meth:`src.state.Project.unreshape_section`); inversa ``juntar``."""
+	from src import grupos as GR
+	from src import juntar as JU
+	acao = g.get("acao")
+	if acao == "desjuntar":
+		gid = g.get("section")
+		try:
+			ev = pr.unreshape_section(gid)
+		except Exception as e:  # noqa: BLE001 - StateError: nothing written
+			return {"error": str(e)}
+		pecas = sorted(ev.get("pecas") or {})
+		return {"messages": [f"{gid}: desfeito (voltam as peças e os grupos de antes)"], "pieces": pecas, "gid": gid,
+				"grupos": [{"gid": gid, "n": len(pr.sections[gid].cells_local)}] + [{"gid": d["id"], "n": len(d["cells_local"])}
+																					for d in ev.get("repostas") or ()],
+				"inversa": {"acao": "grupo", "grupo": {"acao": "juntar", "proposta": ev.get("proposta")}}}
+	xid = g.get("proposta")
+	if not JU.is_juntar_id(xid):
+		return {"error": f"sugestão desconhecida {xid}"}
+	if JU.estado(pr, xid) == "aceite":
+		return {"error": "Já juntaste estas peças."}
+	prop = JU.proposta_de_id(pr, xid)
+	if prop is None:
+		return {"error": "Esta sugestão já não se aplica (uma das peças mudou)."}
+	rec = prop["receptor"]
+	cl = {p: (int(v[0]), int(v[1])) for p, v in prop["local"].items()}
+	rl = {p: int(v[2]) for p, v in prop["local"].items()}
+	if xid in pr.model.propostas_recusadas:
+		pr.restore_proposal(xid)                  # mudou de ideias: o «Não encaixa» deixa de contar
+	absorver = [x for x in prop["grupos"] if x != rec]
+	nota = ("juntou " + ", ".join(absorver) if absorver else "") + ("; " if absorver and prop["soltas"] else "") + \
+		("cresceu com " + ", ".join(prop["soltas"]) if prop["soltas"] else "")
+	try:
+		pr.reshape_section(rec, cl, rl, absorver=absorver, proposta=xid, nota=nota)
+	except Exception as e:  # noqa: BLE001 - StateError: nothing written
+		return {"error": str(e)}
+	msgs = [f"{rec}: {nota} ({len(cl)} peças)"]
+	try:
+		cands = GR.group_candidates(pr, rec)
+	except Exception as e:  # noqa: BLE001
+		cands = []
+		msgs.append(f"AVISO: lugares candidatos não calculados ({e})")
+	if cands:
+		pr.update_section_candidates(rec, cands)
+	return {"messages": msgs, "pieces": sorted(cl), "gid": rec, "candidatos": cands,
+			"grupos": [{"gid": rec, "n": len(cl)}], "absorvidos": absorver, "soltas": prop["soltas"],
+			"inversa": {"acao": "grupo", "grupo": {"acao": "desjuntar", "section": rec, "proposta": xid}}}
 
 
 def _hole_meta_for(pr, piece_id: str, cell) -> dict:
