@@ -17,7 +17,7 @@ def comp(a, i, b, j):
 	r = F.side_costs(hs, F.pool_arrays([it[ib]]), calib)
 	return float(r["rms"][0, j]), float(r["dE"][0, j]), float(r["pen"][0, j]), float(r["cost"][0, j])
 ent = json.load(open(os.path.join(sys.argv[1], "fetch.json"), encoding="utf-8"))["entries"]
-lp = SO.ligacoes_previstas(pr, ent, cache=cache, calib=calib, custo_max=99)
+lp = SO.pares_previstos(pr, ent, cache=cache, calib=calib)   # todas as juntas, qualquer veredito
 S = np.array([comp(x["a"], x["i"], x["b"], x["j"]) for x in lp])
 print("sugeridas vizinhas: rms p50", np.round(np.percentile(S[:,0],[25,50,75]),2), "dE", np.round(np.nanpercentile(S[:,1],[25,50,75]),1), "pen", np.round(np.percentile(S[:,2],[50,90]),2))
 cell_of, dirs, at = cego.verdade(pr, cache)

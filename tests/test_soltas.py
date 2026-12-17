@@ -106,48 +106,59 @@ def test_grandes_so_mostra_grupos_de_4_ou_mais_pecas():
 
 def test_ligacoes_previstas_lugares_vizinhos_confirmados_pelo_encaixe(monkeypatch):
 	"""2026-12-15 noite: sugestões de lugar em células vizinhas dão ligações só quando os lados virados um para o outro
-	encaixam (custo <= CUSTO_PREVISTO); peça sugerida para dois lugares e peças não soltas ficam de fora."""
+	encaixam (:func:`veredito`); peça sugerida para dois lugares e peças não soltas ficam de fora."""
 	from types import SimpleNamespace as NS
 	from src import fit as F
 	pecas = {p: NS(estado="solta", same_as=None) for p in ("A", "B", "C", "D", "E")}
 	pecas["E"].estado = "colocada"
-	pr = NS(pieces=pecas)
+	pr = NS(pieces=pecas, profile=None)
 	dirs = {"N": 0, "E": 1, "S": 2, "W": 3}                      # todas na mesma pose: lado k virado para DIRS[k]
 	monkeypatch.setattr(F, "board_dirs", lambda sh, th: dict(dirs))
 	monkeypatch.setattr(F, "pool_items", lambda project, pieces, cache: [NS(id=p) for p in pieces])
-	custo = {("A", "B"): 0.9, ("A", "C"): 2.6}                     # A–B encaixa, A–C não
-
-	def fake_custos(items, calib):
-		ids = [it.id for it in items]
-		meta = [(k, i) for k in range(len(ids)) for i in range(4)]
-		M = np.full((len(meta), len(ids), 4), np.inf, np.float32)
-		for r, (k, i) in enumerate(meta):
-			for (a, b), v in custo.items():
-				if ids[k] == a and b in ids:
-					M[r, ids.index(b), :] = v
-		return meta, M
-	monkeypatch.setattr(SO, "custos", fake_custos)
+	med = {("A", "B"): dict(cost=0.9, rms=0.3, dE=5.0, pen=0.0),          # encaixa pelo custo
+		   ("A", "C"): dict(cost=2.6, rms=0.9, dE=20.0, pen=0.0)}         # forma não encaixa: contradição
+	monkeypatch.setattr(SO, "_medidas_par", lambda project, items, a, i, b, j, calib: med[(a, b)])
 	cache = NS(shape=lambda pid: object())
 	ent = [{"piece": "A", "cell": [5, 5], "theta_deg": 0.0}, {"piece": "B", "cell": [5, 6], "theta_deg": 0.0},
 		   {"piece": "C", "cell": [6, 5], "theta_deg": 0.0},
 		   {"piece": "D", "cell": [4, 5], "theta_deg": 0.0}, {"piece": "D", "cell": [9, 9], "theta_deg": 0.0},   # dois lugares
 		   {"piece": "E", "cell": [5, 4], "theta_deg": 0.0}]                                                     # já colocada
-	ls = SO.ligacoes_previstas(pr, ent, cache=cache, calib=None)
+	pares = SO.pares_previstos(pr, ent, cache=cache, calib=None)
+	assert sorted((x["a"], x["b"], x["veredito"]) for x in pares) == [("A", "B", "encaixam"), ("A", "C", "nao")]
+	ls = SO.ligacoes_previstas(pr, ent, cache=cache, calib=None, pares=pares)
 	assert [(x["a"], x["i"], x["b"], x["j"], x["origem"]) for x in ls] == [("A", 1, "B", 3, "lugar")]
-	assert SO.ligacoes_previstas(pr, ent, cache=cache, calib=None, custo_max=3.0)[1]["b"] == "C"
+
+
+def test_veredito_forma_conta_onde_a_cor_nao_decide():
+	"""2026-12-17 (o Tiago via 4+ sugestões lado a lado e nenhum grupo): o custo <= 2,0 recusava 37 % das juntas certas na
+	relva por causa da cor. Onde a cor não decide, a forma basta (rms <= 0,6, cor só como veto); no céu, o custo."""
+	j = lambda **k: dict(dict(custo=2.6, rms=0.45, dE=21.0, pen=0.0, cor_decide=False), **k)
+	assert SO.veredito(j()) == "encaixam"                                    # vale/relva: forma boa, cor de folhagem
+	assert SO.veredito(j(cor_decide=True)) == "duvida"                       # céu: a cor manda
+	assert SO.veredito(j(custo=1.5, cor_decide=True)) == "encaixam"
+	assert SO.veredito(j(dE=32.0)) == "duvida"                               # cor acima do veto, abaixo da contradição
+	assert SO.veredito(j(dE=40.0)) == "nao"                                  # cor claramente outra
+	assert SO.veredito(j(rms=0.7)) == "duvida"
+	assert SO.veredito(j(rms=0.9)) == "nao"                                  # forma claramente outra
+	assert SO.veredito(j(pen=0.1)) == "duvida"                               # corda fora da tolerância
+	assert SO.veredito(j(custo=float("inf"))) == "nao"                       # encaixe contra encaixe, lado liso
+	assert SO.veredito({"custo": 2.7}) == "duvida" and SO.veredito({"custo": 0.9}) == "encaixam"   # só o custo
 
 
 def test_validacao_vizinhas_marca_as_duas_e_nao_tira_nenhuma():
 	"""2026-12-15 noite: duas sugestões vizinhas que não encaixam ficam as duas marcadas «nao» (não se sabe qual está
-	errada); as que encaixam ficam «encaixam»; um lado impossível (custo infinito) conta como não encaixar."""
+	errada); as que encaixam ficam «encaixam»; um lado impossível (custo infinito) conta como não encaixar; uma junta em
+	dúvida não entra em nenhuma lista (2026-12-17); ``grupo`` diz o grupo de sugestões em que a peça entra."""
 	pares = [{"a": "A", "i": 1, "b": "B", "j": 3, "custo": 0.9, "cell_a": [5, 5], "cell_b": [5, 6]},
-			 {"a": "A", "i": 2, "b": "C", "j": 0, "custo": 2.7, "cell_a": [5, 5], "cell_b": [6, 5]},
-			 {"a": "C", "i": 1, "b": "D", "j": 3, "custo": float("inf"), "cell_a": [6, 5], "cell_b": [6, 6]}]
-	v = SO.validacao_vizinhas(pares)
-	assert v["A"] == {"encaixam": [{"peca": "B", "cell": [5, 6]}], "nao": [{"peca": "C", "cell": [6, 5]}]}
+			 {"a": "A", "i": 2, "b": "C", "j": 0, "custo": 2.7, "rms": 0.95, "cell_a": [5, 5], "cell_b": [6, 5]},
+			 {"a": "C", "i": 1, "b": "D", "j": 3, "custo": float("inf"), "cell_a": [6, 5], "cell_b": [6, 6]},
+			 {"a": "B", "i": 2, "b": "E", "j": 0, "custo": 2.7, "rms": 0.7, "dE": 20.0, "cell_a": [5, 6], "cell_b": [6, 6]}]
+	v = SO.validacao_vizinhas(pares, {"A": {"id": "J-x", "n": 4}})
+	assert v["A"] == {"encaixam": [{"peca": "B", "cell": [5, 6]}], "nao": [{"peca": "C", "cell": [6, 5]}], "grupo": {"id": "J-x", "n": 4}}
 	assert v["B"] == {"encaixam": [{"peca": "A", "cell": [5, 5]}], "nao": []}
 	assert v["C"]["encaixam"] == [] and [x["peca"] for x in v["C"]["nao"]] == ["A", "D"]
 	assert v["D"] == {"encaixam": [], "nao": [{"peca": "C", "cell": [6, 5]}]}
+	assert "E" not in v
 
 
 def test_contactos_de_um_quadrado_2x2():

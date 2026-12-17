@@ -104,7 +104,8 @@ function queue(m = S.montar) {
   const bagIx = (it) => { const i = order.indexOf(String(it.lote)); return i < 0 ? order.length : i; };
   // cartões sem vizinha montada («Colocar aqui», F1c/F1d) só depois de esgotadas as «coloca agora»; saltada 2 vezes vai para o fim de tudo
   // 2026-12-15 noite: um «guardar» cujas sugestões vizinhas não encaixam nele (e nenhuma encaixa) desce para depois dos outros
-  const g = (it) => (it.tipo === "guardar" ? (vizNaoEncaixa(it) ? 2 : 1) : 0);
+  // 2026-12-17: um «guardar» que forma um grupo com as sugestões ao lado sobe para antes dos outros «guardar»
+  const g = (it) => (it.tipo === "guardar" ? (vizNaoEncaixa(it) ? 2 : (vizGrupo(it) ? 0.5 : 1)) : 0);
   // F4b: os cartões de grupo vêm à frente (os grupos estão na mesa, não num saco)
   const gr = (it) => (it.tipo === "grupo" ? 0 : 1);
   return m.itens.filter((it) => !(so && it.tipo === "guardar")).map((it, i) => ({ it, i, n: sess.saltos[it.piece] || 0 }))
@@ -114,11 +115,15 @@ function queue(m = S.montar) {
 const isGuardar = (it) => !!it && it.tipo === "guardar";
 /** 2026-12-15 noite: as sugestões dos lugares ao lado não encaixam nesta peça e nenhuma encaixa (``vizinhas_sugeridas``). */
 const vizNaoEncaixa = (it) => { const v = it && it.vizinhas_sugeridas; return !!v && v.nao.length > 0 && v.encaixam.length === 0; };
+/** 2026-12-17: a peça forma um grupo (4 ou mais) com as sugestões dos lugares ao lado (``vizinhas_sugeridas.grupo``). */
+const vizGrupo = (it) => !!(it && it.vizinhas_sugeridas && it.vizinhas_sugeridas.grupo);
 /** O texto da validação pelas sugestões vizinhas num cartão sem peça ao lado (null sem nada a dizer). */
 function vizinhasEl(cur) {
   const v = cur.vizinhas_sugeridas;
   if (!v || (!v.nao.length && !v.encaixam.length)) return null;
   const lug = (xs) => xs.map((x) => `linha ${x.cell[0]}, coluna ${x.cell[1]}`).join("; ");
+  if (v.grupo) return h("p", { class: "small", id: "m-vizinhas", "data-viz": "grupo" },
+    `Encaixa nas peças sugeridas ao lado e forma um grupo de ${v.grupo.n} peças: está em «Grupos soltos» › «Sugestões de grupos». Monta-o na mesa: se encaixar, o lugar fica confirmado.`);
   if (vizNaoEncaixa(cur)) return h("p", { class: "small aviso-recusa", id: "m-vizinhas", "data-viz": "nao" },
     `Não encaixa ${v.nao.length === 1 ? "na peça sugerida ao lado" : "nas peças sugeridas ao lado"} (${lug(v.nao)}): pelo menos uma das sugestões está errada. Por isso ficou para o fim.`);
   return h("p", { class: "small muted", id: "m-vizinhas", "data-viz": v.nao.length ? "misto" : "encaixam" },

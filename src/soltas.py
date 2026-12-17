@@ -43,10 +43,14 @@ from typing import Optional
 import numpy as np
 
 __all__ = ["CUSTO_MAX", "MARGEM_MIN", "MAX_PECAS", "MIN_PECAS", "PREFIXO", "LOOSE", "link_id", "prop_id", "parse_id", "is_soltas_id", "layout",
-		   "proposta_de_id", "ligacoes_recusadas", "custos", "ligacoes", "contactos", "contacto_de", "cabe_no_tabuleiro", "agrupar", "grandes", "pares_previstos", "ligacoes_previstas", "validacao_vizinhas", "propostas", "CUSTO_PREVISTO"]
+		   "proposta_de_id", "ligacoes_recusadas", "custos", "ligacoes", "contactos", "contacto_de", "cabe_no_tabuleiro", "agrupar", "grandes", "pares_previstos", "ligacoes_previstas", "validacao_vizinhas", "veredito", "RMS_PREVISTO", "DE_PREVISTO", "RMS_CONTRADIZ", "DE_CONTRADIZ", "propostas", "CUSTO_PREVISTO"]
 
 CUSTO_MAX = 0.8          # custo máximo de uma ligação (unidades do custo de lado de src.fit; medido às cegas, CEGO.md)
 MARGEM_MIN = 1.1         # margem mínima (2.ª / 1.ª) nos dois sentidos
+RMS_PREVISTO = 0.6       # 2026-12-17 (:func:`veredito`): forma da junta entre duas sugestões vizinhas, onde a cor não decide
+DE_PREVISTO = 30.0       # ... com a cor só como veto (relva: p95 das juntas certas 25,5)
+RMS_CONTRADIZ = 0.8      # contradição clara (as juntas certas passam 96–100 % por zona)
+DE_CONTRADIZ = 35.0
 CUSTO_PREVISTO = 2.0     # 2.ª fonte (2026-12-15 noite): duas peças sugeridas para lugares vizinhos (gémea, par) contam como
 						 # ligação se os lados virados um para o outro têm custo <= isto. Medido nas colocadas (lado previsto,
 						 # não o melhor dos 4): certas <= 2,0 céu 99,6 %, montanha 91 %, relva 64 %; falsas 0,6-2 %.
@@ -437,13 +441,66 @@ def grandes(grupos: list, min_pecas: int = MIN_PECAS) -> tuple:
 	return ok, len(grupos) - len(ok)
 
 
+def _cor_decide(profile, cell) -> bool:
+	"""A cor na junta separa encaixes certos de errados na zona da célula: a zona do perfil tem ``dE_p90`` calibrado
+	(a imagem decide lá). Sem perfil, ou fora das zonas, não."""
+	try:
+		z = profile.zone_of(int(cell[0]), int(cell[1]))
+		return z is not None and (profile.zones().get(z) or {}).get("dE_p90") is not None
+	except (AttributeError, ValueError, TypeError, KeyError):
+		return False
+
+
+def _medidas_par(project, items: dict, a: str, i: int, b: str, j: int, calib) -> dict:
+	"""``{rms, dE, pen, cost}`` do lado ``i`` de ``a`` contra o lado ``j`` de ``b`` (:func:`src.fit.side_costs`; um lado
+	liso, ou T contra T / B contra B, dá ``cost`` infinito)."""
+	from src import fit as F
+	from src.shape import f_adjacent
+	inf = {"rms": float("inf"), "dE": float("nan"), "pen": 0.0, "cost": float("inf")}
+	A, B = items.get(a), items.get(b)
+	if A is None or B is None or A.sides[int(i)].kind not in ("T", "B"):
+		return inf
+	fa = f_adjacent([s.kind for s in A.sides])
+	hs = F.HoleSide(piece_id=a, direction="N", side=A.sides[int(i)], f_adj=bool(fa[int(i)]),
+					strip=None if A.strips is None else A.strips[int(i)])
+	r = F.side_costs(hs, F.pool_arrays([B]), calib)
+	return {k: float(r[k][0, int(j)]) for k in ("rms", "dE", "pen", "cost")}
+
+
+def veredito(x: dict) -> str:
+	"""O que a junta entre duas sugestões de lugar vizinhas diz (puro; ronda 2026-12-17, pedido do Tiago «se as
+	sugestões ao lado formam um grupo, verificar se encaixam»): ``'encaixam'`` (ligação: conta para um grupo e confirma
+	as duas), ``'nao'`` (contradição clara: uma das duas está errada) ou ``'duvida'`` (nem uma coisa nem outra).
+
+	Antes só havia o custo <= :data:`CUSTO_PREVISTO`, medido no céu: na relva recusava 37 % das juntas verdadeiras (a cor
+	muda muito de um lado do corte para o outro), e num grupo de 4 peças com 3 ou 4 juntas quase nunca passavam todas: o
+	Tiago via 4+ sugestões lado a lado e nenhum grupo. Agora, onde a cor não decide (zona sem ``dE_p90``), conta a forma
+	(rms <= :data:`RMS_PREVISTO`, sem penalização da corda) com a cor só como veto (dE <= :data:`DE_PREVISTO`); no céu, o
+	custo como antes. Medido nas juntas das colocadas contra peças ao acaso da mesma zona (docs/diagnostico/soltas/
+	VIZINHAS.md): relva certas 63 -> 94 %, falsas 3 -> 7 %; montanha 83 -> 94 %, 3 -> 5 %; céu igual (100 %, 9 %).
+	Contradição: custo infinito, rms > :data:`RMS_CONTRADIZ` ou dE > :data:`DE_CONTRADIZ` (as certas passam 96–100 %)."""
+	cost, rms, de, pen = (float(x.get(k, np.nan)) for k in ("custo", "rms", "dE", "pen"))
+	if not np.isfinite(cost):
+		return "nao"
+	if cost <= CUSTO_PREVISTO:
+		return "encaixam"
+	if not np.isfinite(rms):
+		return "duvida"            # só o custo (chamadas antigas sem as medidas): como antes, sem contradição
+	de_ok = lambda lim: (not np.isfinite(de)) or de <= lim
+	if not x.get("cor_decide") and rms <= RMS_PREVISTO and pen <= 0 and de_ok(DE_PREVISTO):
+		return "encaixam"
+	if rms > RMS_CONTRADIZ or not de_ok(DE_CONTRADIZ):
+		return "nao"
+	return "duvida"
+
+
 def pares_previstos(project, entradas, *, cache, calib) -> list:
 	"""Todos os pares de peças soltas que as sugestões de lugar (``fetch.json``: gémea, par…) põem em células vizinhas,
-	com o custo dos lados virados um para o outro (pedido do Tiago, 2026-12-15 noite). Cada sugestão dá a célula e a
-	pose (``theta_deg``); duas vizinhas viram um lado uma para a outra (:func:`src.fit.board_dirs`) e o custo é o de
-	:func:`src.fit.side_costs` (infinito quando os dois lados não podem encaixar: liso, ou encaixe contra encaixe). Uma
-	peça sugerida para dois lugares, ou um lugar com duas peças, fica de fora (não se sabe qual vale).
-	``[{a, i, b, j, custo, cell_a, cell_b}]``."""
+	com as medidas dos lados virados um para o outro (pedido do Tiago, 2026-12-15 noite). Cada sugestão dá a célula e a
+	pose (``theta_deg``); duas vizinhas viram um lado uma para a outra (:func:`src.fit.board_dirs`) e as medidas são as
+	de :func:`src.fit.side_costs` (custo infinito quando os dois lados não podem encaixar: liso, ou encaixe contra
+	encaixe). Uma peça sugerida para dois lugares, ou um lugar com duas peças, fica de fora (não se sabe qual vale).
+	``[{a, i, b, j, custo, rms, dE, pen, cor_decide, veredito, cell_a, cell_b}]`` (:func:`veredito`)."""
 	from src import fit as F
 	porp, porc = collections.defaultdict(list), collections.defaultdict(list)
 	for e in entradas or ():
@@ -466,42 +523,49 @@ def pares_previstos(project, entradas, *, cache, calib) -> list:
 	if len(pos) < 2:
 		return []
 	at = {c: pid for pid, (c, _) in pos.items()}
-	items = F.pool_items(project, pieces=sorted(pos), cache=cache)
-	idx = {it.id: k for k, it in enumerate(items)}
-	meta, M = custos(items, calib)
-	row = {(items[k].id, i): r for r, (k, i) in enumerate(meta)}
+	items = {it.id: it for it in F.pool_items(project, pieces=sorted(pos), cache=cache)}
+	prof = getattr(project, "profile", None)
 	out = []
 	for a, ((l, c), da) in sorted(pos.items()):
 		for d, o in (("E", "W"), ("S", "N")):
 			b = at.get((l + F.STEP[d][0], c + F.STEP[d][1]))
-			if b is None or a not in idx or b not in idx:
+			if b is None or a not in items or b not in items:
 				continue
 			i, j = da[d], pos[b][1][o]
-			r = row.get((a, i))
-			cost = float(M[r, idx[b], j]) if r is not None else float("inf")      # lado liso virado para dentro: não encaixa
-			out.append({"a": a, "i": int(i), "b": b, "j": int(j), "custo": cost, "cell_a": [l, c], "cell_b": list(pos[b][0])})
+			m = _medidas_par(project, items, a, i, b, j, calib)
+			x = {"a": a, "i": int(i), "b": b, "j": int(j), "custo": m["cost"], "rms": m["rms"], "dE": m["dE"], "pen": m["pen"],
+				 "cor_decide": _cor_decide(prof, (l, c)) and _cor_decide(prof, pos[b][0]), "cell_a": [l, c], "cell_b": list(pos[b][0])}
+			x["veredito"] = veredito(x)
+			out.append(x)
 	return out
 
 
-def ligacoes_previstas(project, entradas, *, cache, calib, custo_max: float = CUSTO_PREVISTO, pares=None) -> list:
-	"""As ligações dos :func:`pares_previstos` cujos lados encaixam (custo finito <= ``custo_max``): o encaixe entre
+def ligacoes_previstas(project, entradas, *, cache, calib, pares=None) -> list:
+	"""As ligações dos :func:`pares_previstos` cujos lados encaixam (:func:`veredito` ``'encaixam'``): o encaixe entre
 	duas sugestões vizinhas confirma as duas. ``[{a, i, b, j, custo, margem: None, origem: 'lugar'}]``."""
 	pares = pares if pares is not None else pares_previstos(project, entradas, cache=cache, calib=calib)
 	out = [{"a": x["a"], "i": x["i"], "b": x["b"], "j": x["j"], "custo": x["custo"], "margem": None, "origem": "lugar"}
-		   for x in pares if np.isfinite(x["custo"]) and x["custo"] <= custo_max]
+		   for x in pares if (x.get("veredito") or veredito(x)) == "encaixam"]
 	out.sort(key=lambda x: (x["custo"], link_id(x["a"], x["i"], x["b"], x["j"])))
 	return out
 
 
-def validacao_vizinhas(pares: list, custo_max: float = CUSTO_PREVISTO) -> dict:
+def validacao_vizinhas(pares: list, grupo_de: Optional[dict] = None) -> dict:
 	"""Validação das sugestões de lugar pelas vizinhas sugeridas (puro; o Tiago, 2026-12-15 noite: «é uma boa validação
-	para sugestões futuras»): ``{peça: {encaixam: [{peca, cell}], nao: [{peca, cell}]}}``. Quando duas sugestões
-	vizinhas não encaixam, uma delas está errada, mas não se sabe qual: as duas descem na fila, nenhuma sai."""
+	para sugestões futuras»): ``{peça: {encaixam: [{peca, cell}], nao: [{peca, cell}], grupo?}}`` (:func:`veredito`; uma
+	junta em dúvida não entra em nenhuma das listas). Quando duas sugestões vizinhas não encaixam, uma delas está errada,
+	mas não se sabe qual: as duas descem na fila, nenhuma sai. ``grupo_de``: ``{peça: {id, n}}`` das propostas de grupo
+	(:func:`propostas`) em que a peça entra; o cartão diz então que forma um grupo com as sugestões ao lado."""
 	out: dict = {}
 	for x in pares:
-		k = "encaixam" if np.isfinite(x["custo"]) and x["custo"] <= custo_max else "nao"
+		k = {"encaixam": "encaixam", "nao": "nao"}.get(x.get("veredito") or veredito(x))
+		if k is None:
+			continue
 		for p, q, cq in ((x["a"], x["b"], x["cell_b"]), (x["b"], x["a"], x["cell_a"])):
 			out.setdefault(p, {"encaixam": [], "nao": []})[k].append({"peca": q, "cell": list(cq)})
+	for p, g in (grupo_de or {}).items():
+		if p in out:
+			out[p]["grupo"] = dict(g)
 	return out
 
 
@@ -536,7 +600,9 @@ def propostas(project, *, cache=None, calib=None, ids=None, elegiveis=None, cust
 	ls = lp + [x for x in ls if link_id(x["a"], x["i"], x["b"], x["j"]) not in vistas]
 	out = []
 	lisos = {it.id: {k for k, sd in enumerate(it.sides) if sd.kind == "F"} for it in items}
-	gs, n_pequenas = grandes(agrupar(ls, contacto=contacto_de(ids_ok, meta, M, recusadas=rec), lisos=lisos), min_pecas)
+	# 2026-12-17: duas sugestões vizinhas que se contradizem (:func:`veredito` 'nao') nunca ficam lado a lado num grupo
+	contra = {link_id(x["a"], x["i"], x["b"], x["j"]) for x in pares if x.get("veredito") == "nao"}
+	gs, n_pequenas = grandes(agrupar(ls, contacto=contacto_de(ids_ok, meta, M, recusadas=rec | contra), lisos=lisos), min_pecas)
 	for g in gs:
 		tl = [(x["a"], x["i"], x["b"], x["j"]) for x in g]
 		lay = layout(tl)
@@ -545,6 +611,14 @@ def propostas(project, *, cache=None, calib=None, ids=None, elegiveis=None, cust
 					"pelo_lugar": sum(1 for x in g if x.get("origem") == "lugar"), "ligacoes": [link_id(*t) for t in tl],
 					"pecas": _pecas(project, lay)})
 	out.sort(key=lambda p: (p["custo"], -len(p["pecas"]), p["id"]))
+	# 2026-12-17: onde as sugestões de lugar põem as peças de um grupo feito por elas (o cartão diz «sugeridas para …»)
+	cel = {}
+	for x in pares:
+		cel[x["a"]], cel[x["b"]] = list(x["cell_a"]), list(x["cell_b"])
+	for p in out:
+		if p.get("pelo_lugar"):
+			p["lugares"] = {x["peca"]: cel[x["peca"]] for x in p["pecas"] if x["peca"] in cel}
+	grupo_de = {x["peca"]: {"id": p["id"], "n": len(p["pecas"])} for p in out if p.get("pelo_lugar") for x in p["pecas"]}
 	return {"propostas": out, "n_pequenas": n_pequenas, "n_ligacoes": len(ls), "n_ligacoes_lugar": len(lp),
-			"vizinhas": validacao_vizinhas(pares), "n_pecas_monte": len(ids_ok), "n_soltas": len(eleg),
+			"vizinhas": validacao_vizinhas(pares, grupo_de), "n_pecas_monte": len(ids_ok), "n_soltas": len(eleg),
 			"forma": getattr(calib, "forma", "") or "indice"}

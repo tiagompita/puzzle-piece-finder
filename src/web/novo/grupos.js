@@ -878,6 +878,14 @@ function msgPartes(r) {
   if (gs.length === 1) return `Grupo de ${plural(gs[0].n, "peça", "peças")} registado.`;
   return `${gs.length} grupos registados (${gs.map((g) => g.n).join(" + ")} peças).`;
 }
+/** 2026-12-17: onde as sugestões de lugar põem as peças de um grupo que elas formam (``lugares`` {peça: [l, c]}). */
+function lugaresTxt(lug) {
+  const cs = Object.values(lug || {});
+  if (!cs.length) return "";
+  const ls = cs.map((c) => c[0]), ks = cs.map((c) => c[1]);
+  const fx = (nome, xs) => { const a = Math.min(...xs), b = Math.max(...xs); return a === b ? `${nome} ${a}` : `${nome}s ${a} a ${b}`; };
+  return `Sugeridas para o tabuleiro: ${fx("linha", ls)}, ${fx("coluna", ks)}. Se encaixarem, o lugar fica mais certo.`;
+}
 function propostaEl(p) {
   const dif = S.propDif && S.propDif.id === p.id ? S.propDif : null;
   const sol = ehSoltas(p);
@@ -888,7 +896,8 @@ function propostaEl(p) {
         alt: sol ? `As ${plural(p.n, "peça", "peças")} juntas como devem encaixar` : `O grupo de ${plural(p.n, "peça", "peças")} como o montaste`, loading: "lazy" })),
     h("div", { class: "prop-txt" }, h("strong", {}, sol ? `Junta ${plural(p.n, "peça", "peças")}` : `Grupo de ${plural(p.n, "peça", "peças")}`),
       h("span", { class: "small muted" }, dif ? (sol ? "Desmarca as peças que não encaixaram." : "Desmarca as peças que não estão juntas na mesa.")
-        : (sol ? "Experimenta na mesa: encaixam assim?" : "Tens este grupo montado assim na mesa?")))));
+        : (sol ? "Experimenta na mesa: encaixam assim?" : "Tens este grupo montado assim na mesa?")),
+      sol && p.lugares ? h("span", { class: "small", "data-lugares": "1" }, lugaresTxt(p.lugares)) : null)));
   const grade = h("div", { class: "prop-pecas" });
   for (const q of p.pecas) {
     const indis = q.motivo ? { descartada: "descartada", repetida: "repetida", noutro_grupo: "noutro grupo", guardada: "guardada à parte", desconhecida: "desconhecida" }[q.motivo] || q.motivo : null;

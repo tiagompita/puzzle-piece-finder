@@ -3742,7 +3742,7 @@ class Gui:
 				rows.append({"id": p["id"], "origem": p.get("origem", "montado"), "custo": p.get("custo"),
 							 "quadrados": p.get("quadrados"), "margem": p.get("margem"), "estado": e["estado"],
 							 "grupo": e["grupo"], "pecas_grupo": e["pecas_grupo"], "colocadas": e["colocadas"],
-							 "n": len(p["pecas"]), "pecas": pcs,
+							 "n": len(p["pecas"]), "pecas": pcs, "lugares": p.get("lugares"),
 							 "png": f"/api/grupos/propostas/{p['id']}.png?r={GR.png_rule(self.pr)}",
 							 "png_margem": GR.PNG_MARGIN_CELLS})
 			return {"versao": self.version(), "propostas": rows,

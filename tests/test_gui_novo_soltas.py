@@ -52,3 +52,22 @@ def test_bloco_soltas_encaixam_e_desfazer(gb, browser):
 		assert not errs, errs
 	finally:
 		pg.close()
+
+
+def test_grupo_de_sugestoes_vizinhas_diz_onde_vai_no_tabuleiro(gb, browser):
+	"""2026-12-17: um grupo feito por sugestões de lugar vizinhas (``lugares``) diz para que linhas e colunas foram
+	sugeridas; o servidor passa ``lugares`` na lista."""
+	url, gui, ids = gb
+	prop = _inject(gui, ids)
+	prop.update(pelo_lugar=1, lugares={ids["W"]: [35, 49], ids["W2"]: [35, 50]})
+	pg, errs = _abrir(browser, url, grupos=False)
+	try:
+		_vista(pg, "grupos")
+		pg.wait_for_selector("#grp-abas")
+		pg.click("#grp-aba-sugestoes")
+		pg.wait_for_selector("#grp-soltas .prop-card[data-origem='soltas'] [data-lugares]")
+		t = pg.inner_text("#grp-soltas .prop-card [data-lugares]")
+		assert "linha 35" in t and "colunas 49 a 50" in t
+		assert not errs, errs
+	finally:
+		pg.close()

@@ -855,3 +855,31 @@ def test_guardar_que_nao_encaixa_na_sugestao_ao_lado_desce_e_diz_porque(guarda, 
 		assert not errs, errs
 	finally:
 		pg.close()
+
+
+def test_guardar_que_forma_grupo_com_as_sugestoes_ao_lado_sobe_e_diz_onde(guarda, browser):
+	"""2026-12-17 (o Tiago: 4+ sugestões lado a lado devem ser verificadas como grupo): um cartão sem peça ao lado que
+	entra num grupo de sugestões vizinhas vem antes dos outros «guardar» e diz que o grupo está em «Sugestões de grupos»."""
+	import json
+	url, gui, tw, dec = guarda
+	m = gui.montar_json()
+	g = m["itens"][0]
+	normal = dict(g, vizinhas_sugeridas={"encaixam": [{"peca": "P9998", "cell": [2, 4]}], "nao": []})
+	grupo = dict(g, piece=dec, n_no_lote=3, cell=[2, 2], vizinhas_sugeridas={"encaixam": [{"peca": "P9999", "cell": [2, 3]}], "nao": [],
+																			 "grupo": {"id": "J-x", "n": 5}})
+	m.update(itens=[normal, grupo], total=2, n_coloca=0, n_guardar=2)
+	pg = browser.new_page(viewport={"width": 1366, "height": 768})
+	errs = []
+	pg.on("pageerror", lambda e: errs.append(str(e)))
+	pg.route("**/api/montar*", lambda route: route.fulfill(status=200, content_type="application/json", body=json.dumps(m)))
+	try:
+		pg.goto(url + "/novo/")
+		pg.wait_for_selector("body[data-ready='1']", timeout=60_000)
+		pg.wait_for_selector("#tab-montar .card[data-tipo='guardar']", timeout=30_000)
+		assert pg.locator("#tab-montar .card").get_attribute("data-piece") == dec           # o do grupo vem primeiro
+		assert pg.get_attribute("#m-vizinhas", "data-viz") == "grupo"
+		t = pg.inner_text("#m-vizinhas")
+		assert "grupo de 5 peças" in t and "Sugestões de grupos" in t
+		assert not errs, errs
+	finally:
+		pg.close()

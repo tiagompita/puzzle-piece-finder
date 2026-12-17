@@ -1768,3 +1768,16 @@ Pedido do Tiago (thread «Ampliar peças e subgrupos nos grupos soltos»):
   a desenhar a peça final em b8c2b44).
 - (18:49) Miniaturas pré-carregadas em fundo no arranque (`Gui._warm_thumbs`, depois do `_prewarm`), todas a 128 px;
   `piece_png(background=True)` não mete nada nas caches em memória.
+
+
+## 2026-12-17 — sugestões de lugar vizinhas verificadas como grupo
+
+O Tiago via no Montar 4+ sugestões lado a lado e nenhum grupo em «Sugestões de grupos». Causa medida (cópia do projeto
+do PC): a junta entre duas sugestões vizinhas só contava com custo ≤ 2,0, limite medido no céu; na relva recusa 37 % das
+juntas verdadeiras (a cor muda no corte) e um grupo de 4 precisa de 3–4 juntas aceites. Não era um defeito dos grupos
+nem, na maioria, lugares errados (65 de 80 gémeas com forma aceite e imagem a 0 %). Decisão: `soltas.veredito` com três
+saídas (encaixam / não encaixam / dúvida): onde a cor não decide, forma rms ≤ 0,6 com cor só como veto (dE ≤ 30);
+contradição com rms > 0,8, dE > 35 ou custo infinito; no céu o custo como antes. Duas sugestões que se contradizem
+nunca ficam lado a lado num grupo. Resultado nos dados dele: 0 → 3 grupos (6, 5, 4 peças); 25 → 4 cartões «não
+encaixa». Números e limites em `docs/diagnostico/soltas/VIZINHAS.md`. O cartão do Montar diz «forma um grupo de N» e
+sobe; a proposta diz as linhas/colunas sugeridas. Constantes no módulo (fora do `puzzle.json`, como as outras de soltas).
