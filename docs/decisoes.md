@@ -1799,3 +1799,24 @@ uma peça deixada de fora («Só algumas») contam como recusadas.
 
 **Nos dados de hoje:** 0 sugestões (as únicas duas fortes são peças que o Tiago tirou do G0118). Aparecem com sacos
 novos.
+
+## 2026-12-17 — fundo da folha errado numa folha cheia (S0051, saco 2)
+
+**Causa:** o fundo de `segment_scan` estima-se numa faixa a 8,5–21 mm da borda da folha. Na folha 1 do PDF do saco 2
+(S0051) as peças tapam quase toda essa faixa: a mediana caiu na cor das peças e a moda robusta ficou lá (Lab 54/−30/34
+em vez de 77/−50/48). O limiar passou a apanhar o papel à volta das peças: todas as 66 peças incharam (área mediana
+493 mm² contra ≈ 380 nas outras folhas, 66/66 `suspeita_recorte`, 8 sem classe) e 2 peças ficaram abaixo de 150 mm²
+e foram deitadas fora. O aviso «fundo: ΔE 35 … a segmentação pode falhar» foi gravado mas não parou nada.
+
+**Correção:** `_rim_background` compara a estimativa da faixa com o pico do histograma Lab da folha inteira (caixas de
+8, passo 4 px); se estão a ≥ 15 (o raio da moda robusta), recomeça a moda a partir do pico. Nas 70 folhas que temos
+(todas as de `images/pieces/` e as 4 novas) a distância é ≤ 9,6, por isso o fundo delas é exatamente o de antes; só
+S0051 muda (→ 78/−50/48). Teste `test_rim_background_folha_densa_usa_o_pico_do_papel` (falha no código antigo).
+Re-segmentada na nuvem: 68 peças, as 2 que faltavam aparecem [V].
+
+**Casos parecidos:** nenhum. Só S0051 tem o aviso do fundo; nas 54 folhas a área mediana só sai do normal em S0051.
+
+**Fica por resolver (não é esta causa):** peças com zonas de relva verde clara quase da cor do papel perdem essas zonas
+logo no passo de `segment_pieces` (a 1.ª deteção), e a banda de 1,5 mm do contorno fino não as recupera: S0051 ainda
+tem 2–3 assim (as 2 recuperadas incluídas) e o saco 5 (S0053) as que o Tiago apontou (P2108, P2113, P2118, P2119…). O
+fundo dessas folhas está certo. É a limitação conhecida «peça da cor do fundo».

@@ -1793,13 +1793,41 @@ def _rim_background(lab: np.ndarray, mm_per_px: float) -> np.ndarray:
 		lab[lo:hi, lo:w - lo].reshape(-1, 3), lab[h - hi:h - lo, lo:w - lo].reshape(-1, 3),
 		lab[lo:h - lo, lo:hi].reshape(-1, 3), lab[lo:h - lo, w - hi:w - lo].reshape(-1, 3),
 	]).astype(np.float32)
-	m = np.median(pts, axis=0)
+	m = _robust_mode(pts, np.median(pts, axis=0))
+	# Dense sheet (2026-12-17, S0051): when pieces cover most of the rim band the median
+	# lands on piece colour and the robust mode stays there (bg 54/-30/34 instead of
+	# 77/-50/48: every contour swelled into the paper, 2 pieces lost). The paper is the
+	# sharpest peak of the whole sheet's colour histogram; when the rim estimate is not
+	# near it, restart the mode from that peak. Sheets whose rim estimate is already at
+	# the peak keep the old value exactly.
+	g = _histogram_peak(lab)
+	if np.sqrt(((m - g) ** 2).sum()) >= _SCAN_RIM_RADIUS:
+		m = _robust_mode(pts, g)
+	return m
+
+
+# Bin width (OpenCV 8-bit Lab units) and pixel stride of the whole-sheet histogram peak.
+_SCAN_PEAK_BIN = 8
+_SCAN_PEAK_STRIDE = 4
+
+
+def _robust_mode(pts: np.ndarray, m: np.ndarray) -> np.ndarray:
+	"""``_SCAN_RIM_ITERS`` medians of the points within ``_SCAN_RIM_RADIUS`` of ``m``."""
 	for _ in range(_SCAN_RIM_ITERS):
 		near = pts[np.sqrt(((pts - m) ** 2).sum(1)) < _SCAN_RIM_RADIUS]
 		if len(near) == 0:
 			break
 		m = np.median(near, axis=0)
 	return m
+
+
+def _histogram_peak(lab: np.ndarray) -> np.ndarray:
+	"""Centre (8-bit Lab, float) of the most populated coarse Lab bin of the whole sheet."""
+	q = (lab[::_SCAN_PEAK_STRIDE, ::_SCAN_PEAK_STRIDE].reshape(-1, 3) // _SCAN_PEAK_BIN).astype(np.int32)
+	nb = 256 // _SCAN_PEAK_BIN
+	code = (np.clip(q[:, 0], 0, nb - 1) * nb + np.clip(q[:, 1], 0, nb - 1)) * nb + np.clip(q[:, 2], 0, nb - 1)
+	k = int(np.bincount(code, minlength=nb ** 3).argmax())
+	return (np.array([k // (nb * nb), (k // nb) % nb, k % nb], np.float32) + 0.5) * _SCAN_PEAK_BIN
 
 
 def _odd_kernel(mm: float, mm_per_px: float) -> int:

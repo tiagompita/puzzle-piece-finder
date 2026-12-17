@@ -456,3 +456,23 @@ def test_flag_suspect_cuts_reason_baia():
     pieces = [{"index": 0, "contour": c2, "is_cluster": False}]
     SEG._flag_suspect_cuts(pieces, _MM, thr2 * 255)
     assert "suspeita_recorte" not in pieces[0]
+
+
+def test_rim_background_folha_densa_usa_o_pico_do_papel():
+	"""S0051 (2026-12-17): peças a cobrir quase toda a faixa da borda puxavam o fundo para a cor das peças."""
+	import cv2
+	from src.segmentation import _rim_background
+	rng = np.random.default_rng(0)
+	img = np.zeros((1200, 900, 3), np.uint8)
+	img[:] = (90, 200, 110)  # papel verde (RGB)
+	mmpp = 25.4 / 300
+	lo, hi = int(100), int(250)
+	# faixa da borda quase toda tapada por «peças» de cor variada (verde escuro / castanho)
+	for y0 in range(0, 1200, 160):
+		for x0 in range(0, 900, 160):
+			c = rng.integers(30, 120, size=3)
+			img[y0:y0 + 150, x0:x0 + 150] = (int(c[0]), int(c[1]) + 30, int(c[2]) // 2)
+	lab = cv2.cvtColor(img, cv2.COLOR_RGB2LAB).astype(np.float32)
+	papel = cv2.cvtColor(np.array([[[90, 200, 110]]], np.uint8), cv2.COLOR_RGB2LAB)[0, 0].astype(np.float32)
+	bg = _rim_background(lab, mmpp)
+	assert np.linalg.norm(bg - papel) < 3.0
