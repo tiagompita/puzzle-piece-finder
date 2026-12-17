@@ -476,3 +476,31 @@ def test_rim_background_folha_densa_usa_o_pico_do_papel():
 	papel = cv2.cvtColor(np.array([[[90, 200, 110]]], np.uint8), cv2.COLOR_RGB2LAB)[0, 0].astype(np.float32)
 	bg = _rim_background(lab, mmpp)
 	assert np.linalg.norm(bg - papel) < 3.0
+
+
+def test_textura_da_impressao_recupera_relva_da_cor_do_papel():
+	"""S0053 (2026-12-17): relva clara impressa quase na cor do papel fica abaixo do limiar de cor; a textura da
+	impressão (pontos) traz a zona de volta, e no papel liso não acrescenta nada."""
+	import cv2
+	from src import segmentation as S
+	mmpp = 25.4 / 300
+	rng = np.random.default_rng(1)
+	papel = np.array([90, 200, 110], np.float32)
+	img = np.empty((400, 400, 3), np.float32)
+	img[:] = papel + rng.normal(0, 1.0, (400, 400, 3))           # papel liso
+	# «peça» de 200 × 200: metade escura (passa pela cor), metade da cor do papel mas com pontos de impressão
+	img[100:300, 100:200] = (60, 90, 40)
+	pontos = (np.indices((200, 100)).sum(0) % 4 < 2)
+	z = img[100:300, 200:300]
+	z[pontos] = papel + (-25, -25, -25)
+	z[~pontos] = papel + (20, 20, 20)
+	img = np.clip(img, 0, 255).astype(np.uint8)
+	lab = cv2.cvtColor(img, cv2.COLOR_RGB2LAB).astype(np.float32)
+	bg = S._rim_background(lab, mmpp)
+	cor = S._scan_open_mask(lab, bg, 28.0, 5) > 0
+	assert cor[150:250, 210:290].mean() < 0.5                  # a cor sozinha perde a zona clara
+	ganho = S._scan_texture_gain(cor.astype(np.uint8) * 255, lab, mmpp) > 0
+	assert ganho[150:250, 210:290].mean() > 0.9                # a textura recupera-a
+	fora = np.ones_like(ganho)
+	fora[90:310, 90:310] = False
+	assert not ganho[fora].any()                               # e nada no papel

@@ -1849,6 +1849,44 @@ def _scan_open_mask(lab: np.ndarray, bg: np.ndarray, threshold: float, open_px: 
 	return cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((open_px, open_px), np.uint8))
 
 
+# Printed texture (2026-12-17, S0053 saco 5): light grass printed almost in the paper's colour is under the Lab
+# threshold, so the contour bit into it. The print is a halftone (local std of L* well above the smooth paper's): a
+# pixel whose 9x9 std of L (8-bit) exceeds _SCAN_TEX_SD is foreground too. The mask is eroded by the window so the
+# halo the window spills over a strong edge never reaches the paper (it only fills inside). Module switch: False = previous output.
+_SCAN_TEXTURE = True
+_SCAN_TEX_MM = 0.76
+_SCAN_TEX_SD = 7.0
+_SCAN_TEX_OPEN_MM = 0.42
+_SCAN_TEX_MIN_MM2 = 1.0
+
+
+def _scan_texture_mask(lab: np.ndarray, mm_per_px: float) -> np.ndarray:
+	"""uint8 0/255 mask of the halftone-textured pixels of a scan (see ``_SCAN_TEXTURE``)."""
+	k = _odd_kernel(_SCAN_TEX_MM, mm_per_px)
+	L = lab[..., 0].astype(np.float32)
+	mu = cv2.blur(L, (k, k))
+	sd2 = cv2.blur(L * L, (k, k)) - mu * mu
+	m = (sd2 > _SCAN_TEX_SD * _SCAN_TEX_SD).astype(np.uint8) * 255
+	# the window reaches k//2 px past a textured edge: erode by that much, then drop specks
+	m = cv2.erode(m, np.ones((k, k), np.uint8))
+	return cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((k, k), np.uint8))
+
+
+def _scan_texture_gain(thr_open: np.ndarray, lab: np.ndarray, mm_per_px: float) -> np.ndarray:
+	"""Textured pixels the colour threshold missed, kept only as solid patches (uint8 0/255).
+
+	The 1-2 px rim where the textured mask and the colour threshold disagree on an ordinary edge is not a patch:
+	an opening of ``open_mm`` and a minimum area of ``_SCAN_TEX_MIN_MM2`` leave those pieces' contours as they were;
+	what survives is the light art printed in the paper's colour."""
+	add = cv2.bitwise_and(_scan_texture_mask(lab, mm_per_px), cv2.bitwise_not(thr_open))
+	k = _odd_kernel(_SCAN_TEX_OPEN_MM, mm_per_px)
+	add = cv2.morphologyEx(add, cv2.MORPH_OPEN, np.ones((k, k), np.uint8))
+	n, lbl, st, _ = cv2.connectedComponentsWithStats(add, connectivity=8)
+	keep = np.zeros(n, np.uint8)
+	keep[1:] = (st[1:, cv2.CC_STAT_AREA] * mm_per_px * mm_per_px >= _SCAN_TEX_MIN_MM2) * 255
+	return keep[lbl]
+
+
 def _scan_threshold_mask(lab: np.ndarray, bg: np.ndarray, threshold: float, open_px: int, close_px: int) -> np.ndarray:
 	"""Full-res foreground of a scan: weighted Lab distance to ``bg`` above ``threshold``.
 
@@ -3170,6 +3208,8 @@ def segment_scan(
 	open_px = _odd_kernel(open_mm, mm_per_px)
 	close_px = _odd_kernel(close_mm, mm_per_px)
 	thr_open = _scan_open_mask(lab, bg, threshold, open_px)
+	if _SCAN_TEXTURE:
+		thr_open = cv2.bitwise_or(thr_open, _scan_texture_gain(thr_open, lab, mm_per_px))
 	thr = cv2.morphologyEx(thr_open, cv2.MORPH_CLOSE, np.ones((close_px, close_px), np.uint8))
 	# Paper strip at the scan edge (S3): it is in the threshold too, and the refined
 	# contour of an abutting piece could annex it inside the Voronoi cell. Zero it at

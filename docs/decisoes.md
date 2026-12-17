@@ -1820,3 +1820,15 @@ Re-segmentada na nuvem: 68 peças, as 2 que faltavam aparecem [V].
 logo no passo de `segment_pieces` (a 1.ª deteção), e a banda de 1,5 mm do contorno fino não as recupera: S0051 ainda
 tem 2–3 assim (as 2 recuperadas incluídas) e o saco 5 (S0053) as que o Tiago apontou (P2108, P2113, P2118, P2119…). O
 fundo dessas folhas está certo. É a limitação conhecida «peça da cor do fundo».
+
+**2.ª volta (2026-12-17, saco 5): textura da impressão.** A relva clara impressa quase na cor do papel fica abaixo do
+limiar de cor e o contorno ficava aos dentes nessas zonas (S0053: P2108, P2113, P2118, P2119…). Novo em `segment_scan`:
+um píxel cuja variação local de L (janela 0,76 mm) passa 7 é impressão (o papel é liso), erodido pela janela, e só
+entra em manchas sólidas (abertura 0,42 mm, ≥ 1 mm²) que o limiar de cor perdeu (`_scan_texture_gain`, interruptor
+`_SCAN_TEXTURE`). Comparado ligado/desligado em 51 folhas (`images/pieces/lotes`, legado, E-sym): 0 peças perdidas ou a
+mais, desvio mediano 0,000 mm em todas, ganho máximo 3,5 mm² fora do saco 5; no saco 5 até 8,8 mm² (P2118) [V]. Saco 2
+e saco 5 reimportados numa cópia do projeto: saco 2 folha 1 com 68 peças, área mediana normal, 3 suspeitas (eram 66);
+saco 5 com 62 + 20 peças. **Ganho visual pequeno no saco 5 [V, imagens em `/mnt/project-files/provas-saco2-5/`]:** os
+dentes encolhem mas não desaparecem (n.º 111 continua aos dentes), e o desenho do tabuleiro e das miniaturas já era limpo
+antes (o corte aprendido e o vetor tapam-nos). Continua por resolver: a peça roxa n.º 54 do saco 2 (o lóbulo escuro de
+cima perde-se no 1.º passo, `segment_pieces`) e a n.º 71 (apanha a tira branca da borda do scan).
