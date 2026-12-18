@@ -267,3 +267,27 @@ def test_api_ajustes_locais_validados_e_guardados_na_experiencia(caso):
 	assert c.post("/api/validar", json=dict(d, locais=[[0, 0, 5, 1]])).status_code == 422
 	assert c.delete("/api/experiencias/com-locais").status_code == 200
 	assert PARAMS == FaceParams()
+
+
+def test_trocos_dividem_a_face_e_mexer_num_so_muda_esse_lado(caso):
+	motor, c = caso["motor"], caso["cliente"]
+	item = next(i for i in _itens(caso) if motor.contexto(i)["gt"] is not None)
+	t = motor.trocos(item)
+	assert "erro" not in t
+	tr = t["trocos"]
+	assert sum(q["parte"] == "canto" for q in tr) == 4 and sum(q["parte"] == "lateral" for q in tr) == 4
+	assert all(q["ancoras"] and q["partes"] and all(len(a) >= 2 for a in q["partes"]) for q in tr)
+	lat = max((q for q in tr if q["parte"] == "lateral"), key=lambda q: len(q["ancoras"]))
+	ctx = motor.contexto(item)
+	base = motor.calcular(item, sessao="t")
+	r = motor.calcular(item, sessao="t", locais=[(x, y, -.25, t["raio_mm"]) for x, y in lat["ancoras"]])
+	h, w = ctx["janela"].shape[:2]
+	m0, m1 = (maskcmp.fill_contour(np.asarray(f, float) - ctx["off"], (h, w)) for f in (base["face"], r["face"]))
+	dif = np.uint8(m0 != m1)
+	assert dif.any() and m1.sum() > m0.sum()   # mais peça onde o limiar desceu
+	anc = np.asarray(lat["ancoras"], float) - ctx["off"]
+	gy, gx = np.mgrid[:h, :w]
+	perto = np.min([np.hypot(gx - a[0], gy - a[1]) for a in anc], axis=0) * ctx["mm"] <= 4.0
+	assert not cv2.erode(dif & np.uint8(~perto), np.ones((3, 3), np.uint8)).any()   # longe do lado: nada
+	assert c.post("/api/trocos", json={"item": item, "parametros": {}}).json()["trocos"] == json.loads(json.dumps(tr))
+	assert c.post("/api/trocos", json={"item": item, "parametros": {}, "locais": [[1, 2, 9, .8]]}).status_code == 422

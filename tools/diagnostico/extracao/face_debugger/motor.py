@@ -23,17 +23,19 @@ import cv2
 import numpy as np
 from PIL import Image
 
-from src import ingest, maskcmp, scan_face, segmentation, shape, sombra
+from src import ingest, maskcmp, scan_face, segmentation, shape, sombra, vetor
 from src.scan_face import PARAMS, STAGES, FaceParams
 
 from .. import face_formas
 
-__all__ = ["FOLHAS", "Conjunto", "Motor", "item_id", "ler_item", "AJUSTE_RAIO_MM", "AJUSTE_MAX"]
+__all__ = ["FOLHAS", "Conjunto", "Motor", "item_id", "ler_item", "AJUSTE_RAIO_MM", "AJUSTE_MAX", "TROCO_RAIO_MM"]
 
 MM = 25.4 / 300
 PAD_ARESTA = int(np.ceil(3 / MM))
 AJUSTE_RAIO_MM = .8   # raio por omissão de um ajuste local do limiar
 AJUSTE_MAX = .55      # |delta| máximo de um ajuste local (o limiar fica sempre entre 0,02 e 0,98)
+TROCO_RAIO_MM = 1.05  # raio dos ajustes de um troço inteiro (lado, encaixe/buraco, canto): distingue-os do pincel
+TROCO_PASSO_MM = 1.0  # um ajuste por mm ao longo do troço
 FOLHAS = ("lote01_20261216_222906_lote1_extra", "lote02_20261217_194301_lote_2_p1", "lote02_20261217_194301_lote_2_p2",
 		  "lote05_20261217_194306_lote_5_p1", "lote05_20261217_194306_lote_5_p2", "lote12_20261215_191018_lote_12_p1",
 		  "lote12_20261215_191018_lote_12_p2", "lote13_20261215_191006_lote_13", "lote2_laranja_p1", "lote2_laranja_p2",
@@ -650,6 +652,57 @@ class Motor:
 				p = tuple(np.round(g[(s0 + sl.stop) // 2 % 600], 1))
 				pts[p] = float(np.clip(pts.get(p, 0.) + .6 * np.clip(err, -.4, .4), -AJUSTE_MAX, AJUSTE_MAX))
 		return {"locais": [list(a) for a in lista()], "medidas": medidas}
+
+	# ------------------------------------------------------------------ troços (um lado de cada vez)
+	def trocos(self, item, params=PARAMS, locais=(), sessao=""):
+		"""Os troços da face atual, para mexer num lado de cada vez: por lado o canto de onde sai, a lateral (as duas
+		retas do ombro) e, se o lado tem encaixe ou buraco, a curva. Vêm do vetor da peça (:func:`src.vetor.modelo`:
+		retas cruzadas nos cantos, arco no canto, curva lisa no encaixe/buraco), lido na face que se vê agora.
+		Cada troço traz `partes` (linhas para desenhar: a lateral são duas) e `ancoras` (um ajuste do limiar por mm ao longo dele, raio
+		`TROCO_RAIO_MM`); o debugger põe o mesmo delta em todas as âncoras do troço. Não grava nada."""
+		r = self.calcular(item, params, sessao=sessao, locais=locais)
+		if r["face"] is None:
+			return {"erro": "sem face com estes valores"}
+		mm = r["ctx"]["mm"]
+		M = vetor.modelo(np.asarray(r["face"], float), mm)
+		rr = None if M is None else vetor.desenhar(M, rotulos=True)
+		if rr is None:
+			return {"erro": "não encontrei os 4 cantos desta peça: usa o pincel"}
+		v, el, _ = rr
+		ctr = v.mean(0)
+		DIRS = ((0, -1, "de cima"), (0, 1, "de baixo"), (-1, 0, "da esquerda"), (1, 0, "da direita"))
+		out = []
+		ondes = []
+		for k in range(4):
+			n = v[(el // 4) == k].mean(0) - ctr
+			ondes.append(max(DIRS, key=lambda d: d[0] * n[0] + d[1] * n[1])[2])
+		for k in range(4):
+			lado = M["lados"][k]
+			onde = ondes[k]
+			curva = {"T": "encaixe", "B": "buraco"}.get(lado["tipo"])
+			for parte, sel, nome in (("canto", el == 4 * k, f"Canto entre o lado {ondes[k - 1]} e o {onde}"),
+									 ("lateral", (el == 4 * k + 1) | (el == 4 * k + 3), f"Lado {onde}" + (" (sem o " + curva + ")" if curva else "")),
+									 ("curva", el == 4 * k + 2, f"{curva.capitalize() if curva else ''} do lado {onde}")):
+				if parte == "curva" and not curva:
+					continue
+				idx = np.flatnonzero(sel)
+				if len(idx) < 2:
+					continue
+				p = v[idx]
+				comp = np.linalg.norm(np.diff(p, axis=0), axis=1)
+				t = np.r_[0, np.cumsum(comp)] * mm
+				passo = TROCO_PASSO_MM if parte != "canto" else min(TROCO_PASSO_MM, max(t[-1] / 2, .1))
+				alvo = np.arange(passo / 2, max(t[-1], passo / 2) + 1e-9, passo)
+				anc = np.c_[np.interp(alvo, t, p[:, 0]), np.interp(alvo, t, p[:, 1])]
+				passo_d = max(1, int(.3 / (np.median(comp) * mm + 1e-9)))
+				partes = []
+				for bloco in np.split(np.arange(len(idx)), np.flatnonzero(np.diff(idx) > 1) + 1):   # a lateral são duas retas
+					q = p[bloco]
+					d = q[::passo_d]
+					partes.append(np.round(d if np.array_equal(d[-1], q[-1]) and len(d) > 1 else np.vstack([d, q[-1:]]), 1).tolist())
+				out.append({"id": f"{parte}-{k}", "lado": k, "parte": parte, "nome": nome, "tipo": lado["tipo"],
+							"partes": partes, "ancoras": np.round(anc, 1).tolist()})
+		return {"trocos": out, "raio_mm": TROCO_RAIO_MM}
 
 	# ------------------------------------------------------------------ a mesma peça no outro papel
 	def par(self, item, params=PARAMS):

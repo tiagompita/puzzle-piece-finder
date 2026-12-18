@@ -312,6 +312,14 @@ def criar_app(motor: Motor, preparar=True):
 		with motor.interativo():
 			return _limpo(motor.ajustar_a_pintura(item, _params(corpo.get("parametros")), _locais(corpo.get("locais")), sessao=sessao(corpo)))
 
+	@app.post("/api/trocos")
+	def api_trocos(corpo: dict = Body(...)):
+		"""Os troços (canto, lateral, encaixe/buraco) da face atual, para mexer num lado de cada vez. Não grava nada."""
+		pronto()
+		item = item_ok(corpo.get("item"))
+		with motor.interativo():
+			return _limpo(motor.trocos(item, _params(corpo.get("parametros")), _locais(corpo.get("locais")), sessao=sessao(corpo)))
+
 	@app.post("/api/par")
 	def api_par(corpo: dict = Body(...)):
 		pronto()

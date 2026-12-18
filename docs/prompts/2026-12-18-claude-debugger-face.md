@@ -163,3 +163,21 @@ A primeira vez prepara durante uns minutos; depois abre na 54 verde.
 - **Medido [V]:** `ajustar_a_pintura` nas 132 arestas com face: média 0,0958 → 0,0571 mm, p95 0,2609 → 0,1503, falta > 0,3 mm 52 → 11, sobra > 0,3 mm 126 → 29, perto de perfeito (p95 ≤ 0,15 e máx. ≤ 0,25) 0 → 78; 36 s. Equivalência sem ajustes: 550 peças, 0 diferenças. Browser (Playwright): pincel, anular/refazer exatos, ajuste automático 378 ms, experiência com 106 ajustes reabre igual, ajustes inválidos 422.
 - **Testes [V]:** `tests/test_face_debugger.py`, `tests/test_scan_contrast.py`, `tests/test_lint.py`: 50 passam.
 - **Limites:** contorno em escada no limite do contacto (marcação 14); ajustes locais não entram nos lotes; Windows [NT].
+
+## Pedido do Tiago (verbatim, 2026-12-18 17:08), 3.ª ronda
+
+«Estive a mexer no debugger e surgiu uma ideia. Imagina tratar cada lado da peça como um lado independente. Em vez de o programa tentar fazer uma detecção da peça num todo, fazer a detecção de cada lado. E depois cruzar a interseção das arestas e arredondar consoante a aresta. Com isto, eu acredito que seria mais fácil de ajustar no debugger o recorte de cada peça. E imagina em que cada lado daria para ajustar a curva da lateral e também ajustar a curva do buraco ou do encaixe. Para isso, o programa tinha que detectar as arestas do início da aresta até ao fim, no caso de ser um buraco, ou até ao início da curva para o encaixe. Entendes esta minha ideia? É porque no debugger eu, ao alterar um certo valor, muda para a peça toda. E eu às vezes há peças que apenas precisam de um ajuste num lado. Então talvez seria útil eu se pudesses ajustar só um lado. Só que eu não sei se isso funcionaria bem para tipo uma config geral, estás a entender? Onde tem que dar para todas as peças, porque uma peça pode estar mais comida de um lado, a outra pode estar bem. É uma maneira, não sei, é testar.»
+
+## Resultado para o Tiago (3.ª ronda)
+
+**Consegui:** no debugger já podes mexer num lado de cada vez. Com «Um lado» (tecla 4), a peça aparece dividida: a lateral de cada lado, o encaixe ou buraco, e os cantos. Clicas num e a barra mexe só nesse bocado.
+
+**Não consegui:** como regra geral não funciona. O valor certo de cada lado muda de peça para peça e nada do que o programa vê diz qual é. Mesmo escolhendo o melhor valor de cada lado com a tua pintura, o erro só desce um quarto, porque o que falta costuma ser uma ponta dentro do lado e não o lado todo; para isso continua a ser o pincel.
+
+**Onde verificar:** `docs/diagnostico/segmentacao/FACE_DEBUGGER.md` (secção «Um lado de cada vez») e `docs/decisoes.md`.
+
+## Resultado técnico (3.ª ronda)
+
+- Medido nas 133 arestas (erro médio por ponto): hoje 0,104; melhor por peça 0,093; por lado 0,087; por lado e parte 0,080; regra geral por lado sem batota 0,101; pincel 0,057 [V]. Melhor valor por lado: 0 ou +0,06 em 423/532; correlação com a sombra 0,16, claridade 0,01, cor 0,03.
+- Código: `Motor.trocos` (vetor da face atual → troços canto/lateral/curva com `partes` e `ancoras` a cada mm, `TROCO_RAIO_MM` 1,05), `POST /api/trocos`; página: ferramenta «Um lado», barra, «Repor este», linhas abertas (`caminho(..., aberto)`). `scan_face` não mudou nesta ronda.
+- Testes [V]: `tests/test_face_debugger.py` + `tests/test_lint.py` 31 passam; Playwright: escolher troço, barra (15 ajustes iguais), anular/refazer, «Repor este», outra peça, 0 erros de consola.

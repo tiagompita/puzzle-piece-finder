@@ -2006,6 +2006,14 @@ nada no código. Medido nas 133 arestas pintadas (modelo fora da dobra; guiões 
   regra de forma; é a única fonte de informação nova que as «regras de como a peça é feita» dão. Imagem:
   `/mnt/project-files/face-debugger/estudo_balao.jpg`.
 
+## 2026-12-18 — face sem sombra: um lado de cada vez no debugger (ideia do Tiago, 17:08)
+
+Medido (`docs/diagnostico/segmentacao/FACE_DEBUGGER.md`, secção «Um lado de cada vez»): um valor do limiar por lado,
+escolhido com a pintura, leva o erro de 0,104 para 0,087 mm (0,080 com a lateral e o encaixe/buraco à parte); o pincel
+chega a 0,057. Sem a pintura não há regra: o melhor valor por lado não se prevê (correlações ≤ 0,16; regra geral
+0,104 → 0,101). Decisão: entra só como ferramenta manual do debugger («Um lado», `POST /api/trocos`), feita com os
+ajustes locais que já existem; nada muda no programa nem nos valores iniciais.
+
 ## 2026-12-18 — estudo: a gémea e as vizinhas para saber onde fica a borda escondida pela sombra
 
 Pedido do Tiago («Avança», 16:51) à proposta do estudo anterior. Só estudo, nada no código. 116 peças pintadas no

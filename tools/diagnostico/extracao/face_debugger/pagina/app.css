@@ -80,3 +80,6 @@ a { color: var(--acento); }
 #ferramentas { display: inline-flex; gap: 4px; align-items: center; padding-left: 8px; border-left: 1px solid var(--borda); flex-wrap: wrap; }
 #ferramentas .num { width: 44px; text-align: right; } #ferramentas .num.invalido { border-color: var(--mau); background: #4a2626; }
 #paineis[data-ferramenta="mais"] canvas, #paineis[data-ferramenta="menos"] canvas { cursor: cell; }
+#paineis[data-ferramenta="lado"] canvas { cursor: pointer; }
+#troco-ctl { display: inline-flex; gap: 4px; align-items: center; } #troco-ctl[hidden] { display: none; }
+#troco-v { width: 140px; } #troco-nome { max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

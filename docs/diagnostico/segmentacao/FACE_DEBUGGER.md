@@ -136,6 +136,36 @@ impressão. Ganho nulo (média 0,0963 → 0,0969).
 chegar e para recolher, peça a peça, o limiar certo de cada troço (ficam nas experiências), que é o material para treinar uma
 regra automática.
 
+## Um lado de cada vez (2026-12-18, 3.ª ronda, ideia do Tiago)
+
+Pedido: tratar cada lado como independente, ajustar a lateral e a curva do encaixe/buraco à parte, com os cantos no
+cruzamento das retas. Duas perguntas, medidas nas 133 arestas pintadas (erro médio por ponto da pintura; guiões
+descartáveis `lados.py`/`lados_an.py`):
+
+| variante | média mm | p95 mm | peças com > 0,3 mm | perto de perfeito |
+|---|---|---|---|---|
+| hoje | 0,104 | 0,278 | 127 | 0 |
+| melhor valor por peça (com a pintura: batota) | 0,093 | 0,247 | 113 | 4 |
+| melhor valor por lado (batota) | 0,087 | 0,236 | 113 | 4 |
+| melhor valor por lado, lateral e encaixe/buraco à parte (batota) | 0,080 | 0,217 | 108 | 6 |
+| regra geral por lado (sem batota: classe do lado × virado à sombra, deixando a peça de fora) | 0,101 | 0,274 | 119 | 0 |
+| pincel / «Ajustar à pintura» (2.ª ronda) | 0,057 | 0,150 | — | 78 |
+
+- **Manual, por lado: ajuda mas não chega sozinho.** Um valor por troço tira ≈ um quarto do erro; o resto está
+  dentro do troço (uma ponta comida não se corrige subindo o lado todo). Complementa o pincel, não o substitui.
+- **Automático: não.** O melhor valor por lado é quase sempre 0 ou +0,06 (423 de 532 lados) e não se prevê: correlação
+  com o lado virado à sombra 0,16, com a claridade 0,01, com a cor 0,03. A regra geral por lado ganha 3 %.
+- Os cantos no cruzamento das retas são o que o vetor já faz (`src/vetor.py`); desenhar a face em vetor não muda
+  o erro (0,0963 → 0,0966, estudo anterior).
+
+Na página: ferramenta «Um lado» (tecla 4). O servidor (`POST /api/trocos`, `Motor.trocos`) lê o vetor da face atual e
+devolve 12 troços numa peça com 4 encaixes/buracos (por lado: canto, lateral = as duas retas do ombro, curva), com
+nomes pela posição no scan («Encaixe do lado da direita»). Mexer na barra põe o mesmo ajuste do limiar em pontos a
+cada mm do troço (raio `TROCO_RAIO_MM` 1,05 mm, para os distinguir do pincel); o troço escolhido guarda as âncoras e
+o valor lê-se dos ajustes locais, por isso anular, refazer, experiências e sessão funcionam como no pincel. Testado:
+`tests/test_face_debugger.py::test_trocos_dividem_a_face_e_mexer_num_so_muda_esse_lado` (longe do troço nada muda)
+e no browser (Chromium: escolher, barra, anular/refazer, «Repor este», trocar de peça; 0 erros de consola).
+
 ## Limites conhecidos
 
 - A troca de papel só existe nos sacos 2 e 5 (os únicos com as duas digitalizações) e precisa de a referência das folhas estar pronta (uns minutos depois do primeiro arranque).

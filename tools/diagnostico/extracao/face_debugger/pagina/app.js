@@ -21,6 +21,7 @@ const E = {
 	liga: {}, favs: [], undo: [], redo: [], antesArrasto: null, geracao: 0, seq: 0, emVoo: false, pendente: false, querFinal: false,
 	tEvento: null, tempos: [], descartadas: 0, abort: null, guardado: null, aba: 'marc', lote: null, ordenar: ['perda_mm2', -1], pronto: false, calculos: 0,
 	locais: [], locaisPor: {}, ferramenta: 'ver', raio: .8, forca: .06, traco: null,
+	trocos: null, trocosPor: {}, troco: null, trocoAntes: null, trocosG: 0, trocoRaio: 1.05,
 };
 window.fd = E;
 
@@ -219,7 +220,7 @@ async function abrir(item, { marc = null, vista = null }) {
 	}
 	if (g !== E.geracao) return;
 	if (E.item && E.item !== item) { if (E.locais.length) E.locaisPor[E.item] = E.locais; else delete E.locaisPor[E.item]; }
-	if (E.item !== item) E.locais = (E.locaisPor[item] || []).slice();
+	if (E.item !== item) { E.locais = (E.locaisPor[item] || []).slice(); E.trocos = null; E.troco = null; }
 	Object.assign(E, { item, peca, face: peca.referencia.face, motivos: peca.referencia.motivos, medidas: null, formas: null, camadas: null, insp: null, par: null, img: null });
 	E.marc = marc || (E.marc && E.marc.item === item ? E.marc : null);
 	const [x, y, w, h] = peca.janela;
@@ -242,6 +243,7 @@ async function abrir(item, { marc = null, vista = null }) {
 	}).catch(e => { if (e.name !== 'AbortError') aviso('Sem imagem: ' + e.message, true); });
 	if (peca.grupo) { aviso('Esta deteção é um grupo de peças: não tem face.'); return; }
 	agendar(true, false);
+	if (E.ferramenta === 'lado') pedirTrocos();
 }
 
 /* ---------------------------------------------------------------- vista */
@@ -281,7 +283,7 @@ function ligarCanvas(c) {
 		desenhar(); clearTimeout(ligarCanvas.t); ligarCanvas.t = setTimeout(guardarSessao, 300);
 	}, { passive: false });
 	c.addEventListener('pointerdown', ev => {
-		const pincel = E.ferramenta !== 'ver' && ev.button === 0 && !ev.ctrlKey && !ev.metaKey && E.peca && !E.peca.grupo;
+		const pincel = (E.ferramenta === 'mais' || E.ferramenta === 'menos') && ev.button === 0 && !ev.ctrlKey && !ev.metaKey && E.peca && !E.peca.grupo;
 		if (pincel) { c.setPointerCapture(ev.pointerId); iniciarTraco(ev.altKey ? (E.ferramenta === 'mais' ? 'menos' : 'mais') : E.ferramenta); pincelar(...scan(ev)); return; }
 		if (ev.button === 0 || ev.button === 1) { arrasto = { x: ev.clientX, y: ev.clientY, cx: E.V.cx, cy: E.V.cy, moveu: false }; c.setPointerCapture(ev.pointerId); }
 	});
@@ -289,7 +291,7 @@ function ligarCanvas(c) {
 		const [sx, sy] = scan(ev);
 		$('#cursor').textContent = `x ${pt(sx, 1)} · y ${pt(sy, 1)} px do scan · zoom ${pt(E.V.z, 1)}×`;
 		E.rato = [sx, sy, c];
-		if (E.ferramenta !== 'ver') desenhar();
+		if (E.ferramenta === 'mais' || E.ferramenta === 'menos') desenhar();
 		if (E.traco) { pincelar(sx, sy); return; }
 		if (!arrasto) return;
 		const dx = ev.clientX - arrasto.x, dy = ev.clientY - arrasto.y;
@@ -300,7 +302,7 @@ function ligarCanvas(c) {
 		if (E.traco) { acabarTraco(); return; }
 		if (!arrasto) return;
 		const a = arrasto; arrasto = null;
-		if (a.moveu) guardarSessao(); else inspecionar(...scan(ev));
+		if (a.moveu) guardarSessao(); else if (E.ferramenta === 'lado') escolherTroco(...scan(ev)); else inspecionar(...scan(ev));
 	});
 	c.addEventListener('pointercancel', () => { arrasto = null; if (E.traco) acabarTraco(); });
 	c.addEventListener('pointerleave', () => { if (E.rato && E.rato[2] === c) { E.rato = null; desenhar(); } });
@@ -308,14 +310,14 @@ function ligarCanvas(c) {
 }
 
 /* ---------------------------------------------------------------- desenho */
-function caminho(ctx, pts, T) {
+function caminho(ctx, pts, T, aberto = false) {
 	ctx.beginPath();
 	for (let i = 0; i < pts.length; i++) { const [x, y] = T(pts[i][0], pts[i][1]); if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); }
-	ctx.closePath();
+	if (!aberto) ctx.closePath();
 }
-function linha(ctx, pts, T, cor, larg = 1.25, traco) {
+function linha(ctx, pts, T, cor, larg = 1.25, traco, aberto = false) {
 	if (!pts || pts.length < 2) return;
-	caminho(ctx, pts, T); ctx.strokeStyle = cor; ctx.lineWidth = larg; ctx.setLineDash(traco || []); ctx.lineJoin = 'round'; ctx.stroke(); ctx.setLineDash([]);
+	caminho(ctx, pts, T, aberto); ctx.strokeStyle = cor; ctx.lineWidth = larg; ctx.setLineDash(traco || []); ctx.lineJoin = 'round'; ctx.stroke(); ctx.setLineDash([]);
 }
 function menos(ctx, tmp, A, B, T, cor) {   // a zona de A que não está em B, preenchida
 	if (!A || !B) return;
@@ -384,7 +386,11 @@ function desenharPainel(painel) {
 			const [px, py] = T(x, y), k = Math.max(2, Math.min(9, Math.abs(d) * 40)) ;
 			ctx.fillStyle = d < 0 ? 'rgba(74,222,128,.85)' : 'rgba(255,79,216,.85)'; ctx.beginPath(); ctx.arc(px, py, Math.min(k, r / P.mm * V.z * .5), 0, 7); ctx.fill();
 		}
-		if (E.ferramenta !== 'ver' && E.rato && E.rato[2] === c && comDepois) {
+		if (E.ferramenta === 'lado' && comDepois) for (const tr of trocosVisiveis()) {
+			const sel = E.troco === tr.id, d = deltaDe(tr);
+			for (const q of tr.partes) linha(ctx, q, T, sel ? '#ffe14a' : d ? (d < 0 ? '#4ade80' : '#ff4fd8') : COR_TROCO[tr.parte], sel ? 3.5 : 2, null, true);
+		}
+		if ((E.ferramenta === 'mais' || E.ferramenta === 'menos') && E.rato && E.rato[2] === c && comDepois) {
 			const [px, py] = T(E.rato[0], E.rato[1]);
 			ctx.strokeStyle = E.ferramenta === 'mais' ? '#4ade80' : '#ff4fd8'; ctx.lineWidth = 1; ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.arc(px, py, E.raio / P.mm * V.z, 0, 7); ctx.stroke(); ctx.setLineDash([]);
 		}
@@ -595,6 +601,12 @@ function sincronizar() {
 	$('#b-limpar').disabled = !nl; $('#b-limpar').textContent = nl ? `Limpar ajustes (${nl})` : 'Limpar ajustes';
 	$$('#ferramentas [data-ferr]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.ferr === E.ferramenta)));
 	$('#paineis').dataset.ferramenta = E.ferramenta;
+	$('#troco-ctl').hidden = E.ferramenta !== 'lado';
+	const tr = trocoAtual();
+	$('#troco-nome').textContent = tr ? tr.nome : E.trocos === null && E.ferramenta === 'lado' ? 'A ler os lados…' : 'Clica num lado da peça';
+	$('#troco-v').disabled = $('#troco-repor').disabled = !tr;
+	if (tr && document.activeElement !== $('#troco-v')) $('#troco-v').value = -deltaDe(tr);
+	if (!tr) $('#troco-v').value = 0;
 }
 function arredondar(p, v) {
 	v = Math.min(p.max, Math.max(p.min, v));
@@ -620,6 +632,46 @@ function aplicarEstado(st, comHistorico = true) {
 const aplicar = (params, comHistorico = true) => aplicarEstado({ p: params, l: E.locais, item: E.item }, comHistorico);
 function anular() { if (E.undo.length) { E.redo.push(estado()); aplicarEstado(E.undo.pop(), false); } }
 function refazer() { if (E.redo.length) { E.undo.push(estado()); aplicarEstado(E.redo.pop(), false); } }
+
+/* ---------------------------------------------------------------- um lado de cada vez (troços do vetor) */
+/* O servidor divide a face em troços (canto, lateral e encaixe/buraco de cada lado). Mexer num troço põe o mesmo
+   ajuste do limiar em pontos a cada mm ao longo dele: só esse lado muda. Um troço já escolhido guarda as suas
+   âncoras, para não mudarem de sítio quando a face muda; o valor lê-se sempre dos ajustes locais (anular funciona). */
+const COR_TROCO = { canto: '#a78bfa', lateral: '#60a5fa', curva: '#f59e0b' };
+const chaveP = (x, y) => `${Number(x).toFixed(1)},${Number(y).toFixed(1)}`;
+function trocosVisiveis() {
+	const guard = E.trocosPor[E.item] || {}, lista = (E.trocos || []).map(t => guard[t.id] || t);
+	for (const t of Object.values(guard)) if (!lista.some(q => q.id === t.id)) lista.push(t);
+	return lista;
+}
+function trocoAtual() { return E.troco ? trocosVisiveis().find(t => t.id === E.troco) || null : null; }
+function prepararTroco(tr) { if (!tr._chaves) tr._chaves = new Set(tr.ancoras.map(a => chaveP(a[0], a[1]))); return tr; }
+function eDoTroco(tr, a) { prepararTroco(tr); return Math.abs(a[3] - E.trocoRaio) < 1e-6 && tr._chaves.has(chaveP(a[0], a[1])); }
+function deltaDe(tr) { const a = E.locais.find(a => eDoTroco(tr, a)); return a ? a[2] : 0; }
+async function pedirTrocos() {
+	if (E.ferramenta !== 'lado' || !E.item || !E.peca || E.peca.grupo) return;
+	const g = ++E.trocosG, item = E.item;
+	try {
+		const r = await apiJ('/api/trocos', { item, parametros: E.params, locais: E.locais, sessao: SESSAO }, E.abort && E.abort.signal);
+		if (g !== E.trocosG || item !== E.item) return;
+		if (r.erro) { E.trocos = []; aviso(r.erro, true); } else { E.trocos = r.trocos.map(prepararTroco); E.trocoRaio = r.raio_mm; }
+		sincronizar(); desenhar();
+	} catch (e) { if (e.name !== 'AbortError') aviso('Não consegui ler os lados: ' + e.message, true); }
+}
+function escolherTroco(x, y) {
+	const P = E.peca; if (!P) return;
+	let melhor = null, dm = Infinity;
+	for (const t of trocosVisiveis()) for (const p of t.partes.flat()) { const d = Math.hypot(p[0] - x, p[1] - y); if (d < dm) { dm = d; melhor = t; } }
+	E.troco = melhor && dm * P.mm < 2.5 ? melhor.id : null;
+	if (E.troco) (E.trocosPor[E.item] ||= {})[melhor.id] = prepararTroco(melhor);
+	sincronizar(); desenhar();
+}
+function definirTroco(tr, v) {
+	const d = Number((-v).toFixed(4)), L = E.locais.filter(a => !eDoTroco(tr, a));
+	if (Math.abs(d) > 1e-6) for (const a of tr.ancoras) L.push([a[0], a[1], d, E.trocoRaio]);
+	if (L.length > 3000) { aviso('Demasiados ajustes nesta peça: limpa alguns.', true); return; }
+	E.locais = L; E.tEvento = performance.now(); desenhar(); agendar(false);
+}
 
 /* ---------------------------------------------------------------- ajustes locais do limiar (pincel) */
 /* Cada ponto do pincel move o limiar só à volta dele (raio em mm): a borda continua a ser a linha onde a
@@ -760,6 +812,7 @@ async function ladoALado() {
 }
 
 /* ---------------------------------------------------------------- eventos */
+function escolherFerr(f) { E.ferramenta = f; if (f === 'lado' && E.trocos === null) pedirTrocos(); sincronizar(); desenhar(); }
 function ligarEventos() {
 	new ResizeObserver(dimensionar).observe($('#paineis'));
 	$('#f-saco').onchange = $('#f-papel').onchange = () => atualizarFolhas();
@@ -781,7 +834,14 @@ function ligarEventos() {
 	$('#b-par').onclick = () => pedirPar(true);
 	$('#b-anular').onclick = anular; $('#b-refazer').onclick = refazer;
 	$('#b-repor').onclick = () => aplicarEstado({ p: E.ini, l: [], item: E.item });
-	$$('#ferramentas [data-ferr]').forEach(b => { b.onclick = () => { E.ferramenta = b.dataset.ferr; sincronizar(); desenhar(); }; });
+	$$('#ferramentas [data-ferr]').forEach(b => { b.onclick = () => escolherFerr(b.dataset.ferr); });
+	$('#troco-v').addEventListener('input', ev => { const tr = trocoAtual(); if (!tr) return; if (!E.trocoAntes) E.trocoAntes = estado(); definirTroco(tr, Number(ev.target.value)); sincronizar(); });
+	$('#troco-v').addEventListener('change', () => {
+		const a = E.trocoAntes; E.trocoAntes = null;
+		if (a && !mesmoEstado(a, estado())) { E.undo.push(a); if (E.undo.length > 200) E.undo.shift(); E.redo = []; }
+		sincronizar(); agendar(true, false); guardarSessao();
+	});
+	$('#troco-repor').onclick = () => { const tr = trocoAtual(); if (tr && deltaDe(tr)) aplicarEstado({ p: E.params, l: E.locais.filter(a => !eDoTroco(tr, a)), item: E.item }); };
 	$('#b-limpar').onclick = limparLocais; $('#b-ajustar').onclick = ajustarSozinho;
 	const lerAj = (id, lo, hi, campo) => { const i = $(id); i.value = pt(E[campo], 2); i.onchange = () => { const v = lerNumero(i.value); if (!isFinite(v) || v < lo || v > hi) { i.classList.add('invalido'); aviso(`Escreve um número de ${pt(lo)} a ${pt(hi)}.`, true); return; } i.classList.remove('invalido'); E[campo] = v; guardarSessao(); desenhar(); }; };
 	lerAj('#aj-raio', .2, 3, 'raio'); lerAj('#aj-forca', .01, .3, 'forca');
@@ -814,7 +874,7 @@ function ligarEventos() {
 		else if (ev.key.toLowerCase() === 'b') { if (E.modo !== 'ab') { E.modo = 'ab'; $('#modo').value = 'ab'; montarPaineis(); } else { E.ab = E.ab === 'antes' ? 'depois' : 'antes'; desenhar(); } }
 		else if (ev.key.toLowerCase() === 'h' && !ev.repeat) { E.semLinhas = true; desenhar(); }
 		else if (ev.key.toLowerCase() === 'f') favorita();
-		else if (ev.key === '1' || ev.key === '2' || ev.key === '3') { E.ferramenta = ['ver', 'mais', 'menos'][Number(ev.key) - 1]; sincronizar(); desenhar(); }
+		else if (ev.key === '1' || ev.key === '2' || ev.key === '3' || ev.key === '4') escolherFerr(['ver', 'mais', 'menos', 'lado'][Number(ev.key) - 1]);
 		else if (ev.key === 'Escape') $('#lado-a-lado').hidden = true;
 	});
 	document.addEventListener('keyup', ev => { if (ev.key.toLowerCase() === 'h') { E.semLinhas = $('#sem-linhas').checked; desenhar(); } });

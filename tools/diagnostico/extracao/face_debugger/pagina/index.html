@@ -68,6 +68,12 @@
 				<button data-ferr="ver" title="Clicar inspeciona o ponto; arrastar move a vista (tecla 1)">Inspecionar</button>
 				<button data-ferr="mais" title="Pincel: passa na borda para dar mais peça ali (tecla 2; Alt inverte; Ctrl+arrastar move a vista)">+ peça</button>
 				<button data-ferr="menos" title="Pincel: passa na borda para tirar peça ali (tecla 3; Alt inverte; Ctrl+arrastar move a vista)">− peça</button>
+				<button data-ferr="lado" title="Clica num lado, num encaixe/buraco ou num canto e mexe só nele com a barra (tecla 4)">Um lado</button>
+				<span id="troco-ctl" hidden>
+					<span id="troco-nome" class="fraco">Clica num lado da peça</span>
+					<span class="fraco">− peça</span><input id="troco-v" type="range" min="-0.4" max="0.4" step="0.02" value="0" aria-label="Mexer só neste troço"><span class="fraco">+ peça</span>
+					<button id="troco-repor" title="Tirar o ajuste deste troço">Repor este</button>
+				</span>
 				<label title="Raio do pincel: até onde à volta de cada ponto o limiar muda">raio <input id="aj-raio" class="num" type="text" inputmode="decimal" size="3"> mm</label>
 				<label title="Quanto o limiar muda em cada passagem do pincel">força <input id="aj-forca" class="num" type="text" inputmode="decimal" size="3"></label>
 				<button id="b-limpar" title="Tirar todos os ajustes locais desta peça">Limpar ajustes</button>
