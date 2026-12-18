@@ -2037,3 +2037,21 @@ cortes só coincidem a ≈ 0,12–0,13 mm, mais do que o erro da face hoje (≈ 
 borda com a precisão que falta; não se liga. Continuam úteis para o encaixe e as sugestões (onde já são usadas),
 não para o recorte. O que resta para as pontas e cantos é a correção à mão no debugger (pincel / «Ajustar à
 pintura») ou mais arestas pintadas para o modelo. Guiões descartáveis em `/home/user/wk/estudo/gemea*.py`.
+
+## 2026-12-18 — estudo: duas digitalizações da mesma peça (verde + laranja) valem a pena?
+
+Pergunta do Tiago (18:35–18:37): com «Outro papel» a peça aparece bem recortada; juntar os dois recortes dá o
+recorte certo, e as sugestões mudam? Só estudo, nada no código.
+
+- **Recorte contra as pinturas [V, n pequeno]:** não há pinturas nas folhas dos sacos 2/5; mediu-se com as 22 peças
+  pintadas digitalizadas duas vezes noutra rotação (`same_as`, as duas em verde). Face da peça 0,102 mm; a outra
+  digitalização alinhada 0,153; juntadas (troços à sombra trocados pela outra quando lá estão iluminados, 8 % do
+  contorno) 0,102; união das duas 0,130 (menos comida, 15 → 8 peças com > 0,3 mm, mas sobra em todas). Sem ganho.
+  O laranja contra pinturas fica [NT].
+- **Sugestões (molde dos buracos, cópia do projeto do PC, 193 buracos, 159 peças dos sacos 2/5 verdes):** forma
+  das 159 trocada e o resto igual. Recorte de hoje (corte aprendido) → face só verde: 28 de 51 buracos com a mesma
+  1.ª candidata; face verde → face verde + laranja: 47 de 55, cartões com estas peças 8 de 9 iguais, afetação 48
+  de 55 igual; união: 48 de 54. Classe das 159 igual; cordas mudam mediana 0,08 mm (p90 0,17). As peças estão
+  soltas: diz-se o que muda, não se o que muda acerta [NT]. Leitura: o laranja mexe em ≈ 1 em 7 sugestões destas
+  peças, a troca do recorte de hoje pela face mexe em ≈ metade.
+- Decisão: não se propõe digitalizar duas vezes. Guiões descartáveis `dupla.py`, `sugest.py`, `sug_an.py`.
