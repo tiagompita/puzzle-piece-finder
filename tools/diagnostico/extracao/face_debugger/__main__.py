@@ -29,8 +29,13 @@ def main(argv=None):
 	if not os.path.isfile(os.path.join(dados, "alpes", "puzzle.json")):
 		print(f"Não encontro {os.path.join(dados, 'alpes', 'puzzle.json')}: --dados tem de ter a cópia do projeto em alpes/.", file=sys.stderr)
 		return 2
-	real = os.path.join(_RAIZ, "projects")
-	if os.path.commonpath([trabalho, real]) == real or os.path.commonpath([trabalho, dados]) == dados:
+	def dentro(caminho, pasta):
+		try:   # no Windows, pastas em discos diferentes não têm caminho comum
+			return os.path.commonpath([os.path.normcase(caminho), os.path.normcase(pasta)]) == os.path.normcase(pasta)
+		except ValueError:
+			return False
+
+	if dentro(trabalho, os.path.join(_RAIZ, "projects")) or dentro(trabalho, dados):
 		print("A pasta de trabalho não pode ficar dentro do projeto nem da pasta de dados.", file=sys.stderr)
 		return 2
 	import uvicorn
