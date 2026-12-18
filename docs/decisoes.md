@@ -1975,3 +1975,33 @@ Pedido do Tiago (15:09): o debugger não está pronto enquanto não conseguir aj
 - Não resolvido na raiz: o programa continua sem saber sozinho o limiar certo de cada troço; os ajustes recolhidos peça a peça
   são o material para treinar essa regra.
 
+
+## 2026-12-18 — estudo: recorte a crescer do centro («tinta/balão») com regras de forma
+
+Pedido do Tiago (15:57): estudar se funciona fazer a deteção crescer do centro da peça até às bordas, com as bordas
+dadas pelas regras de forma (retas, curvas sem ondinhas, dimensões), com prioridade a encaixes e buracos. Só estudo,
+nada no código. Medido nas 133 arestas pintadas (modelo fora da dobra; guiões descartáveis, cv2 + numpy):
+
+| variante | média mm | p95 mm | falta > 0,3 | sobra > 0,3 |
+|---|---|---|---|---|
+| face de hoje | 0,096 | 0,263 | 53 | 127 |
+| balão só pela cor contra o papel (ΔE 20, com tensão) | 0,896 | 2,17 | 1 | 133 |
+| balão sobre a probabilidade, limiar 0,43 (tensão 0/1/2) | 0,091 / 0,091 / 0,090 | 0,252 / 0,248 / 0,243 | 69 / 70 / 74 | 120 / 120 / 115 |
+| balão, limiar 0,30 / 0,20 | 0,116 / 0,154 | 0,298 / 0,356 | 40 / 15 | 132 / 133 |
+| face + vetor (`vetor.poligono`) | 0,097 | 0,260 | 54 | 124 |
+| vetor só nos troços firmes (gradiente da probabilidade) | 0,096 | 0,256–0,260 | 52–55 | 122–124 |
+| vetor só onde a face está certa (ORÁCULO, < 0,12 / < 0,2 mm) | 0,092 / 0,094 | 0,269 / 0,254 | 79 / 47 | 119 / 116 |
+| vetor da própria pintura (o que as regras conseguem representar) | 0,030 | 0,104 | 17 | 5 |
+| ajuste local à pintura (ronda anterior, 132) | 0,057 | 0,150 | 11 | 29 |
+
+- Crescer do centro = a componente ligada do limiar: é o que já se faz. Sem modelo, a tinta enche a sombra
+  (0,9 mm). A tensão (não entrar em ondinhas) quase não muda nada [V].
+- As ondinhas não são o erro da face: rugosidade (desvio à própria curva alisada a 0,5 mm) 0,058 mm na face e
+  0,059 mm na pintura. O erro é local e largo: por direção da normal a média é ±0,04 mm e o desvio 0,14–0,19 mm
+  (não é um desvio constante que uma regra de sombra corrija).
+- As regras de forma representam uma peça real a 0,03 mm, mas ajustadas à evidência não a melhoram, nem com
+  oráculo: o problema é a evidência estar no sítio errado em troços de vários mm, não ruído à volta do sítio certo.
+- Encaixes e buracos são a parte pior da face (erro na curva 0,166 mm, p95 0,37; retas 0,145; cantos 0,155).
+- Não testado [NT]: usar a gémea ou a vizinha já digitalizadas (o mesmo corte com a sombra do outro lado) como
+  regra de forma; é a única fonte de informação nova que as «regras de como a peça é feita» dão. Imagem:
+  `/mnt/project-files/face-debugger/estudo_balao.jpg`.
