@@ -268,14 +268,18 @@ def test_segment_scan_recovers_eaten_meadow_corner():
     """A paper-like patch at a body corner, cut by the band without the step, is grown back with it.
 
     tests/synth.meadow_scan: the low-res separation sees the light patch as background and the
-    1.5 mm band keeps only a rim of it (IoU < 0.97, the top chord short); with ``recover_bays``
+    1.5 mm band keeps only a rim of it (IoU < 0.97, the top chord short; ``synth.segment_eaten``: the
+    whole-piece step of 2026-12-18 off too, as it brings the same part back on its own); with ``recover_bays``
     the piece matches its GT (IoU >= 0.99), carries ``recuperado_mm2`` and keeps its 4 sides.
     """
-    from synth import meadow_scan
+    from synth import meadow_scan, segment_eaten
     from src.shape import analyse
     img, gts, patch = meadow_scan()
-    off = segment_scan(img, dpi=300, normalize_rotation=False, recover_bays=False)
+    off = segment_eaten(img)                                 # sem baías e sem «peça inteira» (2026-12-18)
     on = segment_scan(img, dpi=300, normalize_rotation=False, recover_bays=True)
+    whole = segment_scan(img, dpi=300, normalize_rotation=False, recover_bays=False)
+    (pa_w, ia_w), = _match_gt(whole, gts[:1])                # só o passo «peça inteira»: a mesma parte volta
+    assert ia_w >= 0.99 and "recuperado_mm2" not in pa_w and pa_w["inteira_mm2"] > 0, (ia_w, pa_w.get("inteira_mm2"))
     assert off["count"] == on["count"] == 4
     (pa_off, ia_off), = _match_gt(off, gts[:1])
     (pa_on, ia_on), = _match_gt(on, gts[:1])
@@ -293,9 +297,9 @@ def test_segment_scan_recovers_eaten_meadow_corner():
 def test_segment_scan_recover_bays_keeps_blanks():
     """Real blanks are background in the threshold: pieces without a patch are not touched."""
     import cv2
-    from synth import meadow_scan
+    from synth import meadow_scan, segment_eaten
     img, gts, _ = meadow_scan()
-    off = segment_scan(img, dpi=300, normalize_rotation=False, recover_bays=False)
+    off = segment_eaten(img)
     on = segment_scan(img, dpi=300, normalize_rotation=False, recover_bays=True)
     for (p_off, _), (p_on, i_on) in zip(_match_gt(off, gts[1:]), _match_gt(on, gts[1:])):
         assert "recuperado_mm2" not in p_on

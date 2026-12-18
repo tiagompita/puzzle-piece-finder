@@ -4,6 +4,7 @@ Atualizado no fim de cada ronda (regra de 2026-11-28 no `CLAUDE.md`, «Sessões�
 
 ## Pronto
 
+- Peças inteiras na importação (2026-12-18): uma peça que perdia um bocado grande por ter arte da cor do papel sai inteira (papel verde, laranja ou outro com contraste); duas peças encostadas por uma ponta ficam duas peças; a risca branca da borda do papel já não entra na peça. As peças já importadas só mudam se a folha for importada de novo. Por resolver: dentes pequenos na relva da cor do papel verde e no laranja.
 - Crescer e juntar grupos soltos (2026-12-17): no «Montar», peça a peça, aparecem cartões «Junta a um grupo» (uma peça solta que encaixa num grupo que tens na mesa), «Junta dois grupos» e «Liga dois grupos» (uma peça que encaixa nos dois); «Encaixa» junta tudo num só grupo, «Não encaixa» não volta a sugerir, ambos com «Desfazer». As sugestões para o tabuleiro continuam iguais.
 - Importação apagada liberta os números do saco (2026-12-16): as peças apagadas deixam de aparecer em «Peças», uma importação nova do mesmo saco começa no nº 1 e «Mudar de saco» para o mesmo saco renumera a folha; guardar um recorte já não espera pela lista de sugestões; miniaturas de «Peças» guardadas no disco.
 - Parar e apagar uma importação (2026-12-15): na fila, «Parar» acaba a folha em que vai e pára; «Apagar» põe de lado todas as peças dessa importação (com pergunta antes e «Desfazer» depois) e deixa importar as mesmas folhas de novo; recusa se alguma peça já está no tabuleiro ou num grupo.

@@ -1869,3 +1869,30 @@ papel verde confunde as peças verdes e digitalizou os sacos 2 e 5 em papel **la
   com textura junto à margem branca do scan (D 19); a impressão clara do saco 5 está a D ≥ 26 e continua a entrar.
 - Verify completo: as mesmas falhas que o código de antes desta thread na nuvem (ambiente sem `core.hooksPath`,
   `manual_aresta_no_indice` 11, P0223/P0613, quadrados 38/40, molde LOO), P0658 resolvida.
+
+## 2026-12-18 — extração: peça inteira a partir do limiar de cor (qualquer papel)
+
+Ronda `docs/prompts/2026-12-18-extracao-pecas.md`; relatório `docs/diagnostico/segmentacao/EXTRACAO.md`.
+
+- **Causa**: o limiar de cor a resolução inteira segura a peça; o que a estraga é o 1.º passo (`segment_pieces`, que
+  corta pela arte da cor do papel e deita fora o bocado mais pequeno) e a banda de 1,5 mm à volta desse contorno.
+- **Decisão**: `segment_scan` ganha um último passo, `_adopt_whole_components` (`_SCAN_WHOLE`): a peça é comparada
+  com a sua componente inteira do limiar e recupera partes grossas perdidas, junta fragmentos, acrescenta peças
+  largadas e separa na ponte peças encostadas. Uma mancha colada ao contorno com cor de papel em sombra fica de fora.
+  A risca clara da borda do papel sai do limiar (`_frame_line_mask`, `_SCAN_LINES`).
+- **Porquê no fim**: antes dos contactos mudava 2 peças do golden (S0020) em 0,3–2,1 mm², porque o passo dos contactos
+  recebia outras sementes. No fim, as 250 peças do golden ficam com IoU 1,000.
+- **Convenção mantida**: a silhueta do índice inclui a sombra. Medido: com o tamanho igualado, a mesma peça no verde
+  e no laranja na mesma rotação dá RMS 0,28 mm; rodada, 0,49–0,52 mm. O critério «RMS ≤ 0,30 entre papéis» só se
+  cumpre com uma silhueta sem sombra (recalibrar o encaixe): decisão do Tiago, não tomada.
+- **Não ligado**: `_WHOLE_BITES` (mordidas pequenas no lado iluminado, direção da sombra medida na folha por
+  `_shadow_direction`): 19 peças mudam, 6 no golden. Limiar afinado ao papel: 22 no laranja dá área −0,5 / −2,6 mm²
+  e 0 entalhes, mas não há regra que o tire da folha (distância ao preto → 25,1; escurecimento fixo → 26,4).
+- **Verificação**: verify completo sem regressões (única falha da 1.ª corrida: `core.hooksPath` do contentor);
+  57 folhas comparadas com `bec2864`: 8 peças mudam, 0 no golden; tempo +4,7 %.
+  Suite sem os testes de browser: 1182 passam, 5 falham, nenhuma da ronda (3 conhecidas do Linux, `test_net_log`
+  por ambiente, `test_rotacao::test_orient_by_image_orders_the_two_orientations` falha igual em `bec2864`, por
+  corrigir). A suite completa não acabou em 40 min na nuvem; os testes de browser não correram [NT].
+- **Testes ajustados**: o controlo «peça comida» da cena sintética da relva (`recover_bays=False`) passou a
+  `tests/synth.segment_eaten` (também sem «peça inteira»): o passo novo devolve sozinho a mesma parte que o das
+  baías (13,28 mm²), por isso o controlo antigo já não dava uma peça comida. Caminho do produto igual.

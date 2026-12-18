@@ -180,12 +180,11 @@ def test_indice_do_editor_lido_contem_a_aresta_fora_da_influencia():
     ``normalizar``, que deixa píxeis da aresta fora dele fora da região de influência dos traços: a origem de 86 % no
     D2): o índice lido contém a aresta inteira. O caminho do servidor (``resolver(..., normalizar_indice=True)``)
     já grava um índice que a contém (ronda 2, 2026-11-26)."""
-    from synth import meadow_scan
+    from synth import meadow_scan, segment_eaten
     from src import maskcmp as M
-    from src.segmentation import segment_scan
     img, gts, patch = meadow_scan()
     rgb = np.asarray(img)
-    off = segment_scan(img, dpi=300, normalize_rotation=False, recover_bays=False)
+    off = segment_eaten(img)
     best = max((M.fill_contour(np.asarray(p["contour"]).reshape(-1, 2), gts[0].shape) for p in off["pieces"]),
                key=lambda m: (m & gts[0]).sum() / (m | gts[0]).sum())
     ys, xs = np.nonzero(gts[0] | best)

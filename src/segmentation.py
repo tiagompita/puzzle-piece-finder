@@ -1088,6 +1088,73 @@ def _frame_strip_mask(
 	return m, strips
 
 
+# Thin line along the scan frame (2026-12-18, bag 2 sheet 1): the edge of the coloured paper shows as a light line
+# ~1 mm wide a few mm inside the frame, with paper on both sides. It is not near-white all along (JPEG blends it
+# with the paper), so :func:`_frame_strip_mask` misses it, and a piece lying against it annexed a sliver of it.
+# Geometry only, whatever the colours: inside a margin zone of _LINE_ZONE_FRAC of the sheet, the foreground that is
+# THIN (it does not survive an opening of diameter _LINE_MAX_WIDTH_MM: a piece's body and tabs do, also a piece
+# lying against the frame or cut by it) and runs longer than _LINE_MIN_MM along the frame (no piece is that long)
+# is a line and leaves the threshold. Module switch.
+_SCAN_LINES = True
+_LINE_ZONE_FRAC = 0.05
+_LINE_MIN_MM = 35.0
+_LINE_MAX_WIDTH_MM = 3.0
+_LINE_DILATE_MM = 0.25
+# Once a line is found, its other stretches (cut off by a piece lying against it) count from this length (mm).
+_LINE_EXT_MIN_MM = 5.0
+# Only a line LIGHTER than the paper by this (OpenCV 8-bit L) is removed: the paper's edge (measured +22..+45).
+# The dark bars of the scanner frame (-47..-106 on the project sheets) are left as they were: three pieces of the
+# reference sheets hold 0.3-3 mm^2 of them, and taking them out changes those pieces (kept for a later decision).
+_LINE_LIGHT_DL = 10.0
+
+
+def _frame_line_mask(binary: np.ndarray, mm_per_px: float, lab: np.ndarray | None = None, bg=None) -> np.ndarray | None:
+	"""0/255 mask of the thin lines along the frame in ``binary`` (see ``_SCAN_LINES``); ``None`` when there is none.
+	With ``lab`` (the sheet, OpenCV 8-bit Lab) and ``bg`` (its paper) only the lines lighter than the paper."""
+	h, w = binary.shape[:2]
+	run = max(3, int(round(_LINE_MIN_MM / mm_per_px)))
+	wide = max(3, int(round(_LINE_MAX_WIDTH_MM / mm_per_px)) | 1)
+	disk = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (wide, wide))
+	out = np.zeros((h, w), np.uint8)
+	for side in ("left", "right", "top", "bottom"):
+		vertical = side in ("left", "right")
+		along, across = (h, w) if vertical else (w, h)
+		z = max(1, int(round(_LINE_ZONE_FRAC * across)))
+		zp = min(across, z + wide + 2)            # the thickness is judged with what lies just inside the zone too
+		if run >= along:
+			continue
+		sl, slp, inner = {
+			"left": (np.s_[:, :z], np.s_[:, :zp], np.s_[:, :z]),
+			"right": (np.s_[:, w - z:], np.s_[:, w - zp:], np.s_[:, zp - z:]),
+			"top": (np.s_[:z, :], np.s_[:zp, :], np.s_[:z, :]),
+			"bottom": (np.s_[h - z:, :], np.s_[h - zp:, :], np.s_[zp - z:, :]),
+		}[side]
+		wide_zone = np.ascontiguousarray(binary[slp])
+		if not wide_zone[inner].any():
+			continue
+		thin = (wide_zone & ~cv2.morphologyEx(wide_zone, cv2.MORPH_OPEN, disk))[inner]
+		thin = np.ascontiguousarray(thin)
+		runs = cv2.morphologyEx(thin, cv2.MORPH_OPEN, np.ones((run, 1) if vertical else (1, run), np.uint8))
+		if runs.any():
+			# the same line goes on beyond a piece lying against it: shorter thin stretches in its rows / columns
+			ext = max(3, int(round(_LINE_EXT_MIN_MM / mm_per_px)))
+			on = runs.any(axis=0 if vertical else 1)
+			same = thin * (on[None, :] if vertical else on[:, None]).astype(np.uint8)
+			runs |= cv2.morphologyEx(same, cv2.MORPH_OPEN, np.ones((ext, 1) if vertical else (1, ext), np.uint8))
+			out[sl] |= runs
+	if out.any() and lab is not None and bg is not None:
+		n, cc = cv2.connectedComponents(out, connectivity=8)
+		L = lab[..., 0]
+		for k in range(1, n):
+			line = cc == k
+			if float(np.median(L[line])) < float(bg[0]) + _LINE_LIGHT_DL:
+				out[line] = 0
+	if not out.any():
+		return None
+	d = max(1, int(round(_LINE_DILATE_MM / mm_per_px)))
+	return cv2.dilate(out, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * d + 1, 2 * d + 1)))
+
+
 def _touches_strip(bbox: tuple[int, int, int, int], comp_mask: np.ndarray, strip_zone: np.ndarray) -> bool:
 	"""Whether a component reaches ``strip_zone`` (0/255, working coords).
 
@@ -2781,6 +2848,364 @@ def _bay_signal(pieces: list[dict], q: int, thr: np.ndarray, mm_per_px: float) -
 	return float(dt[comp].max()) * mm_per_px, float(comp.sum()) * mm_per_px * mm_per_px
 
 
+# Whole pieces from the full-resolution threshold (2026-12-18). The low-res first pass (segment_pieces) can cut a
+# piece along a patch of art printed in the paper's colour and drop the smaller half; the band of ``band_mm`` around
+# that contour then never reaches the rest (bag 2: a dark lobe lost; bag 5: contours cut across light grass), although
+# the full-res threshold holds the whole piece. With the switch on, a threshold component claimed by exactly one
+# piece replaces that piece's band-clipped contour when it is larger (the band lost something); a component that is
+# one piece's worth of area but claimed by several first-pass fragments is one piece; an unclaimed component the
+# size of a piece is a piece the first pass dropped. A component that the band did not clip gives the same contour
+# as before, bit for bit. Module switch: False = previous output.
+_SCAN_WHOLE = True
+# A component is adopted for one piece only up to this x the sheet's median piece area (a bigger one is a contact
+# group or a piece glued to something else), and a first-pass loss smaller than _WHOLE_MIN_GAIN_MM2 is left alone.
+_WHOLE_MAX_AREA = 1.6
+_WHOLE_MIN_GAIN_MM2 = 1.0
+# What the band had clipped comes back only as regions with an inscribed radius of at least this (mm): a lost lobe
+# or half piece, not the tail of the cast shadow the band also clips on the shadow sides (thinner: on the project
+# sheets the shadow / strip candidates have an inscribed radius <= 0.96 mm, eaten art >= 1.34 mm, PRADO.md). The
+# contour on the shadow sides therefore stays where it was.
+_WHOLE_RIN_MM = 1.2
+# An unclaimed component is a dropped piece from this x the median area.
+_WHOLE_NEW_MIN_AREA = 0.5
+# Several first-pass pieces on one component are fragments of ONE piece up to this x the median area.
+_WHOLE_MERGE_MAX_AREA = 1.35
+# A thick region that hugs the old contour (at least _WHOLE_HUG_FRAC of it within _WHOLE_HUG_MM) AND has the colour
+# of the paper in shadow is the cast shadow of a piece lying a little off the glass, not a lost part (lote 12 / 18:
+# shadow blobs up to 1.6 mm thick under tabs). "Paper in shadow": the pixel sits on the line from black to the sheet's
+# paper colour (residual below _WHOLE_SHADOW_RES in the threshold's weighted Lab) at less than _WHOLE_SHADOW_K of
+# the paper's level. The colour alone cannot tell shadow from dark print of the paper's hue (dark grass on green
+# paper measures 0.8-0.9 "shadow"), so it only decides for regions that stay near the contour.
+_WHOLE_HUG_MM = 2.5
+_WHOLE_HUG_FRAC = 0.9
+_WHOLE_SHADOW_RES = 14.0
+_WHOLE_SHADOW_K = 0.85
+_WHOLE_SHADOW_FRAC = 0.5
+# Small bites (module switch, OFF: turning it on changes pieces of the reference sheets, a decision that is not
+# this module's). A thinner region comes back too when it sits on the LIT side of the piece and is clearly not paper
+# in shadow (less than _WHOLE_BITE_SHADOW_FRAC of it): a bite the band left in art that the threshold holds (teeth
+# of ~1 mm in art of the paper's colour). The lit side is measured on the sheet (:func:`_shadow_direction`): the
+# bite's outward direction must make more than acos(_WHOLE_BITE_LIT_COS) with the shadow's. On the shadow sides
+# what the band clips is the shadow's tail, which the colour alone does not always tell from art (on orange paper
+# the tail is not on the black-to-paper line), so nothing comes back there.
+_WHOLE_BITES = False
+_WHOLE_BITE_RIN_MM = 0.3
+_WHOLE_BITE_MIN_MM2 = 0.5
+_WHOLE_BITE_SHADOW_FRAC = 0.25
+_WHOLE_BITE_LIT_COS = 0.3
+_WHOLE_BITE_NEAR_MM = 1.0
+# Shadow direction of the sheet: ring of paper this wide (mm) around each piece, weighted by how much darker than
+# the paper it is; needs at least _SHADOW_DIR_MIN_N pieces, _SHADOW_DIR_AGREE of them within 60 degrees of the median.
+_SHADOW_DIR_RING_MM = 0.6
+_SHADOW_DIR_MIN_N = 5
+_SHADOW_DIR_AGREE = 0.8
+# Pieces that touch through a thin bridge (a shadow, two knobs in point contact) share a threshold component. The
+# component is cut at the bridge: eroded by the first of these radii (mm) that leaves two or more bodies of at
+# least _WHOLE_BODY_MIN_AREA x the median area, then regrown from the bodies along the widest passages first
+# (:func:`_grow_by_width`: a knob goes to the body its neck leads to, not across the thinner bridge). Every part
+# must have the area of one piece.
+_WHOLE_NECK_MM = (0.3, 0.6, 0.9, 1.2, 1.6)
+_WHOLE_BODY_MIN_AREA = 0.3
+
+
+def _filled_mask(c: np.ndarray, x: int, y: int, shape: tuple[int, int]) -> np.ndarray:
+	m = np.zeros(shape, np.uint8)
+	cv2.drawContours(m, [(np.asarray(c).reshape(-1, 2).astype(np.int32) - [x, y]).reshape(-1, 1, 2)], -1, 1, thickness=cv2.FILLED)
+	return m
+
+
+def _component_claims(pieces: list[dict], lbl: np.ndarray) -> dict[int, list[int]]:
+	"""``{component label: [piece positions]}``: each piece claims the threshold component holding most of its contour."""
+	claims: dict[int, list[int]] = {}
+	for q, p in enumerate(pieces):
+		c = np.asarray(p["contour"]).reshape(-1, 2).astype(np.int32)
+		x, y, w, h = cv2.boundingRect(c.reshape(-1, 1, 2))
+		m = _filled_mask(c, x, y, (h, w))
+		ids = lbl[y:y + h, x:x + w][m > 0]
+		ids = ids[ids > 0]
+		if len(ids):
+			claims.setdefault(int(np.bincount(ids).argmax()), []).append(q)
+	return claims
+
+
+def _paper_shadow_fraction(lab: np.ndarray, region: np.ndarray, bg: np.ndarray) -> float:
+	"""Fraction of the ``region`` pixels of the Lab window ``lab`` (OpenCV 8-bit scale) that are paper in shadow."""
+	w = np.sqrt(np.asarray(_SCAN_LAB_WEIGHTS, np.float32))
+	v = (lab[region] - np.array([0.0, 128.0, 128.0], np.float32)) * w
+	p = (np.asarray(bg, np.float32).reshape(3) - np.array([0.0, 128.0, 128.0], np.float32)) * w
+	pp = float(p @ p)
+	if not len(v) or pp <= 0:
+		return 0.0
+	k = (v @ p) / pp
+	res = np.linalg.norm(v - np.outer(k, p), axis=1)
+	return float(np.mean((res < _WHOLE_SHADOW_RES) & (k < _WHOLE_SHADOW_K)))
+
+
+def _shadow_direction(pieces: list[dict], lab: np.ndarray, bg, mm_per_px: float) -> np.ndarray | None:
+	"""Unit vector (x, y; photo axes) pointing from a piece to where its cast shadow falls on this sheet, or ``None``
+	when the sheet does not say (too few pieces, or they disagree). Measured on the paper, not on the art: for each
+	piece, the centroid of the darkening of the paper in a ring around its contour, relative to the piece's centroid;
+	the median over the pieces (project sheets, green and orange: 96-100 % of the pieces within 60 degrees)."""
+	H, W = lab.shape[:2]
+	r = max(1, int(round(_SHADOW_DIR_RING_MM / mm_per_px)))
+	disk = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * r + 1, 2 * r + 1))
+	vs = []
+	for p in pieces:
+		if p["is_cluster"] or not p.get("refined"):
+			continue
+		c = np.asarray(p["contour"]).reshape(-1, 2).astype(np.int32)
+		x, y, w, h = cv2.boundingRect(c.reshape(-1, 1, 2))
+		x0, y0, x1, y1 = max(0, x - r - 1), max(0, y - r - 1), min(W, x + w + r + 1), min(H, y + h + r + 1)
+		m = _filled_mask(c, x0, y0, (y1 - y0, x1 - x0))
+		ring = (cv2.dilate(m, disk) > 0) & (m == 0)
+		wgt = np.clip(float(bg[0]) - lab[y0:y1, x0:x1, 0], 0, None) * ring
+		tot = float(wgt.sum())
+		if tot <= 0:
+			continue
+		ys, xs = np.nonzero(m)
+		gy, gx = np.mgrid[0:y1 - y0, 0:x1 - x0]
+		vs.append((float((wgt * gx).sum()) / tot - float(xs.mean()), float((wgt * gy).sum()) / tot - float(ys.mean())))
+	if len(vs) < _SHADOW_DIR_MIN_N:
+		return None
+	v = np.asarray(vs, np.float64)
+	med = np.median(v, axis=0)
+	nm = float(np.linalg.norm(med))
+	if nm < 1e-6:
+		return None
+	u = med / nm
+	cosv = (v @ u) / np.maximum(np.linalg.norm(v, axis=1), 1e-9)
+	return u if float(np.mean(cosv > 0.5)) >= _SHADOW_DIR_AGREE else None
+
+
+def _thick_gain(old_c: np.ndarray, whole_c: np.ndarray, mm_per_px: float, lab: np.ndarray | None = None, bg=None,
+		shadow_dir: np.ndarray | None = None) -> np.ndarray | None:
+	"""Contour of ``old_c`` plus the regions of ``whole_c`` outside it that are a lost part of the piece, each taken
+	whole; ``None`` when there is none. A lost part is thick (inscribed radius >= ``_WHOLE_RIN_MM``) and, with
+	``lab`` (the sheet, OpenCV 8-bit Lab) and ``bg`` (its paper), is not a shadow hugging the contour
+	(``_WHOLE_HUG_MM``); or, only with ``lab``, ``bg`` and ``shadow_dir`` (:func:`_shadow_direction`), a thinner
+	bite on the lit side that is clearly not shadow (``_WHOLE_BITE_*``). Both contours in photo px."""
+	pts = np.vstack([old_c, whole_c]).astype(np.int32)
+	x, y, w, h = cv2.boundingRect(pts.reshape(-1, 1, 2))
+	old = _filled_mask(old_c, x, y, (h, w))
+	new = _filled_mask(whole_c, x, y, (h, w))
+	gained = ((new > 0) & (old == 0)).astype(np.uint8)
+	if not gained.any():
+		return None
+	dt = cv2.distanceTransform(np.pad(gained, 1), cv2.DIST_L2, 5)[1:-1, 1:-1]
+	n, cc = cv2.connectedComponents(gained, connectivity=8)
+	far = None
+	keep = np.zeros(n, bool)
+	known = lab is not None and bg is not None
+	near_px = max(1, int(round(_WHOLE_BITE_NEAR_MM / mm_per_px)))
+	near_k = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * near_px + 1, 2 * near_px + 1))
+	for k in range(1, n):
+		comp = cc == k
+		rin = float(dt[comp].max()) * mm_per_px
+		if rin >= _WHOLE_RIN_MM:
+			if known:
+				if far is None:
+					far = cv2.distanceTransform((old == 0).astype(np.uint8), cv2.DIST_L2, 5) * mm_per_px > _WHOLE_HUG_MM
+				if float(np.mean(~far[comp])) >= _WHOLE_HUG_FRAC and \
+						_paper_shadow_fraction(lab[y:y + h, x:x + w], comp, bg) >= _WHOLE_SHADOW_FRAC:
+					continue
+			keep[k] = True
+		elif known and shadow_dir is not None and rin >= _WHOLE_BITE_RIN_MM \
+				and float(comp.sum()) * mm_per_px * mm_per_px >= _WHOLE_BITE_MIN_MM2:
+			base = (cv2.dilate(comp.astype(np.uint8), near_k) > 0) & (old > 0)
+			if not base.any():
+				continue
+			ys, xs = np.nonzero(comp)
+			by, bx = np.nonzero(base)
+			u = np.array([xs.mean() - bx.mean(), ys.mean() - by.mean()])
+			nu = float(np.linalg.norm(u))
+			if nu < 1e-6 or float(u @ shadow_dir) / nu >= _WHOLE_BITE_LIT_COS:
+				continue
+			keep[k] = _paper_shadow_fraction(lab[y:y + h, x:x + w], comp, bg) < _WHOLE_BITE_SHADOW_FRAC
+	if not keep.any():
+		return None
+	c, _ = _largest_filled(((old > 0) | keep[cc]).astype(np.uint8))
+	return None if c is None else c + np.array([x, y])
+
+
+def _grow_by_width(dt: np.ndarray, labels: np.ndarray, start_px: float) -> np.ndarray:
+	"""Grow the seeds ``labels`` (int32, 0 = free) over the mask ``dt > 0`` along its widest passages first: the
+	mask is re-opened level by level (``dt > t``, ``t`` from ``start_px`` down to 0, 1 px steps); at each level a
+	connected part that holds one seed goes to it whole, a part where seeds meet is shared by nearness. A knob thus
+	joins the body its neck leads to before a thinner bridge to a neighbour opens."""
+	labels = labels.copy()
+	for t in range(int(np.floor(start_px)), -1, -1):
+		mask = dt > t
+		free = mask & (labels == 0)
+		if not free.any():
+			continue
+		n, cc = cv2.connectedComponents(mask.astype(np.uint8), connectivity=8)
+		seeded = mask & (labels > 0)
+		pairs = np.unique(np.c_[cc[seeded], labels[seeded]], axis=0)
+		count = np.bincount(pairs[:, 0], minlength=n)
+		single = np.zeros(n, np.int32)
+		one = count[pairs[:, 0]] == 1
+		single[pairs[one, 0]] = pairs[one, 1]
+		take = free & (single[cc] > 0)
+		labels[take] = single[cc][take]
+		shared = free & (count[cc] >= 2)
+		if shared.any():
+			_, idx = cv2.distanceTransformWithLabels((labels == 0).astype(np.uint8), cv2.DIST_L2, 5, labelType=cv2.DIST_LABEL_PIXEL)
+			near = labels[labels > 0][np.maximum(idx, 1) - 1]
+			labels[shared] = near[shared]
+	return labels
+
+
+def _neck_split(comp: np.ndarray, med_px: float, mm_per_px: float) -> list[np.ndarray] | None:
+	"""Parts (bool masks) of the 0/1 mask ``comp`` cut at its thin bridges (see ``_WHOLE_NECK_MM``), or ``None``
+	when no radius gives parts that each have the area of one piece."""
+	comp = np.pad(comp.astype(np.uint8), 1)
+	dt = cv2.distanceTransform(comp, cv2.DIST_L2, 5)
+	for r_mm in _WHOLE_NECK_MM:
+		r = r_mm / mm_per_px
+		n, cc, st, _ = cv2.connectedComponentsWithStats((dt > r).astype(np.uint8), connectivity=8)
+		big = [i for i in range(1, n) if st[i, cv2.CC_STAT_AREA] >= _WHOLE_BODY_MIN_AREA * med_px]
+		if len(big) < 2:
+			continue
+		seeds = np.zeros(comp.shape, np.int32)
+		for j, i in enumerate(big):
+			seeds[cc == i] = j + 1
+		labels = _grow_by_width(dt, seeds, r)
+		parts = [labels == j + 1 for j in range(len(big))]
+		if all(_WHOLE_NEW_MIN_AREA * med_px <= float(m.sum()) <= _WHOLE_MAX_AREA * med_px for m in parts):
+			return [m[1:-1, 1:-1] for m in parts]
+	return None
+
+
+def _adopt_whole_components(
+	pieces: list[dict], thr: np.ndarray, rgb: np.ndarray, mm_per_px: float, pad_ratio: float, normalize_rotation: bool,
+	lab: np.ndarray | None = None, bg=None,
+) -> tuple[list[int], list[int]]:
+	"""Give each piece its whole full-res threshold component, in place (see ``_SCAN_WHOLE``).
+
+	A component holding several pieces in thin contact is first cut at the bridges (:func:`_neck_split`); each part
+	is then handled as a component. Adopted pieces carry ``inteira_mm2`` (area the band had lost, mm^2); pieces the
+	first pass had dropped are appended with ``inteira_mm2`` = their whole area and ``nova = True``; first-pass
+	fragments merged into one piece are removed from ``pieces`` (indices are re-assigned in the old order, the
+	``contacto`` partners with them). A piece
+	is only changed when the new shape has no more violations (:func:`_shape_violations`) than the old one.
+	Returns ``(changed, removed)``: the positions (in the final list) of the pieces changed or added, and the old
+	positions removed.
+	"""
+	areas = [float(p["area_px"]) for p in pieces if not p["is_cluster"]]
+	if not areas:
+		return [], []
+	med = float(np.median(areas))
+	mm2 = mm_per_px * mm_per_px
+	H, W = thr.shape
+	n, lbl, st, _ = cv2.connectedComponentsWithStats(thr, connectivity=8)
+	touched: list[dict] = []
+	claims = _component_claims(pieces, lbl)
+	drop: list[int] = []
+	shadow_dir = _shadow_direction(pieces, lab, bg, mm_per_px) if _WHOLE_BITES and lab is not None and bg is not None else None
+
+	def parts_of(k: int, qs: list[int]) -> list[tuple[np.ndarray, float, list[int], bool]]:
+		"""``[(contour, filled area, claimants, cut at a bridge)]``: the component, or its parts when it holds
+		several pieces."""
+		x, y, w, h = (int(v) for v in st[k, :4])
+		c, m = _largest_filled((lbl[y:y + h, x:x + w] == k).astype(np.uint8))
+		if c is None:
+			return []
+		area = float((m > 0).sum())
+		if area <= (_WHOLE_MAX_AREA if len(qs) <= 1 else _WHOLE_MERGE_MAX_AREA) * med:
+			return [(c + np.array([x, y]), area, qs, False)]
+		if not qs or area > (len(qs) + 1) * _WHOLE_MAX_AREA * med:
+			return []
+		parts = _neck_split((m > 0).astype(np.uint8), med, mm_per_px)
+		if parts is None:
+			return []
+		own: list[list[int]] = [[] for _ in parts]
+		for q in qs:
+			pm = _filled_mask(pieces[q]["contour"], x, y, (h, w)) > 0
+			own[int(np.argmax([int((pm & m_).sum()) for m_ in parts]))].append(q)
+		out = []
+		for m_, qq in zip(parts, own):
+			pc, pmk = _largest_filled(m_.astype(np.uint8))
+			if pc is not None:
+				out.append((pc + np.array([x, y]), float((pmk > 0).sum()), qq, True))
+		return out
+
+	def new_piece(new_c: np.ndarray, area: float) -> None:
+		if not (_WHOLE_NEW_MIN_AREA * med <= area <= _WHOLE_MAX_AREA * med):
+			return
+		v_new, _ = _shape_violations([new_c], mm_per_px, False)
+		if v_new[0] >= _CONTACT_NOT_OK:
+			return
+		rec = _scan_record(new_c, rgb, pad_ratio, normalize_rotation)
+		if rec is None:
+			return
+		x, y, w, h = rec["bbox"]
+		rec.update({"is_cluster": False, "touches_frame": bool(x <= 0 or y <= 0 or x + w >= W or y + h >= H),
+					"touches_strip": False, "refined": True, "roughness": _contour_roughness(rec["contour"]),
+					"inteira_mm2": round(area * mm2, 2), "nova": True, "index": len(pieces)})
+		pieces.append(rec)
+		touched.append(rec)
+
+	for k, qs in claims.items():
+		for new_c, area, qq, cut in parts_of(k, qs):
+			if not qq:
+				new_piece(new_c, area)         # a dropped piece in thin contact with a kept one
+				continue
+			if len(qq) > 1 and area > _WHOLE_MERGE_MAX_AREA * med:
+				continue                          # several pieces in wide contact: the contact step's business
+			q = max(qq, key=lambda i: float(pieces[i]["area_px"]))
+			p = pieces[q]
+			old_area = float(p["area_px"])
+			# a first-pass cluster (or a record the refinement could not read) has no contour to keep: it is only
+			# replaced by a part cut at a bridge, and only when that part has a clean piece shape
+			loose = any(pieces[i]["is_cluster"] or not pieces[i].get("refined") for i in qq)
+			if loose and not cut:
+				continue
+			if len(qq) == 1 and not loose:
+				if (area - old_area) * mm2 < _WHOLE_MIN_GAIN_MM2:
+					continue
+				new_c = _thick_gain(np.asarray(p["contour"]).reshape(-1, 2), new_c, mm_per_px, lab, bg, shadow_dir)
+				if new_c is None:
+					continue
+			v_new, _ = _shape_violations([new_c], mm_per_px, False)
+			if loose:
+				if v_new[0] > 0:
+					continue
+			else:
+				v_old, _ = _shape_violations([np.asarray(p["contour"]).reshape(-1, 2)], mm_per_px, False)
+				if v_new[0] > v_old[0]:
+					continue
+			rec = _scan_record(new_c, rgb, pad_ratio, normalize_rotation)
+			if rec is None:
+				continue
+			p.update(rec)
+			p["roughness"] = _contour_roughness(p["contour"])
+			p["inteira_mm2"] = round((float(p["area_px"]) - old_area) * mm2, 2)
+			if loose:
+				p["refined"] = True
+				if p["is_cluster"]:
+					p["is_cluster"] = False
+					p.pop("piece_type", None)
+			drop.extend(i for i in qq if i != q)
+			touched.append(p)
+	# pieces the first pass dropped: unclaimed components the size of a piece, with a piece's shape
+	for k in range(1, n):
+		if k in claims or not (_WHOLE_NEW_MIN_AREA * med <= float(st[k, cv2.CC_STAT_AREA]) <= _WHOLE_MAX_AREA * med):
+			continue
+		for new_c, area, _qq, _cut in parts_of(k, []):
+			new_piece(new_c, area)
+	removed = sorted(set(drop))
+	if removed:
+		gone = {int(pieces[i]["index"]) for i in removed}
+		for i in reversed(removed):
+			del pieces[i]
+		new_index = {int(p["index"]): i for i, p in enumerate(pieces)}
+		for i, p in enumerate(pieces):
+			p["index"] = i
+			if p.get("contacto"):          # the contact step named its partners by index
+				p["contacto"]["com"] = [new_index[j] for j in p["contacto"]["com"] if j not in gone and j in new_index]
+	return [i for i, p in enumerate(pieces) if any(p is t for t in touched)], removed
+
+
 def _scan_record(c: np.ndarray, rgb: np.ndarray, pad_ratio: float, normalize_rotation: bool) -> dict | None:
 	"""Piece record (``_compose_piece_fullres`` keys) of a full-res contour ``c`` (photo px)."""
 	H, W = rgb.shape[:2]
@@ -3156,6 +3581,15 @@ def segment_scan(
 	pairs, A2/B2, against same-pose pairs). A shadow model is deferred until the
 	E-real experiment shows that this bias matters.
 
+	Whole pieces (2026-12-18, docs/diagnostico/segmentacao/EXTRACAO.md): step (1) can cut a piece through art of the
+	paper's colour and drop the smaller part, and the band then cannot follow. After the contact and bay steps, each
+	piece is compared with its whole full-res threshold component (:func:`_adopt_whole_components`, module switch
+	``_SCAN_WHOLE``): a thick lost part comes back, first-pass fragments of one piece are merged, a piece the first
+	pass dropped is added, pieces in thin contact are cut at the bridge. A thin light line along the frame (the
+	paper's edge) leaves the threshold first (``_SCAN_LINES``). Small bites on the lit side: ``_WHOLE_BITES`` (off).
+	A piece these steps do not touch keeps its contour bit for bit. This step CAN change the number of pieces
+	(``count`` follows it). Changed pieces carry ``inteira_mm2`` (area given back, mm^2); added ones ``nova``.
+
 	Args:
 		photo: PIL image of the scan.
 		dpi: scan resolution; sets ``mm_per_px = 25.4 / dpi`` and scales every
@@ -3234,6 +3668,14 @@ def segment_scan(
 		thr = cv2.morphologyEx(thr, cv2.MORPH_OPEN, np.ones((open_px, open_px), np.uint8))
 		thr_open[scan_strip > 0] = 0
 		thr_open = cv2.morphologyEx(thr_open, cv2.MORPH_OPEN, np.ones((open_px, open_px), np.uint8))
+	# Thin line along the frame (the paper's edge): zeroed the same way, but the re-opening is applied only next to
+	# the line (the threshold was closed after its opening, so opening the whole sheet again would move other pieces).
+	scan_line = _frame_line_mask(thr, mm_per_px, lab, bg) if _SCAN_LINES else None
+	if scan_line is not None:
+		near = cv2.dilate(scan_line, np.ones((4 * open_px + 1, 4 * open_px + 1), np.uint8)) > 0
+		for m in (thr, thr_open):
+			m[scan_line > 0] = 0
+			m[near] = cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((open_px, open_px), np.uint8))[near]
 	if res.get("frame_strip") is not None:
 		fs = res["frame_strip"]
 		fs["width_mm"] = float(fs["width_px"] * mm_per_px)
@@ -3277,6 +3719,15 @@ def segment_scan(
 	# still holds it); grown back inside the piece's rectangle, validated by shape.
 	if _RECOVER_BAYS if recover_bays is None else recover_bays:
 		_recover_scan_bays(pieces, seg_contours, thr, vor, rgb, mm_per_px, reach, pad_ratio, normalize_rotation)
+	# Whole pieces: what the first pass cut off or dropped comes back from the full-res threshold. Last, so that the
+	# contact and bay steps see what they always saw (a piece they already mend keeps their result, bit for bit).
+	if _SCAN_WHOLE:
+		changed, removed = _adopt_whole_components(pieces, thr, rgb, mm_per_px, pad_ratio, normalize_rotation, lab, bg)
+		if changed or removed:
+			for i in reversed(removed):
+				del seg_contours[i]
+			seg_contours.extend(np.asarray(p["contour"]).reshape(-1, 2) for p in pieces[len(seg_contours):])
+			res["count"] = len(pieces)
 	# Suspect cuts (thread / shadow tongue / sliver, contact cut that does not mate, tab / bay left out): flag only.
 	_flag_suspect_cuts(pieces, mm_per_px, thr)
 	del lab

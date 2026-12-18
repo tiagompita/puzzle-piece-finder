@@ -1,7 +1,7 @@
 """Stroke editor solver (:mod:`src.strokes`): stroke raster, trimap, domain, cleaning, RLE, and the
 solvers on the synthetic eaten-meadow scan (``tests/synth.meadow_scan``; fast).
 
-The meadow case: ``segment_scan(recover_bays=False)`` cuts the paper-coloured corner patch out of
+The meadow case: ``synth.segment_eaten`` (no bay step, no whole-piece step) cuts the paper-coloured corner patch out of
 piece A. The default solver (chroma-only GrabCut) gets it back when the user paints the patch as
 ``peca``; an ``incerto`` lasso alone is not enough for a colour-model solver (the patch has no piece
 colour to learn from) but is for the threshold baseline (docs/diagnostico/editor/TRACOS.md §4).
@@ -146,11 +146,10 @@ def test_resolver_errors_and_params():
 # ---------------------------------------------------------------- solvers on the synthetic meadow scan
 @pytest.fixture(scope="module")
 def meadow():
-    from synth import meadow_scan
-    from src.segmentation import segment_scan
+    from synth import meadow_scan, segment_eaten
     img, gts, patch = meadow_scan()
     rgb = np.asarray(img)
-    off = segment_scan(img, dpi=300, normalize_rotation=False, recover_bays=False)
+    off = segment_eaten(img)
     best = None
     for p in off["pieces"]:
         m = M.fill_contour(np.asarray(p["contour"]).reshape(-1, 2), gts[0].shape)
@@ -224,11 +223,10 @@ def test_every_solver_keeps_a_clean_piece(meadow, solver):
 def meadow_sombra():
     """The meadow scan with a 0.8 mm cast shadow down-left of every piece; the automatic contour is the
     segment_scan one (it includes the shadow, as the real index does)."""
-    from synth import meadow_scan
-    from src.segmentation import segment_scan
+    from synth import meadow_scan, segment_eaten
     img, gts, patch = meadow_scan(sombra_mm=0.8)
     rgb = np.asarray(img)
-    off = segment_scan(img, dpi=300, normalize_rotation=False, recover_bays=False)
+    off = segment_eaten(img)
     best = None
     for p in off["pieces"]:
         m = M.fill_contour(np.asarray(p["contour"]).reshape(-1, 2), gts[1].shape)

@@ -293,3 +293,56 @@ def mask_iou(contour_px, gt_mask):
     m = m > 0
     u = float((m | gt_mask).sum())
     return float((m & gt_mask).sum()) / u if u else 0.0
+
+
+# ---------------------------------------------------------------- sheets on any paper (extraction round 2026-12-18)
+# Papers as CIE Lab: the project green, the orange measured on the 2026-12-18 sheets (OpenCV 8-bit 186, 163, 160)
+# and a pink no sheet of the project ever had.
+PAPERS = {"verde": SCAN_BG_LAB, "laranja": (72.9, 35.0, 32.0), "rosa": (70.0, 40.0, 0.0)}
+SHEET_SPECS = [((300 * MMPP, 450 * MMPP - L0 / 2), "BTBT"), ((700 * MMPP, 450 * MMPP - L0 / 2), "BTBT"),
+               ((1100 * MMPP, 450 * MMPP - L0 / 2), "TBTB"), ((1500 * MMPP, 450 * MMPP - L0 / 2), "BTBT")]
+
+
+def paper_sheet(paper="verde", seed=0, colour=(50, 90, 180), specs=None, size=(900, 1900)):
+    """Synthetic 300 dpi sheet on ``paper`` (a key of :data:`PAPERS` or a CIE Lab triple): separated pieces of
+    ``colour`` with per-pixel noise. Returns ``(rgb uint8 array, [bool masks])``; the callers paint what they test
+    (a patch of the paper's colour, a shadow, a line) on the array."""
+    rng = np.random.default_rng(seed)
+    H, W = size
+    masks = []
+    for tl, kinds in (specs or SHEET_SPECS):
+        c = _piece_contour_px(tl, kinds)
+        m = np.zeros((H, W), np.uint8)
+        cv2.fillPoly(m, [np.round(c * 16).astype(np.int32).reshape(-1, 1, 2)], 1, shift=4)
+        masks.append(m > 0)
+    img = np.empty((H, W, 3), np.uint8)
+    img[:] = lab_to_rgb(PAPERS.get(paper, paper) if isinstance(paper, str) else paper)
+    img = np.clip(img + rng.normal(0, 3, (H, W, 3)), 0, 255).astype(np.uint8)
+    for m in masks:
+        tex = np.asarray(colour, float) + rng.normal(0, 12, (int(m.sum()), 1))
+        img[m] = np.clip(tex, 0, 255).astype(np.uint8)
+    return img, masks
+
+
+def paint_lab(img, mask, lab, noise=3.0, seed=1):
+    """Paint ``mask`` of the RGB array ``img`` with the CIE Lab colour ``lab`` plus per-pixel noise (in place)."""
+    rng = np.random.default_rng(seed)
+    tex = np.asarray(lab_to_rgb(lab), float) + rng.normal(0, noise, (int(mask.sum()), 3))
+    img[mask] = np.clip(tex, 0, 255).astype(np.uint8)
+    return img
+
+
+def segment_eaten(img, **kw):
+    """``segment_scan`` como era antes das recuperações: sem o passo das baías e sem o passo «peça inteira».
+
+    O passo «peça inteira» (2026-12-18) devolve a mesma parte que o das baías quando este está desligado; os
+    testes que precisam de um contorno comido (o editor por traços, o controlo do passo das baías) usam isto.
+    O interruptor do módulo volta ao que estava.
+    """
+    import src.segmentation as SEG
+    old = SEG._SCAN_WHOLE
+    SEG._SCAN_WHOLE = False
+    try:
+        return SEG.segment_scan(img, dpi=300, normalize_rotation=False, recover_bays=False, **kw)
+    finally:
+        SEG._SCAN_WHOLE = old
