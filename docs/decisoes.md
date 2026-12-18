@@ -1916,3 +1916,24 @@ Ronda `docs/prompts/2026-12-18-extracao-pecas.md`; relatório `docs/diagnostico/
 - **Não feito**: ligar a face; recalibrar; mexer no PC do Tiago (ramo do GPT com trabalho por guardar).
 - **Verificação**: testes da área 123 passam; suite sem browser 1198 passam, 5 falham (todas iguais em `bec2864`);
   verify completo corrido pelo pre-commit deste commit (código 0, senão o commit não existia).
+
+## 2026-12-18 — face sem sombra: onde ligar, ajustes pelo GPT e ramos separados
+
+- **Decisão do Tiago (12:10):** a face sem sombra (`src/scan_face.py`) liga-se ao desenho das peças E às sugestões
+  (o Claude tinha recomendado só o desenho). As sugestões são reafinadas numa cópia antes de se ligar.
+- **Decisão do Tiago (12:11):** antes disso, o GPT corrige as partes pequenas em que a face come a peça (exemplo
+  dele: n.º 54 do saco 2 verde, buraco de cima e canto superior direito). Prompt e critérios em
+  `docs/prompts/2026-12-18-ajustes-face-gpt.md`. A ligação espera pela face fechada (senão reafina-se duas vezes).
+- **Regra do Tiago (12:12):** nas rondas em que o GPT e o Claude trabalham na mesma frente, cada um no seu ramo
+  (GPT: `codex/…`; Claude: `claude/…`); o Claude verifica e junta ao main.
+- **Medido pelo Claude [V]:** os dois defeitos da n.º 54 verde já estão no índice (relva verde-claro = cor do
+  papel; a mesma peça no laranja não os tem); a face herda-os. Régua nova `tools/diagnostico/extracao/face_formas.py`
+  (cavidades/espigões mais estreitos do que um disco de 0,7 mm; troços côncavos ≥ 50° a mais do que 2 por encaixe +
+  1 por buraco), limiares escolhidos nos 133 recortes manuais: manuais 0 estreitos e 1 curva a mais em 133; face
+  em 12 folhas (550 peças) 8 estreitos em 7 peças e 45 curvas a mais em 36 peças; índice 27 em 25 e 227 em 146.
+- **Limite dito ao Tiago:** a regra «curvas consistentes» não vê um troço inteiro deslocado. A n.º 54 em papel
+  laranja (peça 11 de `lote2_laranja_p2`) perde ≈ 1,5–2 mm do lóbulo preto ao longo de ≈ 10 mm (impressão preta do
+  lado da sombra tomada por sombra); é a causa do RMS 1,3 mm deste par. «Lado reto = reto» só serve às 218 peças de
+  borda.
+- **PC do Tiago:** passado para o main com autorização dele; as alterações do GPT por guardar ficaram no stash
+  «GPT 2026-12-18 extracao-contraste» e em `scratch/copia_gpt/` (já estavam todas no main `70748e9`).
