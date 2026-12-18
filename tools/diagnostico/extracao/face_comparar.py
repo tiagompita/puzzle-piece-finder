@@ -63,4 +63,3 @@ if __name__ == "__main__":
 	resultado = comparar(*map(Path, sys.argv[1:]))
 	print(json.dumps(resultado, indent=2, ensure_ascii=False))
 	sys.exit(int(bool(resultado["resumo"]["indice_alterado"])))
-
