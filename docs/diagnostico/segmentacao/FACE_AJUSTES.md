@@ -98,4 +98,3 @@ O pre-commit recusou o commit porque o projeto real tem alterações fora do sta
 * Avaliar a 54 e os dois casos restantes na galeria antes de decidir se a face pode avançar para o desenho e para o ensaio de sugestões em cópia.
 * Decidir se se deve corrigir a numeração no teste do quadrado e separar a referência automática dos contornos manuais.
 * Para estudar o recorte da tinta preta, escolher arestas laranja para pintar, incluindo a 54 e uma amostra sem seleção pelos resultados.
-
