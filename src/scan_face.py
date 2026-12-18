@@ -234,7 +234,137 @@ def _raw_face(rgb, sil, bg, mm, shifts, models, *, contact=False, lab=None):
 	return (raw, poly), []
 
 
-def _validate(candidate, reasons, mm):
+def _turns(mask, mm):
+	"""Signed turns on the observed boundary, measured over 0.3 mm."""
+	c = max(cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)[0], key=cv2.contourArea)[:, 0]
+	loop = np.vstack((c, c[:1])) * mm
+	d = np.r_[0., np.cumsum(np.linalg.norm(np.diff(loop, axis=0), axis=1))]
+	s = np.arange(0, d[-1], 0.1)
+	if len(s) < 20:
+		return []
+	p = shape._smooth_closed(np.column_stack([np.interp(s, d, x) for x in loop.T]), 3.)
+	t = np.roll(p, -1, 0) - np.roll(p, 1, 0)
+	ang = np.unwrap(np.arctan2(t[:, 1], t[:, 0]))
+	turn = -np.degrees(np.diff(np.r_[ang, ang[0] - 2 * np.pi]))
+	start = np.flatnonzero(np.signbit(turn) != np.signbit(np.roll(turn, 1)))
+	if not len(start):
+		return []
+	total = np.add.reduceat(np.roll(turn, -start[0]), start - start[0])
+	end = np.r_[start[1:], start[0] + len(p)]
+	arcs = []
+	for a, b, v in zip(start, end, total):
+		if abs(v) < 50:
+			continue
+		if arcs and v * arcs[-1][2] > 0:
+			a, _, prev = arcs.pop()
+			v += prev
+		arcs.append((a, b, v))
+	if len(arcs) > 1 and arcs[0][2] * arcs[-1][2] > 0:
+		a, _, v = arcs.pop()
+		arcs[0] = (a - len(p), arcs[0][1], v + arcs[0][2])
+	return [(v, p[(a + b) // 2 % len(p)] / mm) for a, b, v in arcs]
+
+
+def _repair(poly, sh, mm, *, contact=False):
+	"""Keep the original samples outside isolated sub-tool-width defects."""
+	if not sh.ok:
+		return poly
+	r = max(1, round(.7 / mm))
+	off = np.floor(poly.min(0)).astype(int) - 3*r
+	q = poly.astype(float) - off
+	size = tuple(np.ceil(q.max(0)[::-1]).astype(int) + 2*r)
+	k = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2*r+1, 2*r+1))
+	original = sh.cls
+	expected = 2 * sh.cls.count('T') + sh.cls.count('B')
+	for attempt in range(8):
+		mask = cv2.fillPoly(np.zeros(size, np.uint8), [np.rint(q).astype(np.int32)], 1)
+		centres = []
+		bridged = False
+		for op in (cv2.MORPH_CLOSE, cv2.MORPH_OPEN):
+			# A lip of the old cavity is not a spur after bridging. Recompute first.
+			if bridged:
+				break
+			diff = cv2.morphologyEx(mask, op, k) ^ mask
+			if cv2.countNonZero(diff) * mm**2 < .5:
+				continue
+			# Discard tiny islands before allocating the full label image.
+			cs, _ = cv2.findContours(diff, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+			if not any(w*h*mm**2 >= .5 for x, y, w, h in map(cv2.boundingRect, cs)):
+				continue
+			_, lab, stats, cen = cv2.connectedComponentsWithStats(diff, connectivity=4)
+			for i in np.flatnonzero(stats[1:, 4] * mm**2 >= .5) + 1:
+				x, y, w, h = stats[i, :4]
+				region = np.uint8(lab[y:y+h, x:x+w] == i)
+				ref = mask[y-r:y+h+r, x-r:x+w+r].copy()
+				if op == cv2.MORPH_CLOSE:
+					ref[r:r+h, r:r+w] |= region
+				if cv2.distanceTransform(ref, cv2.DIST_L2, 5)[r:r+h, r:r+w][region > 0].max() * mm >= .4:
+					# On a shared boundary a pocket may be the space behind a thin
+					# spur. Remove the spur locally instead of filling toward a neighbour.
+					if contact and op == cv2.MORPH_CLOSE:
+						hole = np.uint8(lab == i)
+						near = cv2.dilate(hole, k) > 0
+						opened = cv2.morphologyEx(mask, cv2.MORPH_OPEN, k)
+						if np.count_nonzero(near & (opened != mask)) * mm**2 >= .5:
+							mask[near] = opened[near]
+							cs, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+							if len(cs) == 1:
+								return cs[0][:, 0] + off
+							return poly
+					# Bridge the two lips of an impossible pocket, preserving the corner.
+					if op == cv2.MORPH_CLOSE:
+						ix = np.flatnonzero((q[:, 0] >= x - 1) & (q[:, 0] <= x + w) & (q[:, 1] >= y - 1) & (q[:, 1] <= y + h))
+						if len(ix) > 2:
+							seq = np.roll(ix, -np.argmax(np.diff(np.r_[ix, ix[0] + len(q)])) - 1)
+							span = (seq[-1] - seq[0]) % len(q)
+							if span < len(q)//8:
+								path = (seq[0] + np.arange(span + 1)) % len(q)
+								q[path] = np.linspace(q[path[0]], q[path[-1]], len(path))
+								bridged = True
+								continue
+					centres.append(cen[i])
+		if bridged and not centres:
+			continue
+		if not centres and attempt:
+			sh = shape.analyse(q + off, mm)
+			if not sh.ok:
+				return poly
+			for side in shape._split_sides(sh.c, sh.corners):
+				for seg in (side, side[::-1]):
+					step = np.linalg.norm(np.diff(seg, axis=0), axis=1).mean()
+					m, axis = vetor._reta_robusta(seg[:max(4, int(vetor.OMBRO_INI * len(seg)))], tol=vetor.OMBRO_TOL_MM)
+					dist = vetor._dist(seg, m, axis)
+					keep = vetor._sem_entalhes(dist, np.ones(len(seg), bool), step)
+					if not keep.all():
+						pts = seg[~keep]/mm - off
+						centres.extend(pts[::max(1, len(pts)//3)])
+		if not centres:
+			arcs = _turns(mask, mm)
+			if len(arcs) <= 2 * expected:
+				break
+			# Short opposite turns separated by less than a neck indicate a hook.
+			pairs = [(np.linalg.norm(a[1] - b[1]), a, b) for a, b in zip(arcs, arcs[1:] + arcs[:1])]
+			dist, a, b = min(pairs, key=lambda x: x[0])
+			if dist * mm <= 4 * .7:
+				centres = [(a[1] + b[1]) / 2]
+			else:
+				weak = min((arc for arc in arcs if arc[0] < 0), key=lambda arc: abs(arc[0]))
+				centres = [weak[1]]
+		step = np.linalg.norm(q - np.roll(q, 1, 0), axis=1).mean()
+		smooth = shape._smooth_closed(q, min(r / step, len(q)/7))
+		w = np.maximum.reduce([np.clip(2 - np.linalg.norm(q - centre, axis=1)/r, 0, 1) for centre in centres])
+		q += w[:, None] * (smooth - q)
+	if not attempt and not centres and not bridged:
+		return poly
+	out = poly.astype(float).copy()
+	changed = np.any(q != poly - off, axis=1)
+	out[changed] = q[changed] + off
+	check = shape.analyse(out, mm)
+	return out if check.ok and check.cls == original else poly
+
+
+
+def _validate(candidate, reasons, mm, *, limit=None):
 	"""Return the observed edge unchanged if the geometric prior is contradicted."""
 	if candidate is None:
 		return None, reasons
@@ -243,14 +373,177 @@ def _validate(candidate, reasons, mm):
 	if not sh.ok:
 		return raw, ["sem_cantos"]
 	if shoulder_notches(sh):
-		# A second lobe could be damage. Keep the observation for review.
-		return raw, ["entalhe"]
-	return poly, []
+		poly, sh, reasons = raw, shape.analyse(raw, mm), ["entalhe"]
+	fixed = _repair(poly, sh, mm, contact=limit is not None)
+	if limit is not None and fixed is not poly:
+		clipped = _clip_contact(fixed, limit)
+		if clipped is None:
+			return poly, reasons
+		check = shape.analyse(clipped, mm)
+		if not check.ok or check.cls != sh.cls:
+			return poly, reasons
+		fixed = clipped
+	return fixed, reasons
+
+
+def _refine(poly, rgb, mm, limit=None, obstacles=None):
+	"""Recover coherent print outside the predicted face and trim paper at gaps."""
+	if poly is None:
+		return None
+	scale = _STEP_MM / mm
+
+	def disk(r):
+		k = 2 * max(1, round(r * scale)) + 1
+		return cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (k, k))
+
+	body = cv2.fillPoly(np.zeros(rgb.shape[:2], np.uint8), [np.rint(poly).astype(np.int32)], 1)
+	l = cv2.cvtColor(rgb, cv2.COLOR_RGB2GRAY).astype(np.float32)
+	energy = cv2.absdiff(l, cv2.GaussianBlur(l, (0, 0), scale))
+	tex = cv2.blur(energy, disk(2).shape)
+	ink = cv2.erode(np.uint8(tex > 3.2), disk(2))
+	ink = cv2.morphologyEx(ink, cv2.MORPH_CLOSE, disk(2))
+	ink = cv2.morphologyEx(ink, cv2.MORPH_OPEN, disk(2))
+	reach = max(1, round(21 * scale))
+	left = cv2.dilate(body, np.ones((1, reach+1), np.uint8), anchor=(0, 0))
+	dark = cv2.morphologyEx(np.uint8(l < 54), cv2.MORPH_OPEN, disk(3))
+	dark = cv2.erode(dark, np.ones((max(2, round(6*scale)), 1), np.uint8), anchor=(0, 0), borderValue=0)
+	above = cv2.dilate(body, np.ones((reach+1, 1), np.uint8), anchor=(0, 0))
+	right = cv2.dilate(body, np.ones((1, reach+1), np.uint8), anchor=(reach, 0))
+	inside = cv2.erode(ink, disk(3))
+	strong = cv2.dilate(inside, disk(3))
+	gain = ((strong & (above | right | left)) | (dark & left)) & (1 - body)
+	n, labels, stats, _ = cv2.connectedComponentsWithStats(gain)
+	keep = np.zeros(n, np.uint8)
+	for i in range(1, n):
+		x, y, w, h, area = stats[i]
+		if not 1.0 < area * mm**2 < 38:
+			continue
+		box = np.s_[max(0,y-1):y+h+1, max(0,x-1):x+w+1]
+		part = np.uint8(labels[box] == i)
+		if np.sum(cv2.dilate(part, disk(1)) & body[box]) < 4 * scale:
+			continue
+		depth = cv2.distanceTransform(1-body[box], cv2.DIST_L2, 3)[part > 0].max() * mm
+		if depth >= 2.5:
+			continue
+		mean = cv2.mean(tex[box], mask=part)[0]
+		thick = cv2.distanceTransform(part, cv2.DIST_L2, 5).max()*mm
+		# A thick patch may be nearly black. A narrow, bright patch
+		# must carry strong texture along a vertical edge.
+		wide = thick >= .43 and depth > .80 and (mean > 6 or h > w)
+		coherent = depth > 1.08 or mean > 11 or area * mm**2 < 2.5 or (mean < 7 and h > w * .6)
+		bright = mean > 10 and depth > .45 and cv2.mean(l[box], mask=part)[0] > 120 and h > 1.4 * w
+		if (wide and coherent) or bright:
+			keep[i] = 1
+	filled = body | keep[labels]
+	if limit is not None and body.any():
+		# A shadow below a corner lacks the sustained texture of its left edge.
+		loose = cv2.morphologyEx(np.uint8(tex > 3.15) & left & (1-body), cv2.MORPH_OPEN, disk(2))
+		found, patches, boxes, _ = cv2.connectedComponentsWithStats(loose)
+		for j in range(1, found):
+			x, y, w, h, area = boxes[j]
+			if not (1 < area*mm**2 < 3 and h*mm > 1.15 and w*mm > .5):
+				continue
+			part = np.uint8(patches == j)
+			if cv2.mean(l, mask=part)[0] < 35 or cv2.mean(l, mask=part)[0] > 94:
+				continue
+			support = cv2.dilate(body, np.ones((reach+1, 1), np.uint8), anchor=(0, reach))
+			shoulder = body[max(0, y-reach):y].argmax(axis=1)
+			if not len(shoulder) or np.ptp(shoulder)*mm > .65 or abs(np.median(shoulder)-x)*mm > .7:
+				continue
+			if np.sum(part & support) < .7*area or np.any(body[y:y+h, :x]):
+				continue
+			if cv2.countNonZero(cv2.dilate(part,disk(1)) & body)*mm > .6:
+				filled |= part
+	# Compare chroma differences relative to local paper, also in shade.
+	m = max(1, round(44*scale))
+	sample = rgb[::9, ::9][body[::9, ::9] == 0]
+	if not len(sample):
+		return poly
+	bg = np.float32(np.median(sample, axis=0))
+	axis = bg - bg.mean()
+
+	def paper(strip):
+		v = np.float32(strip)
+		proj = cv2.transform(v, np.float32([axis])) / max(1., axis @ axis)
+		return np.uint8((proj > .52) & (proj < 1.65))
+
+	trim = np.zeros_like(body)
+	if l[::8, -m:].mean(0).max() > 200:
+		margin = cv2.dilate(paper(rgb[:, -m:]) & np.uint8(tex[:, -m:] < 4), disk(2))
+		# Include the fading white strip beyond the last paper-coloured pixel.
+		margin = cv2.morphologyEx(margin, cv2.MORPH_CLOSE, np.ones((max(1, round(5*scale))*2+1, 1), np.uint8))
+		trim[:, -m:] = np.maximum.accumulate(margin, axis=1) & np.uint8(tex[:, -m:] < 6)
+	if body[0].any():
+		trim[:m] = paper(rgb[:m]) & np.uint8(tex[:m] < 8)
+	trim &= body
+	foot = body[-2*m:]
+	gap = paper(rgb[-2*m:]) & np.uint8(tex[-2*m:] < 6)
+	if np.any(foot & gap):
+		count, parts, sizes, _ = cv2.connectedComponentsWithStats(foot & (1-gap))
+		for j in range(1, count):
+			x, y, w, h, area = sizes[j]
+			if y and .25 < area * mm**2 < 8 and y+h > len(foot)-m:
+				island = cv2.dilate(np.uint8(parts == j), disk(12))
+				trim[-2*m:] |= island & (gap | np.uint8(parts == j))
+	changed = cv2.countNonZero(filled ^ body) > 0 or cv2.countNonZero(trim)*mm**2 > .4
+	if changed:
+		filled[trim>0] = 0
+		pad = disk(7).shape[0]
+		filled = cv2.morphologyEx(np.pad(filled, pad), cv2.MORPH_CLOSE, disk(7))[pad:-pad, pad:-pad]
+		cs = cv2.findContours(filled, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)[0]
+		if not cs or max(map(cv2.contourArea, cs)) < .9 * cv2.countNonZero(body):
+			return poly
+		c = shape._ccw(shape._resample_closed(max(cs, key=cv2.contourArea)[:, 0], 720))
+	else:
+		# Contact contours are raster coordinates. Filtering into an integer
+		# array would truncate both convolutions before their difference.
+		c = np.asarray(poly, dtype=float)
+	s = (.41 if changed or limit is not None else .60) / (shape._perimeter(c) * mm / len(c))
+	out = 2 * shape._smooth_closed(c, s) - shape._smooth_closed(c, s * 1.414)
+	if not changed:
+		delta = np.linalg.norm(out - c, axis=1)*mm
+		k = max(1, round((3 if limit is not None else 2.4)*s))
+		a, b = np.roll(c, k, 0) - c, np.roll(c, -k, 0) - c
+		dot = (a*b).sum(1) / (np.linalg.norm(a, axis=1)*np.linalg.norm(b, axis=1)+1e-6)
+		delta[dot > -.5] = 0
+		# A collapsed interval after pocket repair needs arc-length sampling.
+		step = np.linalg.norm(c-np.roll(c,1,0),axis=1)
+		compressed = limit is None and np.count_nonzero(step < .6*np.median(step)) > .01*len(c)
+		if not compressed and delta.max() < (.13 if limit is not None else .095):
+			return poly
+		w = np.clip((delta - .095) / .07, 0, 1)
+		w = cv2.dilate(w[None], np.ones((1, 9), np.uint8))[0] * np.clip((-dot-.40)*4, 0, 1)
+		if limit is not None:
+			w = cv2.dilate(np.clip((delta - .07) / .12, 0, 1)[None], np.ones((1, 13), np.uint8))[0]
+			t = np.roll(c,-2,0) - np.roll(c,2,0)
+			sign = np.sign(cv2.contourArea(np.float32(c), oriented=True))
+			w[(t[:,1]*(out-c)[:,0] - t[:,0]*(out-c)[:,1])*sign < 0] = 0
+		out = c + w[:, None] * (out - c)
+		if compressed:
+			uniform = shape._resample_closed(out, len(c))
+			k = np.flatnonzero(step < .60*np.median(step))
+			d = np.full(len(c), np.inf)
+			for i in k:
+				np.minimum(d, np.linalg.norm(uniform - c[i], axis=1), out=d)
+			w = np.clip(2 - d*mm/1.35, 0, 1)
+			smooth = shape._smooth_closed(uniform, s*1.2)
+			t = np.roll(uniform,-2,0)-np.roll(uniform,2,0)
+			w[(t[:,1]*(smooth-uniform)[:,0]-t[:,0]*(smooth-uniform)[:,1]) < 0] *= .25
+			out = uniform + w[:,None]*(smooth-uniform)
+	if obstacles is not None or limit is not None:
+		# A standalone crop has no ownership map. Preserve its assigned seam.
+		allowed = 1 - obstacles if obstacles is not None else limit
+		check = cv2.fillPoly(np.zeros_like(body), [np.rint(out).astype(np.int32)], 1)
+		if np.any(check & (allowed == 0)):
+			clipped = _clip_contact(out, allowed)
+			return poly if clipped is None else clipped
+	return out
 
 
 def extract(rgb, sil, bg, mm, shifts, models, *, contact=False):
 	"""Return (face polygon in window pixels, review reasons). No colour is filled in."""
-	return _validate(*_raw_face(rgb, sil, bg, mm, shifts, models, contact=contact), mm)
+	face, why = _validate(*_raw_face(rgb, sil, bg, mm, shifts, models, contact=contact), mm, limit=sil if contact else None)
+	return _refine(face, rgb, mm, sil if contact else None), why
 
 
 def extract_sheet(pieces, rgb, bg, mm, shifts, models, *, lab=None):
@@ -259,9 +552,15 @@ def extract_sheet(pieces, rgb, bg, mm, shifts, models, *, lab=None):
 
 	pad = int(np.ceil(3 / mm))
 
+	# Use the other detections as obstacles. A contact elsewhere on the
+	# perimeter must not prevent recovery at an exposed edge.
+	occupied = np.zeros(rgb.shape[:2], np.uint8)
+	for piece in pieces:
+		cv2.fillPoly(occupied, [np.int32(piece["contour"]).reshape(-1, 2)], 1)
+
 	def predict(p):
 		if p["is_cluster"]:
-			return None, ["grupo"], (0, 0)
+			return None, ["grupo"], (0, 0), None, None
 		contact = bool(p.get("contacto"))
 		c = np.int32(p["contour"] if contact else p.get("face_seed", p["contour"])).reshape(-1, 2)
 		x, y, w, h = cv2.boundingRect(c)
@@ -269,12 +568,18 @@ def extract_sheet(pieces, rgb, bg, mm, shifts, models, *, lab=None):
 		window = rgb[y0:y + h + pad, x0:x + w + pad]
 		sil = cv2.fillPoly(np.zeros(window.shape[:2], np.uint8), [c - (x0, y0)], 1)
 		colours = None if lab is None else np.uint8(lab[y0:y + h + pad, x0:x + w + pad])
-		return (*_raw_face(window, sil, bg, mm, shifts, models, contact=contact, lab=colours), (x0, y0))
+		return (*_raw_face(window, sil, bg, mm, shifts, models, contact=contact, lab=colours), (x0, y0), sil, window)
 
 	# Only read the forests in workers. Keep decisions and writes on the caller.
 	with ThreadPoolExecutor(max_workers=4) as pool:
-		for p, (raw, reasons, off) in zip(pieces, pool.map(predict, pieces)):
-			face, why = _validate(raw, reasons, mm)
+		for p, (raw, reasons, off, sil, window) in zip(pieces, pool.map(predict, pieces)):
+			limit = sil if p.get("contacto") else None
+			face, why = _validate(raw, reasons, mm, limit=limit)
+			if face is not None:
+				x, y = off
+				h, w = sil.shape
+				obstacles = occupied[y:y+h, x:x+w] & (1 - sil)
+				face = _refine(face, window, mm, limit, obstacles)
 			if (p.get("contacto") or {}).get("confianca") == "baixa":
 				why.append("contacto")
 			p["face_contour"] = None if face is None else face + off

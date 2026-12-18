@@ -324,6 +324,19 @@ def _quadrados_json(man: dict) -> list:
 	return [g for g in d["grupos"] if g["n"] in quero]
 
 
+def _rotacao_lados(indice, recorte):
+	"""Mapeia o lado i do índice em (i + k) % 4 do recorte, na mesma folha.
+
+	O ponto inicial pode mudar. A direção do contorno é comum às duas
+	formas. Não se usam parceiros nem resultados do encaixe para alinhar.
+	"""
+	if indice is None or recorte is None or not indice.ok or not recorte.ok:
+		return None
+	a = indice.c[indice.corners]
+	b = recorte.c[recorte.corners]
+	return min(range(4), key=lambda k: np.linalg.norm(a - np.roll(b, -k, axis=0), axis=1).sum())
+
+
 def quadrados(pr, man: dict, cache=None) -> dict:
 	"""Cada ligação dos quadrados do golden é a melhor mútua (``fit.side_costs``) entre os lados das peças deles?"""
 	from src import fit
@@ -336,6 +349,7 @@ def quadrados(pr, man: dict, cache=None) -> dict:
 	items = fit.pool_items(pr, pieces=ids, cache=cache)
 	pa = fit.pool_arrays(items)
 	idx = {it.id: k for k, it in enumerate(items)}
+	rot = {it.id: _rotacao_lados(pr.shape(it.id), it.shape) for it in items}
 	melhor = {}
 	for k, it in enumerate(items):
 		fa = f_adjacent([s.kind for s in it.sides])
@@ -355,15 +369,20 @@ def quadrados(pr, man: dict, cache=None) -> dict:
 		ok_g = 0
 		for l in g["ligacoes"]:
 			a, la, b, lb = l["a"], int(l["lado_a"]), l["b"], int(l["lado_b"])
-			ok = (a in idx and b in idx and melhor.get((a, la), (None, None))[:2] == (b, lb)
+			ia, ib = la, lb
+			if rot.get(a) is not None and rot.get(b) is not None:
+				la, lb = (ia + rot[a]) % 4, (ib + rot[b]) % 4
+			ok = (a in idx and b in idx and rot[a] is not None and rot[b] is not None
+				  and melhor.get((a, la), (None, None))[:2] == (b, lb)
 				  and melhor.get((b, lb), (None, None))[:2] == (a, la))
 			ok_g += ok
 			if not ok:
-				falhas.append(f"quadrado {g['n']}: {a}[{la}]–{b}[{lb}]")
+				falhas.append(f"quadrado {g['n']}: {a}[{ia}]–{b}[{ib}]")
 		lig += ok_g
 		q_ok += ok_g == len(g["ligacoes"])
 	return {"n_pecas": len(ids), "n_pecas_com_forma": len(items), "ligacoes_ok": lig,
 			"ligacoes": sum(len(g["ligacoes"]) for g in grupos), "quadrados_ok": q_ok, "quadrados": len(grupos),
+			"rotacoes_lados": {pid: k for pid, k in rot.items() if k},
 			"falhas": falhas, "segundos": round(time.time() - t0, 1)}
 
 

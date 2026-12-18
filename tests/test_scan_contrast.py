@@ -192,3 +192,88 @@ def test_appendage_diameter_is_translation_invariant():
 	a = sg._appendage(c, MMPP)
 	assert a[0] > 3 and a[1] > 1
 	assert a == sg._appendage(c + [1400, 900], MMPP)
+
+
+def test_face_repairs_only_the_small_pocket_and_preserves_a_real_socket():
+	mask = np.zeros((330, 330), np.uint8)
+	mask[55:275, 55:275] = 1
+	cv2.circle(mask, (165, 55), 42, 0, -1)
+	mask[73:86, 260:275] = 0
+	c = _piece(mask)["contour"]
+	before = c.copy()
+	for shift in (0, np.argmin(np.linalg.norm(c - [260, 78], axis=1))):
+		loop = np.roll(c, -shift, axis=0)
+		sh = shape.analyse(loop, MMPP)
+		assert sh.ok
+		fixed = scan_face._repair(loop, sh, MMPP)
+		assert np.array_equal(fixed[loop[:, 0] < 240], loop[loop[:, 0] < 240])
+		out = cv2.fillPoly(np.zeros_like(mask), [np.rint(fixed).astype(np.int32)], 1)
+		assert out[80, 270] and not out[80, 165]
+		assert shape.analyse(fixed, MMPP).cls == sh.cls
+	assert np.array_equal(c, before)
+
+
+def test_face_leaves_clean_shoulders_and_flat_sides_unchanged():
+	m = np.zeros((330, 330), np.uint8)
+	m[55:275, 55:275] = 1
+	cv2.circle(m, (165, 55), 42, 0, -1)
+	c = _piece(m)["contour"]
+	assert np.array_equal(scan_face._repair(c, shape.analyse(c, MMPP), MMPP), c)
+
+
+def test_face_does_not_bridge_into_neighbour():
+	m = np.zeros((330, 330), np.uint8)
+	m[55:275, 55:275] = 1
+	m[73:86, 260:275] = 0
+	c = _piece(m)["contour"]
+	out, _ = scan_face._validate((c, c), [], MMPP, limit=m)
+	filled = cv2.fillPoly(np.zeros_like(m), [np.rint(out).astype(np.int32)], 1)
+	assert not np.any(filled & ~m)
+
+
+def test_face_recovers_dark_print_but_respects_another_owner():
+	mm = 25.4 / 300
+	mask = np.zeros((220, 220), np.uint8)
+	mask[40:180, 45:180] = 1
+	mask[65:146, 45:61] = 0
+	c = shape._ccw(shape._resample_closed(_piece(mask)["contour"], 720))
+	for paper in [(94, 210, 89), (254, 134, 97)]:
+		rgb = np.full((*mask.shape, 3), paper, np.uint8)
+		rgb[40:180, 45:180] = (23, 24, 21)
+		before = rgb.copy()
+		other = np.zeros_like(mask)
+		for blocked in (False, True):
+			if blocked:
+				other[65:146, :56] = 1
+			q = scan_face._refine(c, rgb, mm, mask, other)
+			got = cv2.fillPoly(np.zeros_like(mask), [np.rint(q).astype(np.int32)], 1)
+			assert not (got & other).any()
+			assert bool(got[100, 49]) == (not blocked)
+		assert np.array_equal(before, rgb)
+
+
+def test_face_separates_paper_gap_from_tip_at_scanner_margin():
+	mm = 25.4 / 300
+	rgb = np.full((220, 220, 3), (104, 207, 100), np.uint8)
+	rgb[:, 196:] = 245
+	mask = np.zeros(rgb.shape[:2], np.uint8)
+	cv2.rectangle(mask, (40, 35), (145, 180), 1, -1)
+	cv2.circle(mask, (150, 100), 30, 1, -1)
+	rgb[mask > 0] = (230, 160, 70)
+	cv2.rectangle(mask, (165, 88), (195, 110), 1, -1)
+	c = shape._ccw(shape._resample_closed(_piece(mask)["contour"], 720))
+	q = scan_face._refine(c, rgb, mm)
+	assert 177 <= q[:, 0].max() < 185
+	assert q[:, 0].min() >= 38
+
+
+def test_contact_smoothing_is_independent_of_coordinate_dtype():
+	mask = np.zeros((220, 220), np.uint8)
+	cv2.circle(mask, (110, 110), 72, 1, -1)
+	mask[89:96, :49] = 0
+	rgb = np.full((*mask.shape, 3), (110, 200, 104), np.uint8)
+	c = _piece(mask)["contour"]
+	obstacles = np.zeros_like(mask)
+	def refine(points):
+		return scan_face._refine(points, rgb, 25.4 / 300, mask, obstacles)
+	np.testing.assert_allclose(refine(c), refine(c.astype(float)))

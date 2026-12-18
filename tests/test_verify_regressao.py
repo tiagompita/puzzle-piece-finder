@@ -176,3 +176,15 @@ def test_baseline_versionada_tem_os_passos_1_3_e_passa_os_criterios_absolutos():
 	assert r["quadrados"]["quadrados_ok"] == r["quadrados"]["quadrados"] == 10
 	man = json.load(open(os.path.join(REPO, "tests", "golden", "manifesto.json"), encoding="utf-8"))
 	assert set(r["pecas"]) | set(r["excluidas_manual"]) == set(man["pecas"])
+
+
+def test_rotacao_lados_segue_os_cantos_fisicos():
+	from types import SimpleNamespace
+	c = np.array([[0., 0.], [2., 0.], [2., 3.], [0., 3.]])
+	indice = SimpleNamespace(c=c, corners=np.arange(4), ok=True)
+	for k in range(4):
+		recorte = SimpleNamespace(c=np.roll(c, k, axis=0) + .05, corners=np.arange(4), ok=True)
+		assert RG._rotacao_lados(indice, recorte) == k
+	recorte.ok = False
+	assert RG._rotacao_lados(indice, recorte) is None
+	assert RG._rotacao_lados(None, indice) is None

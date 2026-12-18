@@ -167,7 +167,17 @@ na 3.ª casa são normais; se a diferença for maior, pára e diz). Só depois m
 
 ## Resultado para o Tiago
 
-(por preencher pelo GPT)
+### Consegui
+
+Na 54 verde fechei a cavidade do canto e retirei o gancho do buraco. Nas 550 peças os dez estreitos desapareceram e as curvas a mais passaram de 42 peças para duas. O índice ficou igual. Não apareceram erros novos no verificador.
+
+### Não consegui
+
+A 54 laranja continua a perder parte da impressão preta. A P0844 e a P1859 continuam acima de meio milímetro de mordida. O viés do saco 2 ficou em −1,043 mm². As cinco falhas de partida continuam presentes. As propostas relativas a elas ficaram só em simulação.
+
+### Onde verificar
+
+[Antes e depois, resultados e propostas](../diagnostico/segmentacao/FACE_AJUSTES.md) · [Galeria das 45 peças](../../scratch/extracao/face-ajustes/assinaladas.html).
 
 ## Resultado técnico
 
@@ -175,4 +185,8 @@ Preparação (Claude, 2026-12-18): régua `tools/diagnostico/extracao/face_forma
 `docs/diagnostico/segmentacao/face_ajustes/`; números da secção 2 medidos no contentor com o código do `main`
 `70748e9` [V]. A verificação a olho das peças assinaladas pela medida das curvas foi feita em 8 de 36 [parcial].
 
-(resto por preencher pelo GPT; a verificação independente do ramo fica com o Claude)
+Ronda no PC, 18-12-2026, ramo `codex/face-ajustes` sobre `a3e3eac`. [V] Índice 550/550 idêntico, 43 faces alteradas, 0 fora da lista, 53 testes aprovados. [V] F1–F6, F8 e página F12. [F] F7 no viés do saco 2. F9 código 4 antes e depois com as mesmas cinco falhas, sem regressões novas. F10 [V] 12/12 dentro dos +10%, máximo de +8,46%. F11 RMS de 1,213 para 1,014 mm. [NT] Validação independente e aprovação das simulações. O hook recusou o commit por alterações vivas no projeto. Código, medições e decisões pendentes no [relatório](../diagnostico/segmentacao/FACE_AJUSTES.md).
+
+### Revisão após as 43 marcações do Tiago
+
+[V] Quadrado 10 corrigido no verificador, 40/40 ligações. A verificação completa passou de cinco para quatro falhas, sem falhas novas. Nas 550 faces ficaram zero estreitos e zero curvas em excesso. As 12 folhas ficaram abaixo de +10 % na mediana de três rondas. Passaram 84 testes. [F] As duas mordidas de mais de meio milímetro persistem. [NT] Validação independente e aprovação visual. [Medições e limites](../diagnostico/segmentacao/FACE_REVISAO.md) · [43 comparações](../../scratch/extracao/face-revisao/galeria.html).
