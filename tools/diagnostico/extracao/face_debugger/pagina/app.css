@@ -77,3 +77,6 @@ td.mau { color: var(--mau); } td.bom { color: var(--bom); }
 #ll-grelha figure { margin: 0; cursor: pointer; } #ll-grelha canvas { width: 100%; background: #111; display: block; } #ll-grelha figcaption { font-size: 12px; }
 @media (max-width: 1100px) { #app { grid-template-columns: 220px minmax(0, 1fr) 300px; } }
 a { color: var(--acento); }
+#ferramentas { display: inline-flex; gap: 4px; align-items: center; padding-left: 8px; border-left: 1px solid var(--borda); flex-wrap: wrap; }
+#ferramentas .num { width: 44px; text-align: right; } #ferramentas .num.invalido { border-color: var(--mau); background: #4a2626; }
+#paineis[data-ferramenta="mais"] canvas, #paineis[data-ferramenta="menos"] canvas { cursor: cell; }

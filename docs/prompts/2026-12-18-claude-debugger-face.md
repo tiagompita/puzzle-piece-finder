@@ -141,3 +141,25 @@ A primeira vez prepara durante uns minutos; depois abre na 54 verde.
 - **Testes [V]:** `tests/test_face_debugger.py`, `tests/test_scan_contrast.py`, `tests/test_lint.py`: 46 passam. `python -m tools.verify --rapido`: código 0 (227 s). Suite completa não corrida (na nuvem não acaba em 40 min); graphify não instalado na nuvem.
 - **Candidatos [V nas medições]:** 14 variantes de um só valor e 1 combinada (tabela no relatório). Dentro dos três limites e sem falhas novas só «ponta 5,0»: mordidas > 0,3 mm 53 → 51, média 0,0974, p95 0,2675, sobra 7,788; nas 550 mudam 498 peças, 0 formas impossíveis, 0 motivos, 0 classes. Não aplicado.
 - **Não feito / por decidir:** correr no Windows do Tiago (o comando foi verificado na nuvem numa pasta com a mesma disposição; a pasta do PC tem os 57 `.jpg` e `alpes/`); Firefox/Safari; «treino só por ação explícita» ficou como «treina uma vez no primeiro arranque de uma pasta de trabalho vazia, nunca ao mexer num controlo»; regra nova para as pontas junto à sombra e para a impressão preta no laranja.
+
+## Pedido do Tiago (verbatim, 2026-12-18 15:09), 2.ª ronda
+
+«Deves entao estudar uma soluçao para esse aspeto. O debugger nao está pronto enquanto nao conseguir ajustar um recorte até ficar perto de perfeito»
+
+## Resultado para o Tiago (2.ª ronda)
+
+**Consegui:** agora consegues pôr um recorte perto de perfeito no debugger. Há um pincel «+ peça» e «− peça»: passas por cima de uma ponta ou de um canto que falta e o recorte cresce só ali; o resto da peça fica igual. Nas peças que já pintaste, o botão «Ajustar à pintura» faz isto sozinho: das 132 arestas pintadas, 78 ficam perto de perfeito (antes nenhuma).
+
+**Não consegui:** o programa ainda não sabe sozinho, numa peça nova, onde aumentar ou cortar; estudei várias regras e nenhuma acerta (nem a cor, nem o lado da sombra, nem o grão da impressão). Em 11 peças continua a faltar um bocado mesmo com o pincel, porque o modelo não vê ali peça nenhuma. Nada disto está ligado ao programa.
+
+**Onde verificar:** `docs/diagnostico/segmentacao/FACE_DEBUGGER.md` (secção «Ajuste local do limiar») e `docs/decisoes.md`.
+
+**Precisa de ti:** experimentar o pincel numa peça tua e dizer se chega para corrigir à mão o que falta.
+
+## Resultado técnico (2.ª ronda)
+
+- **Estudo [V]:** das 103 mordidas > 0,3 mm nas 133 arestas, 80 perdem-se no limiar (probabilidade média 0,21 contra 0,43) e 23 fora da semente; nenhuma no proteger/reparo/refino. Oráculo por peça sobre 30 valores globais: média 0,096 → 0,088, 0 perto de perfeito. Limiar local por troço de 2 mm: 0,157 → 0,096 (chão ≈ 0,085). O limiar certo não se prevê com lado da sombra, L ou croma (corr ≤ 0,17). Regra automática do «grão de impressão» recusada (pó imita grão; ganho nulo 0,0963 → 0,0969) e retirada.
+- **Código:** `src/scan_face.py` `local_threshold`, `_face_from/_raw_face/extract(local=)`, `_protect_edge(hold=)`; debugger: `motor.ajustar_a_pintura`, `locais=` em calcular/camadas/inspecionar, `POST /api/ajustar`, `locais` validados (422) e guardados nas experiências; página com pincel (+/−, raio, força, limpar, anular/refazer).
+- **Medido [V]:** `ajustar_a_pintura` nas 132 arestas com face: média 0,0958 → 0,0571 mm, p95 0,2609 → 0,1503, falta > 0,3 mm 52 → 11, sobra > 0,3 mm 126 → 29, perto de perfeito (p95 ≤ 0,15 e máx. ≤ 0,25) 0 → 78; 36 s. Equivalência sem ajustes: 550 peças, 0 diferenças. Browser (Playwright): pincel, anular/refazer exatos, ajuste automático 378 ms, experiência com 106 ajustes reabre igual, ajustes inválidos 422.
+- **Testes [V]:** `tests/test_face_debugger.py`, `tests/test_scan_contrast.py`, `tests/test_lint.py`: 50 passam.
+- **Limites:** contorno em escada no limite do contacto (marcação 14); ajustes locais não entram nos lotes; Windows [NT].

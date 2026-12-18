@@ -28,10 +28,12 @@ from src.scan_face import PARAMS, STAGES, FaceParams
 
 from .. import face_formas
 
-__all__ = ["FOLHAS", "Conjunto", "Motor", "item_id", "ler_item"]
+__all__ = ["FOLHAS", "Conjunto", "Motor", "item_id", "ler_item", "AJUSTE_RAIO_MM", "AJUSTE_MAX"]
 
 MM = 25.4 / 300
 PAD_ARESTA = int(np.ceil(3 / MM))
+AJUSTE_RAIO_MM = .8   # raio por omissão de um ajuste local do limiar
+AJUSTE_MAX = .55      # |delta| máximo de um ajuste local (o limiar fica sempre entre 0,02 e 0,98)
 FOLHAS = ("lote01_20261216_222906_lote1_extra", "lote02_20261217_194301_lote_2_p1", "lote02_20261217_194301_lote_2_p2",
 		  "lote05_20261217_194306_lote_5_p1", "lote05_20261217_194306_lote_5_p2", "lote12_20261215_191018_lote_12_p1",
 		  "lote12_20261215_191018_lote_12_p2", "lote13_20261215_191006_lote_13", "lote2_laranja_p1", "lote2_laranja_p2",
@@ -385,13 +387,18 @@ class Motor:
 		return ctx
 
 	# ------------------------------------------------------------------ cálculo por etapas
-	def calcular(self, item, params=PARAMS, rasto=None, guardar=True, sessao=""):
+	def calcular(self, item, params=PARAMS, rasto=None, guardar=True, sessao="", locais=()):
 		"""Face da peça com `params`. Devolve `dict(face, motivos, etapa, tempos_ms, ctx)`; `face` em px do scan.
 
 		`etapa` é a primeira etapa refeita (`len(STAGES)` = nada refeito). Com `rasto` (um dicionário) as etapas
 		depois das florestas correm sempre e enchem-no com os dados do inspetor. As etapas em cache são por
-		`sessao` e peça: duas sessões com valores diferentes na mesma peça não se estorvam."""
+		`sessao` e peça: duas sessões com valores diferentes na mesma peça não se estorvam.
+
+		`locais`: ajustes locais do limiar, `(x, y, delta, raio_mm)` em px do scan (só desta peça); mudam as
+		etapas a partir do limiar."""
 		ctx = self.contexto(item, guardar)
+		locais = tuple(tuple(float(v) for v in a) for a in locais)
+		local = [(x - ctx["off"][0], y - ctx["off"][1], d, r) for x, y, d, r in locais] or None
 		if ctx["grupo"]:
 			return dict(face=None, motivos=["grupo"], etapa=0, tempos_ms={}, ctx=ctx)
 		modelos, _ = self.c.modelo(ctx["grupo_modelo"])
@@ -403,18 +410,18 @@ class Motor:
 		def etapa(k, fn, forcar=False):
 			nonlocal primeira
 			g = guard.get(k)
-			if g is not None and not forcar and params.stage(g[0]) > k:
-				return g[1]
+			if g is not None and not forcar and params.stage(g[0]) > k and (k == 0 or g[1] == locais):
+				return g[2]
 			t = time.perf_counter()
 			v = fn()
 			tempos[STAGES[k]] = round((time.perf_counter() - t) * 1e3, 1)
 			primeira = min(primeira, k)
-			guard[k] = (params, v)
+			guard[k] = (params, locais, v)
 			return v
 
 		tr = rasto is not None
 		estado = etapa(0, lambda: scan_face._probabilities(ctx["janela"], ctx["sil"], ctx["bg"], mm, shifts, modelos, contact=ct, lab=ctx["lab"], params=params))
-		cand, motivos = etapa(1, lambda: scan_face._face_from(estado, mm, shifts, contact=ct, params=params, trace=rasto), tr)
+		cand, motivos = etapa(1, lambda: scan_face._face_from(estado, mm, shifts, contact=ct, params=params, trace=rasto, local=local), tr)
 		if tr:
 			rasto["estado"], rasto["candidato"] = estado, cand
 		face, porque = etapa(2, lambda: scan_face._validate(cand, list(motivos), mm, limit=ctx["limite"], params=params, trace=rasto), tr)
@@ -502,11 +509,11 @@ class Motor:
 		return out
 
 	# ------------------------------------------------------------------ camadas e inspetor
-	def camadas(self, item, params=PARAMS, sessao=""):
+	def camadas(self, item, params=PARAMS, sessao="", locais=()):
 		"""Tudo o que o inspetor desenha, em px do scan: semente, face prevista pela sombra, limiar, proteção,
 		reparo, ganhos aceites e rejeitados, papel removido, obstáculos e a face final."""
 		rasto = {}
-		r = self.calcular(item, params, rasto, sessao=sessao)
+		r = self.calcular(item, params, rasto, sessao=sessao, locais=locais)
 		ctx, off = r["ctx"], r["ctx"]["off"]
 		mm = ctx["mm"]
 		lista = lambda ps: [(np.asarray(p, float) + off).round(2).tolist() for p in ps]
@@ -546,10 +553,10 @@ class Motor:
 			out["probabilidade"] = dict(png=png.tobytes(), x=int(off[0]), y=int(off[1]), w=int(soft.shape[1]), h=int(soft.shape[0]))
 		return out
 
-	def inspecionar(self, item, params, x, y, sessao=""):
+	def inspecionar(self, item, params, x, y, sessao="", locais=()):
 		"""Perfis ao longo da normal no ponto do contorno final mais perto de (x, y) px do scan."""
 		rasto = {}
-		r = self.calcular(item, params, rasto, sessao=sessao)
+		r = self.calcular(item, params, rasto, sessao=sessao, locais=locais)
 		ctx = r["ctx"]
 		if r["face"] is None or rasto.get("estado") is None:
 			return {"erro": "sem face nesta peça"}
@@ -578,7 +585,8 @@ class Motor:
 		out = {"ponto": (face[i] + off).round(2).tolist(), "normal": nrm.round(4).tolist(), "d_mm": d_mm.round(3).tolist(),
 			   "luminancia": lum.round(1).tolist(), "papel": papel.round(1).tolist(),
 			   "floresta1": amostra(denso(us)).round(3).tolist(), "floresta2": amostra(denso(vs)).round(3).tolist(),
-			   "probabilidade": amostra(rasto["probabilidade"]).round(3).tolist(), "limiar": params.prob_limiar,
+			   "probabilidade": amostra(rasto["probabilidade"]).round(3).tolist(),
+			   "limiar": params.prob_limiar if rasto.get("limiar_local") is None else amostra(rasto["limiar_local"]).round(3).tolist(),
 			   "sombra_mm": round(max(0.0, max(-(v[0] * nrm[0] + v[1] * nrm[1]) for v in self.c.shifts)), 3)}
 		if "textura" in rasto:
 			out["textura"] = amostra(rasto["textura"]).round(2).tolist()
@@ -602,6 +610,46 @@ class Motor:
 		else:
 			out["erro_manual_mm"] = None
 		return out
+
+	# ------------------------------------------------------------------ ajuste local à pintura
+	def ajustar_a_pintura(self, item, params=PARAMS, locais=(), raio_mm=AJUSTE_RAIO_MM, passos=6, sessao=""):
+		"""Ajustes locais do limiar que levam a face até à aresta pintada, como faria uma pessoa com o pincel.
+
+		Um ponto de ajuste por mm da aresta; em cada passo, onde a face passa a pintura o limiar sobe ali, onde
+		fica aquém desce. Mostra até onde a imagem (o que o modelo vê) deixa chegar a peça: onde nem assim chega,
+		a falta não é do limiar. Devolve `dict(locais, medidas_por_passo)`; não grava nada."""
+		ctx = self.contexto(item)
+		if ctx["gt"] is None:
+			return {"erro": "esta peça não tem pintura tua"}
+		mm, off = ctx["mm"], ctx["off"]
+		h, w = ctx["janela"].shape[:2]
+		g = shape._ccw(shape._resample_closed(np.asarray(ctx["gt"], float), 600))
+		m_gt = maskcmp.fill_contour(g - off, (h, w))
+		k = max(1, int(600 / (shape._perimeter(g) * mm)))
+		pts = {tuple(np.round(a[:2], 1)): float(a[2]) for a in locais if abs(float(a[3]) - raio_mm) < 1e-6}
+		outros = [tuple(a) for a in locais if abs(float(a[3]) - raio_mm) >= 1e-6]
+		medidas = []
+		lista = lambda: tuple(outros) + tuple((x, y, d, raio_mm) for (x, y), d in pts.items() if abs(d) > 1e-6)
+		for passo in range(passos + 1):
+			r = self.calcular(item, params, sessao=sessao, locais=lista())
+			if r["face"] is None:
+				return {"erro": "sem face com estes valores"}
+			fm = maskcmp.fill_contour(r["face"] - off, (h, w)).astype(np.uint8)
+			m = maskcmp.mask_metrics(m_gt, fm, mm)
+			medidas.append({c: round(float(m[c]), 4) for c in ("d_mean", "d_p95", "missing_depth_mm", "excess_depth_mm")})
+			if passo == passos:
+				break
+			sd = cv2.distanceTransform(fm, cv2.DIST_L2, 5) - cv2.distanceTransform(1 - fm, cv2.DIST_L2, 5)
+			q = np.clip(np.rint(g - off).astype(int), 0, [w - 1, h - 1])
+			e = sd[q[:, 1], q[:, 0]] * mm   # > 0: a face passa a pintura (sobra)
+			for s0 in range(0, 600, k):
+				sl = slice(s0, min(600, s0 + k))
+				err = float(e[sl].mean())
+				if abs(err) < .06:
+					continue
+				p = tuple(np.round(g[(s0 + sl.stop) // 2 % 600], 1))
+				pts[p] = float(np.clip(pts.get(p, 0.) + .6 * np.clip(err, -.4, .4), -AJUSTE_MAX, AJUSTE_MAX))
+		return {"locais": [list(a) for a in lista()], "medidas": medidas}
 
 	# ------------------------------------------------------------------ a mesma peça no outro papel
 	def par(self, item, params=PARAMS):

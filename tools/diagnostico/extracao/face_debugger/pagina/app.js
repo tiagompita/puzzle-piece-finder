@@ -20,6 +20,7 @@ const E = {
 	camadas: null, insp: null, par: null, marc: null, V: { cx: 0, cy: 0, z: 1 }, modo: 'lado', ab: 'depois', semLinhas: false,
 	liga: {}, favs: [], undo: [], redo: [], antesArrasto: null, geracao: 0, seq: 0, emVoo: false, pendente: false, querFinal: false,
 	tEvento: null, tempos: [], descartadas: 0, abort: null, guardado: null, aba: 'marc', lote: null, ordenar: ['perda_mm2', -1], pronto: false, calculos: 0,
+	locais: [], locaisPor: {}, ferramenta: 'ver', raio: .8, forca: .06, traco: null,
 };
 window.fd = E;
 
@@ -32,6 +33,7 @@ const CAMADAS = [
 	['erro_manual', 'Erro comprovado: peça comida (laranja) e sobra (azul) contra a tua pintura', false, '#ff9f1c'],
 	['marcacao', 'Caixas das tuas marcações', true, '#ffffff'],
 	['par', 'A mesma peça no outro papel, alinhada (botão «Outro papel»)', true, '#22d3ee'],
+	['locais', 'Ajustes locais: mais peça (verde) e menos peça (magenta)', true, '#4ade80'],
 	['g', 'Etapas do cálculo'],
 	['semente', 'Semente (de onde parte)', false, '#b0b0b0'],
 	['face_sombra', 'Face prevista só pelo deslocamento da sombra', false, '#7dd3fc'],
@@ -80,10 +82,15 @@ function rotuloItem(item) {
 }
 const alterados = (params = E.params) => Object.fromEntries(Object.entries(params).filter(([k, v]) => v !== E.ini[k]));
 const iguais = (a, b) => E.spec.every(p => a[p.nome] === b[p.nome]);
+/* Um estado do histórico: os valores e os ajustes locais da peça aberta (os ajustes são só dessa peça). */
+const estado = () => ({ p: { ...E.params }, l: E.locais.slice(), item: E.item });
+const mesmoEstado = (a, b) => iguais(a.p, b.p) && (a.item !== b.item || JSON.stringify(a.l) === JSON.stringify(b.l));
 
 /* ---------------------------------------------------------------- sessão */
 function guardarSessao() {
-	const s = JSON.stringify({ item: E.item, alterados: alterados(), modo: E.modo, liga: E.liga, V: E.V, marc: E.marc && E.marc.id, codigo: E.idx.codigo.assinatura, guardado: E.guardado });
+	if (E.item) { if (E.locais.length) E.locaisPor[E.item] = E.locais; else delete E.locaisPor[E.item]; }
+	const s = JSON.stringify({ item: E.item, alterados: alterados(), modo: E.modo, liga: E.liga, V: E.V, marc: E.marc && E.marc.id, codigo: E.idx.codigo.assinatura, guardado: E.guardado,
+		locais: E.locaisPor, raio: E.raio, forca: E.forca });
 	sessionStorage.setItem('fd', s); localStorage.setItem('fd-ultima', s);
 }
 function lerSessao() {
@@ -124,13 +131,16 @@ async function arrancar() {
 		if (s.V && [s.V.cx, s.V.cy, s.V.z].every(Number.isFinite)) vista = s.V;
 		E.marc = E.idx.marcacoes.find(m => m.id === s.marc) || null;
 		E.guardado = typeof s.guardado === 'string' ? s.guardado : null;
+		if (s.locais && typeof s.locais === 'object') for (const [k, v] of Object.entries(s.locais)) if (Array.isArray(v) && v.every(a => Array.isArray(a) && a.length === 4 && a.every(Number.isFinite))) E.locaisPor[k] = v;
+		if (Number.isFinite(s.raio) && s.raio >= .2 && s.raio <= 3) E.raio = s.raio;
+		if (Number.isFinite(s.forca) && s.forca > 0 && s.forca <= .3) E.forca = s.forca;
 	}
 	montarFiltros(); montarCamadas(); montarControlos(); montarPaineis(); ligarEventos();
 	$('#modo').value = E.modo;
 	$('#arranque').remove();
 	E.pronto = true;
 	try { await abrir(item, { vista }); } catch (e) { await abrir(ITEM_INICIAL, {}); }
-	if (E.guardado) apiJ('/api/experiencias/' + encodeURIComponent(E.guardado)).then(x => { E.guardadoParams = x.parametros; sincronizar(); }).catch(() => { E.guardado = null; });
+	if (E.guardado) apiJ('/api/experiencias/' + encodeURIComponent(E.guardado)).then(x => { E.guardadoParams = x.parametros; E.guardadoLocais = x.locais || []; sincronizar(); }).catch(() => { E.guardado = null; });
 	listarExperiencias(); vigiarEstado();
 }
 async function vigiarEstado() {   // um teste a correr noutra aba, e as referências ainda em preparação
@@ -208,6 +218,8 @@ async function abrir(item, { marc = null, vista = null }) {
 		aviso('Não consegui abrir essa peça: ' + e.message, true); throw e;
 	}
 	if (g !== E.geracao) return;
+	if (E.item && E.item !== item) { if (E.locais.length) E.locaisPor[E.item] = E.locais; else delete E.locaisPor[E.item]; }
+	if (E.item !== item) E.locais = (E.locaisPor[item] || []).slice();
 	Object.assign(E, { item, peca, face: peca.referencia.face, motivos: peca.referencia.motivos, medidas: null, formas: null, camadas: null, insp: null, par: null, img: null });
 	E.marc = marc || (E.marc && E.marc.item === item ? E.marc : null);
 	const [x, y, w, h] = peca.janela;
@@ -220,7 +232,8 @@ async function abrir(item, { marc = null, vista = null }) {
 		if (f && !folhasFiltradas().includes(f)) { $('#f-saco').value = ''; $('#f-papel').value = ''; }
 		atualizarFolhas(peca.folha.chave); $('#f-n').value = peca.n;
 	}
-	listar(); mostrarMedidas(); mostrarInspetor(); desenhar();
+	listar(); mostrarMedidas(); mostrarInspetor(); desenhar(); sincronizar();
+	$('#b-ajustar').disabled = !peca.manual;
 	const m = 70;
 	api(`/api/imagem?folha=${encodeURIComponent(peca.folha.chave)}&x=${x - m}&y=${y - m}&w=${w + 2 * m}&h=${h + 2 * m}`, undefined, sinalA).then(async r => {
 		const [ox, oy] = r.headers.get('X-Origem').split(',').map(Number);
@@ -267,21 +280,30 @@ function ligarCanvas(c) {
 		E.V = { z, cx: sx - (mx - W / 2) / z, cy: sy - (my - H / 2) / z };
 		desenhar(); clearTimeout(ligarCanvas.t); ligarCanvas.t = setTimeout(guardarSessao, 300);
 	}, { passive: false });
-	c.addEventListener('pointerdown', ev => { if (ev.button === 0) { arrasto = { x: ev.clientX, y: ev.clientY, cx: E.V.cx, cy: E.V.cy, moveu: false }; c.setPointerCapture(ev.pointerId); } });
+	c.addEventListener('pointerdown', ev => {
+		const pincel = E.ferramenta !== 'ver' && ev.button === 0 && !ev.ctrlKey && !ev.metaKey && E.peca && !E.peca.grupo;
+		if (pincel) { c.setPointerCapture(ev.pointerId); iniciarTraco(ev.altKey ? (E.ferramenta === 'mais' ? 'menos' : 'mais') : E.ferramenta); pincelar(...scan(ev)); return; }
+		if (ev.button === 0 || ev.button === 1) { arrasto = { x: ev.clientX, y: ev.clientY, cx: E.V.cx, cy: E.V.cy, moveu: false }; c.setPointerCapture(ev.pointerId); }
+	});
 	c.addEventListener('pointermove', ev => {
 		const [sx, sy] = scan(ev);
 		$('#cursor').textContent = `x ${pt(sx, 1)} · y ${pt(sy, 1)} px do scan · zoom ${pt(E.V.z, 1)}×`;
+		E.rato = [sx, sy, c];
+		if (E.ferramenta !== 'ver') desenhar();
+		if (E.traco) { pincelar(sx, sy); return; }
 		if (!arrasto) return;
 		const dx = ev.clientX - arrasto.x, dy = ev.clientY - arrasto.y;
 		if (Math.hypot(dx, dy) > 4) arrasto.moveu = true;
 		if (arrasto.moveu) { E.V.cx = arrasto.cx - dx / E.V.z; E.V.cy = arrasto.cy - dy / E.V.z; desenhar(); }
 	});
 	c.addEventListener('pointerup', ev => {
+		if (E.traco) { acabarTraco(); return; }
 		if (!arrasto) return;
 		const a = arrasto; arrasto = null;
 		if (a.moveu) guardarSessao(); else inspecionar(...scan(ev));
 	});
-	c.addEventListener('pointercancel', () => { arrasto = null; });
+	c.addEventListener('pointercancel', () => { arrasto = null; if (E.traco) acabarTraco(); });
+	c.addEventListener('pointerleave', () => { if (E.rato && E.rato[2] === c) { E.rato = null; desenhar(); } });
 	c.addEventListener('dblclick', () => { if (E.peca) { ajustar(E.peca.janela); desenhar(); guardarSessao(); } });
 }
 
@@ -358,6 +380,14 @@ function desenharPainel(painel) {
 			if (comAntes && ref) linha(ctx, ref, T, '#ffffff', 1.25);
 			if (comDepois && E.face) linha(ctx, E.face, T, '#ff3b3b', 1.25);
 		}
+		if (L.locais && comDepois) for (const [x, y, d, r] of E.locais) {
+			const [px, py] = T(x, y), k = Math.max(2, Math.min(9, Math.abs(d) * 40)) ;
+			ctx.fillStyle = d < 0 ? 'rgba(74,222,128,.85)' : 'rgba(255,79,216,.85)'; ctx.beginPath(); ctx.arc(px, py, Math.min(k, r / P.mm * V.z * .5), 0, 7); ctx.fill();
+		}
+		if (E.ferramenta !== 'ver' && E.rato && E.rato[2] === c && comDepois) {
+			const [px, py] = T(E.rato[0], E.rato[1]);
+			ctx.strokeStyle = E.ferramenta === 'mais' ? '#4ade80' : '#ff4fd8'; ctx.lineWidth = 1; ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.arc(px, py, E.raio / P.mm * V.z, 0, 7); ctx.stroke(); ctx.setLineDash([]);
+		}
 		if (L.marcacao) for (const m of E.idx.marcacoes) if (m.item === E.item) {
 			const [x, y] = T(m.xywh[0], m.xywh[1]);
 			ctx.strokeStyle = E.marc && E.marc.id === m.id ? '#fff' : 'rgba(255,255,255,.5)'; ctx.lineWidth = 1; ctx.setLineDash([2, 3]); ctx.strokeRect(x, y, m.xywh[2] * V.z, m.xywh[3] * V.z); ctx.setLineDash([]);
@@ -387,9 +417,9 @@ function agendar(final, medirTempo = true) {
 async function enviar() {
 	const g = E.geracao, item = E.item, seq = ++E.seq, t0 = E.tEvento, final = E.querFinal;
 	E.emVoo = true; E.pendente = false; E.querFinal = false; E.tEvento = null;
-	const enviados = { ...E.params };
+	const enviados = { ...E.params }, locais = E.locais;
 	let r = null;
-	try { r = await apiJ('/api/calcular', { item, parametros: enviados, seq, medir: true, final, sessao: SESSAO }, E.abort.signal); } catch (e) {
+	try { r = await apiJ('/api/calcular', { item, parametros: enviados, locais, seq, medir: true, final, sessao: SESSAO }, E.abort.signal); } catch (e) {
 		if (e.name !== 'AbortError' && g === E.geracao) aviso('O cálculo falhou: ' + e.message, true);
 	}
 	if (g !== E.geracao) { if (r) E.descartadas++; return; }   // resposta de uma peça que já não está aberta
@@ -397,7 +427,7 @@ async function enviar() {
 	if (r && r.seq === seq && r.item === E.item) {
 		E.face = r.face; E.motivos = r.motivos; E.medidas = r.medidas || null; E.ultimo = { tempos: r.tempos_ms, servidor: r.servidor_ms, etapa: r.etapa, params: enviados }; E.calculos++;
 		if (final && r.medidas) E.formas = r.medidas;
-		if (final) E.finalDe = enviados;
+		if (final) { E.finalDe = enviados; E.finalLocais = locais; }
 		mostrarMedidas();
 		desenhar.depois = () => { if (t0 != null) { E.tempos.push(performance.now() - t0); if (E.tempos.length > 400) E.tempos.shift(); } mostrarTempo(); };
 		desenhar();
@@ -412,10 +442,10 @@ function mostrarTempo() {
 }
 async function pedirCamadas() {
 	if (!Object.keys(E.liga).some(k => DE_ANALISE.has(k) && E.liga[k])) { return; }
-	const g = E.geracao, params = { ...E.params };
+	const g = E.geracao, params = { ...E.params }, locais = E.locais;
 	try {
-		const c = await apiJ('/api/camadas', { item: E.item, parametros: params, sessao: SESSAO }, E.abort.signal);
-		if (g === E.geracao && iguais(params, E.params)) { E.camadas = c; desenhar(); }
+		const c = await apiJ('/api/camadas', { item: E.item, parametros: params, locais, sessao: SESSAO }, E.abort.signal);
+		if (g === E.geracao && iguais(params, E.params) && locais === E.locais) { E.camadas = c; desenhar(); }
 	} catch (e) { if (e.name !== 'AbortError') aviso('Sem camadas: ' + e.message, true); }
 }
 async function pedirPar(avisar = true) {
@@ -431,7 +461,7 @@ async function inspecionar(x, y) {
 	if (!E.peca || E.peca.grupo) return;
 	const g = E.geracao;
 	try {
-		const r = await apiJ('/api/inspecionar', { item: E.item, parametros: E.params, x, y, sessao: SESSAO }, E.abort.signal);
+		const r = await apiJ('/api/inspecionar', { item: E.item, parametros: E.params, locais: E.locais, x, y, sessao: SESSAO }, E.abort.signal);
 		if (g !== E.geracao) return;
 		E.insp = r.erro ? null : { ...r, clique: [x, y] };
 		if (r.erro) aviso(r.erro);
@@ -451,7 +481,7 @@ function mostrarMedidas() {
 		const dif = M.sem_face || M.sem_face_ref ? '' : M.igual ? ' · <b>igual à referência</b>'
 			: ` · alteração face à referência: <b class="bom">+${pt(M.ganho_mm2)}</b> / <b class="mau">−${pt(M.perda_mm2)}</b> mm² (até +${pt(M.ganho_fundo_mm)} / −${pt(M.perda_fundo_mm)} mm de fundo)`;
 		linhas.push(cab + dif);
-		const atual = F && E.finalDe && iguais(E.finalDe, E.params);
+		const atual = F && E.finalDe && iguais(E.finalDe, E.params) && E.finalLocais === E.locais;
 		if (F && F.estreitos != null) {
 			const cmp = (a, b) => `<b class="${a > b ? 'mau' : a < b ? 'bom' : ''}">${a}</b> (antes ${b})`;
 			linhas.push(`<span${atual ? '' : ' class="fraco"'}>Forma: estreitos impossíveis ${cmp(F.estreitos, F.estreitos_ref)} · curvas a mais ${cmp(F.curvas ?? 0, F.curvas_ref ?? 0)} · classe ${F.classe || '—'}${F.classe !== F.classe_ref ? ` <b class="mau">(antes ${F.classe_ref || '—'})</b>` : ''}`
@@ -495,7 +525,7 @@ function mostrarInspetor() {
 		['ponto', `x ${pt(I.ponto[0], 1)} · y ${pt(I.ponto[1], 1)} px`],
 		['sombra estimada', `${pt(I.sombra_mm)} mm nesta direção`],
 		['erro contra a tua pintura', I.erro_manual_mm == null ? 'sem referência manual' : `${pt(I.erro_manual_mm, 3)} mm`],
-		['limiar da probabilidade', pt(I.limiar, 3)],
+		['limiar da probabilidade', Array.isArray(I.limiar) ? `${pt(I.limiar[Math.floor(I.limiar.length / 2)], 3)} aqui (ajuste local; geral ${pt(E.params.prob_limiar, 3)})` : pt(I.limiar, 3)],
 		pr && ['proteção da tinta', `canto ${pt(pr.canto)} · tinta ${pt(pr.tinta)} · orla ${pt(pr.orla)} · ponta ${pt(pr.ponta)} · plano ${pt(pr.plano)} → ${sinal(pr.deslocamento_mm, 3)} mm`],
 		'obstaculo_mm' in I && ['outra peça', I.obstaculo_mm == null ? 'nenhuma a 1,6 mm' : `a ${pt(I.obstaculo_mm)} mm`],
 		'limite_mm' in I && ['limite de contacto', I.limite_mm == null ? 'não tocado aqui' : `a ${pt(I.limite_mm)} mm`],
@@ -556,11 +586,15 @@ function sincronizar() {
 		const num = $('.num', d); if (document.activeElement !== num || !num.classList.contains('invalido')) { num.value = pt(v, n); num.classList.remove('invalido'); }
 		$('.dif', d).textContent = mudou ? sinal(dif, n) : ''; d.classList.toggle('mudou', mudou);
 	}
-	const alt = Object.keys(alterados()).length, ch = $('#versao');
-	const guard = E.guardado && E.guardadoParams && iguais(E.guardadoParams, E.params);
-	ch.textContent = guard ? `Candidato guardado: ${E.guardado}` : alt ? `Experiência atual: ${alt} ${alt === 1 ? 'valor alterado' : 'valores alterados'}` : 'Referência congelada (valores iniciais)';
-	ch.className = 'chip ' + (guard ? 'guardado' : alt ? 'alterado' : '');
-	$('#b-anular').disabled = !E.undo.length; $('#b-refazer').disabled = !E.redo.length; $('#b-repor').disabled = !alt;
+	const alt = Object.keys(alterados()).length, nl = E.locais.length, ch = $('#versao');
+	const guard = E.guardado && E.guardadoParams && iguais(E.guardadoParams, E.params) && JSON.stringify(E.guardadoLocais || []) === JSON.stringify(E.locais);
+	const loc = nl ? ` · ${nl} ${nl === 1 ? 'ajuste local' : 'ajustes locais'} nesta peça` : '';
+	ch.textContent = guard ? `Candidato guardado: ${E.guardado}` : alt || nl ? `Experiência atual: ${alt} ${alt === 1 ? 'valor alterado' : 'valores alterados'}${loc}` : 'Referência congelada (valores iniciais)';
+	ch.className = 'chip ' + (guard ? 'guardado' : alt || nl ? 'alterado' : '');
+	$('#b-anular').disabled = !E.undo.length; $('#b-refazer').disabled = !E.redo.length; $('#b-repor').disabled = !alt && !nl;
+	$('#b-limpar').disabled = !nl; $('#b-limpar').textContent = nl ? `Limpar ajustes (${nl})` : 'Limpar ajustes';
+	$$('#ferramentas [data-ferr]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.ferr === E.ferramenta)));
+	$('#paineis').dataset.ferramenta = E.ferramenta;
 }
 function arredondar(p, v) {
 	v = Math.min(p.max, Math.max(p.min, v));
@@ -568,37 +602,77 @@ function arredondar(p, v) {
 }
 function definir(nome, valor, final) {
 	const p = E.spec.find(p => p.nome === nome); valor = arredondar(p, valor);
-	if (!E.antesArrasto) E.antesArrasto = { ...E.params };
+	if (!E.antesArrasto) E.antesArrasto = estado();
 	const mudou = E.params[nome] !== valor;
 	E.params[nome] = valor;
 	if (final) {
-		if (!iguais(E.antesArrasto, E.params)) { E.undo.push(E.antesArrasto); if (E.undo.length > 200) E.undo.shift(); E.redo = []; }
+		if (!mesmoEstado(E.antesArrasto, estado())) { E.undo.push(E.antesArrasto); if (E.undo.length > 200) E.undo.shift(); E.redo = []; }
 		E.antesArrasto = null;
 	}
 	sincronizar();
 	if (mudou || final) agendar(final);
 }
-function aplicar(params, comHistorico = true) {
-	if (comHistorico && !iguais(params, E.params)) { E.undo.push({ ...E.params }); E.redo = []; }
-	E.params = { ...params }; E.antesArrasto = null; sincronizar(); agendar(true, false);
+function aplicarEstado(st, comHistorico = true) {
+	const novo = { p: { ...st.p }, l: st.item === E.item ? st.l.slice() : E.locais.slice(), item: E.item };
+	if (comHistorico && !mesmoEstado(novo, estado())) { E.undo.push(estado()); if (E.undo.length > 200) E.undo.shift(); E.redo = []; }
+	E.params = novo.p; E.locais = novo.l; E.antesArrasto = null; sincronizar(); E.camadas = null; agendar(true, false); guardarSessao();
 }
-function anular() { if (E.undo.length) { E.redo.push({ ...E.params }); aplicar(E.undo.pop(), false); } }
-function refazer() { if (E.redo.length) { E.undo.push({ ...E.params }); aplicar(E.redo.pop(), false); } }
+const aplicar = (params, comHistorico = true) => aplicarEstado({ p: params, l: E.locais, item: E.item }, comHistorico);
+function anular() { if (E.undo.length) { E.redo.push(estado()); aplicarEstado(E.undo.pop(), false); } }
+function refazer() { if (E.redo.length) { E.undo.push(estado()); aplicarEstado(E.redo.pop(), false); } }
+
+/* ---------------------------------------------------------------- ajustes locais do limiar (pincel) */
+/* Cada ponto do pincel move o limiar só à volta dele (raio em mm): a borda continua a ser a linha onde a
+   probabilidade do modelo cruza o limiar, por isso segue a imagem em vez de ser desenhada à mão. */
+function iniciarTraco(tipo) { E.traco = { tipo, antes: estado(), ultimo: null }; }
+function pincelar(x, y) {
+	const t = E.traco, P = E.peca; if (!t || !P) return;
+	if (t.ultimo && Math.hypot(x - t.ultimo[0], y - t.ultimo[1]) * P.mm < E.raio * .5) return;   // um ponto a cada meio raio
+	t.ultimo = [x, y];
+	const d = (t.tipo === 'mais' ? -1 : 1) * E.forca, lim = E.idx.ajuste_max;
+	const L = E.locais.slice(), perto = L.findIndex(a => Math.hypot(a[0] - x, a[1] - y) * P.mm < E.raio * .25 && Math.abs(a[3] - E.raio) < 1e-6);
+	if (perto >= 0) { const a = L[perto]; L[perto] = [a[0], a[1], Math.max(-lim, Math.min(lim, Number((a[2] + d).toFixed(4)))), a[3]]; if (Math.abs(L[perto][2]) < 1e-6) L.splice(perto, 1); }
+	else L.push([Number(x.toFixed(1)), Number(y.toFixed(1)), d, E.raio]);
+	if (L.length > 3000) { aviso('Demasiados ajustes nesta peça: limpa alguns.', true); return; }
+	E.locais = L; E.tEvento = performance.now(); sincronizar(); desenhar(); agendar(false);
+}
+function acabarTraco() {
+	const t = E.traco; E.traco = null; if (!t) return;
+	if (!mesmoEstado(t.antes, estado())) { E.undo.push(t.antes); if (E.undo.length > 200) E.undo.shift(); E.redo = []; }
+	sincronizar(); agendar(true, false); guardarSessao();
+}
+function limparLocais() { if (E.locais.length) aplicarEstado({ p: E.params, l: [], item: E.item }); }
+async function ajustarSozinho() {
+	if (!E.peca || !E.peca.manual) return aviso('Esta peça não tem pintura tua.', true);
+	const g = E.geracao, b = $('#b-ajustar'); b.disabled = true; aviso('A ajustar à tua pintura…');
+	try {
+		const r = await apiJ('/api/ajustar', { item: E.item, parametros: E.params, locais: E.locais, sessao: SESSAO }, E.abort.signal);
+		if (g !== E.geracao) return;
+		if (r.erro) return aviso(r.erro, true);
+		aplicarEstado({ p: E.params, l: r.locais, item: E.item });
+		aviso(`Ajustado com ${r.locais.length} ajustes locais: o erro contra a tua pintura está em baixo. Onde ainda falta, o modelo não vê a peça.`);
+	} catch (e) { if (e.name !== 'AbortError') aviso('Não ajustou: ' + e.message, true); } finally { if (g === E.geracao) b.disabled = !E.peca.manual; }
+}
 
 /* ---------------------------------------------------------------- experiências */
 async function listarExperiencias() {
 	let L = [];
 	try { L = await apiJ('/api/experiencias'); } catch (_) { /* fica vazia */ }
 	$('#exp-lista').replaceChildren(...L.map(x => el('div', { class: 'exp' },
-		el('span', { text: x.nome, title: `${x.criado || ''} · ${x.item ? rotuloItem(x.item) : ''}\n${Object.entries(x.alterados || {}).map(([k, v]) => `${k} = ${v}`).join(', ') || 'sem alterações'}\n${x.notas || ''}` }),
+		el('span', { text: x.nome, title: `${x.criado || ''} · ${x.item ? rotuloItem(x.item) : ''}\n${Object.entries(x.alterados || {}).map(([k, v]) => `${k} = ${v}`).join(', ') || 'sem alterações'}${x.locais ? ` · ${x.locais} ajustes locais` : ''}\n${x.notas || ''}` }),
 		el('button', { text: 'Abrir', onclick: () => abrirExperiencia(x.nome) }),
 		el('button', { text: '✕', title: 'Apagar esta experiência', onclick: async () => { if (confirm(`Apagar a experiência «${x.nome}»?`)) { await fetch('/api/experiencias/' + encodeURIComponent(x.nome), { method: 'DELETE' }); listarExperiencias(); } } }))));
 }
 async function receberExperiencia(x, nome) {
 	for (const a of x.avisos || []) aviso(a);
-	E.guardado = nome || null; E.guardadoParams = nome ? { ...x.parametros } : null;
+	const locais = Array.isArray(x.locais) ? x.locais : [];
+	E.guardado = nome || null; E.guardadoParams = nome ? { ...x.parametros } : null; E.guardadoLocais = nome ? locais : null;
 	$('#exp-nome').value = x.nome || ''; $('#exp-notas').value = x.notas || '';
-	if (x.item && x.item !== E.item) { E.undo.push({ ...E.params }); E.redo = []; E.params = { ...x.parametros }; sincronizar(); await abrir(x.item, {}); } else aplicar(x.parametros);
+	if (x.item && x.item !== E.item) {
+		E.undo.push(estado()); E.redo = []; E.params = { ...x.parametros };
+		if (locais.length) E.locaisPor[x.item] = locais.slice(); else delete E.locaisPor[x.item];
+		sincronizar(); await abrir(x.item, {});
+	} else aplicarEstado({ p: x.parametros, l: locais, item: E.item });
 }
 async function abrirExperiencia(nome) {
 	try { await receberExperiencia(await apiJ('/api/experiencias/' + encodeURIComponent(nome)), nome); } catch (e) { aviso('Não abre: ' + e.message, true); }
@@ -606,7 +680,7 @@ async function abrirExperiencia(nome) {
 async function guardarExperiencia(extra = {}) {
 	const nome = $('#exp-nome').value.trim();
 	if (!nome) { aviso('Dá um nome à experiência.', true); $('#exp-nome').focus(); return null; }
-	const corpo = { nome, notas: $('#exp-notas').value, item: E.item, parametros: E.params, ...extra };
+	const corpo = { nome, notas: $('#exp-notas').value, item: E.item, parametros: E.params, locais: E.locais, ...extra };
 	try { return await apiJ('/api/experiencias', corpo); } catch (e) {
 		if (e.status === 409 && confirm(`Já existe «${nome}». Substituir?`)) return apiJ('/api/experiencias', { ...corpo, substituir: true }).catch(e2 => { aviso(e2.message, true); return null; });
 		if (e.status !== 409) aviso('Não guardou: ' + e.message, true);
@@ -706,13 +780,17 @@ function ligarEventos() {
 	$('#sem-linhas').onchange = ev => { E.semLinhas = ev.target.checked; desenhar(); };
 	$('#b-par').onclick = () => pedirPar(true);
 	$('#b-anular').onclick = anular; $('#b-refazer').onclick = refazer;
-	$('#b-repor').onclick = () => aplicar(E.ini);
+	$('#b-repor').onclick = () => aplicarEstado({ p: E.ini, l: [], item: E.item });
+	$$('#ferramentas [data-ferr]').forEach(b => { b.onclick = () => { E.ferramenta = b.dataset.ferr; sincronizar(); desenhar(); }; });
+	$('#b-limpar').onclick = limparLocais; $('#b-ajustar').onclick = ajustarSozinho;
+	const lerAj = (id, lo, hi, campo) => { const i = $(id); i.value = pt(E[campo], 2); i.onchange = () => { const v = lerNumero(i.value); if (!isFinite(v) || v < lo || v > hi) { i.classList.add('invalido'); aviso(`Escreve um número de ${pt(lo)} a ${pt(hi)}.`, true); return; } i.classList.remove('invalido'); E[campo] = v; guardarSessao(); desenhar(); }; };
+	lerAj('#aj-raio', .2, 3, 'raio'); lerAj('#aj-forca', .01, .3, 'forca');
 	$('#b-png').onclick = async () => {
 		const [W, H] = tamanhoPainel(), V = E.V, [x, y, w, h] = E.peca.janela, zona = [V.cx - W / 2 / V.z, V.cy - H / 2 / V.z, W / V.z, H / V.z];
 		const dentro = zona[2] < w * .9 || zona[3] < h * .9;
-		try { const r = await api('/api/png', { item: E.item, parametros: E.params, zona: dentro ? zona : null, sessao: SESSAO }); descarregar(await r.blob(), (r.headers.get('Content-Disposition') || '').match(/filename="?([^";]+)/)?.[1] || 'face.png'); aviso('Imagem guardada (também fica na pasta de trabalho do debugger).'); } catch (e) { aviso('Sem imagem: ' + e.message, true); }
+		try { const r = await api('/api/png', { item: E.item, parametros: E.params, locais: E.locais, zona: dentro ? zona : null, sessao: SESSAO }); descarregar(await r.blob(), (r.headers.get('Content-Disposition') || '').match(/filename="?([^";]+)/)?.[1] || 'face.png'); aviso('Imagem guardada (também fica na pasta de trabalho do debugger).'); } catch (e) { aviso('Sem imagem: ' + e.message, true); }
 	};
-	$('#exp-guardar').onclick = async () => { const d = await guardarExperiencia(); if (d) { E.guardado = d.nome; E.guardadoParams = { ...E.params }; sincronizar(); guardarSessao(); listarExperiencias(); aviso(`Guardada «${d.nome}». Os valores do programa não mudaram.`); } };
+	$('#exp-guardar').onclick = async () => { const d = await guardarExperiencia(); if (d) { E.guardado = d.nome; E.guardadoParams = { ...E.params }; E.guardadoLocais = E.locais.slice(); sincronizar(); guardarSessao(); listarExperiencias(); aviso(`Guardada «${d.nome}». Os valores do programa não mudaram.`); } };
 	$('#exp-exportar').onclick = async () => { if (!$('#exp-nome').value.trim()) $('#exp-nome').value = 'experiencia'; const d = await guardarExperiencia({ so_devolver: true }); if (d) descarregar(new Blob([JSON.stringify(d, null, 1)], { type: 'application/json' }), d.nome.replace(/\s+/g, '_') + '.json'); };
 	$('#exp-importar').onclick = () => $('#exp-ficheiro').click();
 	$('#exp-ficheiro').onchange = async ev => {
@@ -736,6 +814,7 @@ function ligarEventos() {
 		else if (ev.key.toLowerCase() === 'b') { if (E.modo !== 'ab') { E.modo = 'ab'; $('#modo').value = 'ab'; montarPaineis(); } else { E.ab = E.ab === 'antes' ? 'depois' : 'antes'; desenhar(); } }
 		else if (ev.key.toLowerCase() === 'h' && !ev.repeat) { E.semLinhas = true; desenhar(); }
 		else if (ev.key.toLowerCase() === 'f') favorita();
+		else if (ev.key === '1' || ev.key === '2' || ev.key === '3') { E.ferramenta = ['ver', 'mais', 'menos'][Number(ev.key) - 1]; sincronizar(); desenhar(); }
 		else if (ev.key === 'Escape') $('#lado-a-lado').hidden = true;
 	});
 	document.addEventListener('keyup', ev => { if (ev.key.toLowerCase() === 'h') { E.semLinhas = $('#sem-linhas').checked; desenhar(); } });

@@ -1958,3 +1958,20 @@ Ronda `docs/prompts/2026-12-18-extracao-pecas.md`; relatório `docs/diagnostico/
 - **Publicação:** o trabalho do GPT que estava só no main local do PC (`90cfbe3`, `59259aa`, `5c1c84f`) foi
   para o GitHub junto com esta ronda (regra do projeto: o que está pronto vai para o main); o documento do GPT
   pedia para não publicar sem autorização, dito ao Tiago.
+
+## 2026-12-18 — face sem sombra: ajuste local do limiar no debugger (2.ª ronda)
+
+Pedido do Tiago (15:09): o debugger não está pronto enquanto não conseguir ajustar um recorte até ficar perto de perfeito.
+- Medido: nas 133 arestas pintadas, das 103 mordidas > 0,3 mm, 80 perdem-se no limiar da probabilidade e 23 fora da semente;
+  nenhuma na proteção, no reparo ou no refino. O melhor de 30 combinações de valores escolhido peça a peça só leva o erro médio
+  de 0,096 a 0,088 mm e não deixa nenhuma peça perto da pintura: valores globais não chegam, nem por peça.
+- Decidido (pelo Claude, ferramenta de diagnóstico): ajuste LOCAL do limiar (gaussiana à volta de pontos, a borda continua a
+  ser a iso-linha da probabilidade, segue a imagem); no debugger, pincel «+ peça / − peça» e «Ajustar à pintura». Desligado
+  sem ajustes (550 peças, 0 diferenças). Não muda o programa nem os valores iniciais; os ajustes ficam nas experiências.
+- Medido com o ajuste automático à pintura: média 0,096 → 0,057 mm, p95 0,261 → 0,150 mm, 78 de 132 arestas perto de perfeito
+  (p95 ≤ 0,15 mm e nenhum ponto > 0,25 mm; antes 0).
+- Rejeitado: regra automática «zonas largas de hesitação com grão de impressão» (quase todas essas zonas são sombra; o pó
+  no vidro imita o grão; ganho nulo). O nível certo por troço não se prevê com lado da sombra, luminância ou croma.
+- Não resolvido na raiz: o programa continua sem saber sozinho o limiar certo de cada troço; os ajustes recolhidos peça a peça
+  são o material para treinar essa regra.
+

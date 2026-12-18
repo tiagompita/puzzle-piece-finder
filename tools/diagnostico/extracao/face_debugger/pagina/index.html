@@ -64,6 +64,15 @@
 			<label title="Esconder todas as linhas (segurar H)"><input type="checkbox" id="sem-linhas"> sem linhas</label>
 			<details id="camadas-menu"><summary>Camadas</summary><div id="camadas"></div></details>
 			<button id="b-par" title="A mesma peça física digitalizada no outro papel">Outro papel</button>
+			<span id="ferramentas" class="grupo" role="group" aria-label="O que faz um clique na imagem">
+				<button data-ferr="ver" title="Clicar inspeciona o ponto; arrastar move a vista (tecla 1)">Inspecionar</button>
+				<button data-ferr="mais" title="Pincel: passa na borda para dar mais peça ali (tecla 2; Alt inverte; Ctrl+arrastar move a vista)">+ peça</button>
+				<button data-ferr="menos" title="Pincel: passa na borda para tirar peça ali (tecla 3; Alt inverte; Ctrl+arrastar move a vista)">− peça</button>
+				<label title="Raio do pincel: até onde à volta de cada ponto o limiar muda">raio <input id="aj-raio" class="num" type="text" inputmode="decimal" size="3"> mm</label>
+				<label title="Quanto o limiar muda em cada passagem do pincel">força <input id="aj-forca" class="num" type="text" inputmode="decimal" size="3"></label>
+				<button id="b-limpar" title="Tirar todos os ajustes locais desta peça">Limpar ajustes</button>
+				<button id="b-ajustar" title="Só em peças com a tua pintura: põe sozinho os ajustes locais que encostam a borda à pintura, para ver até onde a imagem deixa chegar">Ajustar à pintura</button>
+			</span>
 			<span class="espaco"></span>
 			<span id="cursor" class="fraco"></span>
 		</div>

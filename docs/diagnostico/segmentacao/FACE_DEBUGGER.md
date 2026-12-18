@@ -97,9 +97,51 @@ Leitura [V nas medições, NT a olho pelo Tiago]:
 - Juntar ponta e canto passa o limite da sobra (7,979 > 7,9): recusado.
 - Pequenas mexidas dão ganhos e perdas ao mesmo tempo nas mesmas peças: as etapas a seguir (reparo, recuperação de tinta) reagem em cadeia. É o sinal de que o que falta é local (pontas junto à sombra, impressão preta contra sombra no laranja) e pede uma regra nova, não um número diferente.
 
+## Ajuste local do limiar: levar um recorte até perto de perfeito (2026-12-18, 2.ª ronda)
+
+Pedido do Tiago (15:09): «O debugger não está pronto enquanto não conseguir ajustar um recorte até ficar perto de perfeito».
+
+**Onde se perdem as pontas e os cantos** (133 arestas pintadas, fora do treino, mordidas > 0,3 mm): 80 de 103 já faltam no
+limiar da probabilidade (o modelo hesita, probabilidade média 0,21 contra o limiar 0,43); 23 estão fora da semente (o modelo
+nem é consultado ali). Nenhuma se perde na proteção, no reparo ou no refino. Mudar um valor global não chega: com o melhor de
+30 combinações escolhido peça a peça (oráculo), o erro médio só desce de 0,096 para 0,088 mm e nenhuma peça fica perto da
+pintura.
+
+**O que funciona**: o mapa de probabilidade já tem a borda certa, mas não no mesmo nível em toda a volta. Escolhendo o nível
+por troço de 2 mm, as 133 arestas ficam no limite da própria medição (distância média 0,096 mm, chão ≈ 0,085; pontos a mais
+de 0,3 mm 8,3 % → 0,4 %). O nível certo de cada troço não se adivinha por sinais simples (lado da sombra, luminância dentro e
+fora, croma: correlação ≤ 0,17), por isso ainda não há regra automática.
+
+**No código** (desligado por omissão, sem ajustes a face é a mesma: 550 peças, 0 diferenças):
+- `scan_face.local_threshold` e `_face_from(..., local=)`: cada ajuste `(x, y, delta, raio_mm)` soma uma gaussiana ao limiar
+  só à volta do ponto; a borda continua a ser a linha onde a probabilidade cruza o limiar (segue a imagem, não é um traço à
+  mão). Onde o limiar sobe, a proteção da tinta não volta a empurrar a borda para fora (`_protect_edge(hold=)`).
+- `motor.calcular(locais=)` (refaz a partir do limiar; as florestas ficam em cache), `motor.ajustar_a_pintura` (como uma
+  pessoa com o pincel: um ponto por mm da aresta, 6 passagens), `POST /api/ajustar`; ajustes validados (até 3000, delta até
+  ±0,55, raio 0,2–3 mm) e guardados nas experiências (`locais`).
+- Página: «Inspecionar | + peça | − peça» (teclas 1/2/3; Alt inverte; Ctrl+arrastar move a vista), raio e força, «Limpar
+  ajustes», «Ajustar à pintura» (só com pintura), pontos verdes/magenta na camada «Ajustes locais»; anular/refazer, sessão e
+  experiências incluem os ajustes da peça.
+
+**Medido** (`ajustar_a_pintura` nas 132 arestas com face, valores iniciais): erro médio 0,096 → 0,057 mm, p95 0,261 → 0,150 mm,
+peças com p95 ≤ 0,15 mm e nenhum ponto a mais de 0,25 mm: 0 → 78; mordidas > 0,3 mm 52 → 11 peças; sobra > 0,3 mm 126 → 29
+peças; 36 s para as 132. As que ficam são sobretudo onde o modelo não vê a peça (fora da semente) e cantos que o refino
+arredonda. Imagem: `/mnt/project-files/face-debugger/pincel_pontas.jpg` (marcações 7, 14, 21, 29 com 4–9 toques do pincel).
+
+**Tentado e deitado fora**: «zonas onde o modelo hesita, largas e com grão de impressão» como regra automática. Nas 133
+arestas quase todas essas zonas são sombra (6 de peça contra 178 de sombra); o pó no vidro dentro da sombra parece grão de
+impressão. Ganho nulo (média 0,0963 → 0,0969).
+
+**O que isto não é**: um ajuste local vale para uma peça; não muda o programa. Serve para mostrar até onde a imagem deixa
+chegar e para recolher, peça a peça, o limiar certo de cada troço (ficam nas experiências), que é o material para treinar uma
+regra automática.
+
 ## Limites conhecidos
 
 - A troca de papel só existe nos sacos 2 e 5 (os únicos com as duas digitalizações) e precisa de a referência das folhas estar pronta (uns minutos depois do primeiro arranque).
 - Nas arestas pintadas a peça é vista numa janela isolada, com o modelo sem a folha dela; pode diferir do que a folha inteira dá (a página diz qual das duas vistas está aberta).
 - Os tempos são do contentor; no PC do Tiago não foram medidos.
 - Firefox/Safari e ecrãs abaixo de 1100 px [NT].
+- Numa peça encostada a outra, um ajuste «+ peça» que bata no limite de contacto deixa o contorno em escada (o corte pelo
+  limite devolve o contorno em píxeis), por exemplo na marcação 14.
+- Os ajustes locais não entram nos testes em lote (são de uma peça só).

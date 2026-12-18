@@ -12,7 +12,7 @@ import numpy as np
 
 from . import shape, sombra, vetor
 
-__all__ = ["FaceParams", "PARAMS", "STAGES", "samples", "train", "extract", "extract_sheet", "shoulder_notches"]
+__all__ = ["FaceParams", "PARAMS", "STAGES", "samples", "train", "extract", "extract_sheet", "shoulder_notches", "local_threshold"]
 
 _STEP_MM = 25.4 / 300  # physical spacing of the training profiles
 
@@ -265,7 +265,7 @@ def _printed_patch(rgb, sil, mm, *, lab=None, params=PARAMS):
 	return cv2.morphologyEx(body | keep[labels], cv2.MORPH_CLOSE, k) if keep.any() else sil
 
 
-def _protect_edge(poly, lab, mm, shift, params=PARAMS, trace=None):
+def _protect_edge(poly, lab, mm, shift, params=PARAMS, trace=None, hold=None):
 	"""Limit inward errors at rounded tips and ambiguous ink/shadow transitions.
 
 	All lengths below are counts of the physical training step, not scan
@@ -317,6 +317,9 @@ def _protect_edge(poly, lab, mm, shift, params=PARAMS, trace=None):
 	# local displacement along the edge, never the RGB scan.
 	terms = [corner, ink, rim, tip, flat]
 	offset = np.maximum.reduce(terms) - params.prot_vies
+	if hold is not None:
+		xy = np.clip(np.rint(poly), 0, [hold.shape[1] - 1, hold.shape[0] - 1]).astype(int)
+		offset = np.where(offset > 0, offset * (1 - hold[xy[:, 1], xy[:, 0]]), offset)
 	out = poly + shape._smooth_closed(offset[:, None] * n, params.prot_alisar) * scale
 	if trace is not None:
 		trace["protecao"] = dict(antes=poly, normal=n, termos=np.float32(terms), vencedor=np.argmax(terms, axis=0), deslocamento=offset * scale)
@@ -349,8 +352,30 @@ def _probabilities(rgb, sil, bg, mm, shifts, models, *, contact=False, lab=None,
 	return dict(sil=sil, df=df, ix=ix, u=u, v=v, stride=stride, lab=lab)
 
 
-def _face_from(state, mm, shifts, *, contact=False, params=PARAMS, trace=None):
-	"""Blend, threshold and trace the raster boundary from cached forest outputs."""
+def local_threshold(shape_hw, base, local, mm):
+	"""Threshold map: ``base`` plus a smooth bump per local adjustment.
+
+	``local`` holds ``(x, y, delta, radius_mm)`` in window pixels. Each bump
+	is a Gaussian of that radius, so neighbouring adjustments blend and the
+	boundary stays the iso-line of the same probability, never a drawn line.
+	"""
+	h, w = shape_hw
+	thr = np.full((h, w), base, np.float32)
+	for x, y, delta, radius in local:
+		sigma = max(radius, .1) / mm
+		r = int(np.ceil(3 * sigma))
+		x0, x1, y0, y1 = max(0, int(x) - r), min(w, int(x) + r + 1), max(0, int(y) - r), min(h, int(y) + r + 1)
+		if x0 >= x1 or y0 >= y1:
+			continue
+		gy, gx = np.ogrid[y0:y1, x0:x1]
+		thr[y0:y1, x0:x1] += np.float32(delta) * np.exp(-((gx - x)**2 + (gy - y)**2) / (2 * sigma * sigma)).astype(np.float32)
+	return np.clip(thr, .02, .98)
+
+
+def _face_from(state, mm, shifts, *, contact=False, params=PARAMS, trace=None, local=None):
+	"""Blend, threshold and trace the raster boundary from cached forest outputs.
+
+	``local`` (optional) moves the threshold only near given points; see ``local_threshold``."""
 	if state is None:
 		return None, ["sem_borda"]
 	sil, df, ix, stride, lab = state["sil"], state["df"], state["ix"], state["stride"], state["lab"]
@@ -359,9 +384,11 @@ def _face_from(state, mm, shifts, *, contact=False, params=PARAMS, trace=None):
 	mat = np.float32([[stride, 0, 0], [0, stride, 0]])
 	dense = cv2.warpAffine(prob, mat, (df.shape[1], df.shape[0]))
 	soft = cv2.GaussianBlur(dense, (0, 0), _STEP_MM / mm)
-	face = soft > params.prob_limiar
+	thr = local_threshold(soft.shape, params.prob_limiar, local, mm) if local else None
+	face = soft > (params.prob_limiar if thr is None else thr)
 	if trace is not None:
 		trace["probabilidade"] = soft
+		trace["limiar_local"] = thr
 	if contact:
 		# Do not grow across a seam assigned during contact separation.
 		face &= sil > 0
@@ -370,7 +397,9 @@ def _face_from(state, mm, shifts, *, contact=False, params=PARAMS, trace=None):
 		return None, ["face_incompleta"]
 	raw = max(cs, key=cv2.contourArea)[:, 0]
 	c = shape._ccw(shape._resample_closed(raw, 720))
-	poly = _protect_edge(shape._smooth_closed(c, params.alisar_amostras), lab, mm, shifts[0], params, trace)
+	# Where the threshold was raised locally, the protection must not push the edge back out.
+	hold = None if thr is None else np.clip((thr - params.prob_limiar) / .1, 0, 1)
+	poly = _protect_edge(shape._smooth_closed(c, params.alisar_amostras), lab, mm, shifts[0], params, trace, hold=hold)
 	if contact:
 		poly = _clip_contact(poly, sil)
 		if poly is None:
@@ -378,10 +407,10 @@ def _face_from(state, mm, shifts, *, contact=False, params=PARAMS, trace=None):
 	return (raw, poly), []
 
 
-def _raw_face(rgb, sil, bg, mm, shifts, models, *, contact=False, lab=None, params=PARAMS, trace=None):
+def _raw_face(rgb, sil, bg, mm, shifts, models, *, contact=False, lab=None, params=PARAMS, trace=None, local=None):
 	"""Compute the raster boundary. Each worker owns its own window."""
 	state = _probabilities(rgb, sil, bg, mm, shifts, models, contact=contact, lab=lab, params=params)
-	return _face_from(state, mm, shifts, contact=contact, params=params, trace=trace)
+	return _face_from(state, mm, shifts, contact=contact, params=params, trace=trace, local=local)
 
 
 def _turns(mask, mm, degrees=50):
@@ -705,9 +734,11 @@ def _refine(poly, rgb, mm, limit=None, obstacles=None, params=PARAMS, trace=None
 	return out
 
 
-def extract(rgb, sil, bg, mm, shifts, models, *, contact=False, params=PARAMS):
-	"""Return (face polygon in window pixels, review reasons). No colour is filled in."""
-	face, why = _validate(*_raw_face(rgb, sil, bg, mm, shifts, models, contact=contact, params=params), mm, limit=sil if contact else None, params=params)
+def extract(rgb, sil, bg, mm, shifts, models, *, contact=False, params=PARAMS, local=None):
+	"""Return (face polygon in window pixels, review reasons). No colour is filled in.
+
+	``local``: optional ``(x, y, delta, radius_mm)`` threshold adjustments in window pixels."""
+	face, why = _validate(*_raw_face(rgb, sil, bg, mm, shifts, models, contact=contact, params=params, local=local), mm, limit=sil if contact else None, params=params)
 	return _refine(face, rgb, mm, sil if contact else None, params=params), why
 
 

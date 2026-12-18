@@ -9,10 +9,10 @@ import pytest
 from fastapi.testclient import TestClient
 from PIL import Image
 
-from src import scan_face, segmentation as sg
+from src import maskcmp, scan_face, segmentation as sg
 from src.scan_face import PARAMS, STAGES, FaceParams
 from synth import meadow_scan
-from tools.diagnostico.extracao.face_debugger.motor import Conjunto, Motor
+from tools.diagnostico.extracao.face_debugger.motor import AJUSTE_MAX, Conjunto, Motor
 from tools.diagnostico.extracao.face_debugger.servidor import FORMATO, criar_app
 
 CHAVE = "folha_teste"
@@ -211,3 +211,59 @@ def test_nada_escrito_na_pasta_de_dados(caso):
 	assert _ficheiros(caso["dados"]) == caso["antes"]
 	assert set(os.listdir(caso["trabalho"])) == {"cache", "modelos", "experiencias", "imagens"}
 	assert not [f for _, _, fs in os.walk(caso["trabalho"]) for f in fs if f.endswith((".pkl", ".pickle"))]
+
+
+# ---------------------------------------------------------------- ajustes locais do limiar
+def test_limiar_local_so_muda_perto_do_ponto():
+	thr = scan_face.local_threshold((200, 300), .43, [(150, 100, .3, 1.0)], .0847)
+	assert thr[100, 150] == pytest.approx(.73, abs=1e-3) and thr[0, 0] == pytest.approx(.43) and thr[100, 299] == pytest.approx(.43, abs=1e-4)
+	assert scan_face.local_threshold((10, 10), .43, [(5, 5, .9, 1.0)], .0847).max() == pytest.approx(.98)
+
+
+def test_ajuste_local_muda_so_a_zona_dele_e_sem_ajustes_e_igual(caso):
+	motor = caso["motor"]
+	item = next(i for i in _itens(caso) if motor.contexto(i)["gt"] is not None)
+	ctx = motor.contexto(item)
+	base = motor.calcular(item, sessao="l")
+	assert np.array_equal(motor.calcular(item, sessao="l", locais=())["face"], base["face"])
+	x, y = base["face"][len(base["face"]) // 3]
+	r = motor.calcular(item, sessao="l", locais=[(x, y, .45, .8)])
+	assert r["etapa"] == 1   # as florestas não se refazem
+	h, w = ctx["janela"].shape[:2]
+	m0, m1 = (maskcmp.fill_contour(np.asarray(f, float) - ctx["off"], (h, w)) for f in (base["face"], r["face"]))
+	dif = np.uint8(m0 != m1)
+	assert dif.any() and m1.sum() < m0.sum()   # menos peça onde o limiar subiu
+	gy, gx = np.mgrid[:h, :w]
+	longe = dif & np.uint8(np.hypot(gx + ctx["off"][0] - x, gy + ctx["off"][1] - y) * ctx["mm"] > 3.5)
+	# longe do ponto só a cintilação de um píxel do contorno reamostrado, nunca uma zona
+	assert not cv2.erode(longe, np.ones((3, 3), np.uint8)).any()
+	assert motor.calcular(item, sessao="l", locais=[(x, y, .45, .8)])["etapa"] == len(STAGES)   # em cache
+	assert np.array_equal(motor.calcular(item, sessao="l")["face"], base["face"])   # tirar o ajuste volta ao início
+	assert np.array_equal(motor.referencia(item)["face"], base["face"])
+
+
+def test_ajustar_a_pintura_aproxima_e_nao_grava(caso):
+	motor = caso["motor"]
+	com = next(i for i in _itens(caso) if motor.contexto(i)["gt"] is not None)
+	sem = next(i for i in _itens(caso) if motor.contexto(i)["gt"] is None)
+	r = motor.ajustar_a_pintura(com)
+	assert r["medidas"][-1]["d_mean"] <= r["medidas"][0]["d_mean"] + 1e-9 and all(abs(d) <= AJUSTE_MAX + 1e-9 for _, _, d, _ in r["locais"])
+	assert "erro" in motor.ajustar_a_pintura(sem)
+
+
+def test_api_ajustes_locais_validados_e_guardados_na_experiencia(caso):
+	c, motor = caso["cliente"], caso["motor"]
+	item = next(i for i in _itens(caso) if motor.contexto(i)["gt"] is not None)
+	f = c.post("/api/calcular", json={"item": item, "parametros": {}}).json()["face"]
+	loc = [[round(f[5][0], 1), round(f[5][1], 1), .3, .8]]
+	r = c.post("/api/calcular", json={"item": item, "parametros": {}, "locais": loc, "medir": True}).json()
+	assert r["face"] != f and not r["medidas"]["igual"]
+	for mau in ([[1, 2, 9, .8]], [[1, 2, .1, .05]], [[1, 2, .1]], [[1, 2, True, .8]], "x", [[1, 2, .1, .8]] * 3001):
+		assert c.post("/api/calcular", json={"item": item, "parametros": {}, "locais": mau}).status_code == 422
+	aj = c.post("/api/ajustar", json={"item": item, "parametros": {}}).json()
+	assert aj["locais"] and len(aj["medidas"]) == 7
+	d = c.post("/api/experiencias", json={"nome": "com-locais", "item": item, "parametros": {}, "locais": loc}).json()
+	assert d["locais"] == loc and c.get("/api/experiencias/com-locais").json()["locais"] == loc
+	assert c.post("/api/validar", json=dict(d, locais=[[0, 0, 5, 1]])).status_code == 422
+	assert c.delete("/api/experiencias/com-locais").status_code == 200
+	assert PARAMS == FaceParams()

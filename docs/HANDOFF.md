@@ -10,7 +10,9 @@ Lê isto primeiro numa sessão nova; no fim, atualiza-o e fecha o ficheiro do pr
    3. Experimenta «Textura de recuperação» e, em «Controlos avançados» › etapa 2, «Ponta». Clica no contorno para veres o que o programa mediu nesse ponto.
    4. Abre uma marcação com ★ (lista da esquerda) e carrega em «Nas marcadas» para veres o efeito em todas as peças marcadas.
    5. «Repor tudo» volta à referência. Se gostares de uma combinação, dá-lhe um nome e «Guardar» (não muda o programa).
-   6. **Decidir** (depois de experimentares): o candidato «pontas 5,0» (importa `docs/diagnostico/segmentacao/face_ajustes/candidato-pontas-5.json` com «Importar JSON») é pequeno e seguro; passa a valor do programa ou não? E que zonas queres atacar primeiro nas peças verdes.
+   6. Novo (2.ª ronda): pincel «+ peça / − peça» na barra de cima. Abre a marcação 21 (★), escolhe «+ peça» e passa o rato devagar na ponta que falta junto à sombra: a borda vai até lá. «Anular» desfaz o traço.
+   7. Abre uma aresta pintada (separador «Arestas») e carrega em «Ajustar à pintura»: mostra até onde a imagem deixa chegar a borda nessa peça (o erro aparece em baixo).
+   8. **Decidir** (depois de experimentares): o candidato «pontas 5,0» (importa `docs/diagnostico/segmentacao/face_ajustes/candidato-pontas-5.json` com «Importar JSON») é pequeno e seguro; passa a valor do programa ou não? E que zonas queres atacar primeiro nas peças verdes.
 
 00000000000000000000000000000000000000000000. **Face sem sombra: ajustes pelo GPT** (2026-12-18, `docs/prompts/2026-12-18-ajustes-face-gpt.md`). O PC já está no main.
    1. Feito: o GPT fez os ajustes (`docs/diagnostico/segmentacao/FACE_AJUSTES.md`, `FACE_REVISAO.md`) e estão no main desde 2026-12-18.

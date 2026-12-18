@@ -7,6 +7,7 @@ as imagens ficam na pasta de trabalho do debugger. A API só aceita folhas, peç
 import base64
 import io
 import json
+import math
 import os
 import re
 import threading
@@ -24,7 +25,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 from src.scan_face import PARAMS, STAGES, FaceParams
 
-from .motor import MM, PARES, Motor, item_id, ler_item
+from .motor import AJUSTE_MAX, MM, PARES, Motor, item_id, ler_item
 
 __all__ = ["criar_app", "FORMATO"]
 
@@ -32,7 +33,7 @@ FORMATO = 1
 _AQUI = os.path.dirname(os.path.abspath(__file__))
 _MARCACOES = os.path.abspath(os.path.join(_AQUI, "..", "..", "..", "..", "docs", "diagnostico", "segmentacao", "face_ajustes", "marcacoes-43.json"))
 _PRIORITARIAS = {7, 11, 14, 21, 24, 26, 28, 29}
-_CAMPOS_EXP = {"formato", "nome", "notas", "criado", "item", "folha", "peca", "resolucao_dpi", "codigo", "modelo", "parametros", "alterados"}
+_CAMPOS_EXP = {"formato", "nome", "notas", "criado", "item", "folha", "peca", "resolucao_dpi", "codigo", "modelo", "parametros", "alterados", "locais"}
 
 
 def _rotulo(chave):
@@ -47,6 +48,26 @@ def _params(d):
 		return FaceParams.from_dict(d or {})
 	except (ValueError, TypeError) as e:
 		raise HTTPException(422, f"parâmetros inválidos: {e}")
+
+
+_MAX_LOCAIS = 3000
+
+
+def _locais(v):
+	"""Ajustes locais do limiar vindos da página: `[[x, y, delta, raio_mm], ...]` em px do scan, validados."""
+	if v is None:
+		return ()
+	if not isinstance(v, list) or len(v) > _MAX_LOCAIS:
+		raise HTTPException(422, f"ajustes locais inválidos: uma lista com até {_MAX_LOCAIS} pontos")
+	out = []
+	for a in v:
+		if not isinstance(a, (list, tuple)) or len(a) != 4 or any(isinstance(x, bool) or not isinstance(x, (int, float)) or not math.isfinite(x) for x in a):
+			raise HTTPException(422, "ajuste local inválido: cada ponto é [x, y, delta, raio_mm] com números")
+		x, y, d, r = map(float, a)
+		if not (-1e5 < x < 1e5 and -1e5 < y < 1e5) or abs(d) > AJUSTE_MAX + 1e-9 or not .2 <= r <= 3.:
+			raise HTTPException(422, f"ajuste local fora dos limites: delta até ±{AJUSTE_MAX}, raio de 0,2 a 3 mm")
+		out.append((round(x, 1), round(y, 1), round(d, 4), round(r, 3)))
+	return tuple(out)
 
 
 def _lista(a):
@@ -215,7 +236,7 @@ def criar_app(motor: Motor, preparar=True):
 							 verificada=ok, prioritaria=m["id"] in _PRIORITARIAS, item=item_id("f", m["folha"], m["numero_local"])))
 		rows, _, grupos = conj.dados_treino()
 		arestas = [dict(pid=r["pid"], folha=r["key"], n=r["n"], grupo=grupos[r["key"]], item=item_id("a", r["pid"])) for r in rows]
-		return dict(codigo=conj.codigo, modelo=conj.modelo()[1], formato=FORMATO, passo_mm=MM, etapas=list(STAGES), parametros=FaceParams.spec(),
+		return dict(codigo=conj.codigo, modelo=conj.modelo()[1], formato=FORMATO, passo_mm=MM, etapas=list(STAGES), ajuste_max=AJUSTE_MAX, parametros=FaceParams.spec(),
 					folhas=folhas, marcacoes=marc, arestas=arestas, sombra_mm=[list(v) for v in conj.shifts],
 					pares=[[list(a), list(b)] for a, b in PARES.items()], frio_s=estado["frio_s"])
 
@@ -254,7 +275,7 @@ def criar_app(motor: Motor, preparar=True):
 		params = _params(corpo.get("parametros"))
 		t = time.perf_counter()
 		with motor.interativo():
-			r = motor.calcular(item, params, sessao=sessao(corpo))
+			r = motor.calcular(item, params, sessao=sessao(corpo), locais=_locais(corpo.get("locais")))
 			out = dict(item=item, seq=corpo.get("seq"), face=_lista(r["face"]), motivos=r["motivos"],
 					   etapa=STAGES[r["etapa"]] if r["etapa"] < len(STAGES) else None, tempos_ms=r["tempos_ms"])
 			if corpo.get("medir"):
@@ -267,7 +288,7 @@ def criar_app(motor: Motor, preparar=True):
 		pronto()
 		item = item_ok(corpo.get("item"))
 		with motor.interativo():
-			out = motor.camadas(item, _params(corpo.get("parametros")), sessao(corpo))
+			out = motor.camadas(item, _params(corpo.get("parametros")), sessao(corpo), _locais(corpo.get("locais")))
 		if "probabilidade" in out:
 			out["probabilidade"]["png"] = "data:image/png;base64," + base64.b64encode(out["probabilidade"]["png"]).decode()
 		return _limpo(out)
@@ -281,7 +302,15 @@ def criar_app(motor: Motor, preparar=True):
 		except (KeyError, TypeError, ValueError):
 			raise HTTPException(422, "falta o ponto (x, y)")
 		with motor.interativo():
-			return _limpo(motor.inspecionar(item, _params(corpo.get("parametros")), x, y, sessao(corpo)))
+			return _limpo(motor.inspecionar(item, _params(corpo.get("parametros")), x, y, sessao(corpo), _locais(corpo.get("locais"))))
+
+	@app.post("/api/ajustar")
+	def api_ajustar(corpo: dict = Body(...)):
+		"""Ajustes locais que encostam a face à tua pintura (só peças com pintura). Não grava nada."""
+		pronto()
+		item = item_ok(corpo.get("item"))
+		with motor.interativo():
+			return _limpo(motor.ajustar_a_pintura(item, _params(corpo.get("parametros")), _locais(corpo.get("locais")), sessao=sessao(corpo)))
 
 	@app.post("/api/par")
 	def api_par(corpo: dict = Body(...)):
@@ -321,8 +350,11 @@ def criar_app(motor: Motor, preparar=True):
 		except (ValueError, KeyError):
 			item = None
 			avisos.append("A peça da experiência não existe neste conjunto.")
+		locais = _locais(d.get("locais"))
+		if locais and item is None:
+			locais = ()
 		return dict(nome=str(d.get("nome") or ""), notas=str(d.get("notas") or "")[:4000], criado=d.get("criado"), item=item,
-					parametros=params.to_dict(), alterados=params.diff(), avisos=avisos)
+					parametros=params.to_dict(), alterados=params.diff(), locais=[list(a) for a in locais], avisos=avisos)
 
 	@app.get("/api/experiencias")
 	def api_exp_lista():
@@ -333,7 +365,8 @@ def criar_app(motor: Motor, preparar=True):
 				try:
 					with open(os.path.join(pasta, f), encoding="utf-8") as fh:
 						d = json.load(fh)
-					out.append(dict(nome=f[:-5], criado=d.get("criado"), item=d.get("item"), notas=d.get("notas", ""), alterados=d.get("alterados", {})))
+					out.append(dict(nome=f[:-5], criado=d.get("criado"), item=d.get("item"), notas=d.get("notas", ""), alterados=d.get("alterados", {}),
+									locais=len(d.get("locais") or [])))
 				except (OSError, ValueError):
 					continue
 		return out
@@ -350,7 +383,8 @@ def criar_app(motor: Motor, preparar=True):
 		ctx = motor.contexto(item)
 		d = dict(formato=FORMATO, nome=corpo["nome"].strip(), notas=str(corpo.get("notas") or "")[:4000], criado=time.strftime("%Y-%m-%dT%H:%M:%S"),
 				 item=item, folha=dict(chave=ctx["chave"], sha256=conj.sha(ctx["chave"])), peca=ctx["n"], resolucao_dpi=300,
-				 codigo=conj.codigo, modelo=conj.modelo(ctx["grupo_modelo"])[1], parametros=params.to_dict(), alterados=params.diff())
+				 codigo=conj.codigo, modelo=conj.modelo(ctx["grupo_modelo"])[1], parametros=params.to_dict(), alterados=params.diff(),
+				 locais=[list(a) for a in _locais(corpo.get("locais"))])
 		if so_devolver:
 			return d
 		with open(caminho + ".tmp", "w", encoding="utf-8") as f:
@@ -391,7 +425,8 @@ def criar_app(motor: Motor, preparar=True):
 		item = item_ok(corpo.get("item"))
 		params = _params(corpo.get("parametros"))
 		with motor.interativo():
-			r = motor.calcular(item, params)
+			locais = _locais(corpo.get("locais"))
+			r = motor.calcular(item, params, locais=locais)
 			ref = motor.referencia(item)
 		ctx = r["ctx"]
 		x0, y0 = ctx["off"]
@@ -418,7 +453,8 @@ def criar_app(motor: Motor, preparar=True):
 		alt = params.diff()
 		linhas = [f"{item}   modelo {conj.modelo(ctx['grupo_modelo'])[1]}   código {conj.codigo['assinatura']} {conj.codigo['commit']}",
 				  "scan  |  antes (valores por omissão, branco)  |  depois (vermelho)   ·   traço amarelo = 1 mm",
-				  "valores alterados: " + (", ".join(f"{k} = {v:g}" for k, v in alt.items()) if alt else "nenhum")]
+				  "valores alterados: " + (", ".join(f"{k} = {v:g}" for k, v in alt.items()) if alt else "nenhum")
+				  + (f"   ·   {len(locais)} ajustes locais do limiar" if locais else "")]
 		larg = sum(p.shape[1] for p in paineis) + 8 * 2
 		tela = Image.new("RGB", (larg, base.shape[0] + 22 * len(linhas) + 14), (20, 20, 20))
 		xx = 0
