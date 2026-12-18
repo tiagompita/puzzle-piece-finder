@@ -2005,3 +2005,27 @@ nada no código. Medido nas 133 arestas pintadas (modelo fora da dobra; guiões 
 - Não testado [NT]: usar a gémea ou a vizinha já digitalizadas (o mesmo corte com a sombra do outro lado) como
   regra de forma; é a única fonte de informação nova que as «regras de como a peça é feita» dão. Imagem:
   `/mnt/project-files/face-debugger/estudo_balao.jpg`.
+
+## 2026-12-18 — estudo: a gémea e as vizinhas para saber onde fica a borda escondida pela sombra
+
+Pedido do Tiago («Avança», 16:51) à proposta do estudo anterior. Só estudo, nada no código. 116 peças pintadas no
+tabuleiro (cópia do projeto do PC, poses `render.register_piece` sem imagem), 73 pares com a gémea e 192 com uma
+vizinha (25 % do contorno coberto por vizinhas). Face de cada parceiro pelo motor do debugger (fora da dobra quando
+o parceiro também está pintado); direção da sombra por folha sem verdade (índice menos face: em todas as 39 folhas
+para baixo e à esquerda); parceiro alinhado à face da peça por ICP rígido só nos pontos iluminados dos dois. Erro
+médio por ponto contra a pintura (mm):
+
+| onde | face da peça | gémea | vizinha |
+|---|---|---|---|
+| peça à sombra, parceiro iluminado | 0,125 / 0,117 | 0,297 | 0,235 |
+| os dois iluminados | 0,098 / 0,089 | 0,123 | 0,103 |
+| nas mordidas da face (> 0,3 mm) à sombra | — | 0,43 (< 0,15 em 17 %) | 0,32 (< 0,15 em 23 %) |
+| contorno juntado (parceiro só onde a peça está à sombra) | 0,107 | 0,136 | 0,121 |
+
+Controlo com as pinturas do Tiago nos dois lados, alinhadas com a verdade no contorno/lado inteiro: a gémea fica a
+0,123 mm da pintura da peça e a vizinha a 0,132 mm (9 % dos pontos > 0,3 mm). Ou seja, mesmo perfeitos, os dois
+cortes só coincidem a ≈ 0,12–0,13 mm, mais do que o erro da face hoje (≈ 0,10); alinhados só nos troços iluminados
+(o caso real) ficam a 0,25–0,31 mm nos troços à sombra. Conclusão [V]: a gémea e a vizinha não dizem onde está a
+borda com a precisão que falta; não se liga. Continuam úteis para o encaixe e as sugestões (onde já são usadas),
+não para o recorte. O que resta para as pontas e cantos é a correção à mão no debugger (pincel / «Ajustar à
+pintura») ou mais arestas pintadas para o modelo. Guiões descartáveis em `/home/user/wk/estudo/gemea*.py`.
