@@ -158,7 +158,7 @@ def cv():
 			if f != i:
 				continue
 			res["indice"][r["pid"]] = maskcmp.mask_metrics(r["gt"], r["idx"], MM)
-			for nome, fn in (("face", orig), ("face_bruta", lambda poly, lab, mm, shift: poly)):
+			for nome, fn in (("face", orig), ("face_bruta", lambda poly, *a, **k: poly)):
 				scan_face._protect_edge = fn
 				c, why = scan_face.extract(r["img"], r["sil"].astype(np.uint8), r["bg"], MM, sh, models, contact=r["contact"])
 				if c is None:
@@ -190,7 +190,7 @@ def final():
 	models = scan_face.train([scan_face.samples(r["img"], r["sil"].astype(np.uint8), r["gt"], r["bg"], MM, sh, rng) for r in rows])
 	lp = local_paths()
 	orig = scan_face._protect_edge
-	for pasta, fn in (("face", orig), ("face_bruta", lambda poly, lab, mm, shift: poly)):
+	for pasta, fn in (("face", orig), ("face_bruta", lambda poly, *a, **k: poly)):
 		scan_face._protect_edge = fn
 		os.makedirs(f"{WK}/{pasta}", exist_ok=True)
 		for key in FOLHAS8:

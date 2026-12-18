@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Debugger da face sem sombra</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="arranque"><div><h1>Debugger da face sem sombra</h1><p id="arranque-passo">a ligar…</p><p class="fraco">A primeira abertura lê as folhas e treina o modelo (alguns minutos). As seguintes são rápidas.</p></div></div>
+
+<header id="topo">
+	<strong>Face sem sombra</strong>
+	<span id="versao" class="chip" title="Estado da experiência"></span>
+	<span id="tempo" class="chip" title="Tempo entre mexeres num controlo e o desenho aparecer">resposta: —</span>
+	<span class="espaco"></span>
+	<button id="b-anular" title="Anular (Ctrl+Z)">↶ Anular</button>
+	<button id="b-refazer" title="Refazer (Ctrl+Y)">↷ Refazer</button>
+	<button id="b-repor" title="Voltar à referência: todos os valores iniciais">Repor tudo</button>
+	<button id="b-png" title="Guardar uma imagem com scan, antes, depois, escala e valores alterados">Exportar PNG</button>
+	<span id="aviso" role="status"></span>
+</header>
+
+<main id="app">
+	<aside id="esq">
+		<section class="bloco">
+			<h2>Procurar</h2>
+			<div class="linha">
+				<label>Saco <select id="f-saco"></select></label>
+				<label>Papel <select id="f-papel"><option value="">todos</option><option value="verde">verde</option><option value="laranja">laranja</option></select></label>
+			</div>
+			<div class="linha">
+				<label class="largo">Folha <select id="f-folha"></select></label>
+			</div>
+			<div class="linha">
+				<label>Posição <input id="f-n" type="text" inputmode="numeric" size="4"></label>
+				<button id="b-ir">Ir</button>
+				<button id="b-ant" title="Peça anterior (,)">◀</button>
+				<button id="b-seg" title="Peça seguinte (.)">▶</button>
+				<button id="b-fav" title="Favorita (F)">☆</button>
+			</div>
+			<div id="peca-titulo"></div>
+		</section>
+		<nav id="abas">
+			<button data-aba="marc" class="ativa">Marcações</button>
+			<button data-aba="pecas">Peças</button>
+			<button data-aba="arestas">Arestas</button>
+			<button data-aba="favs">Favoritas</button>
+		</nav>
+		<div id="lista"></div>
+	</aside>
+
+	<section id="centro">
+		<div id="barra">
+			<label>Ver <select id="modo">
+				<option value="lado">Antes | Depois</option>
+				<option value="tres">Scan | Antes | Depois</option>
+				<option value="ab">A/B (tecla B)</option>
+				<option value="sobre">Sobreposto</option>
+			</select></label>
+			<button id="b-ab" title="Trocar antes/depois (B)">B</button>
+			<button id="b-inteira" title="Peça inteira (duplo clique)">Peça inteira</button>
+			<button id="b-zona" title="Zona marcada, com contexto">Zona marcada</button>
+			<label title="Esconder todas as linhas (segurar H)"><input type="checkbox" id="sem-linhas"> sem linhas</label>
+			<details id="camadas-menu"><summary>Camadas</summary><div id="camadas"></div></details>
+			<button id="b-par" title="A mesma peça física digitalizada no outro papel">Outro papel</button>
+			<span class="espaco"></span>
+			<span id="cursor" class="fraco"></span>
+		</div>
+		<div id="paineis"></div>
+		<div id="medidas"></div>
+		<div id="inspetor"><div class="fraco">Clica num ponto do contorno para ver o que o programa mediu ali.</div></div>
+	</section>
+
+	<aside id="dir">
+		<section class="bloco" id="ctl-principais"><h2>Controlos principais</h2></section>
+		<details class="bloco" id="ctl-avancados"><summary>Controlos avançados (por etapa)</summary></details>
+		<section class="bloco">
+			<h2>Testar em muitas peças</h2>
+			<div class="linha">
+				<button data-lote="marcadas">Nas marcadas</button>
+				<button data-lote="todas">Nas 550</button>
+				<button data-lote="arestas" title="Contra as tuas 133 arestas pintadas, com o modelo treinado sem cada folha">Nas 133 arestas</button>
+				<button data-lote="fixadas" title="A mesma configuração nas peças favoritas, lado a lado">Favoritas lado a lado</button>
+			</div>
+			<div id="lote-estado"></div>
+			<div id="lote-resumo"></div>
+			<div id="lote-tabela"></div>
+		</section>
+		<section class="bloco">
+			<h2>Experiências</h2>
+			<div class="linha"><input id="exp-nome" type="text" placeholder="nome" maxlength="60"><button id="exp-guardar">Guardar</button></div>
+			<textarea id="exp-notas" rows="2" placeholder="notas"></textarea>
+			<div class="linha"><button id="exp-exportar">Exportar JSON</button><button id="exp-importar">Importar JSON</button><input id="exp-ficheiro" type="file" accept=".json,application/json" hidden></div>
+			<div id="exp-lista"></div>
+			<p class="fraco">Guardar não muda os valores do programa: fica só nesta pasta de diagnóstico.</p>
+		</section>
+	</aside>
+</main>
+
+<div id="lado-a-lado" hidden><div class="caixa"><div class="linha"><strong>Favoritas com a configuração atual</strong><span class="espaco"></span><button id="ll-fechar">Fechar</button></div><div id="ll-grelha"></div></div></div>
+<script src="app.js"></script>
+</body>
+</html>

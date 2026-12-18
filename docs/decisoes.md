@@ -1937,3 +1937,24 @@ Ronda `docs/prompts/2026-12-18-extracao-pecas.md`; relatório `docs/diagnostico/
   borda.
 - **PC do Tiago:** passado para o main com autorização dele; as alterações do GPT por guardar ficaram no stash
   «GPT 2026-12-18 extracao-contraste» e em `scratch/copia_gpt/` (já estavam todas no main `70748e9`).
+
+## 2026-12-18 — debugger interativo da face; o Claude assume as afinações
+
+- **Pedido do Tiago (13:51):** o Claude continua as afinações da face que o GPT começou; primeiro o debugger
+  interativo de `docs/prompts/2026-12-18-claude-debugger-face.md`, depois os recortes, com prioridade às peças
+  verdes em papel verde. A face continua desligada da importação, do desenho e das sugestões.
+- **Configuração única:** os 59 valores de `src/scan_face.py` passaram para `FaceParams` (imutável) e seguem por
+  chamada (`params=`); `PARAMS` é a única fonte dos valores iniciais. Prova de que nada mudou: 550 peças nas 12
+  folhas contra o código de `5c1c84f`, 0 diferenças em contorno, motivos, classe e índice [V].
+- **Etapas:** `probabilidade → limiar → reparo → refino`; o debugger guarda cada etapa por sessão e peça e refaz
+  só a partir da primeira que um valor alterado toca. Os valores da faixa de treino ficam fixos: mexer num
+  controlo nunca treina; o modelo treina-se uma vez no primeiro arranque de uma pasta de trabalho vazia.
+- **Segurança da ferramenta:** só 127.0.0.1; a API só aceita folhas, peças e nomes de experiência conhecidos;
+  caches em `.npz` com `allow_pickle=False` e modelos `.yml`; nada é escrito no projeto nem na pasta de dados;
+  guardar uma experiência não muda `PARAMS`. `equivalencia.py` lê os `.pkl` que o `face_verificar` escreveu
+  nesta máquina (ficheiros locais de confiança), o servidor nunca.
+- **Candidatos reversíveis:** uma experiência guardada é só um JSON na pasta de trabalho; mudar os valores
+  iniciais do programa fica para depois de o Tiago aprovar.
+- **Publicação:** o trabalho do GPT que estava só no main local do PC (`90cfbe3`, `59259aa`, `5c1c84f`) foi
+  para o GitHub junto com esta ronda (regra do projeto: o que está pronto vai para o main); o documento do GPT
+  pedia para não publicar sem autorização, dito ao Tiago.
