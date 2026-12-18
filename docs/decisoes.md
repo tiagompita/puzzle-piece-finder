@@ -1896,3 +1896,23 @@ Ronda `docs/prompts/2026-12-18-extracao-pecas.md`; relatório `docs/diagnostico/
 - **Testes ajustados**: o controlo «peça comida» da cena sintética da relva (`recover_bays=False`) passou a
   `tests/synth.segment_eaten` (também sem «peça inteira»): o passo novo devolve sozinho a mesma parte que o das
   baías (13,28 mm²), por isso o controlo antigo já não dava uma peça comida. Caminho do produto igual.
+
+## 2026-12-18 — comparação Claude × GPT na extração: fica a união, a face do GPT entra desligada
+
+- **Pedido do Tiago**: verificar o trabalho do GPT (ramo local `codex/extracao-contraste`, sem commit), comparar e
+  juntar o que ele fez melhor. Ronda: `docs/prompts/2026-12-18-comparacao-gpt.md`; números:
+  `docs/diagnostico/segmentacao/COMPARACAO_GPT.md`.
+- **Índice**: `_full_scan_regions` + `_broken_strip` (GPT) correm a seguir às baías; `_adopt_whole_components`
+  (Claude) no fim. 57 folhas: 13 peças mudam (GPT 10, Claude 8, 5 em comum), 0 no golden. A marca `regiao_mm2`
+  fica nas flags da peça.
+- **Rapidez** (GPT): distância Lab por canal, textura só nos candidatos, apêndices na caixa, cantos filtrados de
+  uma vez (`shape._find_corners`), peças levantadas em 4 fios em `segment_pieces`. Contornos iguais nas 57 folhas;
+  tempo para metade.
+- **Face sem sombra** (`src/scan_face.py`, GPT): entra no código, só corre se `segment_scan(face_models=…)`; nada a
+  liga. Medida de novo: critério 3 [V], 4 e 5 [V], 2 [F] por 2 peças em 133 (o «0» do GPT não resiste a outra
+  divisão dos dados); gémeas 0,19 mm contra 0,30–0,38. É um segundo modelo aprendido (a exceção a «ML fora de
+  âmbito» foi dada pelo Tiago ao `recorte_aprendido`): ligar a face, e onde, é decisão dele; se for ligada deve
+  substituir o `recorte_aprendido`, não somar-se a ele.
+- **Não feito**: ligar a face; recalibrar; mexer no PC do Tiago (ramo do GPT com trabalho por guardar).
+- **Verificação**: testes da área 123 passam; suite sem browser 1198 passam, 5 falham (todas iguais em `bec2864`);
+  verify completo corrido pelo pre-commit deste commit (código 0, senão o commit não existia).

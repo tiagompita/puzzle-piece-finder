@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import itertools
 from dataclasses import dataclass, field
+from functools import lru_cache
 
 import numpy as np
 
@@ -232,6 +233,14 @@ def _corner_scores(c: np.ndarray, step_mm: float):
 	return ang, cross > 0
 
 
+@lru_cache(maxsize=CORNER_NCAND + 1)
+def _corner_quads(n: int):
+	"""Indices only, shared by all pieces with the same candidate count."""
+	quads = np.array(list(itertools.combinations(range(n), 4)), dtype=np.intp).reshape(-1, 4)
+	quads.setflags(write=False)
+	return quads
+
+
 def _find_corners(c: np.ndarray):
 	"""shapelib.find_corners_v2 in mm. Returns (indices | None, smoothed contour, cost, qscore)."""
 	n = len(c)
@@ -253,13 +262,20 @@ def _find_corners(c: np.ndarray):
 		cand.append(int(i))
 		for j in range(-w, w + 1):
 			taken[(i + j) % n] = True
+	# Test each possible chord once. A scan can have 20 candidates (4845
+	# quadrilaterals), but only a handful pass the four length constraints.
+	# Keep the original iteration order, including the tie break.
 	best = (np.inf, None)
-	for q in itertools.combinations(sorted(cand), 4):
-		q = list(q)
+	indices = sorted(cand)
+	points = cs[indices]
+	lengths = np.linalg.norm(points[:, None] - points[None, :], axis=2)
+	valid = (lengths >= SIDE_LMIN_MM) & (lengths <= SIDE_LMAX_MM)
+	quads = _corner_quads(len(indices))
+	i, j, k, l = quads.T
+	for i, j, k, l in quads[valid[i, j] & valid[j, k] & valid[k, l] & valid[l, i]]:
+		q = [indices[i], indices[j], indices[k], indices[l]]
 		P = cs[q]
 		L = np.linalg.norm(P - np.roll(P, -1, axis=0), axis=1)
-		if L.min() < SIDE_LMIN_MM or L.max() > SIDE_LMAX_MM:
-			continue
 		ok = True
 		angs = []
 		arm = 0.0

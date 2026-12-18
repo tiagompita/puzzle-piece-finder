@@ -1,5 +1,8 @@
 # Extração das peças em qualquer papel com contraste (ronda 2026-12-18)
 
+> Continuação: [`COMPARACAO_GPT.md`](COMPARACAO_GPT.md) (comparação com o trabalho do GPT e o código junto: mais 5 peças
+> recuperadas, tempo para metade, face sem sombra desligada).
+
 Pedido: `docs/prompts/2026-12-18-extracao-pecas.md`. Folhas de teste: sacos 2 e 5 em papel verde
 (`images/pieces/lotes/lote02_20261217_*`, `lote05_20261217_*`, 68 + 12 e 62 + 20 peças) e as mesmas peças em papel
 laranja (PDFs do Tiago, 54 + 26 e 57 + 25). Verdade de terreno: 133 arestas pintadas (`overrides.jsonl`, todas em

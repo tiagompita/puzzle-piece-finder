@@ -1910,9 +1910,13 @@ def _scan_open_mask(lab: np.ndarray, bg: np.ndarray, threshold: float, open_px: 
 	``threshold``, then a square-kernel opening (``open_px``). Returns uint8 0/255.
 	Kept separately because the closing bridges sub-millimetre gaps between pieces.
 	"""
-	wts = np.asarray(_SCAN_LAB_WEIGHTS, np.float32)
-	d = np.sqrt((((lab - np.asarray(bg, np.float32)) ** 2) * wts).sum(-1))
-	m = (d > threshold).astype(np.uint8) * 255
+	# Accumulate in the same float32 order without three full H x W x 3
+	# temporaries. At scan resolution this also avoids paging on large sheets.
+	d = np.zeros(lab.shape[:2], np.float32)
+	for channel, weight in enumerate(_SCAN_LAB_WEIGHTS):
+		delta = lab[..., channel] - np.float32(bg[channel])
+		d += delta * delta * np.float32(weight)
+	m = (np.sqrt(d) > threshold).astype(np.uint8) * 255
 	return cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((open_px, open_px), np.uint8))
 
 
@@ -1955,12 +1959,12 @@ def _scan_texture_gain(thr_open: np.ndarray, lab: np.ndarray, mm_per_px: float, 
 	n, lbl, st, _ = cv2.connectedComponentsWithStats(add, connectivity=8)
 	ok = st[1:, cv2.CC_STAT_AREA] * mm_per_px * mm_per_px >= _SCAN_TEX_MIN_MM2
 	if bg is not None and threshold is not None and ok.any():
-		d = lab - np.asarray(bg, np.float32).reshape(1, 1, 3)
-		D = np.sqrt(0.5 * d[..., 0] ** 2 + d[..., 1] ** 2 + d[..., 2] ** 2)
 		for i in np.flatnonzero(ok):
 			x, y, w, h = (int(v) for v in st[i + 1, :4])
 			sub = lbl[y:y + h, x:x + w] == i + 1
-			ok[i] = float(np.median(D[y:y + h, x:x + w][sub])) >= _SCAN_TEX_MIN_D_FRAC * float(threshold)
+			d = lab[y:y + h, x:x + w][sub] - np.asarray(bg, np.float32)
+			dist = np.sqrt(0.5 * d[:, 0] ** 2 + d[:, 1] ** 2 + d[:, 2] ** 2)
+			ok[i] = float(np.median(dist)) >= _SCAN_TEX_MIN_D_FRAC * float(threshold)
 	keep = np.zeros(n, np.uint8)
 	keep[1:] = ok * 255
 	return keep[lbl]
@@ -2103,15 +2107,18 @@ def _appendage(contour: np.ndarray, mm_per_px: float) -> tuple[float, float]:
 	n, cc, st, _ = cv2.connectedComponentsWithStats(((m > 0) & (op == 0)).astype(np.uint8), connectivity=8)
 	best = (0.0, 0.0)
 	for q in range(1, n):
-		ys, xs = np.nonzero(cc == q)
-		p = np.c_[xs, ys].astype(np.float32)
-		if len(p) >= 3:
+		# Specks outnumber spurs. The hull diameter is translation invariant,
+		# so only scan each component's bounding box, not the entire piece.
+		x, y, w, h, area = map(int, st[q])
+		if area >= 3:
+			ys, xs = np.nonzero(cc[y:y + h, x:x + w] == q)
+			p = np.column_stack((xs, ys)).astype(np.float32)
 			h = cv2.convexHull(p).reshape(-1, 2)
 			d = float(np.sqrt(((h[:, None] - h[None]) ** 2).sum(-1)).max()) + 1.0
 		else:
 			d = 1.0
 		if d * mm_per_px > best[0]:
-			best = (d * mm_per_px, float(st[q, cv2.CC_STAT_AREA]) * mm_per_px * mm_per_px)
+			best = (d * mm_per_px, float(area) * mm_per_px * mm_per_px)
 	return best
 
 
@@ -3206,6 +3213,114 @@ def _adopt_whole_components(
 	return [i for i, p in enumerate(pieces) if any(p is t for t in touched)], removed
 
 
+def _broken_strip(lab: np.ndarray, mm: float) -> np.ndarray:
+	"""Thin, intermittent white lines along the glass, including their colour fringe.
+
+	The paper can cover the glass again between the line and the frame. Check
+	long runs in the outer 4 mm only. A light shoulder alone is too short.
+	"""
+	h, w = lab.shape[:2]
+	out = np.zeros((h, w), np.uint8)
+	width = max(1, round(4 / mm))
+	for view, dst in ((lab, out), (lab[::-1], out[::-1]),
+					  (lab.transpose(1, 0, 2), out.T), (lab.transpose(1, 0, 2)[::-1], out.T[::-1])):
+		band = view[:width]
+		near = np.hypot(band[..., 1] - 128., band[..., 2] - 128.) < 22
+		white = ((band[..., 0] > 213) & near).astype(np.uint8)
+		white = cv2.morphologyEx(white, cv2.MORPH_CLOSE, np.ones((1, _odd_kernel(1, mm)), np.uint8))
+		run = cv2.morphologyEx(white, cv2.MORPH_OPEN, np.ones((1, _odd_kernel(25, mm)), np.uint8),
+							   borderType=cv2.BORDER_CONSTANT, borderValue=0)
+		dst[:width] |= cv2.dilate(run, np.ones((_odd_kernel(0.9, mm), 1), np.uint8))
+	return out
+
+
+def _full_scan_regions(pieces, thr, lab, rgb, mm, pad_ratio, normalize_rotation, *, prepare_face=False):
+	"""Recover foreground lost outside the working contour, without reassigning a joint.
+
+	A connected full-resolution region can outrank the working band only if it
+	belongs to a single piece. Never grow into a neighbour or across a contact
+	seam. The opening is for connectivity only, not for redrawing corners.
+	"""
+	from .shape import analyse
+
+	k = _odd_kernel(0.8, mm)
+	stripe = _broken_strip(lab, mm)
+	thr = thr.copy()
+	thr[stripe > 0] = 0
+	disk = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (k, k))
+	core = cv2.morphologyEx(thr, cv2.MORPH_OPEN, disk)
+	_, labels, stats, _ = cv2.connectedComponentsWithStats(core)
+	owners = {}
+	for q, p in enumerate(pieces):
+		c = np.int32(p["contour"]).reshape(-1, 2)
+		x, y, w, h = cv2.boundingRect(c)
+		body = cv2.fillPoly(np.zeros((h, w), np.uint8), [c - (x, y)], 1)
+		hits = np.bincount(labels[y:y + h, x:x + w][body > 0])
+		for i in np.flatnonzero(hits[1:] * mm**2 > 4) + 1:
+			owners.setdefault(i, []).append((q, hits[i] / body.sum()))
+
+	for i, matches in owners.items():
+		if len(matches) != 1:
+			continue
+		q, overlap = matches[0]
+		p = pieces[q]
+		if (overlap < 0.8 or p["is_cluster"] or not p.get("refined")
+				or (p.get("contacto") or {}).get("metodo") == "watershed"):
+			continue
+		x, y, w, h, area = map(int, stats[i])
+		if area > 1.65 * p["area_px"]:
+			continue
+		c = np.int32(p["contour"]).reshape(-1, 2)
+		a, b, u, v = cv2.boundingRect(c)
+		x1, y1 = max(x + w, a + u), max(y + h, b + v)
+		x, y = min(x, a), min(y, b)
+		sl = np.s_[y:y1, x:x1]
+		body = cv2.fillPoly(np.zeros((y1 - y, x1 - x), np.uint8), [c - (x, y)], 1)
+		region = (labels[sl] == i).astype(np.uint8)
+		# Close the component in isolation, AFTER the ownership test. Closing
+		# the sheet first joins tabs to nearby pieces across a real gap.
+		region = cv2.morphologyEx(np.pad(region, k), cv2.MORPH_CLOSE, disk)[k:-k, k:-k]
+		gain = region & (1 - body)
+		# Normal shadow-width differences are not evidence of lost artwork.
+		# Keep the body except for a long neutral scanner stripe near the frame.
+		lost = (body > 0) & (region == 0)
+		strip = np.count_nonzero(lost & (stripe[sl] > 0)) * mm**2 >= 3
+		if not strip and gain.sum() * mm**2 < 0.6:
+			continue
+		# A solid patch, wider than the cast shadow, is required to
+		# change the calibrated index. Thin corrections are face-only.
+		thin = not strip and cv2.distanceTransform(np.pad(gain, 1), cv2.DIST_L2, 5).max() * mm < 1
+		if thin and not prepare_face:
+			continue
+		if overlap < 0.94 and not strip:
+			continue
+		if strip:
+			# The fringe may connect the stripe to the piece. Only allow
+			# losses near that stripe, even if the opening also lost ink
+			# elsewhere on the opposite shoulder.
+			margin = _odd_kernel(3, mm)
+			near_strip = cv2.dilate(stripe[sl], np.ones((margin, margin), np.uint8))
+			region |= body & (near_strip == 0)
+		else:
+			region |= body
+		new, filled = _largest_filled(region)
+		if new is None or np.any((filled > 0) & (body == 0) &
+								_others_near(pieces, q, (x, y, x1, y1), 1)):
+			continue
+		new = new.reshape(-1, 2) + (x, y)
+		sh = analyse(new, mm)
+		if not sh.ok or any(not _CONTACT_CHORD_MM[0] <= s.chord_mm <= _CONTACT_CHORD_MM[1] for s in sh.sides):
+			continue
+		if thin:
+			p["face_seed"] = new
+			continue
+		rec = _scan_record(new, rgb, pad_ratio, normalize_rotation)
+		if rec is not None:
+			p["regiao_mm2"] = round((rec["area_px"] - p["area_px"]) * mm**2, 2)
+			p.update(rec)
+			p["roughness"] = _contour_roughness(p["contour"])
+
+
 def _scan_record(c: np.ndarray, rgb: np.ndarray, pad_ratio: float, normalize_rotation: bool) -> dict | None:
 	"""Piece record (``_compose_piece_fullres`` keys) of a full-res contour ``c`` (photo px)."""
 	H, W = rgb.shape[:2]
@@ -3469,8 +3584,9 @@ def segment_pieces(
 		return result
 
 	# --- Steps 9, 10, 11: full-res extraction, rotation, compose ---
-	pieces: list[dict] = []
-	for bbox_w, mask_crop, is_cluster in components:
+	def lift(component):
+		"""All mutable pixel buffers are local to this component."""
+		bbox_w, mask_crop, is_cluster = component
 		touches_frame = _raw_touches_frame(bbox_w, mask_crop, binary_raw, _frame_reach(working_dim))
 		touches_strip = strip_zone is not None and _touches_strip(bbox_w, mask_crop, strip_zone)
 		rec = _extract_piece(
@@ -3489,7 +3605,16 @@ def segment_pieces(
 				# Note: edges.classify_pieces (if run downstream) overwrites
 				# piece_type; is_cluster is the reliable cluster flag.
 				rec["piece_type"] = "cluster"
-			pieces.append(rec)
+		return rec
+
+	# The expensive full-resolution erosions are independent. Ordered map
+	# preserves the detector's tie breaks and the correspondence with labels.
+	if len(components) >= 12:
+		from concurrent.futures import ThreadPoolExecutor
+		with ThreadPoolExecutor(max_workers=4) as pool:
+			pieces = [p for p in pool.map(lift, components) if p is not None]
+	else:
+		pieces = [p for p in map(lift, components) if p is not None]
 
 	if not pieces:
 		result = {"error": "no_pieces_found", **base}
@@ -3546,6 +3671,9 @@ def segment_scan(
 	close_mm: float = 0.76,
 	split_contacts: bool = True,
 	recover_bays: bool | None = None,
+	full_regions: bool = True,
+	face_models=None,
+	shadow_shifts_mm=(),
 	debug: bool = False,
 	**segment_pieces_kwargs,
 ) -> dict:
@@ -3613,6 +3741,12 @@ def segment_scan(
 			Runs after the contact step. Whole tabs beyond the piece's rectangle are taken back too
 			(``_BAY_TABS``) and contact-group members are processed away from the other pieces
 			(``_BAY_CONTACT``); docs/diagnostico/segmentacao/COMIDO.md §10.
+		full_regions: after bay recovery, check single-owner components at scan
+			resolution, including artwork outside the working band and frame strips.
+		face_models: optional pair from ``scan_face.train``. Returns a separate
+			``face_contour`` in scan coordinates and ``face_review`` per piece.
+			The face never replaces the index, a manual edge or a crop.
+		shadow_shifts_mm: scanner translations from the profile for the optional face.
 		debug: attach ``segment_pieces``' debug images (``strip_mask``
 			included), with ``threshold_mask``, ``scan_strip_mask`` (full-res
 			strip removed from the threshold), ``voronoi`` (cell labels as
@@ -3719,6 +3853,10 @@ def segment_scan(
 	# still holds it); grown back inside the piece's rectangle, validated by shape.
 	if _RECOVER_BAYS if recover_bays is None else recover_bays:
 		_recover_scan_bays(pieces, seg_contours, thr, vor, rgb, mm_per_px, reach, pad_ratio, normalize_rotation)
+		# Lost regions wider than the cast shadow, single-owner components of the pre-closing mask (2026-12-18).
+		if full_regions:
+			_full_scan_regions(pieces, thr_open, lab, rgb, mm_per_px, pad_ratio, normalize_rotation,
+							   prepare_face=face_models is not None or debug)
 	# Whole pieces: what the first pass cut off or dropped comes back from the full-res threshold. Last, so that the
 	# contact and bay steps see what they always saw (a piece they already mend keeps their result, bit for bit).
 	if _SCAN_WHOLE:
@@ -3730,12 +3868,16 @@ def segment_scan(
 			res["count"] = len(pieces)
 	# Suspect cuts (thread / shadow tongue / sliver, contact cut that does not mate, tab / bay left out): flag only.
 	_flag_suspect_cuts(pieces, mm_per_px, thr)
+	if face_models is not None:
+		from .scan_face import extract_sheet
+		extract_sheet(pieces, rgb, bg, mm_per_px, shadow_shifts_mm, face_models, lab=lab)
 	del lab
 
 	res["scan_background_lab"] = (float(bg[0]), float(bg[1]), float(bg[2]))
 	if debug:
 		dbg = res.setdefault("debug", {})
 		dbg["threshold_mask"] = Image.fromarray(thr, "L")
+		dbg["open_mask"] = Image.fromarray(thr_open, "L")
 		dbg["scan_strip_mask"] = Image.fromarray(scan_strip if scan_strip is not None else np.zeros_like(thr), "L")
 		palette = np.random.default_rng(12345).integers(60, 256, size=(len(pieces) + 1, 3)).astype(np.uint8)
 		palette[0] = 0
