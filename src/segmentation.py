@@ -1858,6 +1858,7 @@ _SCAN_TEX_MM = 0.76
 _SCAN_TEX_SD = 7.0
 _SCAN_TEX_OPEN_MM = 0.42
 _SCAN_TEX_MIN_MM2 = 1.0
+_SCAN_TEX_MIN_D_FRAC = 0.8     # a gained patch must sit this close to the colour threshold (median D): print, not paper
 
 
 def _scan_texture_mask(lab: np.ndarray, mm_per_px: float) -> np.ndarray:
@@ -1872,18 +1873,29 @@ def _scan_texture_mask(lab: np.ndarray, mm_per_px: float) -> np.ndarray:
 	return cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((k, k), np.uint8))
 
 
-def _scan_texture_gain(thr_open: np.ndarray, lab: np.ndarray, mm_per_px: float) -> np.ndarray:
+def _scan_texture_gain(thr_open: np.ndarray, lab: np.ndarray, mm_per_px: float, bg=None,
+					   threshold: float | None = None) -> np.ndarray:
 	"""Textured pixels the colour threshold missed, kept only as solid patches (uint8 0/255).
 
 	The 1-2 px rim where the textured mask and the colour threshold disagree on an ordinary edge is not a patch:
 	an opening of ``open_mm`` and a minimum area of ``_SCAN_TEX_MIN_MM2`` leave those pieces' contours as they were;
-	what survives is the light art printed in the paper's colour."""
+	what survives is the light art printed in the paper's colour. With ``bg`` and ``threshold``, a patch whose median
+	colour distance to the paper is below ``_SCAN_TEX_MIN_D_FRAC`` x ``threshold`` is paper, not print (2026-12-18:
+	the paper next to the white scan margin of P0658 is textured too, D 19; the light print of bag 5 sits at D >= 26)."""
 	add = cv2.bitwise_and(_scan_texture_mask(lab, mm_per_px), cv2.bitwise_not(thr_open))
 	k = _odd_kernel(_SCAN_TEX_OPEN_MM, mm_per_px)
 	add = cv2.morphologyEx(add, cv2.MORPH_OPEN, np.ones((k, k), np.uint8))
 	n, lbl, st, _ = cv2.connectedComponentsWithStats(add, connectivity=8)
+	ok = st[1:, cv2.CC_STAT_AREA] * mm_per_px * mm_per_px >= _SCAN_TEX_MIN_MM2
+	if bg is not None and threshold is not None and ok.any():
+		d = lab - np.asarray(bg, np.float32).reshape(1, 1, 3)
+		D = np.sqrt(0.5 * d[..., 0] ** 2 + d[..., 1] ** 2 + d[..., 2] ** 2)
+		for i in np.flatnonzero(ok):
+			x, y, w, h = (int(v) for v in st[i + 1, :4])
+			sub = lbl[y:y + h, x:x + w] == i + 1
+			ok[i] = float(np.median(D[y:y + h, x:x + w][sub])) >= _SCAN_TEX_MIN_D_FRAC * float(threshold)
 	keep = np.zeros(n, np.uint8)
-	keep[1:] = (st[1:, cv2.CC_STAT_AREA] * mm_per_px * mm_per_px >= _SCAN_TEX_MIN_MM2) * 255
+	keep[1:] = ok * 255
 	return keep[lbl]
 
 
@@ -3209,7 +3221,7 @@ def segment_scan(
 	close_px = _odd_kernel(close_mm, mm_per_px)
 	thr_open = _scan_open_mask(lab, bg, threshold, open_px)
 	if _SCAN_TEXTURE:
-		thr_open = cv2.bitwise_or(thr_open, _scan_texture_gain(thr_open, lab, mm_per_px))
+		thr_open = cv2.bitwise_or(thr_open, _scan_texture_gain(thr_open, lab, mm_per_px, bg, threshold))
 	thr = cv2.morphologyEx(thr_open, cv2.MORPH_CLOSE, np.ones((close_px, close_px), np.uint8))
 	# Paper strip at the scan edge (S3): it is in the threshold too, and the refined
 	# contour of an abutting piece could annex it inside the Voronoi cell. Zero it at

@@ -46,7 +46,7 @@ from typing import Optional
 
 import numpy as np
 
-__all__ = ["MIN_PIECE_MM2", "DOUBLE_AREA_FACTOR", "SEG_FLAG_KEYS", "SCALE_OK", "SCALE_MIN_SIDES", "AREA_PER_CELL", "BG_DE_WARN",
+__all__ = ["MIN_PIECE_MM2", "DOUBLE_AREA_FACTOR", "SEG_FLAG_KEYS", "SCALE_OK", "SCALE_MIN_SIDES", "AREA_PER_CELL", "BG_DE_WARN", "BG_CHROMA_OK",
 		   "SheetResult", "grid_order", "local_mean_lab", "seg_flags", "scale_check", "lab8_to_cie", "background_check",
 		   "segment_sheet", "commit_sheet", "prepare_sheet", "sheet_outcome", "ingest_scan", "ingest_sheets", "draw_overlay", "sheet_overlay", "write_overlay",
 		   "open_project", "add_project_args", "main"]
@@ -64,6 +64,8 @@ SCALE_OK = (0.95, 1.05)      # median non-F chord / sqrt(cell_w * cell_h) outsid
 SCALE_MIN_SIDES = 3          # fewer non-F sides of 4-corner pieces than this -> every side of those pieces counts
 AREA_PER_CELL = 1.12         # median piece area / cell area (Alpes: 370 mm2 / (18.5 x 17.9) mm2); second line of the warning
 BG_DE_WARN = 15.0            # dE76 of the scan background to the profile's background_lab above this -> warning
+BG_CHROMA_OK = 40.0          # ...unless the sheet's own paper is this saturated (C*ab): another saturated paper
+                             # (orange, 2026-12-18) segments as well, measured against its own background; only a note
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DEFAULT_PROJECT = os.path.join("projects", "alpes")
 DEFAULT_PROFILE = os.path.join(REPO, "projects", "alpes", "puzzle.json")
@@ -327,16 +329,24 @@ def lab8_to_cie(lab8) -> list:
 
 def background_check(lab8, profile_lab) -> dict:
 	"""Scan background (``segment_scan``'s ``scan_background_lab``, OpenCV 8-bit) vs the profile's
-	``background_lab`` (CIE): ``{lab, dE, aviso}`` (ΔE76; ``aviso`` above :data:`BG_DE_WARN`, never a refusal)."""
+	``background_lab`` (CIE): ``{lab, dE, aviso[, nota]}`` (ΔE76; above :data:`BG_DE_WARN` an ``aviso``, or only a
+	``nota`` when the sheet's paper is saturated, C* ≥ :data:`BG_CHROMA_OK`; never a refusal)."""
 	if lab8 is None or profile_lab is None:
 		return {"lab": None, "dE": None, "aviso": None}
 	lab = lab8_to_cie(lab8)
 	dE = float(np.linalg.norm(np.asarray(lab) - np.asarray(profile_lab, float)))
-	aviso = None
+	aviso = nota = None
 	if dE > BG_DE_WARN:
-		aviso = (f"fundo: ΔE {dE:.0f} ao fundo do perfil (Lab {lab[0]:.0f}/{lab[1]:.0f}/{lab[2]:.0f} vs "
-				 f"{profile_lab[0]:g}/{profile_lab[1]:g}/{profile_lab[2]:g}); a segmentação pode falhar")
-	return {"lab": [round(x, 1) for x in lab], "dE": round(dE, 1), "aviso": aviso}
+		txt = (f"fundo: ΔE {dE:.0f} ao fundo do perfil (Lab {lab[0]:.0f}/{lab[1]:.0f}/{lab[2]:.0f} vs "
+			   f"{profile_lab[0]:g}/{profile_lab[1]:g}/{profile_lab[2]:g})")
+		if float(np.hypot(lab[1], lab[2])) >= BG_CHROMA_OK:
+			nota = txt + "; papel saturado de outra cor, lido contra o próprio fundo"
+		else:
+			aviso = txt + "; a segmentação pode falhar"
+	out = {"lab": [round(x, 1) for x in lab], "dE": round(dE, 1), "aviso": aviso}
+	if nota:
+		out["nota"] = nota
+	return out
 
 
 def segment_sheet(scan_path: str, *, dpi: float = 300, segment=None, kind: str = "soltas", project=None,

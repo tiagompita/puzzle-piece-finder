@@ -4333,7 +4333,7 @@ class Gui:
 			try:
 				rgba = self.pr.crop_rgba(pid)
 				if rgba is not None:
-					out = render.clean_crop(rgba, self.pr.profile.background_lab, render._scan_mmpp(self.pr, p.scan_id))
+					out = render.clean_crop(rgba, render.piece_background_lab(self.pr, pid), render._scan_mmpp(self.pr, p.scan_id))
 					render.save_png(self.pr.p("render", "clean", f"{pid}.png"), out)
 				r = render.register_piece(self.pr, pid, art=art, image=art is not None)
 				if "error" not in r:

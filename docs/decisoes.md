@@ -1832,3 +1832,40 @@ saco 5 com 62 + 20 peças. **Ganho visual pequeno no saco 5 [V, imagens em `/mnt
 dentes encolhem mas não desaparecem (n.º 111 continua aos dentes), e o desenho do tabuleiro e das miniaturas já era limpo
 antes (o corte aprendido e o vetor tapam-nos). Continua por resolver: a peça roxa n.º 54 do saco 2 (o lóbulo escuro de
 cima perde-se no 1.º passo, `segment_pieces`) e a n.º 71 (apanha a tira branca da borda do scan).
+
+## 2026-12-18 — papel laranja nos sacos 2 e 5
+
+**Pedido do Tiago:** a correção de ontem do saco 2 não chegou (n.º 54 comida, n.º 71 com a tira branca). Ele acha que o
+papel verde confunde as peças verdes e digitalizou os sacos 2 e 5 em papel **laranja** (o rosa ficava claro demais).
+
+**Medido [V] (cópia do projeto na nuvem, verdes S0055–58 apagados, laranja importado como S0059–62):**
+- Deteção: saco 2 = 54 + 26 = 80 peças, saco 5 = 57 + 25 = 82 (as mesmas contagens do verde), 0 rejeitadas, 0 sem forma.
+  Fundo Lab ≈ 73/35/32; escala 1,004–1,008 (verde 1,01–1,018).
+- Separação da cor (fração do interior das peças a menos do limiar do papel): laranja saco 2 0,0 %, saco 5 0,3–0,7 %;
+  verde saco 2 0,01 %, saco 5 0,26 %. Uma peça de arte laranja/castanha no saco 5 tem 12,8 % do interior perto do
+  papel, mas o contorno aguenta. **O laranja não separa melhor no geral**: o que estragava o verde era o fundo mal
+  medido (S0051) e o 1.º passo `segment_pieces`, não a cor do papel por si.
+- Mesma peça física nos dois papéis (emparelhada pela forma, Hungarian): RMS mediana 0,50 / 0,55 mm (saco 2 / 5);
+  o contorno laranja é ≈ 0,1–0,15 mm mais justo (área −9 a −15 mm² mediana). Os piores pares são em parte
+  emparelhamentos errados (peças estragadas de um dos lados).
+- Falhas que ficam no laranja: arte laranja/amarela (árvores de outono do saco 5) e algumas zonas escuras junto à
+  borda são comidas (ex.: laranja saco 5 n.º 117 e 105, saco 2 n.º 112). No saco 2 (relva) o laranja corrige a n.º 54
+  e a n.º 71 (sem tira branca). Nenhum papel é perfeito: verde falha na relva verde-clara, laranja na arte laranja.
+- Sugestões: gémeas propostas para as peças destes sacos: verde reimportado 52, laranja 60; para a mesma peça, 40
+  iguais, **0 com célula diferente**, 12 só no verde, 20 só no laranja (todas `ambigua`). Efeito no molde do buraco
+  não medido (estas peças não têm lugar conhecido) [NT].
+
+**Mudanças:**
+- `render.piece_background_lab`: a limpeza da orla e o desenho usam o fundo medido da própria folha quando está a
+  ≥ 15 ΔE do do perfil (`SCAN_BG_OWN_DE`); as folhas verdes ficam iguais (só S0051, o fundo errado de ontem, e o
+  laranja passam a ≥ 15).
+- `recorte_aprendido.papel_do_perfil`: o corte aprendido (treinado nas arestas pintadas no verde) não corre numa folha
+  de outro papel; fica o corte traçado. No laranja comia os fundos escuros das peças (n.º 78, 115, 120, imagens em
+  `/mnt/project-files/provas-saco2-5/laranja/`). A chave da forma guardada muda só nessas peças.
+- `ingest.background_check`: papel longe do do perfil mas saturado (C* ≥ `BG_CHROMA_OK` 40) dá só `nota`, sem o
+  aviso «a segmentação pode falhar»; papel pálido continua a avisar.
+- `segmentation._scan_texture_gain` (correção da 2.ª volta de ontem, `175c289`): uma mancha de textura só entra se a
+  distância mediana ao papel for ≥ 0,8 × limiar. O verify completo apanhou P0658 (S0020) com 0,93 mm a mais: papel
+  com textura junto à margem branca do scan (D 19); a impressão clara do saco 5 está a D ≥ 26 e continua a entrar.
+- Verify completo: as mesmas falhas que o código de antes desta thread na nuvem (ambiente sem `core.hooksPath`,
+  `manual_aresta_no_indice` 11, P0223/P0613, quadrados 38/40, molde LOO), P0658 resolvida.

@@ -4,6 +4,12 @@ Lê isto primeiro numa sessão nova; no fim, atualiza-o e fecha o ficheiro do pr
 
 ## Para o Tiago testar / decidir
 
+00000000000000000000000000000000000000000. **Sacos 2 e 5 em papel laranja** (2026-12-18, `docs/prompts/2026-12-18-papel-laranja.md`). Fecha o servidor, arranca de novo, recarrega.
+   1. Importar › histórico: «Apagar» as importações verdes dos sacos 2 e 5 (as 4 folhas).
+   2. Importa os dois PDFs laranja (saco 2 e saco 5); não deve aparecer o aviso do fundo.
+   3. Saco 2: 54 + 26 peças, saco 5: 57 + 25. Os números mudam; as peças comidas no verde (54, 71 e as das tuas listas) devem aparecer inteiras e sem tira branca.
+   4. Saco 5: peças com arte laranja/amarela (n.º 105, 117) ainda podem perder um bocado.
+
 0000000000000000000000000000000000000000. **Saco 2: fundo da folha cheia** (2026-12-17, `docs/prompts/2026-12-17-fundo-folha-cheia.md`). Fecha o servidor, arranca de novo, recarrega.
    1. Importar › histórico: «Apagar» a importação do saco 2 de hoje (as duas folhas).
    2. Volta a importar o mesmo PDF do saco 2.

@@ -25,7 +25,7 @@ from typing import Optional
 import cv2
 import numpy as np
 
-__all__ = ["VERSAO", "MIN_EXEMPLOS", "FORA_MM", "DENTRO_MM", "ligado", "exemplos", "pode", "modelo_path", "meta",
+__all__ = ["papel_do_perfil", "VERSAO", "MIN_EXEMPLOS", "FORA_MM", "DENTRO_MM", "ligado", "exemplos", "pode", "modelo_path", "meta",
 		   "pronto", "ident", "treinar", "treinar_em_fundo", "a_treinar", "sinais", "prever", "mascara_de", "mascara_desenho",
 		   "forma",
 		   "formas_path", "shapes_path", "guardar_formas", "forget"]
@@ -338,14 +338,23 @@ def prever(rt, f: np.ndarray, faixa: np.ndarray, ds: np.ndarray) -> np.ndarray:
 	return cv2.morphologyEx(m.astype(np.uint8), cv2.MORPH_CLOSE, np.ones((3, 3), np.uint8)) > 0
 
 
+def papel_do_perfil(project, pid: str) -> bool:
+	"""True quando a folha de ``pid`` é do papel do perfil (o fundo em que o modelo aprendeu): o fundo da folha é o do
+	perfil (:func:`src.render.piece_background_lab`)."""
+	from src import render as R
+	bg = project.profile.background_lab
+	return bg is None or list(R.piece_background_lab(project, pid)) == [float(v) for v in bg]
+
+
 def mascara_de(project, pid: str, sil: np.ndarray, mm: float) -> Optional[np.ndarray]:
 	"""A face aprendida de ``pid`` no referencial do recorte (``sil`` = a silhueta lida, origem ``bbox[:2]``), sempre
 	dentro de ``sil``. None sem modelo, sem scan, com recorte manual, ou se o resultado ficar com menos de 80 % da
-	silhueta (nunca se desenha uma peça comida)."""
+	silhueta (nunca se desenha uma peça comida). None também numa folha de outro papel (:func:`papel_do_perfil`): o
+	modelo aprendeu as cores à volta da peça no papel do perfil (2026-12-18, papel laranja: comia os fundos escuros)."""
 	from src import render as R
 	rt = _modelo(project)
 	p = project.pieces.get(pid)
-	if rt is None or p is None or not p.bbox or R.has_aresta(project, pid):
+	if rt is None or p is None or not p.bbox or R.has_aresta(project, pid) or not papel_do_perfil(project, pid):
 		return None
 	sil = np.asarray(sil, bool)
 	H, W = sil.shape
@@ -378,7 +387,10 @@ def formas_path(project) -> str:
 def _forma_key(project, pid: str, mid: str) -> str:
 	import hashlib
 	from src import render as R
-	return hashlib.sha1(repr((R.piece_asset_sig(project, pid), mid, VERSAO)).encode()).hexdigest()
+	k = (R.piece_asset_sig(project, pid), mid, VERSAO)
+	if not papel_do_perfil(project, pid):
+		k += ("outro_papel",)     # 2026-12-18: sem a máscara do modelo (as chaves do papel do perfil não mudam)
+	return hashlib.sha1(repr(k).encode()).hexdigest()
 
 
 def _formas_de(project, mid: str) -> dict:

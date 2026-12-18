@@ -492,15 +492,37 @@ def test_textura_da_impressao_recupera_relva_da_cor_do_papel():
 	img[100:300, 100:200] = (60, 90, 40)
 	pontos = (np.indices((200, 100)).sum(0) % 4 < 2)
 	z = img[100:300, 200:300]
-	z[pontos] = papel + (-25, -25, -25)
-	z[~pontos] = papel + (20, 20, 20)
+	z[pontos] = papel + (-45, -45, -45)                          # distância ao papel ≈ 24 (o limiar é 28), como no saco 5
+	z[~pontos] = papel + (30, 30, 30)
 	img = np.clip(img, 0, 255).astype(np.uint8)
 	lab = cv2.cvtColor(img, cv2.COLOR_RGB2LAB).astype(np.float32)
 	bg = S._rim_background(lab, mmpp)
 	cor = S._scan_open_mask(lab, bg, 28.0, 5) > 0
 	assert cor[150:250, 210:290].mean() < 0.5                  # a cor sozinha perde a zona clara
-	ganho = S._scan_texture_gain(cor.astype(np.uint8) * 255, lab, mmpp) > 0
+	ganho = S._scan_texture_gain(cor.astype(np.uint8) * 255, lab, mmpp, bg, 28.0) > 0
 	assert ganho[150:250, 210:290].mean() > 0.9                # a textura recupera-a
 	fora = np.ones_like(ganho)
 	fora[90:310, 90:310] = False
 	assert not ganho[fora].any()                               # e nada no papel
+
+
+def test_textura_no_proprio_papel_nao_entra():
+	"""P0658 (2026-12-18): papel com textura (junto da margem branca do scan) não é impressão: a mancha fica longe do
+	limiar de cor e não entra; sem fundo dado, entra (o comportamento antigo)."""
+	import cv2
+	from src import segmentation as S
+	mmpp = 25.4 / 300
+	rng = np.random.default_rng(2)
+	papel = np.array([90, 200, 110], np.float32)
+	img = papel + rng.normal(0, 1.0, (300, 300, 3))
+	pontos = (np.indices((60, 60)).sum(0) % 4 < 2)
+	z = img[120:180, 120:180]
+	z[pontos] = papel + (-9, -9, -9)
+	z[~pontos] = papel + (9, 9, 9)
+	img = np.clip(img, 0, 255).astype(np.uint8)
+	lab = cv2.cvtColor(img, cv2.COLOR_RGB2LAB).astype(np.float32)
+	bg = S._rim_background(lab, mmpp)
+	cor = S._scan_open_mask(lab, bg, 28.0, 5)
+	assert not cor.any()
+	assert S._scan_texture_gain(cor, lab, mmpp)[130:170, 130:170].mean() > 0
+	assert not S._scan_texture_gain(cor, lab, mmpp, bg, 28.0).any()

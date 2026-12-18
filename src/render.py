@@ -75,7 +75,7 @@ from src.locate import CellArt, body_beta_deg, body_center_mm, wrap_deg
 from src.state import read_retry, remove_file, write_atomic
 
 __all__ = [
-	"vetor_mascara", "guardar_vetores", "vetores_path",
+	"vetor_mascara", "guardar_vetores", "vetores_path", "piece_background_lab", "SCAN_BG_OWN_DE",
 	"CORNER_RESIDUAL_MAX_MM", "F_ROTATION", "F_SPAN", "F_MAX_DEG", "F_LINE_RMS_MAX", "F_TRANSLATION", "F_TARGET_GROW", "f_side_line", "f_side_fit", "f_rotation", "f_translation", "IMG_SEARCH_CELL", "IMG_ROT_DEG", "IMG_ACCEPT_MM", "IMG_ACCEPT_DEG", "GRAD_W", "IMG_NCC_MIN",
 	"BAND_MM", "LIGHT_BAND_MAX_MM", "BG_DIST_MAX", "PIECE_P5_FRAC", "LIGHT_BAND_MM", "LIGHT_PIECE_P5_MIN", "is_light", "BG_LUMA_WEIGHT", "SHADOW_L_DELTA", "SHADOW_CHROMA_MAX", "SHADOW_DEFAULT",
 	"INTERIOR_MM", "SEAM_TRIM", "BLEED_MM", "RELAX_GAP_MM", "RELAX_MAX_MM", "DIRS",
@@ -551,7 +551,7 @@ def piece_asset_sig(project, pid: str) -> tuple:
 		except OSError:
 			crop = (p.crop_path, None, None)
 	ar = OV.latest_arestas(project).get(pid)
-	bg = project.profile.background_lab
+	bg = piece_background_lab(project, pid)
 	edge = None
 	if ar is not None:                    # a second edit within the same second has the same ``t``: hash the edge too
 		edge = (ar.get("t"), _edge_hash(ar))
@@ -1330,6 +1330,28 @@ def relax(project, placements: dict, *, max_mm: float = RELAX_MAX_MM, iters: int
 
 
 # ---------------------------------------------------------------- fringe cleaning (pure)
+# A sheet scanned on another paper (2026-12-18: orange, saco 2 and 5) keeps its own background, measured at import
+# (``scan.meta.fundo.lab``); sheets within this ΔE of the profile's paper use the profile's (the green ones: bit for bit).
+SCAN_BG_OWN_DE = 15.0
+
+
+def piece_background_lab(project, pid: str):
+	"""Paper colour (CIE Lab) under ``pid``: its sheet's measured background when it is another paper, else the
+	profile's."""
+	bg = project.profile.background_lab
+	try:
+		sc = project.model.scans.get(project.piece(pid).scan_id) or {}
+	except KeyError:
+		return bg
+	fu = (sc.get("meta") or {}).get("fundo") or {}
+	lab = fu.get("lab")
+	if lab is None or bg is None or len(lab) != 3:
+		return bg
+	if float(np.linalg.norm(np.asarray(lab, float) - np.asarray(bg, float))) < SCAN_BG_OWN_DE:
+		return bg
+	return [float(v) for v in lab]
+
+
 def bg_distance(lab: np.ndarray, background_lab, luma_weight: float = BG_LUMA_WEIGHT) -> np.ndarray:
 	"""``sqrt(w dL^2 + da^2 + db^2)`` (CIE Lab, L 0..100) to ``background_lab``, as float32."""
 	d = np.asarray(lab, np.float32) - np.asarray(background_lab, np.float32).reshape(1, 1, 3)
@@ -1486,7 +1508,6 @@ def clean_all(project, *, shadow: bool = SHADOW_DEFAULT, force: bool = False,
 	Returns ``{pid: {removed, removed_frac, deep}}`` (``deep`` = removed pixels deeper than the band:
 	always 0)."""
 	from PIL import Image
-	bg = project.profile.background_lab
 	od = project.p("render", "clean")
 	os.makedirs(od, exist_ok=True)
 	stats, t0 = {}, time.time()
@@ -1500,7 +1521,7 @@ def clean_all(project, *, shadow: bool = SHADOW_DEFAULT, force: bool = False,
 			continue
 		rgba = project.crop_rgba(pid)
 		mmpp = _scan_mmpp(project, p.scan_id)
-		out, m = _clean(rgba, bg, mmpp, shadow=shadow, light_band_mm=light_band_mm)
+		out, m = _clean(rgba, piece_background_lab(project, pid), mmpp, shadow=shadow, light_band_mm=light_band_mm)
 		save_png(fp, out)
 		lim = (min(light_band_mm, LIGHT_BAND_MAX_MM) if light_band_mm and is_light(m) else BAND_MM) / mmpp
 		deep = int((m["removed"] & (m["depth_px"] > lim)).sum())
@@ -1578,7 +1599,7 @@ def _clean_or_crop(project, pid: str) -> Optional[np.ndarray]:
 	rgba = project.crop_rgba(pid)
 	if rgba is None:
 		return None
-	return clean_crop(rgba, project.profile.background_lab, _scan_mmpp(project, p.scan_id))
+	return clean_crop(rgba, piece_background_lab(project, pid), _scan_mmpp(project, p.scan_id))
 
 
 def _art_rgb(profile) -> Optional[np.ndarray]:
@@ -1684,7 +1705,7 @@ def paper_pocket_mask(rgba: np.ndarray, background_lab, mm_per_px: float, *, dis
 def _display_masks(project, pid: str, rgba: np.ndarray):
 	"""``(shadow, pocket)`` masks of a cleaned crop of ``pid`` that the display drops (pocket empty if off)."""
 	mmpp = _scan_mmpp(project, project.piece(pid).scan_id)
-	bg = project.profile.background_lab
+	bg = piece_background_lab(project, pid)
 	sh = shadow_paper_mask(rgba, bg, mmpp)
 	pk = paper_pocket_mask(rgba, bg, mmpp) if PAPER_POCKETS else np.zeros_like(sh)
 	return sh, pk

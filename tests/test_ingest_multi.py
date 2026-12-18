@@ -140,3 +140,37 @@ def test_segment_sheet_writes_nothing(tmp_path, proj):
 	res2 = I.segment_sheet(f, dpi=300, project=proj, segment=lambda *a, **k: pytest.fail("segmentou"))
 	assert res2.skipped == "S0001"
 	assert I.commit_sheet(proj, res2, 4)["skipped"] is True
+
+
+def test_fundo_de_papel_saturado_de_outra_cor_so_da_nota():
+	"""Papel laranja (2026-12-18): longe do fundo do perfil, mas saturado -> nota, sem «pode falhar»; papel pálido
+	continua a avisar."""
+	from src.ingest import background_check
+	verde = [79.2, -50.0, 47.0]
+	lar = [73.3 * 255 / 100, 35 + 128, 32 + 128]
+	r = background_check(lar, verde)
+	assert r["aviso"] is None and "nota" in r
+	rosa_palido = [85 * 255 / 100, 15 + 128, 5 + 128]
+	r = background_check(rosa_palido, verde)
+	assert r["aviso"] and "pode falhar" in r["aviso"]
+	r = background_check([79.2 * 255 / 100, -50 + 128, 47 + 128], verde)
+	assert r["aviso"] is None and "nota" not in r
+
+
+
+def test_folha_de_outro_papel_nao_usa_o_modelo():
+	"""Papel laranja (2026-12-18): o fundo medido da folha manda no desenho; o corte aprendido (treinado no papel do
+	perfil) só corre nas folhas desse papel."""
+	from types import SimpleNamespace as NS
+	from src import render as R, recorte_aprendido as APR
+	prof = NS(background_lab=[79.2, -50.0, 47.0])
+	scans = {"S1": {"meta": {"fundo": {"lab": [78.0, -48.0, 45.0]}}},
+			 "S2": {"meta": {"fundo": {"lab": [73.3, 35.0, 32.0]}}},
+			 "S3": {}}
+	pecas = {"A": NS(scan_id="S1"), "B": NS(scan_id="S2"), "C": NS(scan_id="S3")}
+	pr = NS(profile=prof, model=NS(scans=scans), piece=lambda pid: pecas[pid])
+	assert R.piece_background_lab(pr, "A") == prof.background_lab
+	assert R.piece_background_lab(pr, "B") == [73.3, 35.0, 32.0]
+	assert R.piece_background_lab(pr, "C") == prof.background_lab
+	assert APR.papel_do_perfil(pr, "A") and APR.papel_do_perfil(pr, "C")
+	assert not APR.papel_do_perfil(pr, "B")
