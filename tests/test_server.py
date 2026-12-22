@@ -1186,10 +1186,26 @@ def test_gil_interval_on_by_default_and_zero_keeps_python_default(monkeypatch):
     import sys
     old = sys.getswitchinterval()
     try:
-        assert S._parser().parse_args([]).gil_intervalo == S.GIL_SWITCH_S == 0.0005
+        assert S._parser().parse_args([]).gil_intervalo == S.GIL_SWITCH_S == 0.001
         sys.setswitchinterval(0.005)
         assert S.apply_gil_interval(S._parser().parse_args(["--gil-intervalo", "0"]).gil_intervalo) == pytest.approx(0.005)
-        assert S.apply_gil_interval(S._parser().parse_args([]).gil_intervalo) == pytest.approx(0.0005)
+        assert S.apply_gil_interval(S._parser().parse_args([]).gil_intervalo) == pytest.approx(0.001)
+    finally:
+        sys.setswitchinterval(old)
+
+
+def test_gil_interval_no_windows_nunca_abaixo_de_1_ms(monkeypatch):
+    """2026-12-22 (a próxima peça demorava 15–24 s no PC do Tiago): o Windows espera em milissegundos inteiros; abaixo de
+    1 ms os fios à espera do GIL não esperam e atropelam-se. O relógio do processo passa a 1 ms."""
+    import sys
+    old = sys.getswitchinterval()
+    relogio = []
+    monkeypatch.setattr(S, "_windows_clock_1ms", lambda: relogio.append(1) or True)
+    try:
+        with monkeypatch.context() as m:
+            m.setattr(S.os, "name", "nt")
+            r = [S.apply_gil_interval(0.0005), S.apply_gil_interval(0.004)]
+        assert r == [pytest.approx(0.001), pytest.approx(0.004)] and relogio == [1, 1]
     finally:
         sys.setswitchinterval(old)
 

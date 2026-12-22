@@ -48,7 +48,7 @@ def main(argv=None):
 		return 2
 	if conj.em_falta:
 		print("Folhas em falta (ficam fora): " + ", ".join(conj.em_falta))
-	sys.setswitchinterval(0.0005)   # os pedidos da interface não esperam 5 ms pela vez enquanto um lote corre
+	sys.setswitchinterval(0.001)   # nunca abaixo de 1 ms (docs/diagnostico/gui/ESPERA.md): os pedidos da interface não esperam 5 ms pela vez enquanto um lote corre
 	app = criar_app(Motor(conj))
 	url = f"http://127.0.0.1:{a.porta}/"
 	print(f"Debugger da face: {url}  (Ctrl+C para fechar)")

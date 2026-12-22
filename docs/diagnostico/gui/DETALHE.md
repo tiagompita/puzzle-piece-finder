@@ -38,7 +38,7 @@ Etiquetas: **[V]** medido aqui; **[NT]** não testado; **[F]** testado e falha o
 - **Ronda 2 (§6–§7) [V]:**
   - um salto (lupa, «localizar», «Ver no tabuleiro») pede o detalhe sem a espera de 280 ms; arrastar e a roda mantêm-na.
     O quente passa de 0,30 para 0,01–0,02 s (1b passa a [V]);
-  - **H adotado:** `sys.setswitchinterval(0.0005)` no servidor (`--gil-intervalo`, 0 = o do Python). Em 6 corridas,
+  - **H adotado** (1 ms desde 2026-12-22: `ESPERA.md`)**:** `sys.setswitchinterval(0.0005)` no servidor (`--gil-intervalo`, 0 = o do Python). Em 6 corridas,
     o detalhe durante o ranking a frio passou de 20,3 / 23,3 s para 7,6 / 6,6 s (céu / relva); a reconsulta ficou igual
     (−3 %) e a importação +1,4 % (critério: ≤ 10 %). O 1.º salto logo depois de abrir passou de ≈ 37 s para ≈ 11 s;
   - causa de fundo do 1.º `/api/montar` (§7): o ranking em si custa < 1 s; os 24 s (sozinho; 43–50 s no servidor) são

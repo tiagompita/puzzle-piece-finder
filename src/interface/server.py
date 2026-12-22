@@ -135,8 +135,10 @@ SSE_KEEPALIVE_S = 15.0
 QUEUE_DONE_KEEP = 30           # finished jobs in the queue snapshot (the file keeps all)
 # sys.setswitchinterval of the server process (Python default 0.005; --gil-intervalo 0 keeps it). Measured in
 # docs/diagnostico/gui/DETALHE.md §6: detail during the cold hole ranking 19-22 -> 4.6-5.2 s, incremental re-query
-# -28 %, import +2 %.
-GIL_SWITCH_S = 0.0005
+# -28 %, import +2 %. 2026-12-22: 0.5 -> 1 ms (docs/diagnostico/gui/ESPERA.md): Windows waits in whole milliseconds, so
+# below 1 ms the threads that wait for the GIL do not wait at all (:func:`apply_gil_interval`).
+GIL_SWITCH_S = 0.001
+GIL_MIN_WINDOWS_S = 0.001
 YIELD_MAX_S = 30.0             # (b): longest single wait of a background job for the GUI
 # P-a (2026-11-16, DETALHE.md §13.10): longest wait of /api/board, /api/ghosts and /api/montar for a detail region in
 # composition (Gui.after_detail); a detail that fails or is dropped (409) lets them go at once
@@ -7476,10 +7478,30 @@ def apply_gil_interval(seconds: float) -> float:
 	"""``sys.setswitchinterval(seconds)`` when ``seconds > 0`` (else Python's own value stays); returns the interval
 	in force. With the default 5 ms, a CPU-bound thread (the cold hole ranking, a re-query) makes every numpy / OpenCV
 	call of the other threads wait up to 5 ms to get the GIL back after releasing it (convoy effect): a board region
-	that composes in 2-3 s alone took 19-22 s while the ranking ran (DETALHE.md §6)."""
+	that composes in 2-3 s alone took 19-22 s while the ranking ran (DETALHE.md §6).
+
+	On Windows never below :data:`GIL_MIN_WINDOWS_S` (2026-12-22, ESPERA.md): CPython turns the interval into whole
+	milliseconds there (``Python/condvar.h``: ``(DWORD)(us/1000)``), so the 0.5 ms of before were a wait of 0 ms: every
+	waiting thread asked for the GIL again at once, without pause, and the one working lost it at every step. Alone a
+	request was as fast as ever; with several at the same time all of them slowed down 10 to 40 times. The clock of the
+	process is set to 1 ms too (Windows' own is about 15 ms)."""
 	if seconds and seconds > 0:
-		sys.setswitchinterval(float(seconds))
+		seconds = float(seconds)
+		if os.name == "nt":
+			seconds = max(seconds, GIL_MIN_WINDOWS_S)
+			_windows_clock_1ms()
+		sys.setswitchinterval(seconds)
 	return sys.getswitchinterval()
+
+
+def _windows_clock_1ms() -> bool:
+	"""``timeBeginPeriod(1)``: waits of 1 ms last 1-2 ms instead of up to 15 (this process only, until it ends). Never
+	raises: without it the program works, only with longer waits."""
+	try:
+		import ctypes
+		return ctypes.windll.winmm.timeBeginPeriod(1) == 0
+	except Exception:  # noqa: BLE001 - only a faster clock
+		return False
 
 
 GRACEFUL_SHUTDOWN_S = 3
