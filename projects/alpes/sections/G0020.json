@@ -1,0 +1,58 @@
+{
+ "id": "G0020",
+ "scan_id": "S0011",
+ "kind": "montado",
+ "cells_local": {
+  "P0299": [
+   0,
+   0
+  ],
+  "P0300": [
+   0,
+   1
+  ]
+ },
+ "anchor": {
+  "anchored": true,
+  "l0": 2,
+  "c0": 30,
+  "rot": 90,
+  "mirror": false,
+  "fonte": "legado_scan",
+  "confianca": "alta",
+  "margin": 1.127
+ },
+ "candidates": [
+  {
+   "cell0": [
+    6,
+    11
+   ],
+   "rot": 90,
+   "mirror": false,
+   "score": 9.137,
+   "margin": 1.066
+  },
+  {
+   "cell0": [
+    6,
+    11
+   ],
+   "rot": 0,
+   "mirror": false,
+   "score": 9.384,
+   "margin": 1.066
+  },
+  {
+   "cell0": [
+    6,
+    2
+   ],
+   "rot": 90,
+   "mirror": false,
+   "score": 9.739,
+   "margin": 1.066
+  }
+ ],
+ "notes": "montado_p03 comp 4: ambigua; margem 1.07; margem 1.07, ganho 0.6; montado_p03 (peças 17–18, 2 peças): A filas 6–7, colunas 11–11 (rot 90°) ou B filas 6–7, colunas 2–2 (rot 90°) ou C filas 6–7, colunas 10–10 (rot 90°)?"
+}

@@ -1,0 +1,259 @@
+{
+ "contagens": {
+  "decisoes": 1408,
+  "sem_previsao_atual": 1032,
+  "verdade_desconhecida": 0,
+  "provisorias": 2,
+  "log_reescrito": 0,
+  "nao_era_buraco": 16,
+  "repetidas": 0
+ },
+ "modos": {
+  "prospetivo": {
+   "n": 358,
+   "erros": 45,
+   "n_populacao": 353,
+   "por_regra": {
+    "uma_vizinha": {
+     "n": 23,
+     "certas": 22,
+     "erros": 1,
+     "fora_da_pool": 0,
+     "rot_n": 22,
+     "rot_erradas": 0,
+     "precisao": 0.9565217391304348
+    },
+    "testar_2a": {
+     "n": 81,
+     "certas": 80,
+     "erros": 1,
+     "fora_da_pool": 0,
+     "rot_n": 80,
+     "rot_erradas": 0,
+     "precisao": 0.9876543209876543
+    },
+    "alta": {
+     "n": 118,
+     "certas": 117,
+     "erros": 1,
+     "fora_da_pool": 0,
+     "rot_n": 117,
+     "rot_erradas": 0,
+     "precisao": 0.9915254237288136
+    },
+    "testar_3": {
+     "n": 17,
+     "certas": 14,
+     "erros": 3,
+     "fora_da_pool": 0,
+     "rot_n": 14,
+     "rot_erradas": 0,
+     "precisao": 0.8235294117647058
+    },
+    "testar_1a": {
+     "n": 27,
+     "certas": 27,
+     "erros": 0,
+     "fora_da_pool": 0,
+     "rot_n": 27,
+     "rot_erradas": 0,
+     "precisao": 1.0
+    },
+    "fim_zona": {
+     "n": 82,
+     "certas": 53,
+     "erros": 29,
+     "fora_da_pool": 1,
+     "rot_n": 53,
+     "rot_erradas": 0,
+     "precisao": 0.6463414634146342
+    },
+    "sem": {
+     "n": 10,
+     "certas": 0,
+     "erros": 10,
+     "fora_da_pool": 7,
+     "rot_n": 0,
+     "rot_erradas": 0,
+     "precisao": 0.0
+    }
+   },
+   "por_origem": {
+    "buraco": {
+     "n": 295,
+     "certas": 295,
+     "erros": 0,
+     "fora_da_pool": 0,
+     "rot_n": 295,
+     "rot_erradas": 0,
+     "precisao": 1.0
+    },
+    "rejeicao": {
+     "n": 34,
+     "certas": 0,
+     "erros": 34,
+     "fora_da_pool": 1,
+     "rot_n": 0,
+     "rot_erradas": 0,
+     "precisao": 0.0
+    },
+    "grupo": {
+     "n": 26,
+     "certas": 18,
+     "erros": 8,
+     "fora_da_pool": 7,
+     "rot_n": 18,
+     "rot_erradas": 0,
+     "precisao": 0.6923076923076923
+    },
+    "mao": {
+     "n": 3,
+     "certas": 0,
+     "erros": 3,
+     "fora_da_pool": 0,
+     "rot_n": 0,
+     "rot_erradas": 0,
+     "precisao": 0.0
+    }
+   },
+   "sinais": [
+    {
+     "sinal": "dL",
+     "rotulo": "fecho de ciclo (ΔL)",
+     "n": 286,
+     "erros": 38,
+     "min_erros": 20,
+     "auc": 0.9271010186757216,
+     "auc_margem": 0.9048174872665535,
+     "dif": 0.022283531409168056,
+     "ic95_dif": [
+      -0.06616108849003773,
+      0.10531728286852594
+     ],
+     "replicas_descartadas": 0,
+     "estado": "nao_passa"
+    },
+    {
+     "sinal": "C",
+     "rotulo": "cadeia (C)",
+     "n": 239,
+     "erros": 32,
+     "min_erros": 20,
+     "auc": 0.4248943236714976,
+     "auc_margem": 0.9219504830917874,
+     "dif": -0.4970561594202898,
+     "ic95_dif": [
+      -0.6348620248347479,
+      -0.3749348932478504
+     ],
+     "replicas_descartadas": 0,
+     "estado": "nao_passa"
+    },
+    {
+     "sinal": "dL2",
+     "rotulo": "profundidade 2 (ΔL2)",
+     "n": 322,
+     "erros": 34,
+     "min_erros": 20,
+     "auc": 0.9076797385620915,
+     "auc_margem": 0.9030841503267973,
+     "dif": 0.004595588235294157,
+     "ic95_dif": [
+      -0.102099336034355,
+      0.09077388311344524
+     ],
+     "replicas_descartadas": 0,
+     "estado": "nao_passa"
+    },
+    {
+     "sinal": "comb",
+     "rotulo": "combinação (margem + ciclo)",
+     "n": 286,
+     "erros": 38,
+     "min_erros": 20,
+     "auc": 0.9634974533106961,
+     "auc_margem": 0.9048174872665535,
+     "dif": 0.058679966044142606,
+     "ic95_dif": [
+      0.00593265003566672,
+      0.10956522910562772
+     ],
+     "replicas_descartadas": 0,
+     "estado": "pronto"
+    }
+   ]
+  },
+  "retrospetivo": {
+   "n": 0,
+   "erros": 0,
+   "n_populacao": 0,
+   "por_regra": {},
+   "por_origem": {},
+   "sinais": [
+    {
+     "sinal": "dL",
+     "rotulo": "fecho de ciclo (ΔL)",
+     "n": 0,
+     "erros": 0,
+     "min_erros": 20,
+     "estado": "so_informacao",
+     "auc": null,
+     "auc_margem": null
+    },
+    {
+     "sinal": "C",
+     "rotulo": "cadeia (C)",
+     "n": 0,
+     "erros": 0,
+     "min_erros": 20,
+     "estado": "so_informacao",
+     "auc": null,
+     "auc_margem": null
+    },
+    {
+     "sinal": "dL2",
+     "rotulo": "profundidade 2 (ΔL2)",
+     "n": 0,
+     "erros": 0,
+     "min_erros": 20,
+     "estado": "so_informacao",
+     "auc": null,
+     "auc_margem": null
+    },
+    {
+     "sinal": "comb",
+     "rotulo": "combinação (margem + ciclo)",
+     "n": 0,
+     "erros": 0,
+     "min_erros": 20,
+     "estado": "so_informacao",
+     "auc": null,
+     "auc_margem": null
+    }
+   ]
+  }
+ },
+ "vies": "As células fáceis rotulam-se primeiro: as que ficam vazias são as difíceis ou as de peças ainda não digitalizadas, por isso a precisão de hoje é otimista para o que falta.",
+ "estado": {
+  "dL": "nao_passa",
+  "C": "nao_passa",
+  "dL2": "nao_passa",
+  "comb": "pronto"
+ },
+ "leitura": {
+  "linhas": 356
+ },
+ "snapshot": {
+  "log.jsonl": {
+   "sha1": "53d9d1d11981687214fa4364e9078bf6156b1c6e",
+   "linhas": 4971,
+   "igual_ao_real_depois_da_copia": true
+  },
+  "previsoes.jsonl": {
+   "sha1": "dae29e256bbd4166276cfa1a38fff498c2d8c321",
+   "linhas": 356,
+   "igual_ao_real_depois_da_copia": true
+  }
+ },
+ "segundos": 4.1
+}

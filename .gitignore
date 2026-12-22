@@ -1,0 +1,160 @@
+# .gitignore for Puzzle Piece Finder project
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+/lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# PyInstaller
+*.manifest
+*.spec
+
+# Installer logs
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Unit test / coverage reports
+htmlcov/
+.tox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+.hypothesis/
+.pytest_cache/
+
+# Virtual environments
+.env
+.venv
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Jupyter Notebook
+.ipynb_checkpoints
+
+# pyenv
+.python-version
+
+# System files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Project specific
+data/cache/
+data/temp/
+results/
+output/
+logs/
+*.log
+
+# Large image files (except examples)
+*.tiff
+*.tif
+# Camera raw originals: too large for git (~60-85MB each, ~900MB total).
+# Use Git LFS or share separately if the matching pipeline needs them elsewhere.
+*.DNG
+*.dng
+*.HEIC
+*.heic
+# Keep example images
+!images/puzzles/*.jpg
+!images/puzzles/*.png
+
+# Temporary files
+temp/
+tmp/
+*.tmp
+*.temp
+
+# OpenCV builds
+opencv_build/
+opencv_contrib/
+
+# Performance profiling
+*.prof
+*.lprof
+
+# Diagnostic working folder (tools/diagnostico, PPF_SCRATCH default)
+scratch/
+
+# Project state: bulky per-project arrays and images (JSON state, log and fetch_*.jpg sheets stay tracked)
+projects/*/pieces/
+projects/*/crops/
+projects/*/overlays/
+projects/*/render/
+# Server activity log (one file per day; src/activity.py) — already covered by logs/ above, listed for clarity
+projects/*/logs/
+# Prediction log (src/previsoes.py, 2026-12-01): written in the background after every write, ~1-2 MB per day of
+# assembly; volatile like the logs, so outside git (docs/decisoes.md 2026-12-01 «registo de previsões»)
+projects/*/previsoes.jsonl
+projects/*/historico_sugestoes.jsonl
+
+
+graphify-out/
+# Pasta de saídas do Claude na raiz (não é do projeto)
+Claude outputs/
+# Validação humana das juntas (2026-12-03): imagens pré-calculadas + amostra (≈ 50 MB) e as respostas do Tiago
+# (src/validacao.py); fora do git como previsoes.jsonl, o resultado da análise vai para docs/
+projects/*/validacao_juntas/
+projects/*/validacao_juntas.jsonl
+projects/*/validacao_recortes/
+projects/*/validacao_recortes.jsonl
+# Votação dos recortes (2026-12-14, src/recortes_voto.py): amostra e votos do Tiago
+projects/*/recortes_voto/
+projects/*/recortes_voto.jsonl
+
+# ------------------------------------------------------------ pessoal: nunca publicar (também no hook pre-push)
+# Notas de trabalho: prompts, passagem entre sessões, decisões, planos
+privado/
+docs/prompts/
+# Configuração local de assistentes de IA
+.claude/
+.codex/
+.cursor/
+# O que o utilizador escreve no «Reportar», com capturas, e restos de erros do PC
+projects/*/reports/
+projects/*/reports.jsonl
+projects/*/erro_terminal.txt
+projects/*/*.bak*
+# Fotos do telemóvel (trazem a localização) e cópias soltas do que já está em images/pieces/lotes/
+images/pieces/Phone Link/
+images/pieces/Mobile Devices/
+images/pieces/segmented_pieces_*/
+images/pieces/lote*.jpg
+images/pieces/saco*.jpg
+images/progresso/

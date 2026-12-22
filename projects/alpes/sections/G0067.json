@@ -1,0 +1,54 @@
+{
+ "id": "G0067",
+ "scan_id": "S0023",
+ "kind": "montado",
+ "cells_local": {
+  "P0807": [
+   0,
+   0
+  ]
+ },
+ "anchor": {
+  "anchored": true,
+  "l0": 7,
+  "c0": 2,
+  "rot": 0,
+  "mirror": false,
+  "fonte": "legado_scan+pista",
+  "confianca": "alta",
+  "margin": 0.805
+ },
+ "candidates": [
+  {
+   "cell0": [
+    8,
+    2
+   ],
+   "rot": 0,
+   "mirror": false,
+   "score": 4.854,
+   "margin": 1.243
+  },
+  {
+   "cell0": [
+    8,
+    2
+   ],
+   "rot": 270,
+   "mirror": false,
+   "score": 5.643,
+   "margin": 1.243
+  },
+  {
+   "cell0": [
+    8,
+    2
+   ],
+   "rot": 90,
+   "mirror": false,
+   "score": 5.66,
+   "margin": 1.243
+  }
+ ],
+ "notes": "montado_p15 comp 1: ambigua; margem 1.24; 1 peça sem gémea; margem 1.24, ganho 1.2; montado_p15 (peça 33, 1 peças): A filas 8–8, colunas 2–2 (rot 0°) ou B filas 7–7, colunas 2–2 (rot 0°) ou C filas 7–7, colunas 3–3 (rot 0°)?"
+}

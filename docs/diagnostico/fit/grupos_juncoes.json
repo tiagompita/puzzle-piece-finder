@@ -1,0 +1,1128 @@
+{
+ "wrong_A_nj1": {
+  "n": 16768,
+  "E": 68,
+  "ns": 0,
+  "X": 16700,
+  "blocos_E": 28
+ },
+ "wrong_A_nj2": {
+  "n": 41809,
+  "E": 87,
+  "ns": 0,
+  "X": 41722,
+  "blocos_E": 24
+ },
+ "wrong_A_nj3": {
+  "n": 23530,
+  "E": 14,
+  "ns": 0,
+  "X": 23516,
+  "blocos_E": 10
+ },
+ "wrong_A_nj>=4": {
+  "n": 4733,
+  "E": 3,
+  "ns": 0,
+  "X": 4730,
+  "blocos_E": 3
+ },
+ "wrong_A_céu_nj1": {
+  "n": 9266,
+  "E": 54
+ },
+ "wrong_A_céu_nj2": {
+  "n": 23565,
+  "E": 73
+ },
+ "wrong_A_céu_nj3": {
+  "n": 12248,
+  "E": 14
+ },
+ "wrong_A_céu_nj>=4": {
+  "n": 2543,
+  "E": 3
+ },
+ "wrong_A_montanha/floresta_nj1": {
+  "n": 0,
+  "E": 0
+ },
+ "wrong_A_montanha/floresta_nj2": {
+  "n": 0,
+  "E": 0
+ },
+ "wrong_A_montanha/floresta_nj3": {
+  "n": 0,
+  "E": 0
+ },
+ "wrong_A_montanha/floresta_nj>=4": {
+  "n": 0,
+  "E": 0
+ },
+ "wrong_A_vale/aldeia_nj1": {
+  "n": 0,
+  "E": 0
+ },
+ "wrong_A_vale/aldeia_nj2": {
+  "n": 0,
+  "E": 0
+ },
+ "wrong_A_vale/aldeia_nj3": {
+  "n": 0,
+  "E": 0
+ },
+ "wrong_A_vale/aldeia_nj>=4": {
+  "n": 0,
+  "E": 0
+ },
+ "wrong_A_relva_nj1": {
+  "n": 7502,
+  "E": 14
+ },
+ "wrong_A_relva_nj2": {
+  "n": 18244,
+  "E": 14
+ },
+ "wrong_A_relva_nj3": {
+  "n": 11282,
+  "E": 0
+ },
+ "wrong_A_relva_nj>=4": {
+  "n": 2190,
+  "E": 0
+ },
+ "wrong_B_nj1": {
+  "n": 16768,
+  "E": 68,
+  "ns": 0,
+  "X": 16700,
+  "blocos_E": 28
+ },
+ "wrong_B_nj2": {
+  "n": 41809,
+  "E": 33,
+  "ns": 54,
+  "X": 41722,
+  "blocos_E": 15
+ },
+ "wrong_B_nj3": {
+  "n": 23530,
+  "E": 5,
+  "ns": 9,
+  "X": 23516,
+  "blocos_E": 3
+ },
+ "wrong_B_nj>=4": {
+  "n": 4733,
+  "E": 0,
+  "ns": 3,
+  "X": 4730,
+  "blocos_E": 0
+ },
+ "wrong_B_céu_nj1": {
+  "n": 9266,
+  "E": 54
+ },
+ "wrong_B_céu_nj2": {
+  "n": 23565,
+  "E": 28
+ },
+ "wrong_B_céu_nj3": {
+  "n": 12248,
+  "E": 5
+ },
+ "wrong_B_céu_nj>=4": {
+  "n": 2543,
+  "E": 0
+ },
+ "wrong_B_montanha/floresta_nj1": {
+  "n": 0,
+  "E": 0
+ },
+ "wrong_B_montanha/floresta_nj2": {
+  "n": 0,
+  "E": 0
+ },
+ "wrong_B_montanha/floresta_nj3": {
+  "n": 0,
+  "E": 0
+ },
+ "wrong_B_montanha/floresta_nj>=4": {
+  "n": 0,
+  "E": 0
+ },
+ "wrong_B_vale/aldeia_nj1": {
+  "n": 0,
+  "E": 0
+ },
+ "wrong_B_vale/aldeia_nj2": {
+  "n": 0,
+  "E": 0
+ },
+ "wrong_B_vale/aldeia_nj3": {
+  "n": 0,
+  "E": 0
+ },
+ "wrong_B_vale/aldeia_nj>=4": {
+  "n": 0,
+  "E": 0
+ },
+ "wrong_B_relva_nj1": {
+  "n": 7502,
+  "E": 14
+ },
+ "wrong_B_relva_nj2": {
+  "n": 18244,
+  "E": 5
+ },
+ "wrong_B_relva_nj3": {
+  "n": 11282,
+  "E": 0
+ },
+ "wrong_B_relva_nj>=4": {
+  "n": 2190,
+  "E": 0
+ },
+ "true_A_nj1": {
+  "n": 115,
+  "X": 11.618831168831168,
+  "ns": 0.0,
+  "E": 103.38116883116884
+ },
+ "true_A_nj2": {
+  "n": 115,
+  "X": 8.432900432900432,
+  "ns": 0.0,
+  "E": 106.56709956709956
+ },
+ "true_A_nj3": {
+  "n": 115,
+  "X": 7.247619047619048,
+  "ns": 0.0,
+  "E": 107.75238095238095
+ },
+ "true_A_nj>=4": {
+  "n": 115,
+  "X": 2,
+  "ns": 0,
+  "E": 113
+ },
+ "true_A_céu": {
+  "blocos": 63,
+  "n4": 63,
+  "X4": 1,
+  "ns4": 0,
+  "n2": 63,
+  "X2": 1.0666666666666667
+ },
+ "true_A_montanha/floresta": {
+  "blocos": 0,
+  "n4": 0,
+  "X4": 0,
+  "ns4": 0,
+  "n2": 0,
+  "X2": 0
+ },
+ "true_A_vale/aldeia": {
+  "blocos": 0,
+  "n4": 0,
+  "X4": 0,
+  "ns4": 0,
+  "n2": 0,
+  "X2": 0
+ },
+ "true_A_relva": {
+  "blocos": 52,
+  "n4": 52,
+  "X4": 1,
+  "ns4": 0,
+  "n2": 52,
+  "X2": 7.3662337662337665
+ },
+ "true_B_nj1": {
+  "n": 115,
+  "X": 11.618831168831168,
+  "ns": 0.0,
+  "E": 103.38116883116884
+ },
+ "true_B_nj2": {
+  "n": 115,
+  "X": 8.432900432900432,
+  "ns": 11.78997113997114,
+  "E": 94.77712842712843
+ },
+ "true_B_nj3": {
+  "n": 115,
+  "X": 7.247619047619048,
+  "ns": 19.85238095238095,
+  "E": 87.9
+ },
+ "true_B_nj>=4": {
+  "n": 115,
+  "X": 2,
+  "ns": 41,
+  "E": 72
+ },
+ "true_B_céu": {
+  "blocos": 63,
+  "n4": 63,
+  "X4": 1,
+  "ns4": 1,
+  "n2": 63,
+  "X2": 1.0666666666666667
+ },
+ "true_B_montanha/floresta": {
+  "blocos": 0,
+  "n4": 0,
+  "X4": 0,
+  "ns4": 0,
+  "n2": 0,
+  "X2": 0
+ },
+ "true_B_vale/aldeia": {
+  "blocos": 0,
+  "n4": 0,
+  "X4": 0,
+  "ns4": 0,
+  "n2": 0,
+  "X2": 0
+ },
+ "true_B_relva": {
+  "blocos": 52,
+  "n4": 52,
+  "X4": 1,
+  "ns4": 40,
+  "n2": 52,
+  "X2": 7.3662337662337665
+ },
+ "twin": [
+  {
+   "shape_costs": [
+    0.435,
+    0.53
+   ],
+   "dE": [
+    67.97,
+    50.69
+   ],
+   "Jshape": 0.48250000000000004,
+   "block": "B032_2x2_12_62",
+   "r": 2,
+   "tl": [
+    35,
+    2
+   ],
+   "nj": 2,
+   "zone": "céu",
+   "tzone": "vale/aldeia",
+   "fviol": false,
+   "imp": false,
+   "A": "X",
+   "B": "X",
+   "costs": [
+    7.232,
+    5.598
+   ]
+  }
+ ],
+ "dificeis_sobre_lugar_A_céu_nj1": {
+  "n": 16,
+  "E": 4,
+  "wilson": [
+   0.10181901984237346,
+   0.49498768929398645
+  ],
+  "blocos_E": 2,
+  "blocos": 2
+ },
+ "dificeis_sobre_lugar_A_céu_nj2": {
+  "n": 42,
+  "E": 2,
+  "wilson": [
+   0.013157248639206365,
+   0.1579013531547973
+  ],
+  "blocos_E": 1,
+  "blocos": 13
+ },
+ "dificeis_sobre_lugar_A_céu_nj3": {
+  "n": 20,
+  "E": 0,
+  "wilson": [
+   0.0,
+   0.16113012549493322
+  ],
+  "blocos_E": 0,
+  "blocos": 6
+ },
+ "dificeis_sobre_lugar_A_céu_nj>=4": {
+  "n": 181,
+  "E": 2,
+  "wilson": [
+   0.003035418046948204,
+   0.03938793254079827
+  ],
+  "blocos_E": 2,
+  "blocos": 63
+ },
+ "dificeis_sobre_lugar_B_céu_nj1": {
+  "n": 16,
+  "E": 4,
+  "wilson": [
+   0.10181901984237346,
+   0.49498768929398645
+  ],
+  "blocos_E": 2,
+  "blocos": 2
+ },
+ "dificeis_sobre_lugar_B_céu_nj2": {
+  "n": 42,
+  "E": 1,
+  "wilson": [
+   0.00421529549910029,
+   0.12321481165248252
+  ],
+  "blocos_E": 1,
+  "blocos": 13
+ },
+ "dificeis_sobre_lugar_B_céu_nj3": {
+  "n": 20,
+  "E": 0,
+  "wilson": [
+   0.0,
+   0.16113012549493322
+  ],
+  "blocos_E": 0,
+  "blocos": 6
+ },
+ "dificeis_sobre_lugar_B_céu_nj>=4": {
+  "n": 181,
+  "E": 0,
+  "wilson": [
+   0.0,
+   0.02078320031854301
+  ],
+  "blocos_E": 0,
+  "blocos": 63
+ },
+ "dificeis_sobre_lugar_A_montanha/floresta_nj1": {
+  "n": 0,
+  "E": 0,
+  "wilson": [
+   null,
+   null
+  ],
+  "blocos_E": 0,
+  "blocos": 0
+ },
+ "dificeis_sobre_lugar_A_montanha/floresta_nj2": {
+  "n": 0,
+  "E": 0,
+  "wilson": [
+   null,
+   null
+  ],
+  "blocos_E": 0,
+  "blocos": 0
+ },
+ "dificeis_sobre_lugar_A_montanha/floresta_nj3": {
+  "n": 0,
+  "E": 0,
+  "wilson": [
+   null,
+   null
+  ],
+  "blocos_E": 0,
+  "blocos": 0
+ },
+ "dificeis_sobre_lugar_A_montanha/floresta_nj>=4": {
+  "n": 0,
+  "E": 0,
+  "wilson": [
+   null,
+   null
+  ],
+  "blocos_E": 0,
+  "blocos": 0
+ },
+ "dificeis_sobre_lugar_B_montanha/floresta_nj1": {
+  "n": 0,
+  "E": 0,
+  "wilson": [
+   null,
+   null
+  ],
+  "blocos_E": 0,
+  "blocos": 0
+ },
+ "dificeis_sobre_lugar_B_montanha/floresta_nj2": {
+  "n": 0,
+  "E": 0,
+  "wilson": [
+   null,
+   null
+  ],
+  "blocos_E": 0,
+  "blocos": 0
+ },
+ "dificeis_sobre_lugar_B_montanha/floresta_nj3": {
+  "n": 0,
+  "E": 0,
+  "wilson": [
+   null,
+   null
+  ],
+  "blocos_E": 0,
+  "blocos": 0
+ },
+ "dificeis_sobre_lugar_B_montanha/floresta_nj>=4": {
+  "n": 0,
+  "E": 0,
+  "wilson": [
+   null,
+   null
+  ],
+  "blocos_E": 0,
+  "blocos": 0
+ },
+ "dificeis_sobre_lugar_A_vale/aldeia_nj1": {
+  "n": 0,
+  "E": 0,
+  "wilson": [
+   null,
+   null
+  ],
+  "blocos_E": 0,
+  "blocos": 0
+ },
+ "dificeis_sobre_lugar_A_vale/aldeia_nj2": {
+  "n": 0,
+  "E": 0,
+  "wilson": [
+   null,
+   null
+  ],
+  "blocos_E": 0,
+  "blocos": 0
+ },
+ "dificeis_sobre_lugar_A_vale/aldeia_nj3": {
+  "n": 0,
+  "E": 0,
+  "wilson": [
+   null,
+   null
+  ],
+  "blocos_E": 0,
+  "blocos": 0
+ },
+ "dificeis_sobre_lugar_A_vale/aldeia_nj>=4": {
+  "n": 0,
+  "E": 0,
+  "wilson": [
+   null,
+   null
+  ],
+  "blocos_E": 0,
+  "blocos": 0
+ },
+ "dificeis_sobre_lugar_B_vale/aldeia_nj1": {
+  "n": 0,
+  "E": 0,
+  "wilson": [
+   null,
+   null
+  ],
+  "blocos_E": 0,
+  "blocos": 0
+ },
+ "dificeis_sobre_lugar_B_vale/aldeia_nj2": {
+  "n": 0,
+  "E": 0,
+  "wilson": [
+   null,
+   null
+  ],
+  "blocos_E": 0,
+  "blocos": 0
+ },
+ "dificeis_sobre_lugar_B_vale/aldeia_nj3": {
+  "n": 0,
+  "E": 0,
+  "wilson": [
+   null,
+   null
+  ],
+  "blocos_E": 0,
+  "blocos": 0
+ },
+ "dificeis_sobre_lugar_B_vale/aldeia_nj>=4": {
+  "n": 0,
+  "E": 0,
+  "wilson": [
+   null,
+   null
+  ],
+  "blocos_E": 0,
+  "blocos": 0
+ },
+ "dificeis_sobre_lugar_A_relva_nj1": {
+  "n": 12,
+  "E": 0,
+  "wilson": [
+   0.0,
+   0.2425007574992425
+  ],
+  "blocos_E": 0,
+  "blocos": 2
+ },
+ "dificeis_sobre_lugar_A_relva_nj2": {
+  "n": 16,
+  "E": 0,
+  "wilson": [
+   0.0,
+   0.19361341827271994
+  ],
+  "blocos_E": 0,
+  "blocos": 5
+ },
+ "dificeis_sobre_lugar_A_relva_nj3": {
+  "n": 8,
+  "E": 0,
+  "wilson": [
+   0.0,
+   0.3244156195108769
+  ],
+  "blocos_E": 0,
+  "blocos": 3
+ },
+ "dificeis_sobre_lugar_A_relva_nj>=4": {
+  "n": 126,
+  "E": 0,
+  "wilson": [
+   0.0,
+   0.029586819632536877
+  ],
+  "blocos_E": 0,
+  "blocos": 52
+ },
+ "dificeis_sobre_lugar_B_relva_nj1": {
+  "n": 12,
+  "E": 0,
+  "wilson": [
+   0.0,
+   0.2425007574992425
+  ],
+  "blocos_E": 0,
+  "blocos": 2
+ },
+ "dificeis_sobre_lugar_B_relva_nj2": {
+  "n": 16,
+  "E": 0,
+  "wilson": [
+   0.0,
+   0.19361341827271994
+  ],
+  "blocos_E": 0,
+  "blocos": 5
+ },
+ "dificeis_sobre_lugar_B_relva_nj3": {
+  "n": 8,
+  "E": 0,
+  "wilson": [
+   0.0,
+   0.3244156195108769
+  ],
+  "blocos_E": 0,
+  "blocos": 3
+ },
+ "dificeis_sobre_lugar_B_relva_nj>=4": {
+  "n": 126,
+  "E": 0,
+  "wilson": [
+   0.0,
+   0.029586819632536877
+  ],
+  "blocos_E": 0,
+  "blocos": 52
+ },
+ "dificeis_sobre_lugar_A_todas_nj1": {
+  "n": 28,
+  "E": 4,
+  "wilson": [
+   0.056989129307017855,
+   0.31490173044877334
+  ],
+  "blocos_E": 2,
+  "blocos": 4
+ },
+ "dificeis_sobre_lugar_A_todas_nj2": {
+  "n": 58,
+  "E": 2,
+  "wilson": [
+   0.009507728866485675,
+   0.11729364755327057
+  ],
+  "blocos_E": 1,
+  "blocos": 18
+ },
+ "dificeis_sobre_lugar_A_todas_nj3": {
+  "n": 28,
+  "E": 0,
+  "wilson": [
+   0.0,
+   0.12064720365810762
+  ],
+  "blocos_E": 0,
+  "blocos": 9
+ },
+ "dificeis_sobre_lugar_A_todas_nj>=4": {
+  "n": 307,
+  "E": 2,
+  "wilson": [
+   0.0017883385400153298,
+   0.023438658103934515
+  ],
+  "blocos_E": 2,
+  "blocos": 115
+ },
+ "dificeis_sobre_lugar_B_todas_nj1": {
+  "n": 28,
+  "E": 4,
+  "wilson": [
+   0.056989129307017855,
+   0.31490173044877334
+  ],
+  "blocos_E": 2,
+  "blocos": 4
+ },
+ "dificeis_sobre_lugar_B_todas_nj2": {
+  "n": 58,
+  "E": 1,
+  "wilson": [
+   0.003049959884541764,
+   0.09141072677298324
+  ],
+  "blocos_E": 1,
+  "blocos": 18
+ },
+ "dificeis_sobre_lugar_B_todas_nj3": {
+  "n": 28,
+  "E": 0,
+  "wilson": [
+   0.0,
+   0.12064720365810762
+  ],
+  "blocos_E": 0,
+  "blocos": 9
+ },
+ "dificeis_sobre_lugar_B_todas_nj>=4": {
+  "n": 307,
+  "E": 0,
+  "wilson": [
+   0.0,
+   0.012358706170602647
+  ],
+  "blocos_E": 0,
+  "blocos": 115
+ },
+ "dificeis_desloc1_A_céu_nj1": {
+  "n": 0,
+  "E": 0,
+  "wilson": [
+   null,
+   null
+  ],
+  "blocos_E": 0,
+  "blocos": 0
+ },
+ "dificeis_desloc1_A_céu_nj2": {
+  "n": 5,
+  "E": 0,
+  "wilson": [
+   0.0,
+   0.43449149475208104
+  ],
+  "blocos_E": 0,
+  "blocos": 5
+ },
+ "dificeis_desloc1_A_céu_nj3": {
+  "n": 3,
+  "E": 0,
+  "wilson": [
+   0.0,
+   0.5615060804490177
+  ],
+  "blocos_E": 0,
+  "blocos": 3
+ },
+ "dificeis_desloc1_A_céu_nj>=4": {
+  "n": 9,
+  "E": 0,
+  "wilson": [
+   0.0,
+   0.2991527535509594
+  ],
+  "blocos_E": 0,
+  "blocos": 9
+ },
+ "dificeis_desloc1_B_céu_nj1": {
+  "n": 0,
+  "E": 0,
+  "wilson": [
+   null,
+   null
+  ],
+  "blocos_E": 0,
+  "blocos": 0
+ },
+ "dificeis_desloc1_B_céu_nj2": {
+  "n": 5,
+  "E": 0,
+  "wilson": [
+   0.0,
+   0.43449149475208104
+  ],
+  "blocos_E": 0,
+  "blocos": 5
+ },
+ "dificeis_desloc1_B_céu_nj3": {
+  "n": 3,
+  "E": 0,
+  "wilson": [
+   0.0,
+   0.5615060804490177
+  ],
+  "blocos_E": 0,
+  "blocos": 3
+ },
+ "dificeis_desloc1_B_céu_nj>=4": {
+  "n": 9,
+  "E": 0,
+  "wilson": [
+   0.0,
+   0.2991527535509594
+  ],
+  "blocos_E": 0,
+  "blocos": 9
+ },
+ "dificeis_desloc1_A_montanha/floresta_nj1": {
+  "n": 0,
+  "E": 0,
+  "wilson": [
+   null,
+   null
+  ],
+  "blocos_E": 0,
+  "blocos": 0
+ },
+ "dificeis_desloc1_A_montanha/floresta_nj2": {
+  "n": 0,
+  "E": 0,
+  "wilson": [
+   null,
+   null
+  ],
+  "blocos_E": 0,
+  "blocos": 0
+ },
+ "dificeis_desloc1_A_montanha/floresta_nj3": {
+  "n": 0,
+  "E": 0,
+  "wilson": [
+   null,
+   null
+  ],
+  "blocos_E": 0,
+  "blocos": 0
+ },
+ "dificeis_desloc1_A_montanha/floresta_nj>=4": {
+  "n": 0,
+  "E": 0,
+  "wilson": [
+   null,
+   null
+  ],
+  "blocos_E": 0,
+  "blocos": 0
+ },
+ "dificeis_desloc1_B_montanha/floresta_nj1": {
+  "n": 0,
+  "E": 0,
+  "wilson": [
+   null,
+   null
+  ],
+  "blocos_E": 0,
+  "blocos": 0
+ },
+ "dificeis_desloc1_B_montanha/floresta_nj2": {
+  "n": 0,
+  "E": 0,
+  "wilson": [
+   null,
+   null
+  ],
+  "blocos_E": 0,
+  "blocos": 0
+ },
+ "dificeis_desloc1_B_montanha/floresta_nj3": {
+  "n": 0,
+  "E": 0,
+  "wilson": [
+   null,
+   null
+  ],
+  "blocos_E": 0,
+  "blocos": 0
+ },
+ "dificeis_desloc1_B_montanha/floresta_nj>=4": {
+  "n": 0,
+  "E": 0,
+  "wilson": [
+   null,
+   null
+  ],
+  "blocos_E": 0,
+  "blocos": 0
+ },
+ "dificeis_desloc1_A_vale/aldeia_nj1": {
+  "n": 0,
+  "E": 0,
+  "wilson": [
+   null,
+   null
+  ],
+  "blocos_E": 0,
+  "blocos": 0
+ },
+ "dificeis_desloc1_A_vale/aldeia_nj2": {
+  "n": 0,
+  "E": 0,
+  "wilson": [
+   null,
+   null
+  ],
+  "blocos_E": 0,
+  "blocos": 0
+ },
+ "dificeis_desloc1_A_vale/aldeia_nj3": {
+  "n": 0,
+  "E": 0,
+  "wilson": [
+   null,
+   null
+  ],
+  "blocos_E": 0,
+  "blocos": 0
+ },
+ "dificeis_desloc1_A_vale/aldeia_nj>=4": {
+  "n": 0,
+  "E": 0,
+  "wilson": [
+   null,
+   null
+  ],
+  "blocos_E": 0,
+  "blocos": 0
+ },
+ "dificeis_desloc1_B_vale/aldeia_nj1": {
+  "n": 0,
+  "E": 0,
+  "wilson": [
+   null,
+   null
+  ],
+  "blocos_E": 0,
+  "blocos": 0
+ },
+ "dificeis_desloc1_B_vale/aldeia_nj2": {
+  "n": 0,
+  "E": 0,
+  "wilson": [
+   null,
+   null
+  ],
+  "blocos_E": 0,
+  "blocos": 0
+ },
+ "dificeis_desloc1_B_vale/aldeia_nj3": {
+  "n": 0,
+  "E": 0,
+  "wilson": [
+   null,
+   null
+  ],
+  "blocos_E": 0,
+  "blocos": 0
+ },
+ "dificeis_desloc1_B_vale/aldeia_nj>=4": {
+  "n": 0,
+  "E": 0,
+  "wilson": [
+   null,
+   null
+  ],
+  "blocos_E": 0,
+  "blocos": 0
+ },
+ "dificeis_desloc1_A_relva_nj1": {
+  "n": 1,
+  "E": 0,
+  "wilson": [
+   0.0,
+   0.7934567085261071
+  ],
+  "blocos_E": 0,
+  "blocos": 1
+ },
+ "dificeis_desloc1_A_relva_nj2": {
+  "n": 2,
+  "E": 0,
+  "wilson": [
+   0.0,
+   0.6576280471103807
+  ],
+  "blocos_E": 0,
+  "blocos": 2
+ },
+ "dificeis_desloc1_A_relva_nj3": {
+  "n": 0,
+  "E": 0,
+  "wilson": [
+   null,
+   null
+  ],
+  "blocos_E": 0,
+  "blocos": 0
+ },
+ "dificeis_desloc1_A_relva_nj>=4": {
+  "n": 3,
+  "E": 0,
+  "wilson": [
+   0.0,
+   0.5615060804490177
+  ],
+  "blocos_E": 0,
+  "blocos": 3
+ },
+ "dificeis_desloc1_B_relva_nj1": {
+  "n": 1,
+  "E": 0,
+  "wilson": [
+   0.0,
+   0.7934567085261071
+  ],
+  "blocos_E": 0,
+  "blocos": 1
+ },
+ "dificeis_desloc1_B_relva_nj2": {
+  "n": 2,
+  "E": 0,
+  "wilson": [
+   0.0,
+   0.6576280471103807
+  ],
+  "blocos_E": 0,
+  "blocos": 2
+ },
+ "dificeis_desloc1_B_relva_nj3": {
+  "n": 0,
+  "E": 0,
+  "wilson": [
+   null,
+   null
+  ],
+  "blocos_E": 0,
+  "blocos": 0
+ },
+ "dificeis_desloc1_B_relva_nj>=4": {
+  "n": 3,
+  "E": 0,
+  "wilson": [
+   0.0,
+   0.5615060804490177
+  ],
+  "blocos_E": 0,
+  "blocos": 3
+ },
+ "dificeis_desloc1_A_todas_nj1": {
+  "n": 1,
+  "E": 0,
+  "wilson": [
+   0.0,
+   0.7934567085261071
+  ],
+  "blocos_E": 0,
+  "blocos": 1
+ },
+ "dificeis_desloc1_A_todas_nj2": {
+  "n": 7,
+  "E": 0,
+  "wilson": [
+   0.0,
+   0.35433884297520657
+  ],
+  "blocos_E": 0,
+  "blocos": 7
+ },
+ "dificeis_desloc1_A_todas_nj3": {
+  "n": 3,
+  "E": 0,
+  "wilson": [
+   0.0,
+   0.5615060804490177
+  ],
+  "blocos_E": 0,
+  "blocos": 3
+ },
+ "dificeis_desloc1_A_todas_nj>=4": {
+  "n": 12,
+  "E": 0,
+  "wilson": [
+   0.0,
+   0.2425007574992425
+  ],
+  "blocos_E": 0,
+  "blocos": 12
+ },
+ "dificeis_desloc1_B_todas_nj1": {
+  "n": 1,
+  "E": 0,
+  "wilson": [
+   0.0,
+   0.7934567085261071
+  ],
+  "blocos_E": 0,
+  "blocos": 1
+ },
+ "dificeis_desloc1_B_todas_nj2": {
+  "n": 7,
+  "E": 0,
+  "wilson": [
+   0.0,
+   0.35433884297520657
+  ],
+  "blocos_E": 0,
+  "blocos": 7
+ },
+ "dificeis_desloc1_B_todas_nj3": {
+  "n": 3,
+  "E": 0,
+  "wilson": [
+   0.0,
+   0.5615060804490177
+  ],
+  "blocos_E": 0,
+  "blocos": 3
+ },
+ "dificeis_desloc1_B_todas_nj>=4": {
+  "n": 12,
+  "E": 0,
+  "wilson": [
+   0.0,
+   0.2425007574992425
+  ],
+  "blocos_E": 0,
+  "blocos": 12
+ }
+}

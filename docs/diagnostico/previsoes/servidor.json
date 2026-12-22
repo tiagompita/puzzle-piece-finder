@@ -1,0 +1,114 @@
+{
+ "memo_custos_lado": {
+  "entradas": 926,
+  "mb": 11.5
+ },
+ "estados": [
+  {
+   "log_n": 3798,
+   "tipo": "cheio",
+   "bytes": 96458,
+   "segundos": 1.78,
+   "buracos": 219,
+   "com_lookahead": 141,
+   "reutilizado": false,
+   "passo": "arranque",
+   "rss_mb": 369.1
+  },
+  {
+   "log_n": 3801,
+   "tipo": "delta",
+   "bytes": 4289,
+   "segundos": 0.23,
+   "buracos": 219,
+   "com_lookahead": 141,
+   "reutilizado": true,
+   "passo": "encaixa (6,31)",
+   "rss_mb": 387.6
+  },
+  {
+   "log_n": 3804,
+   "tipo": "delta",
+   "bytes": 2201,
+   "segundos": 0.22,
+   "buracos": 218,
+   "com_lookahead": 140,
+   "reutilizado": true,
+   "passo": "encaixa (13,59)",
+   "rss_mb": 394.1
+  },
+  {
+   "log_n": 3807,
+   "tipo": "delta",
+   "bytes": 3555,
+   "segundos": 0.25,
+   "buracos": 218,
+   "com_lookahead": 140,
+   "reutilizado": true,
+   "passo": "encaixa (12,59)",
+   "rss_mb": 397.7
+  },
+  {
+   "log_n": 3810,
+   "tipo": "delta",
+   "bytes": 6106,
+   "segundos": 0.24,
+   "buracos": 218,
+   "com_lookahead": 140,
+   "reutilizado": true,
+   "passo": "encaixa (12,58)",
+   "rss_mb": 400.2
+  },
+  {
+   "log_n": 3813,
+   "tipo": "delta",
+   "bytes": 5339,
+   "segundos": 0.26,
+   "buracos": 219,
+   "com_lookahead": 141,
+   "reutilizado": true,
+   "passo": "encaixa (12,57)",
+   "rss_mb": 403.6
+  },
+  {
+   "log_n": 3816,
+   "tipo": "delta",
+   "bytes": 2662,
+   "segundos": 0.22,
+   "buracos": 218,
+   "com_lookahead": 140,
+   "reutilizado": true,
+   "passo": "encaixa (8,59)",
+   "rss_mb": 408.6
+  }
+ ],
+ "linhas": 7,
+ "tipos": [
+  "cheio",
+  "delta",
+  "delta",
+  "delta",
+  "delta",
+  "delta",
+  "delta"
+ ],
+ "log_n_ok": true,
+ "bytes_ficheiro": 120610,
+ "stats": {
+  "gravadas": 7,
+  "descartadas": 0,
+  "erros": 0,
+  "ultima": {
+   "log_n": 3816,
+   "tipo": "delta",
+   "bytes": 2662,
+   "segundos": 0.22,
+   "buracos": 218,
+   "com_lookahead": 140,
+   "reutilizado": true
+  }
+ },
+ "log_real_igual": true,
+ "previsoes_no_projeto_real": false,
+ "segundos": 20.2
+}

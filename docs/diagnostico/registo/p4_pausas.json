@@ -1,0 +1,359 @@
+{
+ "regras": {
+  "alta": {
+   "decisoes": 284,
+   "acertos": 283,
+   "precisao": 0.996,
+   "k": 3,
+   "tolerancia": 0.85,
+   "V0": {
+    "episodios": [],
+    "bloqueadas": []
+   },
+   "R4": {
+    "episodios": [],
+    "bloqueadas_acertos": 0,
+    "bloqueadas_falhas": 0
+   },
+   "P_pausa_janela_com_p_real": 0.0
+  },
+  "uma_vizinha": {
+   "decisoes": 54,
+   "acertos": 51,
+   "precisao": 0.944,
+   "k": 3,
+   "tolerancia": 0.85,
+   "V0": {
+    "episodios": [],
+    "bloqueadas": []
+   },
+   "R4": {
+    "episodios": [],
+    "bloqueadas_acertos": 0,
+    "bloqueadas_falhas": 0
+   },
+   "P_pausa_janela_com_p_real": 0.097
+  },
+  "testar_2a": {
+   "decisoes": 98,
+   "acertos": 97,
+   "precisao": 0.99,
+   "k": 3,
+   "tolerancia": 0.85,
+   "V0": {
+    "episodios": [],
+    "bloqueadas": []
+   },
+   "R4": {
+    "episodios": [],
+    "bloqueadas_acertos": 0,
+    "bloqueadas_falhas": 0
+   },
+   "P_pausa_janela_com_p_real": 0.001
+  },
+  "testar_1a": {
+   "decisoes": 35,
+   "acertos": 34,
+   "precisao": 0.971,
+   "k": 3,
+   "tolerancia": 0.85,
+   "V0": {
+    "episodios": [],
+    "bloqueadas": []
+   },
+   "R4": {
+    "episodios": [],
+    "bloqueadas_acertos": 0,
+    "bloqueadas_falhas": 0
+   },
+   "P_pausa_janela_com_p_real": 0.018
+  },
+  "testar_3": {
+   "decisoes": 18,
+   "acertos": 15,
+   "precisao": 0.833,
+   "k": 3,
+   "tolerancia": 0.85,
+   "V0": {
+    "episodios": [
+     {
+      "disparo_i": 3882,
+      "janela_acertos": 4,
+      "janela_n": 7,
+      "falhas_contadas": 3,
+      "reativada_i": 3979,
+      "depois_n": 11,
+      "depois_acertos": 11,
+      "depois_precisao": 1.0,
+      "justa": false,
+      "t_disparo": "2026-12-02T01:58:41",
+      "t_reativada": "2026-12-02T12:58:07",
+      "r4_tambem": false
+     }
+    ],
+    "bloqueadas": []
+   },
+   "R4": {
+    "episodios": [],
+    "bloqueadas_acertos": 0,
+    "bloqueadas_falhas": 0
+   },
+   "P_pausa_janela_com_p_real": 0.671
+  },
+  "fim_zona": {
+   "decisoes": 80,
+   "acertos": 51,
+   "precisao": 0.637,
+   "k": 9,
+   "tolerancia": 0.55,
+   "V0": {
+    "episodios": [
+     {
+      "disparo_i": 4136,
+      "janela_acertos": 11,
+      "janela_n": 20,
+      "falhas_contadas": 9,
+      "reativada_i": 4491,
+      "depois_n": 20,
+      "depois_acertos": 15,
+      "depois_precisao": 0.75,
+      "justa": false,
+      "t_disparo": "2026-12-02T22:22:48",
+      "t_reativada": "2026-12-02T23:04:17",
+      "r4_tambem": false
+     },
+     {
+      "disparo_i": 4916,
+      "janela_acertos": 11,
+      "janela_n": 20,
+      "falhas_contadas": 9,
+      "reativada_i": null,
+      "depois_n": 0,
+      "depois_acertos": 0,
+      "depois_precisao": null,
+      "justa": false,
+      "t_disparo": "2026-12-02T23:58:26",
+      "t_reativada": null,
+      "r4_tambem": false
+     }
+    ],
+    "bloqueadas": []
+   },
+   "R4": {
+    "episodios": [],
+    "bloqueadas_acertos": 0,
+    "bloqueadas_falhas": 0
+   },
+   "P_pausa_janela_com_p_real": 0.276
+  }
+ },
+ "R4a_bloqueadas": [
+  {
+   "i": 3048,
+   "t": "2026-11-10T19:57:13",
+   "cell": [
+    6,
+    6
+   ],
+   "piece": "P0166",
+   "regra": "media",
+   "ok": false,
+   "recusas_antes": 2
+  },
+  {
+   "i": 3050,
+   "t": "2026-11-10T19:57:54",
+   "cell": [
+    42,
+    50
+   ],
+   "piece": "P1057",
+   "regra": "media",
+   "ok": false,
+   "recusas_antes": 2
+  },
+  {
+   "i": 3056,
+   "t": "2026-11-10T19:59:52",
+   "cell": [
+    42,
+    48
+   ],
+   "piece": "P1036",
+   "regra": "media",
+   "ok": false,
+   "recusas_antes": 2
+  },
+  {
+   "i": 3069,
+   "t": "2026-11-10T20:26:09",
+   "cell": [
+    7,
+    14
+   ],
+   "piece": "P1241",
+   "regra": "media",
+   "ok": false,
+   "recusas_antes": 2
+  },
+  {
+   "i": 3073,
+   "t": "2026-11-10T20:28:29",
+   "cell": [
+    7,
+    14
+   ],
+   "piece": "P1352",
+   "regra": "media",
+   "ok": false,
+   "recusas_antes": 3
+  },
+  {
+   "i": 3075,
+   "t": "2026-11-10T20:28:55",
+   "cell": [
+    3,
+    51
+   ],
+   "piece": "P1241",
+   "regra": "media",
+   "ok": false,
+   "recusas_antes": 2
+  },
+  {
+   "i": 3253,
+   "t": "2026-11-29T02:51:58",
+   "cell": [
+    7,
+    14
+   ],
+   "piece": "P1483",
+   "regra": "alta",
+   "ok": true,
+   "recusas_antes": 4
+  },
+  {
+   "i": 3256,
+   "t": "2026-11-29T02:52:27",
+   "cell": [
+    6,
+    6
+   ],
+   "piece": "P1454",
+   "regra": "alta",
+   "ok": true,
+   "recusas_antes": 3
+  },
+  {
+   "i": 3618,
+   "t": "2026-12-01T17:53:23",
+   "cell": [
+    5,
+    35
+   ],
+   "piece": "P0921",
+   "regra": "alta",
+   "ok": true,
+   "recusas_antes": 3
+  },
+  {
+   "i": 3801,
+   "t": "2026-12-02T01:38:10",
+   "cell": [
+    6,
+    31
+   ],
+   "piece": "P1438",
+   "regra": "testar_2a",
+   "ok": true,
+   "recusas_antes": 2
+  },
+  {
+   "i": 3882,
+   "t": "2026-12-02T01:58:41",
+   "cell": [
+    14,
+    56
+   ],
+   "piece": "P1322",
+   "regra": "testar_3",
+   "ok": false,
+   "recusas_antes": 2
+  },
+  {
+   "i": 4034,
+   "t": "2026-12-02T22:06:53",
+   "cell": [
+    7,
+    38
+   ],
+   "piece": "P1107",
+   "regra": "fim_zona",
+   "ok": false,
+   "recusas_antes": 2
+  },
+  {
+   "i": 4686,
+   "t": "2026-12-02T23:36:30",
+   "cell": [
+    13,
+    27
+   ],
+   "piece": "P1053",
+   "regra": "fim_zona",
+   "ok": false,
+   "recusas_antes": 2
+  }
+ ],
+ "R4a": {
+  "n": 13,
+  "acertos": 4,
+  "falhas": 9,
+  "precisao": 0.308,
+  "passa": true
+ },
+ "C4": {
+  "i": {
+   "n": 13,
+   "acertos": 4,
+   "falhas": 9,
+   "precisao": 0.308,
+   "passa": true
+  },
+  "ii": {
+   "pausas_hoje": 3,
+   "pausas_R4": 0,
+   "passa": true
+  },
+  "iii": {
+   "justas": [],
+   "passa": true
+  }
+ },
+ "depois_2304": {
+  "alta": {
+   "acertos": 68,
+   "falhas": 1
+  },
+  "uma_vizinha": {
+   "acertos": 2,
+   "falhas": 1
+  },
+  "testar_2a": {
+   "acertos": 25,
+   "falhas": 1
+  },
+  "testar_1a": {
+   "acertos": 4,
+   "falhas": 0
+  },
+  "testar_3": {
+   "acertos": 4,
+   "falhas": 0
+  },
+  "fim_zona": {
+   "acertos": 31,
+   "falhas": 16
+  }
+ }
+}

@@ -1,0 +1,1657 @@
+{
+ "calib": {
+  "erosion_mm": 0.6,
+  "chord_cut": 2.0,
+  "t_abs": 2.6656,
+  "margin_min": 1.5,
+  "chord_normal_mm": 1.0,
+  "chord_f_adj_mm": 2.0,
+  "soft_slope": 1.0,
+  "f_rule": true,
+  "calibrated": true,
+  "margin_one": 1.5,
+  "testar_cuts": [
+   1.3,
+   1.15
+  ],
+  "testar_off": [
+   "testar_2b",
+   "testar_2c",
+   "testar_1b"
+  ],
+  "fit_version": "m11-1"
+ },
+ "runs": {
+  "antes": {
+   "n_buracos": 219,
+   "n_pool": 486,
+   "com_regra": {
+    "alta": 2,
+    "uma_vizinha": 0,
+    "testar_2a": 0,
+    "testar_2b": 0,
+    "testar_2c": 0,
+    "testar_1a": 0,
+    "testar_1b": 0
+   },
+   "mostradas": {
+    "alta": 2,
+    "uma_vizinha": 0,
+    "testar_2a": 0,
+    "testar_2b": 0,
+    "testar_2c": 0,
+    "testar_1a": 0,
+    "testar_1b": 0
+   },
+   "sugestoes": {
+    "alta": [
+     [
+      [
+       6,
+       58
+      ],
+      "P1316"
+     ],
+     [
+      [
+       14,
+       51
+      ],
+      "P1051"
+     ]
+    ]
+   }
+  },
+  "omissao": {
+   "n_buracos": 219,
+   "n_pool": 486,
+   "com_regra": {
+    "alta": 2,
+    "uma_vizinha": 0,
+    "testar_2a": 14,
+    "testar_2b": 0,
+    "testar_2c": 0,
+    "testar_1a": 6,
+    "testar_1b": 0
+   },
+   "mostradas": {
+    "alta": 2,
+    "uma_vizinha": 0,
+    "testar_2a": 14,
+    "testar_2b": 0,
+    "testar_2c": 0,
+    "testar_1a": 6,
+    "testar_1b": 0
+   },
+   "sugestoes": {
+    "alta": [
+     [
+      [
+       6,
+       58
+      ],
+      "P1316"
+     ],
+     [
+      [
+       14,
+       51
+      ],
+      "P1051"
+     ]
+    ],
+    "testar_2a": [
+     [
+      [
+       5,
+       56
+      ],
+      "P1484"
+     ],
+     [
+      [
+       5,
+       57
+      ],
+      "P1296"
+     ],
+     [
+      [
+       6,
+       31
+      ],
+      "P1438"
+     ],
+     [
+      [
+       6,
+       38
+      ],
+      "P1472"
+     ],
+     [
+      [
+       6,
+       55
+      ],
+      "P1282"
+     ],
+     [
+      [
+       7,
+       18
+      ],
+      "P0134"
+     ],
+     [
+      [
+       7,
+       51
+      ],
+      "P0180"
+     ],
+     [
+      [
+       8,
+       9
+      ],
+      "P1452"
+     ],
+     [
+      [
+       8,
+       11
+      ],
+      "P1477"
+     ],
+     [
+      [
+       8,
+       16
+      ],
+      "P0111"
+     ],
+     [
+      [
+       8,
+       50
+      ],
+      "P0101"
+     ],
+     [
+      [
+       8,
+       60
+      ],
+      "P1459"
+     ],
+     [
+      [
+       13,
+       59
+      ],
+      "P1437"
+     ],
+     [
+      [
+       14,
+       54
+      ],
+      "P1146"
+     ]
+    ],
+    "testar_1a": [
+     [
+      [
+       6,
+       34
+      ],
+      "P1147"
+     ],
+     [
+      [
+       7,
+       24
+      ],
+      "P1259"
+     ],
+     [
+      [
+       8,
+       22
+      ],
+      "P0160"
+     ],
+     [
+      [
+       9,
+       15
+      ],
+      "P1225"
+     ],
+     [
+      [
+       10,
+       3
+      ],
+      "P1461"
+     ],
+     [
+      [
+       11,
+       3
+      ],
+      "P0132"
+     ]
+    ]
+   }
+  },
+  "todas": {
+   "n_buracos": 219,
+   "n_pool": 486,
+   "com_regra": {
+    "alta": 2,
+    "uma_vizinha": 0,
+    "testar_2a": 14,
+    "testar_2b": 9,
+    "testar_2c": 4,
+    "testar_1a": 6,
+    "testar_1b": 15
+   },
+   "mostradas": {
+    "alta": 2,
+    "uma_vizinha": 0,
+    "testar_2a": 14,
+    "testar_2b": 9,
+    "testar_2c": 4,
+    "testar_1a": 6,
+    "testar_1b": 14
+   },
+   "sugestoes": {
+    "alta": [
+     [
+      [
+       6,
+       58
+      ],
+      "P1316"
+     ],
+     [
+      [
+       14,
+       51
+      ],
+      "P1051"
+     ]
+    ],
+    "testar_2a": [
+     [
+      [
+       5,
+       56
+      ],
+      "P1484"
+     ],
+     [
+      [
+       5,
+       57
+      ],
+      "P1296"
+     ],
+     [
+      [
+       6,
+       31
+      ],
+      "P1438"
+     ],
+     [
+      [
+       6,
+       38
+      ],
+      "P1472"
+     ],
+     [
+      [
+       6,
+       55
+      ],
+      "P1282"
+     ],
+     [
+      [
+       7,
+       18
+      ],
+      "P0134"
+     ],
+     [
+      [
+       7,
+       51
+      ],
+      "P0180"
+     ],
+     [
+      [
+       8,
+       9
+      ],
+      "P1452"
+     ],
+     [
+      [
+       8,
+       11
+      ],
+      "P1477"
+     ],
+     [
+      [
+       8,
+       16
+      ],
+      "P0111"
+     ],
+     [
+      [
+       8,
+       50
+      ],
+      "P0101"
+     ],
+     [
+      [
+       8,
+       60
+      ],
+      "P1459"
+     ],
+     [
+      [
+       13,
+       59
+      ],
+      "P1437"
+     ],
+     [
+      [
+       14,
+       54
+      ],
+      "P1146"
+     ]
+    ],
+    "testar_2b": [
+     [
+      [
+       5,
+       33
+      ],
+      "P1115"
+     ],
+     [
+      [
+       7,
+       17
+      ],
+      "P1439"
+     ],
+     [
+      [
+       7,
+       23
+      ],
+      "P0190"
+     ],
+     [
+      [
+       7,
+       52
+      ],
+      "P1047"
+     ],
+     [
+      [
+       8,
+       4
+      ],
+      "P1352"
+     ],
+     [
+      [
+       8,
+       46
+      ],
+      "P1317"
+     ],
+     [
+      [
+       9,
+       3
+      ],
+      "P1456"
+     ],
+     [
+      [
+       9,
+       62
+      ],
+      "P1163"
+     ],
+     [
+      [
+       13,
+       61
+      ],
+      "P1297"
+     ]
+    ],
+    "testar_2c": [
+     [
+      [
+       5,
+       35
+      ],
+      "P0921"
+     ],
+     [
+      [
+       6,
+       29
+      ],
+      "P1298"
+     ],
+     [
+      [
+       7,
+       44
+      ],
+      "P1405"
+     ],
+     [
+      [
+       14,
+       56
+      ],
+      "P1223"
+     ]
+    ],
+    "testar_1a": [
+     [
+      [
+       6,
+       34
+      ],
+      "P1147"
+     ],
+     [
+      [
+       7,
+       24
+      ],
+      "P1259"
+     ],
+     [
+      [
+       8,
+       22
+      ],
+      "P0160"
+     ],
+     [
+      [
+       9,
+       15
+      ],
+      "P1225"
+     ],
+     [
+      [
+       10,
+       3
+      ],
+      "P1461"
+     ],
+     [
+      [
+       11,
+       3
+      ],
+      "P0132"
+     ]
+    ],
+    "testar_1b": [
+     [
+      [
+       7,
+       26
+      ],
+      "P0936"
+     ],
+     [
+      [
+       7,
+       32
+      ],
+      "P1106"
+     ],
+     [
+      [
+       7,
+       33
+      ],
+      "P1040"
+     ],
+     [
+      [
+       7,
+       40
+      ],
+      "P0154"
+     ],
+     [
+      [
+       7,
+       41
+      ],
+      "P0920"
+     ],
+     [
+      [
+       7,
+       42
+      ],
+      "P1410"
+     ],
+     [
+      [
+       7,
+       58
+      ],
+      "P0950"
+     ],
+     [
+      [
+       8,
+       5
+      ],
+      "P1490"
+     ],
+     [
+      [
+       8,
+       7
+      ],
+      "P1255"
+     ],
+     [
+      [
+       8,
+       21
+      ],
+      "P1271"
+     ],
+     [
+      [
+       9,
+       10
+      ],
+      "P1376"
+     ],
+     [
+      [
+       9,
+       47
+      ],
+      "P1190"
+     ],
+     [
+      [
+       13,
+       52
+      ],
+      "P0954"
+     ],
+     [
+      [
+       14,
+       2
+      ],
+      "P1062"
+     ]
+    ]
+   }
+  }
+ },
+ "alta_uma_iguais": {
+  "alta": true,
+  "uma_vizinha": true
+ },
+ "ausente_provavel": {
+  "céu m=2": 1
+ },
+ "testar_hoje": [
+  {
+   "cell": [
+    6,
+    31
+   ],
+   "regra": "testar_2a",
+   "m": 2,
+   "d1": 0.995,
+   "margem": 1.483,
+   "c0": "P1438",
+   "lote": 10,
+   "n": 5,
+   "rot": 1,
+   "theta": -179.52833589151572,
+   "atribuida": "P1438",
+   "mostrada": true
+  },
+  {
+   "cell": [
+    8,
+    16
+   ],
+   "regra": "testar_2a",
+   "m": 2,
+   "d1": 1.302,
+   "margem": 1.469,
+   "c0": "P0111",
+   "lote": 1,
+   "n": 18,
+   "rot": 2,
+   "theta": 91.7292868414537,
+   "atribuida": "P0111",
+   "mostrada": true
+  },
+  {
+   "cell": [
+    5,
+    57
+   ],
+   "regra": "testar_2a",
+   "m": 2,
+   "d1": 1.054,
+   "margem": 1.464,
+   "c0": "P1296",
+   "lote": 8,
+   "n": 38,
+   "rot": 0,
+   "theta": -89.24378688681921,
+   "atribuida": "P1296",
+   "mostrada": true
+  },
+  {
+   "cell": [
+    7,
+    51
+   ],
+   "regra": "testar_2a",
+   "m": 2,
+   "d1": 1.184,
+   "margem": 1.437,
+   "c0": "P0180",
+   "lote": 2,
+   "n": 37,
+   "rot": 0,
+   "theta": -86.77659658979388,
+   "atribuida": "P0180",
+   "mostrada": true
+  },
+  {
+   "cell": [
+    8,
+    60
+   ],
+   "regra": "testar_2a",
+   "m": 2,
+   "d1": 0.944,
+   "margem": 1.435,
+   "c0": "P1459",
+   "lote": 10,
+   "n": 26,
+   "rot": 3,
+   "theta": 3.020865179798051,
+   "atribuida": "P1459",
+   "mostrada": true
+  },
+  {
+   "cell": [
+    13,
+    59
+   ],
+   "regra": "testar_2a",
+   "m": 2,
+   "d1": 0.998,
+   "margem": 1.408,
+   "c0": "P1437",
+   "lote": 10,
+   "n": 4,
+   "rot": 3,
+   "theta": -0.044833739882705004,
+   "atribuida": "P1437",
+   "mostrada": true
+  },
+  {
+   "cell": [
+    5,
+    56
+   ],
+   "regra": "testar_2a",
+   "m": 2,
+   "d1": 1.138,
+   "margem": 1.407,
+   "c0": "P1484",
+   "lote": 10,
+   "n": 51,
+   "rot": 3,
+   "theta": 3.598962552360746,
+   "atribuida": "P1484",
+   "mostrada": true
+  },
+  {
+   "cell": [
+    7,
+    18
+   ],
+   "regra": "testar_2a",
+   "m": 2,
+   "d1": 1.336,
+   "margem": 1.404,
+   "c0": "P0134",
+   "lote": 1,
+   "n": 41,
+   "rot": 1,
+   "theta": 171.6332151105052,
+   "atribuida": "P0134",
+   "mostrada": true
+  },
+  {
+   "cell": [
+    8,
+    50
+   ],
+   "regra": "testar_2a",
+   "m": 2,
+   "d1": 0.948,
+   "margem": 1.401,
+   "c0": "P0101",
+   "lote": 1,
+   "n": 8,
+   "rot": 0,
+   "theta": -88.67179628251338,
+   "atribuida": "P0101",
+   "mostrada": true
+  },
+  {
+   "cell": [
+    6,
+    55
+   ],
+   "regra": "testar_2a",
+   "m": 2,
+   "d1": 1.168,
+   "margem": 1.378,
+   "c0": "P1282",
+   "lote": 8,
+   "n": 24,
+   "rot": 3,
+   "theta": -8.38278065770848,
+   "atribuida": "P1282",
+   "mostrada": true
+  },
+  {
+   "cell": [
+    8,
+    9
+   ],
+   "regra": "testar_2a",
+   "m": 2,
+   "d1": 1.217,
+   "margem": 1.355,
+   "c0": "P1452",
+   "lote": 10,
+   "n": 19,
+   "rot": 0,
+   "theta": -87.69394039445405,
+   "atribuida": "P1452",
+   "mostrada": true
+  },
+  {
+   "cell": [
+    8,
+    11
+   ],
+   "regra": "testar_2a",
+   "m": 3,
+   "d1": 1.41,
+   "margem": 1.351,
+   "c0": "P1477",
+   "lote": 10,
+   "n": 44,
+   "rot": 0,
+   "theta": -87.59834997796337,
+   "atribuida": "P1477",
+   "mostrada": true
+  },
+  {
+   "cell": [
+    14,
+    54
+   ],
+   "regra": "testar_2a",
+   "m": 2,
+   "d1": 0.913,
+   "margem": 1.343,
+   "c0": "P1146",
+   "lote": 6,
+   "n": 38,
+   "rot": 2,
+   "theta": 94.47822775916973,
+   "atribuida": "P1146",
+   "mostrada": true
+  },
+  {
+   "cell": [
+    6,
+    38
+   ],
+   "regra": "testar_2a",
+   "m": 2,
+   "d1": 1.329,
+   "margem": 1.336,
+   "c0": "P1472",
+   "lote": 10,
+   "n": 39,
+   "rot": 1,
+   "theta": 179.52380599506688,
+   "atribuida": "P1472",
+   "mostrada": true
+  },
+  {
+   "cell": [
+    9,
+    62
+   ],
+   "regra": "testar_2b",
+   "m": 3,
+   "d1": 1.128,
+   "margem": 1.295,
+   "c0": "P1163",
+   "lote": 6,
+   "n": 55,
+   "rot": 2,
+   "theta": 91.75457448846407,
+   "atribuida": "P1163",
+   "mostrada": true
+  },
+  {
+   "cell": [
+    8,
+    4
+   ],
+   "regra": "testar_2b",
+   "m": 2,
+   "d1": 1.128,
+   "margem": 1.254,
+   "c0": "P1352",
+   "lote": 9,
+   "n": 19,
+   "rot": 3,
+   "theta": 5.924864868653827,
+   "atribuida": "P1352",
+   "mostrada": true
+  },
+  {
+   "cell": [
+    7,
+    17
+   ],
+   "regra": "testar_2b",
+   "m": 2,
+   "d1": 1.452,
+   "margem": 1.215,
+   "c0": "P1439",
+   "lote": 10,
+   "n": 6,
+   "rot": 1,
+   "theta": -176.3235987413975,
+   "atribuida": "P1439",
+   "mostrada": true
+  },
+  {
+   "cell": [
+    5,
+    33
+   ],
+   "regra": "testar_2b",
+   "m": 3,
+   "d1": 1.202,
+   "margem": 1.198,
+   "c0": "P1115",
+   "lote": 6,
+   "n": 7,
+   "rot": 0,
+   "theta": -91.56148911274585,
+   "atribuida": "P1115",
+   "mostrada": true
+  },
+  {
+   "cell": [
+    9,
+    3
+   ],
+   "regra": "testar_2b",
+   "m": 2,
+   "d1": 1.274,
+   "margem": 1.19,
+   "c0": "P1456",
+   "lote": 10,
+   "n": 23,
+   "rot": 2,
+   "theta": 101.7329883617598,
+   "atribuida": "P1456",
+   "mostrada": true
+  },
+  {
+   "cell": [
+    7,
+    23
+   ],
+   "regra": "testar_2b",
+   "m": 2,
+   "d1": 1.679,
+   "margem": 1.188,
+   "c0": "P0190",
+   "lote": 2,
+   "n": 47,
+   "rot": 2,
+   "theta": 124.6568478165143,
+   "atribuida": "P0190",
+   "mostrada": true
+  },
+  {
+   "cell": [
+    7,
+    52
+   ],
+   "regra": "testar_2b",
+   "m": 2,
+   "d1": 1.602,
+   "margem": 1.169,
+   "c0": "P1047",
+   "lote": 5,
+   "n": 14,
+   "rot": 1,
+   "theta": 176.316834830367,
+   "atribuida": "P1047",
+   "mostrada": true
+  },
+  {
+   "cell": [
+    13,
+    61
+   ],
+   "regra": "testar_2b",
+   "m": 2,
+   "d1": 1.092,
+   "margem": 1.167,
+   "c0": "P1297",
+   "lote": 8,
+   "n": 39,
+   "rot": 3,
+   "theta": -2.507908976436454,
+   "atribuida": "P1297",
+   "mostrada": true
+  },
+  {
+   "cell": [
+    8,
+    46
+   ],
+   "regra": "testar_2b",
+   "m": 2,
+   "d1": 1.314,
+   "margem": 1.16,
+   "c0": "P1317",
+   "lote": 8,
+   "n": 59,
+   "rot": 0,
+   "theta": -93.1623972217742,
+   "atribuida": "P1317",
+   "mostrada": true
+  },
+  {
+   "cell": [
+    5,
+    35
+   ],
+   "regra": "testar_2c",
+   "m": 2,
+   "d1": 1.457,
+   "margem": 1.118,
+   "c0": "P0921",
+   "lote": 3,
+   "n": 13,
+   "rot": 1,
+   "theta": -164.34276051273605,
+   "atribuida": "P0921",
+   "mostrada": true
+  },
+  {
+   "cell": [
+    6,
+    29
+   ],
+   "regra": "testar_2c",
+   "m": 2,
+   "d1": 1.389,
+   "margem": 1.017,
+   "c0": "P1298",
+   "lote": 8,
+   "n": 40,
+   "rot": 2,
+   "theta": 86.90071296971144,
+   "atribuida": "P1298",
+   "mostrada": true
+  },
+  {
+   "cell": [
+    14,
+    56
+   ],
+   "regra": "testar_2c",
+   "m": 2,
+   "d1": 1.328,
+   "margem": 1.013,
+   "c0": "P1223",
+   "lote": 7,
+   "n": 40,
+   "rot": 1,
+   "theta": 173.19192658149825,
+   "atribuida": "P1223",
+   "mostrada": true
+  },
+  {
+   "cell": [
+    7,
+    44
+   ],
+   "regra": "testar_2c",
+   "m": 2,
+   "d1": 1.318,
+   "margem": 1.01,
+   "c0": "P1405",
+   "lote": 9,
+   "n": 72,
+   "rot": 0,
+   "theta": -56.69326158476093,
+   "atribuida": "P1405",
+   "mostrada": true
+  },
+  {
+   "cell": [
+    11,
+    3
+   ],
+   "regra": "testar_1a",
+   "m": 1,
+   "d1": 0.999,
+   "margem": 1.397,
+   "c0": "P0132",
+   "lote": 1,
+   "n": 39,
+   "rot": 0,
+   "theta": -102.59747045281472,
+   "atribuida": "P0132",
+   "mostrada": true
+  },
+  {
+   "cell": [
+    10,
+    3
+   ],
+   "regra": "testar_1a",
+   "m": 1,
+   "d1": 1.21,
+   "margem": 1.35,
+   "c0": "P1461",
+   "lote": 10,
+   "n": 28,
+   "rot": 3,
+   "theta": 5.096971555510208,
+   "atribuida": "P1461",
+   "mostrada": true
+  },
+  {
+   "cell": [
+    8,
+    22
+   ],
+   "regra": "testar_1a",
+   "m": 1,
+   "d1": 1.057,
+   "margem": 1.346,
+   "c0": "P0160",
+   "lote": 2,
+   "n": 17,
+   "rot": 1,
+   "theta": 179.76694778441396,
+   "atribuida": "P0160",
+   "mostrada": true
+  },
+  {
+   "cell": [
+    7,
+    24
+   ],
+   "regra": "testar_1a",
+   "m": 1,
+   "d1": 0.899,
+   "margem": 1.324,
+   "c0": "P1259",
+   "lote": 8,
+   "n": 1,
+   "rot": 2,
+   "theta": 91.08297247823089,
+   "atribuida": "P1259",
+   "mostrada": true
+  },
+  {
+   "cell": [
+    9,
+    15
+   ],
+   "regra": "testar_1a",
+   "m": 1,
+   "d1": 0.921,
+   "margem": 1.311,
+   "c0": "P1225",
+   "lote": 7,
+   "n": 42,
+   "rot": 3,
+   "theta": -4.508880704768103,
+   "atribuida": "P1225",
+   "mostrada": true
+  },
+  {
+   "cell": [
+    6,
+    34
+   ],
+   "regra": "testar_1a",
+   "m": 1,
+   "d1": 0.82,
+   "margem": 1.309,
+   "c0": "P1147",
+   "lote": 6,
+   "n": 39,
+   "rot": 3,
+   "theta": -0.9268886768853122,
+   "atribuida": "P1147",
+   "mostrada": true
+  },
+  {
+   "cell": [
+    9,
+    10
+   ],
+   "regra": "testar_1b",
+   "m": 1,
+   "d1": 1.196,
+   "margem": 1.298,
+   "c0": "P1376",
+   "lote": 9,
+   "n": 43,
+   "rot": 0,
+   "theta": -87.65618699169778,
+   "atribuida": "P1376",
+   "mostrada": true
+  },
+  {
+   "cell": [
+    7,
+    42
+   ],
+   "regra": "testar_1b",
+   "m": 1,
+   "d1": 0.701,
+   "margem": 1.293,
+   "c0": "P1410",
+   "lote": 9,
+   "n": 77,
+   "rot": 0,
+   "theta": -29.23810116059869,
+   "atribuida": "P1410",
+   "mostrada": true
+  },
+  {
+   "cell": [
+    7,
+    32
+   ],
+   "regra": "testar_1b",
+   "m": 1,
+   "d1": 0.838,
+   "margem": 1.291,
+   "c0": "P1106",
+   "lote": 5,
+   "n": 73,
+   "rot": 0,
+   "theta": -52.66652481297908,
+   "atribuida": "P1106",
+   "mostrada": true
+  },
+  {
+   "cell": [
+    8,
+    7
+   ],
+   "regra": "testar_1b",
+   "m": 1,
+   "d1": 1.664,
+   "margem": 1.283,
+   "c0": "P1255",
+   "lote": 7,
+   "n": 72,
+   "rot": 1,
+   "theta": -133.5338760208525,
+   "atribuida": "P1255",
+   "mostrada": true
+  },
+  {
+   "cell": [
+    9,
+    13
+   ],
+   "regra": "testar_1b",
+   "m": 1,
+   "d1": 1.091,
+   "margem": 1.28,
+   "c0": "P1352",
+   "lote": 9,
+   "n": 19,
+   "rot": 1,
+   "theta": -175.29769203067423,
+   "atribuida": "P1306",
+   "mostrada": false
+  },
+  {
+   "cell": [
+    7,
+    26
+   ],
+   "regra": "testar_1b",
+   "m": 1,
+   "d1": 1.056,
+   "margem": 1.277,
+   "c0": "P0936",
+   "lote": 3,
+   "n": 28,
+   "rot": 0,
+   "theta": -54.80443588237159,
+   "atribuida": "P0936",
+   "mostrada": true
+  },
+  {
+   "cell": [
+    7,
+    41
+   ],
+   "regra": "testar_1b",
+   "m": 1,
+   "d1": 1.099,
+   "margem": 1.27,
+   "c0": "P0920",
+   "lote": 3,
+   "n": 12,
+   "rot": 1,
+   "theta": -170.698861310723,
+   "atribuida": "P0920",
+   "mostrada": true
+  },
+  {
+   "cell": [
+    13,
+    52
+   ],
+   "regra": "testar_1b",
+   "m": 1,
+   "d1": 0.795,
+   "margem": 1.252,
+   "c0": "P0954",
+   "lote": 3,
+   "n": 46,
+   "rot": 1,
+   "theta": 174.67386752349006,
+   "atribuida": "P0954",
+   "mostrada": true
+  },
+  {
+   "cell": [
+    8,
+    5
+   ],
+   "regra": "testar_1b",
+   "m": 1,
+   "d1": 1.03,
+   "margem": 1.226,
+   "c0": "P1490",
+   "lote": 10,
+   "n": 57,
+   "rot": 3,
+   "theta": 5.3936980284580045,
+   "atribuida": "P1490",
+   "mostrada": true
+  },
+  {
+   "cell": [
+    14,
+    2
+   ],
+   "regra": "testar_1b",
+   "m": 1,
+   "d1": 2.311,
+   "margem": 1.179,
+   "c0": "P1062",
+   "lote": 5,
+   "n": 29,
+   "rot": 0,
+   "theta": -90.4402988883421,
+   "atribuida": "P1062",
+   "mostrada": true
+  },
+  {
+   "cell": [
+    9,
+    47
+   ],
+   "regra": "testar_1b",
+   "m": 1,
+   "d1": 1.016,
+   "margem": 1.174,
+   "c0": "P1190",
+   "lote": 7,
+   "n": 7,
+   "rot": 1,
+   "theta": -176.17313874388583,
+   "atribuida": "P1190",
+   "mostrada": true
+  },
+  {
+   "cell": [
+    7,
+    33
+   ],
+   "regra": "testar_1b",
+   "m": 1,
+   "d1": 0.923,
+   "margem": 1.172,
+   "c0": "P1040",
+   "lote": 5,
+   "n": 7,
+   "rot": 2,
+   "theta": 91.94393554700935,
+   "atribuida": "P1040",
+   "mostrada": true
+  },
+  {
+   "cell": [
+    7,
+    40
+   ],
+   "regra": "testar_1b",
+   "m": 1,
+   "d1": 1.04,
+   "margem": 1.169,
+   "c0": "P0154",
+   "lote": 2,
+   "n": 11,
+   "rot": 3,
+   "theta": 5.432197181974857,
+   "atribuida": "P0154",
+   "mostrada": true
+  },
+  {
+   "cell": [
+    8,
+    21
+   ],
+   "regra": "testar_1b",
+   "m": 1,
+   "d1": 1.24,
+   "margem": 1.165,
+   "c0": "P1271",
+   "lote": 8,
+   "n": 13,
+   "rot": 3,
+   "theta": -2.489250771811413,
+   "atribuida": "P1271",
+   "mostrada": true
+  },
+  {
+   "cell": [
+    7,
+    58
+   ],
+   "regra": "testar_1b",
+   "m": 1,
+   "d1": 0.993,
+   "margem": 1.161,
+   "c0": "P0950",
+   "lote": 3,
+   "n": 42,
+   "rot": 3,
+   "theta": -6.6319913059015505,
+   "atribuida": "P0950",
+   "mostrada": true
+  }
+ ],
+ "montar": {
+  "total": 21,
+  "n_testar": 19,
+  "em_pausa_testar": [],
+  "por_decisao": {
+   "buraco:alta": 2,
+   "buraco:testar_2a": 14,
+   "buraco:testar_1a": 5
+  },
+  "testar": [
+   {
+    "piece": "P1296",
+    "cell": [
+     5,
+     57
+    ],
+    "decision": "testar_2a",
+    "lote": 8,
+    "n": 38
+   },
+   {
+    "piece": "P1282",
+    "cell": [
+     6,
+     55
+    ],
+    "decision": "testar_2a",
+    "lote": 8,
+    "n": 24
+   },
+   {
+    "piece": "P1259",
+    "cell": [
+     7,
+     24
+    ],
+    "decision": "testar_1a",
+    "lote": 8,
+    "n": 1
+   },
+   {
+    "piece": "P0111",
+    "cell": [
+     8,
+     16
+    ],
+    "decision": "testar_2a",
+    "lote": 1,
+    "n": 18
+   },
+   {
+    "piece": "P0134",
+    "cell": [
+     7,
+     18
+    ],
+    "decision": "testar_2a",
+    "lote": 1,
+    "n": 41
+   },
+   {
+    "piece": "P0101",
+    "cell": [
+     8,
+     50
+    ],
+    "decision": "testar_2a",
+    "lote": 1,
+    "n": 8
+   },
+   {
+    "piece": "P0132",
+    "cell": [
+     11,
+     3
+    ],
+    "decision": "testar_1a",
+    "lote": 1,
+    "n": 39
+   },
+   {
+    "piece": "P0180",
+    "cell": [
+     7,
+     51
+    ],
+    "decision": "testar_2a",
+    "lote": 2,
+    "n": 37
+   },
+   {
+    "piece": "P1146",
+    "cell": [
+     14,
+     54
+    ],
+    "decision": "testar_2a",
+    "lote": 6,
+    "n": 38
+   },
+   {
+    "piece": "P1147",
+    "cell": [
+     6,
+     34
+    ],
+    "decision": "testar_1a",
+    "lote": 6,
+    "n": 39
+   },
+   {
+    "piece": "P1225",
+    "cell": [
+     9,
+     15
+    ],
+    "decision": "testar_1a",
+    "lote": 7,
+    "n": 42
+   },
+   {
+    "piece": "P1438",
+    "cell": [
+     6,
+     31
+    ],
+    "decision": "testar_2a",
+    "lote": 10,
+    "n": 5
+   },
+   {
+    "piece": "P1459",
+    "cell": [
+     8,
+     60
+    ],
+    "decision": "testar_2a",
+    "lote": 10,
+    "n": 26
+   },
+   {
+    "piece": "P1437",
+    "cell": [
+     13,
+     59
+    ],
+    "decision": "testar_2a",
+    "lote": 10,
+    "n": 4
+   },
+   {
+    "piece": "P1484",
+    "cell": [
+     5,
+     56
+    ],
+    "decision": "testar_2a",
+    "lote": 10,
+    "n": 51
+   },
+   {
+    "piece": "P1452",
+    "cell": [
+     8,
+     9
+    ],
+    "decision": "testar_2a",
+    "lote": 10,
+    "n": 19
+   },
+   {
+    "piece": "P1477",
+    "cell": [
+     8,
+     11
+    ],
+    "decision": "testar_2a",
+    "lote": 10,
+    "n": 44
+   },
+   {
+    "piece": "P1472",
+    "cell": [
+     6,
+     38
+    ],
+    "decision": "testar_2a",
+    "lote": 10,
+    "n": 39
+   },
+   {
+    "piece": "P1461",
+    "cell": [
+     10,
+     3
+    ],
+    "decision": "testar_1a",
+    "lote": 10,
+    "n": 28
+   }
+  ]
+ },
+ "segundos": 10.9
+}

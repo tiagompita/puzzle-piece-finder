@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#131519">
+<title>Montar</title>
+<link rel="stylesheet" href="/board.css">
+<link rel="stylesheet" href="/novo/novo.css">
+</head>
+<body>
+<div id="app">
+  <header id="top">
+    <div class="brand">
+      <span class="brand-name" id="puzzle-name">Puzzle</span>
+      <span class="tab-atual" id="tab-atual">Montar</span>
+      <span class="brand-sub" id="progress-txt">a carregar…</span>
+    </div>
+    <div class="progress" aria-hidden="true"><div class="progress-bar"><span id="pb-n"></span></div></div>
+    <nav id="tabs" role="tablist" aria-label="Separadores">
+      <button type="button" role="tab" data-tab="montar" class="on" aria-selected="true"><span class="ico i-puzzle" aria-hidden="true"></span>Montar <b id="n-montar"></b></button>
+      <button type="button" role="tab" data-tab="testar" aria-selected="false"><span class="ico i-check" aria-hidden="true"></span>Testar</button>
+      <button type="button" role="tab" data-tab="pecas" aria-selected="false"><span class="ico i-layout-grid" aria-hidden="true"></span>Peças</button>
+      <button type="button" role="tab" data-tab="importar" aria-selected="false"><span class="ico i-scan-line" aria-hidden="true"></span>Importar scan</button>
+    </nav>
+    <div id="search" class="lupa" role="search" aria-label="Procurar peça ou lugar">
+      <button type="button" id="lupa-tel" class="icon-btn so-tel" aria-expanded="false" aria-label="Procurar peça ou lugar" title="Procurar"><span class="ico i-search" aria-hidden="true"></span></button>
+      <div class="lupa-botoes" role="group" aria-label="Procurar">
+        <span class="lupa-grupo-ico ico i-search" aria-hidden="true"></span><span class="lupa-grupo-txt" aria-hidden="true">Procurar</span>
+        <button type="button" id="lupa-b-peca" class="lupa-b" data-modo="peca" aria-expanded="false" aria-controls="lupa-c-peca">Peça</button>
+        <button type="button" id="lupa-b-pos" class="lupa-b" data-modo="pos" aria-expanded="false" aria-controls="lupa-c-pos">Lugar</button>
+      </div>
+      <form id="lupa-c-peca" class="lupa-caixa" data-modo="peca" hidden novalidate autocomplete="off">
+        <input id="lupa-q-peca" type="text" inputmode="text" autocapitalize="characters" spellcheck="false" aria-label="Peça: saco e número, ou P e o número da peça" placeholder="saco e nº, ex. 9 89, ou P1422">
+        <button type="submit" class="lupa-go" aria-label="Procurar a peça" title="Procurar"><span class="ico i-search" aria-hidden="true"></span></button>
+        <p class="lupa-msg" id="lupa-m-peca" role="alert" hidden></p>
+      </form>
+      <form id="lupa-c-pos" class="lupa-caixa" data-modo="pos" hidden novalidate autocomplete="off">
+        <input id="lupa-q-pos" type="text" inputmode="text" spellcheck="false" aria-label="Lugar: linha e coluna" placeholder="linha e coluna, ex. 1 29">
+        <button type="submit" class="lupa-go" aria-label="Ir para o lugar" title="Ir para o lugar"><span class="ico i-search" aria-hidden="true"></span></button>
+        <p class="lupa-msg" id="lupa-m-pos" role="alert" hidden></p>
+      </form>
+    </div>
+    <button type="button" id="vista-tel" class="icon-btn so-tel" aria-pressed="false" aria-label="Grupos soltos" title="Grupos soltos"><span class="ico i-layout-dashboard" aria-hidden="true"></span><span class="vista-tel-n" id="vista-tel-n" hidden></span></button>
+    <button type="button" id="hist-btn" class="icon-btn" aria-controls="historico" aria-expanded="false" aria-label="Histórico" title="Histórico"><span class="ico i-history" aria-hidden="true"></span></button>
+    <div class="menu-wrap">
+      <button type="button" id="menu-btn" class="icon-btn" aria-controls="menu" aria-expanded="false" aria-label="Menu" title="Menu"><span class="ico i-menu" aria-hidden="true"></span></button>
+    </div>
+  </header>
+
+  <main id="board-wrap">
+    <svg id="board" xmlns="http://www.w3.org/2000/svg" aria-label="Tabuleiro">
+      <defs>
+        <pattern id="hatch" patternUnits="userSpaceOnUse" width="0.2" height="0.2" patternTransform="rotate(45)">
+          <rect class="hatch-bg" x="0" y="0" width="0.2" height="0.2"></rect>
+          <line class="hatch-line" x1="0.05" y1="0" x2="0.05" y2="0.2"></line>
+        </pattern>
+      </defs>
+      <rect id="board-bg" x="0" y="0" width="1" height="1"></rect>
+      <image id="raster" x="0" y="0" preserveAspectRatio="none"></image>
+      <image id="detail" x="0" y="0" preserveAspectRatio="none" visibility="hidden"></image>
+      <g id="lyr-legado"></g>
+      <g id="lyr-borda"></g>
+      <g id="lyr-conhecida"></g>
+      <g id="lyr-fantasma"></g>
+      <g id="lyr-grupos"></g>
+      <g id="lyr-seguinte"></g>
+      <g id="lyr-alvo"></g>
+      <g id="lyr-achado"></g>
+      <g id="lyr-grelha"></g>
+      <g id="lyr-encaixe"></g>
+      <g id="lyr-grupo-x"></g>
+      <g id="pose-layer" class="sem-contornos"></g>
+    </svg>
+    <div class="zoom-ui">
+      <button type="button" id="z-in" aria-label="Aproximar">+</button>
+      <button type="button" id="z-out" aria-label="Afastar">−</button>
+      <button type="button" id="z-fit" aria-label="Ver o tabuleiro inteiro" title="Ver o tabuleiro inteiro">⤢</button>
+      <button type="button" id="lg-btn" class="icon-btn so-tel" aria-controls="legend" aria-pressed="false" aria-label="Mostrar a legenda" title="Legenda"><span class="ico i-eye" aria-hidden="true"></span></button>
+    </div>
+    <div id="legend" class="legend-short" aria-label="Legenda"></div>
+  </main>
+
+  <aside id="panel">
+    <div id="vista-sw" class="vista-sw" role="group" aria-label="O que mostrar">
+      <button type="button" id="vista-pecas" aria-pressed="true">Peça a peça</button>
+      <button type="button" id="vista-grupos" aria-pressed="false">Grupos soltos</button>
+    </div>
+    <div id="lupa-res" class="lupa-res" hidden aria-live="polite"></div>
+    <section class="tab on" id="tab-montar" aria-live="polite"></section>
+    <section class="tab" id="tab-testar" aria-live="polite"></section>
+    <section class="tab" id="tab-pecas"></section>
+    <section class="tab" id="tab-importar"></section>
+    <section class="tab" id="tab-diagnostico"></section>
+    <div id="historico" class="menu historico" hidden role="region" aria-label="Histórico">
+      <div class="menu-head"><h3>O que fizeste nesta sessão</h3><button type="button" id="hist-fechar" class="icon-btn" aria-label="Fechar" title="Fechar"><span class="ico i-x" aria-hidden="true"></span></button></div>
+      <p class="small muted hist-intro">Da mais recente para a mais antiga. «Voltar até aqui» desfaz, por ordem, tudo o que fizeste depois. Ctrl+Z desfaz a última.</p>
+      <div id="hist-lista"></div>
+    </div>
+    <div id="menu" class="menu" hidden role="region" aria-label="Menu">
+      <div class="menu-head"><h3>Menu</h3><button type="button" id="menu-fechar" class="icon-btn" aria-label="Fechar" title="Fechar"><span class="ico i-x" aria-hidden="true"></span></button></div>
+      <div class="menu-tabs so-tel" id="m-tabs" role="group" aria-label="Separadores">
+        <button type="button" data-tab="montar" aria-current="page"><span class="ico i-puzzle" aria-hidden="true"></span>Montar</button>
+        <button type="button" data-tab="testar"><span class="ico i-check" aria-hidden="true"></span>Testar</button>
+        <button type="button" data-tab="pecas"><span class="ico i-layout-grid" aria-hidden="true"></span>Peças</button>
+        <button type="button" data-tab="importar"><span class="ico i-scan-line" aria-hidden="true"></span>Importar scan</button>
+      </div>
+      <button type="button" id="m-diag"><span class="ico i-stethoscope" aria-hidden="true"></span>Diagnóstico</button>
+      <button type="button" id="m-testar"><span class="ico i-check" aria-hidden="true"></span>Testar encaixes</button>
+      <button type="button" id="m-atividade"><span class="ico i-activity" aria-hidden="true"></span>Atividade do programa</button>
+      <label class="menu-check"><input type="checkbox" id="m-fantasmas"><span class="ico i-ghost" aria-hidden="true"></span>Mostrar a forma esperada</label>
+      <label class="menu-check"><input type="checkbox" id="m-contorno"><span class="ico i-puzzle" aria-hidden="true"></span>Mostrar o contorno das peças</label>
+      <label class="menu-check"><input type="checkbox" id="m-borda"><span class="ico i-frame" aria-hidden="true"></span>Mostrar a borda em falta</label>
+      <p class="menu-nota" id="m-borda-nota" hidden role="status"></p>
+      <label class="menu-check"><input type="checkbox" id="m-guardadas"><span class="ico i-square-dashed" aria-hidden="true"></span>Mostrar as peças por confirmar</label>
+      <button type="button" id="m-definicoes"><span class="ico i-settings" aria-hidden="true"></span>Definições (cor das peças)</button>
+      <div class="menu-keys" id="m-teclas"><span class="ico i-keyboard" aria-hidden="true"></span>Teclas: Enter = Encaixa · N = Não encaixa · S = Saltar · Ctrl+Z = desfazer</div>
+    </div>
+  </aside>
+</div>
+
+<div id="lightbox" hidden>
+  <button type="button" class="lb-close" id="lb-close"><span class="ico i-x" aria-hidden="true"></span>Fechar</button>
+  <div class="lb-body"><div class="lb-wrap"><img id="lb-img" alt=""><div id="lb-hot"></div></div></div>
+  <div class="lb-cap" id="lb-cap"></div>
+</div>
+<div id="ced" hidden role="dialog" aria-modal="true" aria-label="Corrigir recorte"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="/core.js"></script>
+<script src="/salto.js"></script>
+<script src="/board.js"></script>
+<script src="/editor_core.js"></script>
+<script src="/pose_core.js"></script>
+<script src="/holes_core.js"></script>
+<script src="/png_core.js"></script>
+<script src="/novo/recorte.js"></script>
+<script src="/novo/posicao.js"></script>
+<script src="/novo/grupos.js"></script>
+<script src="/novo/testes.js"></script>
+<script src="/novo/pecas.js"></script>
+<script src="/novo/importar.js"></script>
+<script src="/novo/saco.js"></script>
+<script src="/novo/redigitalizar.js"></script>
+<script src="/novo/diagnostico.js"></script>
+<script src="/novo/recortes_voto.js"></script>
+<script src="/novo/encaixe.js"></script>
+<script src="/novo/novo.js"></script>
+</body>
+</html>

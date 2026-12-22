@@ -1,0 +1,458 @@
+{
+ "zonas": [
+  "montanha=0.02",
+  "vale=0.02"
+ ],
+ "segundos": [
+  92.8,
+  5.8
+ ],
+ "n_buracos": 186,
+ "n_pool": 67,
+ "testados": [
+  {
+   "cell": [
+    40,
+    63
+   ],
+   "zona": "vale",
+   "peca": "P1392",
+   "pct": 1.0,
+   "passa": false,
+   "regra_base": null,
+   "m": 1,
+   "d1": 1.669224698633302,
+   "d2": 3.362110538334998
+  },
+  {
+   "cell": [
+    15,
+    9
+   ],
+   "zona": "montanha",
+   "peca": "P0898",
+   "pct": 0.0,
+   "passa": true,
+   "regra_base": "uma_vizinha",
+   "m": 1,
+   "d1": 0.9302434841979283,
+   "d2": 1.7486013643921425
+  },
+  {
+   "cell": [
+    18,
+    37
+   ],
+   "zona": "montanha",
+   "peca": "P1012",
+   "pct": 0.0,
+   "passa": true,
+   "regra_base": "uma_vizinha",
+   "m": 1,
+   "d1": 1.0873770708697188,
+   "d2": 2.0403229932755824
+  },
+  {
+   "cell": [
+    16,
+    46
+   ],
+   "zona": "montanha",
+   "peca": "P1094",
+   "pct": 0.0,
+   "passa": true,
+   "regra_base": "uma_vizinha",
+   "m": 1,
+   "d1": 1.0023672025626373,
+   "d2": 1.8702434638340022
+  },
+  {
+   "cell": [
+    16,
+    21
+   ],
+   "zona": "montanha",
+   "peca": "P0865",
+   "pct": 0.0,
+   "passa": true,
+   "regra_base": "uma_vizinha",
+   "m": 1,
+   "d1": 0.8246914761420014,
+   "d2": 1.4641302340728934
+  },
+  {
+   "cell": [
+    16,
+    44
+   ],
+   "zona": "montanha",
+   "peca": "P1056",
+   "pct": 0.0012903225806451613,
+   "passa": true,
+   "regra_base": "uma_vizinha",
+   "m": 1,
+   "d1": 1.1672856494157302,
+   "d2": 1.9976863980919817
+  },
+  {
+   "cell": [
+    16,
+    16
+   ],
+   "zona": "montanha",
+   "peca": "P0841",
+   "pct": 0.0,
+   "passa": true,
+   "regra_base": "uma_vizinha",
+   "m": 1,
+   "d1": 0.9761806755981125,
+   "d2": 1.4924326123786193
+  },
+  {
+   "cell": [
+    19,
+    63
+   ],
+   "zona": "montanha",
+   "peca": "P1012",
+   "pct": 0.5414507772020726,
+   "passa": false,
+   "regra_base": null,
+   "m": 1,
+   "d1": 1.3324205368850945,
+   "d2": 2.00454430774749
+  },
+  {
+   "cell": [
+    16,
+    48
+   ],
+   "zona": "montanha",
+   "peca": "P1062",
+   "pct": 0.0,
+   "passa": true,
+   "regra_base": "uma_vizinha",
+   "m": 1,
+   "d1": 1.2399490344735757,
+   "d2": 1.8638938733297152
+  },
+  {
+   "cell": [
+    18,
+    34
+   ],
+   "zona": "montanha",
+   "peca": "P0854",
+   "pct": 0.0,
+   "passa": true,
+   "regra_base": "testar_1a",
+   "m": 1,
+   "d1": 0.7265774231098585,
+   "d2": 1.0724094774588684
+  },
+  {
+   "cell": [
+    21,
+    63
+   ],
+   "zona": "montanha",
+   "peca": "P1012",
+   "pct": 0.46632124352331605,
+   "passa": false,
+   "regra_base": null,
+   "m": 1,
+   "d1": 2.093013427217235,
+   "d2": 3.0148673375021957
+  },
+  {
+   "cell": [
+    31,
+    63
+   ],
+   "zona": "vale",
+   "peca": "P1392",
+   "pct": 0.9562575941676792,
+   "passa": false,
+   "regra_base": null,
+   "m": 1,
+   "d1": 2.601794818943808,
+   "d2": 3.664176765713071
+  },
+  {
+   "cell": [
+    38,
+    63
+   ],
+   "zona": "vale",
+   "peca": "P1392",
+   "pct": 0.9185905224787363,
+   "passa": false,
+   "regra_base": null,
+   "m": 1,
+   "d1": 2.0428168485159532,
+   "d2": 2.8645795773261544
+  },
+  {
+   "cell": [
+    39,
+    63
+   ],
+   "zona": "vale",
+   "peca": "P1077",
+   "pct": 0.05710814094775213,
+   "passa": false,
+   "regra_base": null,
+   "m": 1,
+   "d1": 2.4994161645758295,
+   "d2": 3.494021525410278
+  },
+  {
+   "cell": [
+    15,
+    8
+   ],
+   "zona": "montanha",
+   "peca": "P0902",
+   "pct": 0.17806451612903226,
+   "passa": false,
+   "regra_base": null,
+   "m": 1,
+   "d1": 2.046592636775925,
+   "d2": 2.7787485714266555
+  },
+  {
+   "cell": [
+    19,
+    2
+   ],
+   "zona": "montanha",
+   "peca": "P1392",
+   "pct": 0.9935233160621761,
+   "passa": false,
+   "regra_base": null,
+   "m": 1,
+   "d1": 1.7536241988197707,
+   "d2": 2.3765529557965603
+  },
+  {
+   "cell": [
+    18,
+    35
+   ],
+   "zona": "montanha",
+   "peca": "P0850",
+   "pct": 0.0,
+   "passa": true,
+   "regra_base": "testar_1a",
+   "m": 1,
+   "d1": 0.8805057724768933,
+   "d2": 1.1530636380231187
+  }
+ ],
+ "cartoes_novos": [
+  {
+   "cell": [
+    15,
+    9
+   ],
+   "zona": "montanha",
+   "peca": "P0898",
+   "lote": null,
+   "n_no_lote": 1,
+   "m": 1,
+   "d1": 0.9302434841979283,
+   "margem": 1.8797243883947397,
+   "pct": 0.0,
+   "regra_base": "uma_vizinha",
+   "atribuida": "P0898"
+  },
+  {
+   "cell": [
+    18,
+    37
+   ],
+   "zona": "montanha",
+   "peca": "P1012",
+   "lote": 4,
+   "n_no_lote": 54,
+   "m": 1,
+   "d1": 1.0873770708697188,
+   "margem": 1.8763711760481276,
+   "pct": 0.0,
+   "regra_base": "uma_vizinha",
+   "atribuida": "P1012"
+  },
+  {
+   "cell": [
+    16,
+    46
+   ],
+   "zona": "montanha",
+   "peca": "P1094",
+   "lote": 5,
+   "n_no_lote": 61,
+   "m": 1,
+   "d1": 1.0023672025626373,
+   "margem": 1.8658266741495184,
+   "pct": 0.0,
+   "regra_base": "uma_vizinha",
+   "atribuida": "P1094"
+  },
+  {
+   "cell": [
+    16,
+    21
+   ],
+   "zona": "montanha",
+   "peca": "P0865",
+   "lote": null,
+   "n_no_lote": 4,
+   "m": 1,
+   "d1": 0.8246914761420014,
+   "margem": 1.7753672451208757,
+   "pct": 0.0,
+   "regra_base": "uma_vizinha",
+   "atribuida": "P0865"
+  },
+  {
+   "cell": [
+    16,
+    44
+   ],
+   "zona": "montanha",
+   "peca": "P1056",
+   "lote": 5,
+   "n_no_lote": 23,
+   "m": 1,
+   "d1": 1.1672856494157302,
+   "margem": 1.7113946351451317,
+   "pct": 0.0012903225806451613,
+   "regra_base": "uma_vizinha",
+   "atribuida": "P1056"
+  },
+  {
+   "cell": [
+    16,
+    48
+   ],
+   "zona": "montanha",
+   "peca": "P1062",
+   "lote": 5,
+   "n_no_lote": 29,
+   "m": 1,
+   "d1": 1.2399490344735757,
+   "margem": 1.5032020038799718,
+   "pct": 0.0,
+   "regra_base": "uma_vizinha",
+   "atribuida": "P1062"
+  },
+  {
+   "cell": [
+    18,
+    34
+   ],
+   "zona": "montanha",
+   "peca": "P0854",
+   "lote": null,
+   "n_no_lote": 21,
+   "m": 1,
+   "d1": 0.7265774231098585,
+   "margem": 1.4759741265683672,
+   "pct": 0.0,
+   "regra_base": "testar_1a",
+   "atribuida": "P0854"
+  },
+  {
+   "cell": [
+    18,
+    35
+   ],
+   "zona": "montanha",
+   "peca": "P0850",
+   "lote": null,
+   "n_no_lote": 17,
+   "m": 1,
+   "d1": 0.8805057724768933,
+   "margem": 1.309546937755457,
+   "pct": 0.0,
+   "regra_base": "testar_1a",
+   "atribuida": "P0863"
+  }
+ ],
+ "mudancas": [
+  {
+   "cell": [
+    15,
+    9
+   ],
+   "zona": "montanha",
+   "antes": null,
+   "depois": "imagem_zona"
+  },
+  {
+   "cell": [
+    18,
+    37
+   ],
+   "zona": "montanha",
+   "antes": null,
+   "depois": "imagem_zona"
+  },
+  {
+   "cell": [
+    16,
+    46
+   ],
+   "zona": "montanha",
+   "antes": null,
+   "depois": "imagem_zona"
+  },
+  {
+   "cell": [
+    16,
+    21
+   ],
+   "zona": "montanha",
+   "antes": null,
+   "depois": "imagem_zona"
+  },
+  {
+   "cell": [
+    16,
+    44
+   ],
+   "zona": "montanha",
+   "antes": null,
+   "depois": "imagem_zona"
+  },
+  {
+   "cell": [
+    16,
+    48
+   ],
+   "zona": "montanha",
+   "antes": null,
+   "depois": "imagem_zona"
+  },
+  {
+   "cell": [
+    18,
+    34
+   ],
+   "zona": "montanha",
+   "antes": null,
+   "depois": "imagem_zona"
+  },
+  {
+   "cell": [
+    18,
+    35
+   ],
+   "zona": "montanha",
+   "antes": null,
+   "depois": "imagem_zona"
+  }
+ ],
+ "outras_mudancas": [],
+ "outras_sugestoes_iguais": true
+}

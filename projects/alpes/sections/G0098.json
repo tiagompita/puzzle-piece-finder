@@ -1,0 +1,54 @@
+{
+ "id": "G0098",
+ "scan_id": "S0026",
+ "kind": "blocos",
+ "cells_local": {
+  "P0904": [
+   0,
+   0
+  ]
+ },
+ "anchor": {
+  "anchored": false,
+  "l0": null,
+  "c0": null,
+  "rot": 0,
+  "mirror": false,
+  "fonte": null,
+  "confianca": null,
+  "margin": null
+ },
+ "candidates": [
+  {
+   "cell0": [
+    42,
+    59
+   ],
+   "rot": 180,
+   "mirror": false,
+   "score": 22.644,
+   "margin": 1.003
+  },
+  {
+   "cell0": [
+    42,
+    57
+   ],
+   "rot": 180,
+   "mirror": false,
+   "score": 22.715,
+   "margin": 1.003
+  },
+  {
+   "cell0": [
+    42,
+    57
+   ],
+   "rot": 90,
+   "mirror": false,
+   "score": 23.354,
+   "margin": 1.003
+  }
+ ],
+ "notes": "blocos_p03 comp 6: ambigua; margem 1.00; 1 peça sem gémea; margem 1.00, ganho 0.1; blocos_p03 (peça 7, 1 peças): A filas 42–42, colunas 59–59 (rot 180°) ou B filas 42–42, colunas 57–57 (rot 180°) ou C filas 31–31, colunas 13–13 (rot 90°)?"
+}

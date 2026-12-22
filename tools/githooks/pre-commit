@@ -1,0 +1,73 @@
+#!/bin/sh
+# pre-commit (2026-11-26, privado/prompts/2026-11-26-verificacao-integracao.md): corre `python -m tools.verify` só quando
+# o commit toca src/, tools/verify/, tests/golden/ ou projects/ (regra do CLAUDE.md, «Conventions»).
+# Ativar uma vez por clone (o mesmo que o commit-msg): git config core.hooksPath tools/githooks
+#
+# - Caminhos lidos de `git diff --cached --name-only --no-renames` (um rename conta pela origem e pelo destino;
+#   uma remoção também conta). Sem caminho relevante: sai logo, sem pagar o verify (~25 s).
+# - Python: .venv/Scripts/python.exe (Windows), senão .venv/bin/python, senão python, senão python3.
+# - Exit != 0 do verify = commit parado. Não contornar com --no-verify: parar e reportar; nunca congelar a
+#   baseline nem refazer o golden para passar.
+# - O verify lê a árvore de trabalho, não o índice. Por isso (2026-11-28, tests/test_githook_precommit_stage.py), antes
+#   de o correr o hook recusa o commit se um caminho vigiado tiver alterações fora do stage (`git diff`) ou ficheiros
+#   não rastreados que o .gitignore não ignora (`git ls-files --others --exclude-standard`). Só conta quando o commit
+#   corre o verify: um stage sem caminhos vigiados não o corre e o disco sujo não o afeta (não se recusa). Sem git stash.
+# - Modo (2026-11-26, «fecho»): `--rapido` por omissão (E-sym + 3 folhas + E-real-2 + quadrados); o completo (passos
+#   1-3 inteiros, com o leave-one-out do molde) quando o stage toca src/leitura/segmentation.py, src/leitura/shape.py, src/encaixe/fit.py ou
+#   src/encaixe/twin.py (tests/test_githook_precommit_modo.py).
+
+caminhos=$(git -c core.quotePath=false diff --cached --name-only --no-renames)
+relevantes=$(printf '%s\n' "$caminhos" | grep -E '^(src/|tools/verify/|tests/golden/|projects/)')
+[ -z "$relevantes" ] && exit 0
+
+top=$(git rev-parse --show-toplevel) || exit 1
+cd "$top" || exit 1
+
+vigiados="src/ tools/verify/ tests/golden/ projects/"
+# shellcheck disable=SC2086
+fora=$(git -c core.quotePath=false diff --name-only --no-renames -- $vigiados)
+novos=$(git -c core.quotePath=false ls-files --others --exclude-standard -- $vigiados)
+if [ -n "$fora" ] || [ -n "$novos" ]; then
+	echo "pre-commit: commit recusado: o verify lê o disco e o stage não é tudo o que está no disco." >&2
+	if [ -n "$fora" ]; then
+		echo "  Alterados e fora do stage (git add ou git restore):" >&2
+		printf '%s
+' "$fora" | sed 's/^/    /' >&2
+	fi
+	if [ -n "$novos" ]; then
+		echo "  Não rastreados (git add, apagar ou pôr no .gitignore):" >&2
+		printf '%s
+' "$novos" | sed 's/^/    /' >&2
+	fi
+	exit 1
+fi
+
+if [ -x ".venv/Scripts/python.exe" ]; then
+	py=".venv/Scripts/python.exe"
+elif [ -x ".venv/bin/python" ]; then
+	py=".venv/bin/python"
+elif command -v python >/dev/null 2>&1; then
+	py="python"
+else
+	py="python3"
+fi
+
+criticos=$(printf '%s\n' "$relevantes" | grep -E '^src/(leitura/(segmentation|shape)|encaixe/(fit|twin))\.py$')
+if [ -n "$criticos" ]; then
+	modo=""
+	desc="completo: módulo crítico no stage"
+else
+	modo="--rapido"
+	desc="rápido"
+fi
+
+n=$(printf '%s\n' "$relevantes" | wc -l | tr -d ' ')
+echo "pre-commit: $n caminho(s) em src/, tools/verify/, tests/golden/ ou projects/: a correr $py -m tools.verify $modo ($desc)" >&2
+"$py" -m tools.verify $modo
+rc=$?
+if [ "$rc" -ne 0 ]; then
+	echo "pre-commit: tools.verify saiu com código $rc: commit parado." >&2
+	echo "  Parar e reportar (CLAUDE.md, «Conventions»); não usar --no-verify nem congelar a baseline para passar." >&2
+	exit "$rc"
+fi
+exit 0

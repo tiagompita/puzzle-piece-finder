@@ -1,0 +1,863 @@
+{
+ "espera_s": 2.0,
+ "corridas": [
+  {
+   "tag": "depois0",
+   "repo": "D:\\DEKSTOP\\puzzle_piece_finder",
+   "cliques": [
+    {
+     "piece": "P1051",
+     "tipo": "buraco",
+     "cell": [
+      14,
+      51
+     ],
+     "decision": "alta",
+     "versao": 2937848,
+     "k": 0,
+     "visivel_s": 3.404,
+     "cartao_final": "P1316|buraco",
+     "post_s": 2.057,
+     "post_segundos_srv": 2,
+     "ranking_sse_s": 7.487,
+     "ranking_segundos": 5.4,
+     "ranking_especulativo": false,
+     "suspeitas_sse_s": 7.508,
+     "montar_ini_s": 2.047,
+     "montar_fim_s": 3.406,
+     "montar_dur_s": 1.359,
+     "desenho_s": -0.002,
+     "cartao_antes_do_post": false,
+     "n_mudancas": 1,
+     "especulacao_antes": {
+      "calculadas": 0,
+      "usadas": 0,
+      "sem": 0,
+      "descartadas": 0,
+      "verificadas": 0,
+      "diferentes": 0
+     },
+     "especulacao_depois": {
+      "calculadas": 0,
+      "usadas": 0,
+      "sem": 1,
+      "descartadas": 0,
+      "verificadas": 0,
+      "diferentes": 0
+     },
+     "consulta_s": 0.4
+    },
+    {
+     "piece": "P1316",
+     "tipo": "buraco",
+     "cell": [
+      6,
+      58
+     ],
+     "decision": "alta",
+     "versao": 2942694,
+     "k": 1,
+     "visivel_s": 0.004,
+     "cartao_final": "P0111|buraco",
+     "post_s": 1.216,
+     "post_segundos_srv": 1.19,
+     "ranking_sse_s": 1.223,
+     "ranking_segundos": 1.7,
+     "ranking_especulativo": true,
+     "suspeitas_sse_s": null,
+     "montar_ini_s": null,
+     "montar_fim_s": null,
+     "montar_dur_s": null,
+     "desenho_s": 0.004,
+     "cartao_antes_do_post": true,
+     "n_mudancas": 1,
+     "especulacao_antes": {
+      "calculadas": 1,
+      "usadas": 0,
+      "sem": 1,
+      "descartadas": 0,
+      "verificadas": 0,
+      "diferentes": 0
+     },
+     "especulacao_depois": {
+      "calculadas": 1,
+      "usadas": 1,
+      "sem": 1,
+      "descartadas": 0,
+      "verificadas": 0,
+      "diferentes": 0
+     },
+     "consulta_s": 0.4
+    },
+    {
+     "piece": "P0111",
+     "tipo": "buraco",
+     "cell": [
+      8,
+      16
+     ],
+     "decision": "testar_2a",
+     "versao": 2947536,
+     "k": 2,
+     "visivel_s": 2.74,
+     "cartao_final": "P0134|buraco",
+     "post_s": 1.231,
+     "post_segundos_srv": 1.21,
+     "ranking_sse_s": 6.85,
+     "ranking_segundos": 5.6,
+     "ranking_especulativo": false,
+     "suspeitas_sse_s": 5.299,
+     "montar_ini_s": 1.224,
+     "montar_fim_s": 2.74,
+     "montar_dur_s": 1.516,
+     "desenho_s": -0.0,
+     "cartao_antes_do_post": false,
+     "n_mudancas": 1,
+     "especulacao_antes": {
+      "calculadas": 1,
+      "usadas": 1,
+      "sem": 1,
+      "descartadas": 0,
+      "verificadas": 0,
+      "diferentes": 0
+     },
+     "especulacao_depois": {
+      "calculadas": 1,
+      "usadas": 1,
+      "sem": 2,
+      "descartadas": 0,
+      "verificadas": 0,
+      "diferentes": 0
+     },
+     "consulta_s": 0.4
+    },
+    {
+     "piece": "P0134",
+     "tipo": "buraco",
+     "cell": [
+      7,
+      18
+     ],
+     "decision": "testar_2a",
+     "versao": 2952384,
+     "k": 3,
+     "visivel_s": 0.002,
+     "cartao_final": "P0101|buraco",
+     "post_s": 1.312,
+     "post_segundos_srv": 1.29,
+     "ranking_sse_s": 1.316,
+     "ranking_segundos": 1.9,
+     "ranking_especulativo": true,
+     "suspeitas_sse_s": 4.003,
+     "montar_ini_s": null,
+     "montar_fim_s": null,
+     "montar_dur_s": null,
+     "desenho_s": 0.002,
+     "cartao_antes_do_post": true,
+     "n_mudancas": 1,
+     "especulacao_antes": {
+      "calculadas": 2,
+      "usadas": 1,
+      "sem": 2,
+      "descartadas": 0,
+      "verificadas": 0,
+      "diferentes": 0
+     },
+     "especulacao_depois": {
+      "calculadas": 2,
+      "usadas": 2,
+      "sem": 2,
+      "descartadas": 0,
+      "verificadas": 0,
+      "diferentes": 0
+     },
+     "consulta_s": 0.5
+    },
+    {
+     "piece": "P0101",
+     "tipo": "buraco",
+     "cell": [
+      8,
+      50
+     ],
+     "decision": "testar_2a",
+     "versao": 2957234,
+     "k": 4,
+     "visivel_s": 0.004,
+     "cartao_final": "P0132|buraco",
+     "post_s": 0.74,
+     "post_segundos_srv": 0.71,
+     "ranking_sse_s": 0.744,
+     "ranking_segundos": 1.1,
+     "ranking_especulativo": true,
+     "suspeitas_sse_s": 3.443,
+     "montar_ini_s": null,
+     "montar_fim_s": null,
+     "montar_dur_s": null,
+     "desenho_s": 0.004,
+     "cartao_antes_do_post": true,
+     "n_mudancas": 1,
+     "especulacao_antes": {
+      "calculadas": 3,
+      "usadas": 2,
+      "sem": 2,
+      "descartadas": 0,
+      "verificadas": 0,
+      "diferentes": 0
+     },
+     "especulacao_depois": {
+      "calculadas": 3,
+      "usadas": 3,
+      "sem": 2,
+      "descartadas": 0,
+      "verificadas": 0,
+      "diferentes": 0
+     },
+     "consulta_s": 0.2
+    },
+    {
+     "piece": "P0132",
+     "tipo": "buraco",
+     "cell": [
+      11,
+      3
+     ],
+     "decision": "testar_1a",
+     "versao": 2962084,
+     "k": 5,
+     "visivel_s": 0.002,
+     "cartao_final": "P1461|buraco",
+     "post_s": 1.25,
+     "post_segundos_srv": 1.23,
+     "ranking_sse_s": 1.253,
+     "ranking_segundos": 1.1,
+     "ranking_especulativo": true,
+     "suspeitas_sse_s": 3.938,
+     "montar_ini_s": null,
+     "montar_fim_s": null,
+     "montar_dur_s": null,
+     "desenho_s": 0.002,
+     "cartao_antes_do_post": true,
+     "n_mudancas": 1,
+     "especulacao_antes": {
+      "calculadas": 4,
+      "usadas": 3,
+      "sem": 2,
+      "descartadas": 0,
+      "verificadas": 0,
+      "diferentes": 0
+     },
+     "especulacao_depois": {
+      "calculadas": 4,
+      "usadas": 4,
+      "sem": 2,
+      "descartadas": 0,
+      "verificadas": 0,
+      "diferentes": 0
+     },
+     "consulta_s": 0.8
+    },
+    {
+     "piece": "P1461",
+     "tipo": "buraco",
+     "cell": [
+      10,
+      3
+     ],
+     "decision": "alta",
+     "versao": 2967067,
+     "k": 6,
+     "visivel_s": 0.002,
+     "cartao_final": "P1456|buraco",
+     "post_s": 0.891,
+     "post_segundos_srv": 0.87,
+     "ranking_sse_s": 0.895,
+     "ranking_segundos": 1.1,
+     "ranking_especulativo": true,
+     "suspeitas_sse_s": 3.666,
+     "montar_ini_s": null,
+     "montar_fim_s": null,
+     "montar_dur_s": null,
+     "desenho_s": 0.002,
+     "cartao_antes_do_post": true,
+     "n_mudancas": 1,
+     "especulacao_antes": {
+      "calculadas": 5,
+      "usadas": 4,
+      "sem": 2,
+      "descartadas": 0,
+      "verificadas": 0,
+      "diferentes": 0
+     },
+     "especulacao_depois": {
+      "calculadas": 5,
+      "usadas": 5,
+      "sem": 2,
+      "descartadas": 0,
+      "verificadas": 0,
+      "diferentes": 0
+     },
+     "consulta_s": 0.4
+    },
+    {
+     "piece": "P1456",
+     "tipo": "buraco",
+     "cell": [
+      9,
+      3
+     ],
+     "decision": "alta",
+     "versao": 2972175,
+     "k": 7,
+     "visivel_s": 0.002,
+     "cartao_final": "P0136|buraco",
+     "post_s": 1.245,
+     "post_segundos_srv": 1.22,
+     "ranking_sse_s": 1.248,
+     "ranking_segundos": 1.1,
+     "ranking_especulativo": true,
+     "suspeitas_sse_s": 4.039,
+     "montar_ini_s": null,
+     "montar_fim_s": null,
+     "montar_dur_s": null,
+     "desenho_s": 0.002,
+     "cartao_antes_do_post": true,
+     "n_mudancas": 1,
+     "especulacao_antes": {
+      "calculadas": 6,
+      "usadas": 5,
+      "sem": 2,
+      "descartadas": 0,
+      "verificadas": 0,
+      "diferentes": 0
+     },
+     "especulacao_depois": {
+      "calculadas": 6,
+      "usadas": 6,
+      "sem": 2,
+      "descartadas": 0,
+      "verificadas": 0,
+      "diferentes": 0
+     },
+     "consulta_s": 0.7
+    },
+    {
+     "piece": "P0136",
+     "tipo": "buraco",
+     "cell": [
+      9,
+      4
+     ],
+     "decision": "uma_vizinha",
+     "versao": 2977414,
+     "k": 8,
+     "visivel_s": 0.003,
+     "cartao_final": "P1419|buraco",
+     "post_s": 1.177,
+     "post_segundos_srv": 1.15,
+     "ranking_sse_s": 1.18,
+     "ranking_segundos": 1.1,
+     "ranking_especulativo": true,
+     "suspeitas_sse_s": 3.965,
+     "montar_ini_s": null,
+     "montar_fim_s": null,
+     "montar_dur_s": null,
+     "desenho_s": 0.003,
+     "cartao_antes_do_post": true,
+     "n_mudancas": 1,
+     "especulacao_antes": {
+      "calculadas": 7,
+      "usadas": 6,
+      "sem": 2,
+      "descartadas": 0,
+      "verificadas": 0,
+      "diferentes": 0
+     },
+     "especulacao_depois": {
+      "calculadas": 7,
+      "usadas": 7,
+      "sem": 2,
+      "descartadas": 0,
+      "verificadas": 0,
+      "diferentes": 0
+     },
+     "consulta_s": 0.3
+    },
+    {
+     "piece": "P1419",
+     "tipo": "buraco",
+     "cell": [
+      10,
+      4
+     ],
+     "decision": "alta",
+     "versao": 2982665,
+     "k": 9,
+     "visivel_s": 0.002,
+     "cartao_final": "P1352|buraco",
+     "post_s": 1.004,
+     "post_segundos_srv": 0.98,
+     "ranking_sse_s": 1.007,
+     "ranking_segundos": 1.1,
+     "ranking_especulativo": true,
+     "suspeitas_sse_s": 3.767,
+     "montar_ini_s": null,
+     "montar_fim_s": null,
+     "montar_dur_s": null,
+     "desenho_s": 0.002,
+     "cartao_antes_do_post": true,
+     "n_mudancas": 1,
+     "especulacao_antes": {
+      "calculadas": 8,
+      "usadas": 7,
+      "sem": 2,
+      "descartadas": 0,
+      "verificadas": 0,
+      "diferentes": 0
+     },
+     "especulacao_depois": {
+      "calculadas": 8,
+      "usadas": 8,
+      "sem": 2,
+      "descartadas": 0,
+      "verificadas": 0,
+      "diferentes": 0
+     },
+     "consulta_s": 0.4
+    }
+   ],
+   "pronto_s": 7.8,
+   "versao_codigo": "depois",
+   "par": 0
+  },
+  {
+   "tag": "depois1",
+   "repo": "D:\\DEKSTOP\\puzzle_piece_finder",
+   "cliques": [
+    {
+     "piece": "P1051",
+     "tipo": "buraco",
+     "cell": [
+      14,
+      51
+     ],
+     "decision": "alta",
+     "versao": 2937848,
+     "k": 0,
+     "visivel_s": 3.375,
+     "cartao_final": "P1316|buraco",
+     "post_s": 2.072,
+     "post_segundos_srv": 2.01,
+     "ranking_sse_s": 7.516,
+     "ranking_segundos": 5.5,
+     "ranking_especulativo": false,
+     "suspeitas_sse_s": 7.521,
+     "montar_ini_s": 2.066,
+     "montar_fim_s": 3.377,
+     "montar_dur_s": 1.311,
+     "desenho_s": -0.002,
+     "cartao_antes_do_post": false,
+     "n_mudancas": 1,
+     "especulacao_antes": {
+      "calculadas": 0,
+      "usadas": 0,
+      "sem": 0,
+      "descartadas": 0,
+      "verificadas": 0,
+      "diferentes": 0
+     },
+     "especulacao_depois": {
+      "calculadas": 0,
+      "usadas": 0,
+      "sem": 1,
+      "descartadas": 0,
+      "verificadas": 0,
+      "diferentes": 0
+     },
+     "consulta_s": 0.4
+    },
+    {
+     "piece": "P1316",
+     "tipo": "buraco",
+     "cell": [
+      6,
+      58
+     ],
+     "decision": "alta",
+     "versao": 2942694,
+     "k": 1,
+     "visivel_s": 0.004,
+     "cartao_final": "P0111|buraco",
+     "post_s": 1.218,
+     "post_segundos_srv": 1.19,
+     "ranking_sse_s": 1.225,
+     "ranking_segundos": 1.8,
+     "ranking_especulativo": true,
+     "suspeitas_sse_s": null,
+     "montar_ini_s": null,
+     "montar_fim_s": null,
+     "montar_dur_s": null,
+     "desenho_s": 0.004,
+     "cartao_antes_do_post": true,
+     "n_mudancas": 1,
+     "especulacao_antes": {
+      "calculadas": 1,
+      "usadas": 0,
+      "sem": 1,
+      "descartadas": 0,
+      "verificadas": 0,
+      "diferentes": 0
+     },
+     "especulacao_depois": {
+      "calculadas": 1,
+      "usadas": 1,
+      "sem": 1,
+      "descartadas": 0,
+      "verificadas": 0,
+      "diferentes": 0
+     },
+     "consulta_s": 0.4
+    },
+    {
+     "piece": "P0111",
+     "tipo": "buraco",
+     "cell": [
+      8,
+      16
+     ],
+     "decision": "testar_2a",
+     "versao": 2947536,
+     "k": 2,
+     "visivel_s": 2.618,
+     "cartao_final": "P0134|buraco",
+     "post_s": 1.224,
+     "post_segundos_srv": 1.2,
+     "ranking_sse_s": 6.78,
+     "ranking_segundos": 5.6,
+     "ranking_especulativo": false,
+     "suspeitas_sse_s": 5.217,
+     "montar_ini_s": 1.218,
+     "montar_fim_s": 2.618,
+     "montar_dur_s": 1.4,
+     "desenho_s": -0.0,
+     "cartao_antes_do_post": false,
+     "n_mudancas": 1,
+     "especulacao_antes": {
+      "calculadas": 1,
+      "usadas": 1,
+      "sem": 1,
+      "descartadas": 0,
+      "verificadas": 0,
+      "diferentes": 0
+     },
+     "especulacao_depois": {
+      "calculadas": 1,
+      "usadas": 1,
+      "sem": 2,
+      "descartadas": 0,
+      "verificadas": 0,
+      "diferentes": 0
+     },
+     "consulta_s": 0.4
+    },
+    {
+     "piece": "P0134",
+     "tipo": "buraco",
+     "cell": [
+      7,
+      18
+     ],
+     "decision": "testar_2a",
+     "versao": 2952384,
+     "k": 3,
+     "visivel_s": 0.002,
+     "cartao_final": "P0101|buraco",
+     "post_s": 1.175,
+     "post_segundos_srv": 1.15,
+     "ranking_sse_s": 1.177,
+     "ranking_segundos": 1.9,
+     "ranking_especulativo": true,
+     "suspeitas_sse_s": 3.932,
+     "montar_ini_s": null,
+     "montar_fim_s": null,
+     "montar_dur_s": null,
+     "desenho_s": 0.002,
+     "cartao_antes_do_post": true,
+     "n_mudancas": 1,
+     "especulacao_antes": {
+      "calculadas": 2,
+      "usadas": 1,
+      "sem": 2,
+      "descartadas": 0,
+      "verificadas": 0,
+      "diferentes": 0
+     },
+     "especulacao_depois": {
+      "calculadas": 2,
+      "usadas": 2,
+      "sem": 2,
+      "descartadas": 0,
+      "verificadas": 0,
+      "diferentes": 0
+     },
+     "consulta_s": 0.4
+    },
+    {
+     "piece": "P0101",
+     "tipo": "buraco",
+     "cell": [
+      8,
+      50
+     ],
+     "decision": "testar_2a",
+     "versao": 2957234,
+     "k": 4,
+     "visivel_s": 0.003,
+     "cartao_final": "P0132|buraco",
+     "post_s": 0.774,
+     "post_segundos_srv": 0.72,
+     "ranking_sse_s": 0.783,
+     "ranking_segundos": 1.2,
+     "ranking_especulativo": true,
+     "suspeitas_sse_s": 3.721,
+     "montar_ini_s": null,
+     "montar_fim_s": null,
+     "montar_dur_s": null,
+     "desenho_s": 0.003,
+     "cartao_antes_do_post": true,
+     "n_mudancas": 1,
+     "especulacao_antes": {
+      "calculadas": 3,
+      "usadas": 2,
+      "sem": 2,
+      "descartadas": 0,
+      "verificadas": 0,
+      "diferentes": 0
+     },
+     "especulacao_depois": {
+      "calculadas": 3,
+      "usadas": 3,
+      "sem": 2,
+      "descartadas": 0,
+      "verificadas": 0,
+      "diferentes": 0
+     },
+     "consulta_s": 0.2
+    },
+    {
+     "piece": "P0132",
+     "tipo": "buraco",
+     "cell": [
+      11,
+      3
+     ],
+     "decision": "testar_1a",
+     "versao": 2962084,
+     "k": 5,
+     "visivel_s": 0.002,
+     "cartao_final": "P1461|buraco",
+     "post_s": 1.283,
+     "post_segundos_srv": 1.26,
+     "ranking_sse_s": 1.287,
+     "ranking_segundos": 1.1,
+     "ranking_especulativo": true,
+     "suspeitas_sse_s": 4.029,
+     "montar_ini_s": null,
+     "montar_fim_s": null,
+     "montar_dur_s": null,
+     "desenho_s": 0.002,
+     "cartao_antes_do_post": true,
+     "n_mudancas": 1,
+     "especulacao_antes": {
+      "calculadas": 4,
+      "usadas": 3,
+      "sem": 2,
+      "descartadas": 0,
+      "verificadas": 0,
+      "diferentes": 0
+     },
+     "especulacao_depois": {
+      "calculadas": 4,
+      "usadas": 4,
+      "sem": 2,
+      "descartadas": 0,
+      "verificadas": 0,
+      "diferentes": 0
+     },
+     "consulta_s": 0.8
+    },
+    {
+     "piece": "P1461",
+     "tipo": "buraco",
+     "cell": [
+      10,
+      3
+     ],
+     "decision": "alta",
+     "versao": 2967067,
+     "k": 6,
+     "visivel_s": 0.002,
+     "cartao_final": "P1456|buraco",
+     "post_s": 0.89,
+     "post_segundos_srv": 0.86,
+     "ranking_sse_s": 0.894,
+     "ranking_segundos": 1.1,
+     "ranking_especulativo": true,
+     "suspeitas_sse_s": 3.64,
+     "montar_ini_s": null,
+     "montar_fim_s": null,
+     "montar_dur_s": null,
+     "desenho_s": 0.002,
+     "cartao_antes_do_post": true,
+     "n_mudancas": 1,
+     "especulacao_antes": {
+      "calculadas": 5,
+      "usadas": 4,
+      "sem": 2,
+      "descartadas": 0,
+      "verificadas": 0,
+      "diferentes": 0
+     },
+     "especulacao_depois": {
+      "calculadas": 5,
+      "usadas": 5,
+      "sem": 2,
+      "descartadas": 0,
+      "verificadas": 0,
+      "diferentes": 0
+     },
+     "consulta_s": 0.4
+    },
+    {
+     "piece": "P1456",
+     "tipo": "buraco",
+     "cell": [
+      9,
+      3
+     ],
+     "decision": "alta",
+     "versao": 2972175,
+     "k": 7,
+     "visivel_s": 0.002,
+     "cartao_final": "P0136|buraco",
+     "post_s": 1.28,
+     "post_segundos_srv": 1.25,
+     "ranking_sse_s": 1.285,
+     "ranking_segundos": 1.1,
+     "ranking_especulativo": true,
+     "suspeitas_sse_s": 4.042,
+     "montar_ini_s": null,
+     "montar_fim_s": null,
+     "montar_dur_s": null,
+     "desenho_s": 0.002,
+     "cartao_antes_do_post": true,
+     "n_mudancas": 1,
+     "especulacao_antes": {
+      "calculadas": 6,
+      "usadas": 5,
+      "sem": 2,
+      "descartadas": 0,
+      "verificadas": 0,
+      "diferentes": 0
+     },
+     "especulacao_depois": {
+      "calculadas": 6,
+      "usadas": 6,
+      "sem": 2,
+      "descartadas": 0,
+      "verificadas": 0,
+      "diferentes": 0
+     },
+     "consulta_s": 0.7
+    },
+    {
+     "piece": "P0136",
+     "tipo": "buraco",
+     "cell": [
+      9,
+      4
+     ],
+     "decision": "uma_vizinha",
+     "versao": 2977414,
+     "k": 8,
+     "visivel_s": 0.003,
+     "cartao_final": "P1419|buraco",
+     "post_s": 0.962,
+     "post_segundos_srv": 0.94,
+     "ranking_sse_s": 0.965,
+     "ranking_segundos": 1.1,
+     "ranking_especulativo": true,
+     "suspeitas_sse_s": 3.756,
+     "montar_ini_s": null,
+     "montar_fim_s": null,
+     "montar_dur_s": null,
+     "desenho_s": 0.003,
+     "cartao_antes_do_post": true,
+     "n_mudancas": 1,
+     "especulacao_antes": {
+      "calculadas": 7,
+      "usadas": 6,
+      "sem": 2,
+      "descartadas": 0,
+      "verificadas": 0,
+      "diferentes": 0
+     },
+     "especulacao_depois": {
+      "calculadas": 7,
+      "usadas": 7,
+      "sem": 2,
+      "descartadas": 0,
+      "verificadas": 0,
+      "diferentes": 0
+     },
+     "consulta_s": 0.3
+    },
+    {
+     "piece": "P1419",
+     "tipo": "buraco",
+     "cell": [
+      10,
+      4
+     ],
+     "decision": "alta",
+     "versao": 2982665,
+     "k": 9,
+     "visivel_s": 0.002,
+     "cartao_final": "P1352|buraco",
+     "post_s": 1.282,
+     "post_segundos_srv": 1.26,
+     "ranking_sse_s": 1.284,
+     "ranking_segundos": 1.1,
+     "ranking_especulativo": true,
+     "suspeitas_sse_s": 4.079,
+     "montar_ini_s": null,
+     "montar_fim_s": null,
+     "montar_dur_s": null,
+     "desenho_s": 0.002,
+     "cartao_antes_do_post": true,
+     "n_mudancas": 1,
+     "especulacao_antes": {
+      "calculadas": 8,
+      "usadas": 7,
+      "sem": 2,
+      "descartadas": 0,
+      "verificadas": 0,
+      "diferentes": 0
+     },
+     "especulacao_depois": {
+      "calculadas": 8,
+      "usadas": 8,
+      "sem": 2,
+      "descartadas": 0,
+      "verificadas": 0,
+      "diferentes": 0
+     },
+     "consulta_s": 0.4
+    }
+   ],
+   "pronto_s": 7.8,
+   "versao_codigo": "depois",
+   "par": 1
+  }
+ ]
+}

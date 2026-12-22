@@ -1,0 +1,7587 @@
+{
+ "desde": "2026-11-30T20",
+ "i0": 3289,
+ "n_eventos": 3540,
+ "calib": {
+  "erosion_mm": 0.6,
+  "chord_cut": 2.0,
+  "t_abs": 2.6656,
+  "margin_min": 1.5,
+  "chord_normal_mm": 1.0,
+  "chord_f_adj_mm": 2.0,
+  "soft_slope": 1.0,
+  "f_rule": true,
+  "calibrated": true,
+  "margin_one": 1.5,
+  "fit_version": "m11-1"
+ },
+ "momentos": [
+  {
+   "pausa": {
+    "alta": false,
+    "uma_vizinha": false
+   },
+   "n_buracos": 204,
+   "n_pool": 567,
+   "linhas": [
+    {
+     "cell": [
+      6,
+      15
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.3144451400763022,
+     "d2": 2.320553943874451,
+     "margem": 1.7654247203803006,
+     "confianca": "alta",
+     "sugestao": "alta",
+     "regra_sem_zona": "alta",
+     "c0": "P1342",
+     "c0_grupo": null,
+     "atribuida": "P1342",
+     "cartao": [
+      "alta",
+      "P1342"
+     ],
+     "verdade": "P1342",
+     "verdade_quando": 3341,
+     "verdade_no_pool": true,
+     "verdade_rank": 1,
+     "verdade_rejeitada_aqui": false,
+     "n_rejeitadas_aqui": 0
+    },
+    {
+     "cell": [
+      3,
+      51
+     ],
+     "m": 4,
+     "viz_ocupadas": 4,
+     "viz_fora": false,
+     "d1": 1.0756625846897765,
+     "d2": 1.8445291180063372,
+     "margem": 1.7147841193512403,
+     "confianca": "alta",
+     "sugestao": "alta",
+     "regra_sem_zona": "alta",
+     "c0": "P1471",
+     "c0_grupo": null,
+     "atribuida": "P1471",
+     "cartao": [
+      "alta",
+      "P1471"
+     ],
+     "verdade": "P1471",
+     "verdade_quando": 3290,
+     "verdade_no_pool": true,
+     "verdade_rank": 1,
+     "verdade_rejeitada_aqui": false,
+     "n_rejeitadas_aqui": 3
+    },
+    {
+     "cell": [
+      5,
+      62
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.118091522534622,
+     "d2": 1.5736432052851184,
+     "margem": 1.4074368453467907,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1329",
+     "c0_grupo": null,
+     "atribuida": "P1007",
+     "cartao": null,
+     "verdade": "P1329",
+     "verdade_quando": 3524,
+     "verdade_no_pool": true,
+     "verdade_rank": 1,
+     "verdade_rejeitada_aqui": false,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "afetacao"
+    }
+   ],
+   "n": 3289,
+   "t": "2026-11-30T18:58:06",
+   "ultimo": {
+    "action": "report",
+    "piece": "P0844",
+    "cell": null,
+    "regra": null
+   }
+  },
+  {
+   "pausa": {
+    "alta": false,
+    "uma_vizinha": false
+   },
+   "n_buracos": 204,
+   "n_pool": 567,
+   "linhas": [
+    {
+     "cell": [
+      6,
+      15
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.3144451400763022,
+     "d2": 2.320553943874451,
+     "margem": 1.7654247203803006,
+     "confianca": "alta",
+     "sugestao": "alta",
+     "regra_sem_zona": "alta",
+     "c0": "P1342",
+     "c0_grupo": null,
+     "atribuida": "P1342",
+     "cartao": [
+      "alta",
+      "P1342"
+     ],
+     "verdade": "P1342",
+     "verdade_quando": 3341,
+     "verdade_no_pool": true,
+     "verdade_rank": 1,
+     "verdade_rejeitada_aqui": false,
+     "n_rejeitadas_aqui": 0
+    },
+    {
+     "cell": [
+      3,
+      51
+     ],
+     "m": 4,
+     "viz_ocupadas": 4,
+     "viz_fora": false,
+     "d1": 1.0756625846897765,
+     "d2": 1.8445291180063372,
+     "margem": 1.7147841193512403,
+     "confianca": "alta",
+     "sugestao": "alta",
+     "regra_sem_zona": "alta",
+     "c0": "P1471",
+     "c0_grupo": null,
+     "atribuida": "P1471",
+     "cartao": [
+      "alta",
+      "P1471"
+     ],
+     "verdade": "P1471",
+     "verdade_quando": 3290,
+     "verdade_no_pool": true,
+     "verdade_rank": 1,
+     "verdade_rejeitada_aqui": false,
+     "n_rejeitadas_aqui": 3
+    },
+    {
+     "cell": [
+      5,
+      62
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.118091522534622,
+     "d2": 1.5736432052851184,
+     "margem": 1.4074368453467907,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1329",
+     "c0_grupo": null,
+     "atribuida": "P1007",
+     "cartao": null,
+     "verdade": "P1329",
+     "verdade_quando": 3524,
+     "verdade_no_pool": true,
+     "verdade_rank": 1,
+     "verdade_rejeitada_aqui": false,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "afetacao"
+    }
+   ],
+   "n": 3290,
+   "t": "2026-12-01T00:25:22",
+   "ultimo": {
+    "action": "hole_confirmed",
+    "piece": "P1471",
+    "cell": [
+     3,
+     51
+    ],
+    "regra": "alta"
+   }
+  },
+  {
+   "pausa": {
+    "alta": false,
+    "uma_vizinha": false
+   },
+   "n_buracos": 203,
+   "n_pool": 566,
+   "linhas": [
+    {
+     "cell": [
+      6,
+      15
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.3144451400763022,
+     "d2": 2.320553943874451,
+     "margem": 1.7654247203803006,
+     "confianca": "alta",
+     "sugestao": "alta",
+     "regra_sem_zona": "alta",
+     "c0": "P1342",
+     "c0_grupo": null,
+     "atribuida": "P1342",
+     "cartao": [
+      "alta",
+      "P1342"
+     ],
+     "verdade": "P1342",
+     "verdade_quando": 3341,
+     "verdade_no_pool": true,
+     "verdade_rank": 1,
+     "verdade_rejeitada_aqui": false,
+     "n_rejeitadas_aqui": 0
+    },
+    {
+     "cell": [
+      5,
+      62
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.118091522534622,
+     "d2": 1.5736432052851184,
+     "margem": 1.4074368453467907,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1329",
+     "c0_grupo": null,
+     "atribuida": "P1007",
+     "cartao": null,
+     "verdade": "P1329",
+     "verdade_quando": 3524,
+     "verdade_no_pool": true,
+     "verdade_rank": 1,
+     "verdade_rejeitada_aqui": false,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "afetacao"
+    }
+   ],
+   "n": 3293,
+   "t": "2026-12-01T00:26:20",
+   "ultimo": {
+    "action": "hole_confirmed",
+    "piece": "P1434",
+    "cell": [
+     7,
+     15
+    ],
+    "regra": "uma_vizinha"
+   }
+  },
+  {
+   "pausa": {
+    "alta": false,
+    "uma_vizinha": false
+   },
+   "n_buracos": 203,
+   "n_pool": 565,
+   "linhas": [
+    {
+     "cell": [
+      6,
+      15
+     ],
+     "m": 4,
+     "viz_ocupadas": 4,
+     "viz_fora": false,
+     "d1": 1.307910639934427,
+     "d2": 2.5605896845108402,
+     "margem": 1.9577711246688974,
+     "confianca": "alta",
+     "sugestao": "alta",
+     "regra_sem_zona": "alta",
+     "c0": "P1342",
+     "c0_grupo": null,
+     "atribuida": "P1342",
+     "cartao": [
+      "alta",
+      "P1342"
+     ],
+     "verdade": "P1342",
+     "verdade_quando": 3341,
+     "verdade_no_pool": true,
+     "verdade_rank": 1,
+     "verdade_rejeitada_aqui": false,
+     "n_rejeitadas_aqui": 0
+    },
+    {
+     "cell": [
+      5,
+      62
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.118091522534622,
+     "d2": 1.5736432052851184,
+     "margem": 1.4074368453467907,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1329",
+     "c0_grupo": null,
+     "atribuida": "P1007",
+     "cartao": null,
+     "verdade": "P1329",
+     "verdade_quando": 3524,
+     "verdade_no_pool": true,
+     "verdade_rank": 1,
+     "verdade_rejeitada_aqui": false,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "afetacao"
+    }
+   ],
+   "n": 3296,
+   "t": "2026-12-01T00:26:55",
+   "ultimo": {
+    "action": "hole_confirmed",
+    "piece": "P1478",
+    "cell": [
+     8,
+     14
+    ],
+    "regra": "uma_vizinha"
+   }
+  },
+  {
+   "pausa": {
+    "alta": false,
+    "uma_vizinha": false
+   },
+   "n_buracos": 203,
+   "n_pool": 564,
+   "linhas": [
+    {
+     "cell": [
+      6,
+      15
+     ],
+     "m": 4,
+     "viz_ocupadas": 4,
+     "viz_fora": false,
+     "d1": 1.307910639934427,
+     "d2": 2.5605896845108402,
+     "margem": 1.9577711246688974,
+     "confianca": "alta",
+     "sugestao": "alta",
+     "regra_sem_zona": "alta",
+     "c0": "P1342",
+     "c0_grupo": null,
+     "atribuida": "P1342",
+     "cartao": [
+      "alta",
+      "P1342"
+     ],
+     "verdade": "P1342",
+     "verdade_quando": 3341,
+     "verdade_no_pool": true,
+     "verdade_rank": 1,
+     "verdade_rejeitada_aqui": false,
+     "n_rejeitadas_aqui": 0
+    },
+    {
+     "cell": [
+      5,
+      62
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.118091522534622,
+     "d2": 1.5736432052851184,
+     "margem": 1.4074368453467907,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1329",
+     "c0_grupo": null,
+     "atribuida": "P1007",
+     "cartao": null,
+     "verdade": "P1329",
+     "verdade_quando": 3524,
+     "verdade_no_pool": true,
+     "verdade_rank": 1,
+     "verdade_rejeitada_aqui": false,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "afetacao"
+    }
+   ],
+   "n": 3299,
+   "t": "2026-12-01T00:27:47",
+   "ultimo": {
+    "action": "hole_confirmed",
+    "piece": "P0107",
+    "cell": [
+     8,
+     15
+    ],
+    "regra": "alta"
+   }
+  },
+  {
+   "pausa": {
+    "alta": false,
+    "uma_vizinha": false
+   },
+   "n_buracos": 204,
+   "n_pool": 563,
+   "linhas": [
+    {
+     "cell": [
+      6,
+      15
+     ],
+     "m": 4,
+     "viz_ocupadas": 4,
+     "viz_fora": false,
+     "d1": 1.307910639934427,
+     "d2": 2.5605896845108402,
+     "margem": 1.9577711246688974,
+     "confianca": "alta",
+     "sugestao": "alta",
+     "regra_sem_zona": "alta",
+     "c0": "P1342",
+     "c0_grupo": null,
+     "atribuida": "P1342",
+     "cartao": [
+      "alta",
+      "P1342"
+     ],
+     "verdade": "P1342",
+     "verdade_quando": 3341,
+     "verdade_no_pool": true,
+     "verdade_rank": 1,
+     "verdade_rejeitada_aqui": false,
+     "n_rejeitadas_aqui": 0
+    },
+    {
+     "cell": [
+      5,
+      62
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.118091522534622,
+     "d2": 1.5736432052851184,
+     "margem": 1.4074368453467907,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1329",
+     "c0_grupo": null,
+     "atribuida": "P1007",
+     "cartao": null,
+     "verdade": "P1329",
+     "verdade_quando": 3524,
+     "verdade_no_pool": true,
+     "verdade_rank": 1,
+     "verdade_rejeitada_aqui": false,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "afetacao"
+    }
+   ],
+   "n": 3302,
+   "t": "2026-12-01T00:28:06",
+   "ultimo": {
+    "action": "hole_confirmed",
+    "piece": "P0103",
+    "cell": [
+     7,
+     16
+    ],
+    "regra": "alta"
+   }
+  },
+  {
+   "pausa": {
+    "alta": false,
+    "uma_vizinha": false
+   },
+   "n_buracos": 203,
+   "n_pool": 562,
+   "linhas": [
+    {
+     "cell": [
+      6,
+      15
+     ],
+     "m": 4,
+     "viz_ocupadas": 4,
+     "viz_fora": false,
+     "d1": 1.307910639934427,
+     "d2": 2.5605896845108402,
+     "margem": 1.9577711246688974,
+     "confianca": "alta",
+     "sugestao": "alta",
+     "regra_sem_zona": "alta",
+     "c0": "P1342",
+     "c0_grupo": null,
+     "atribuida": "P1342",
+     "cartao": [
+      "alta",
+      "P1342"
+     ],
+     "verdade": "P1342",
+     "verdade_quando": 3341,
+     "verdade_no_pool": true,
+     "verdade_rank": 1,
+     "verdade_rejeitada_aqui": false,
+     "n_rejeitadas_aqui": 0
+    },
+    {
+     "cell": [
+      5,
+      62
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.118091522534622,
+     "d2": 1.5736432052851184,
+     "margem": 1.4074368453467907,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1329",
+     "c0_grupo": null,
+     "atribuida": "P1007",
+     "cartao": null,
+     "verdade": "P1329",
+     "verdade_quando": 3524,
+     "verdade_no_pool": true,
+     "verdade_rank": 1,
+     "verdade_rejeitada_aqui": false,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "afetacao"
+    }
+   ],
+   "n": 3305,
+   "t": "2026-12-01T00:28:32",
+   "ultimo": {
+    "action": "hole_confirmed",
+    "piece": "P0096",
+    "cell": [
+     8,
+     10
+    ],
+    "regra": "uma_vizinha"
+   }
+  },
+  {
+   "pausa": {
+    "alta": false,
+    "uma_vizinha": false
+   },
+   "n_buracos": 203,
+   "n_pool": 561,
+   "linhas": [
+    {
+     "cell": [
+      6,
+      15
+     ],
+     "m": 4,
+     "viz_ocupadas": 4,
+     "viz_fora": false,
+     "d1": 1.307910639934427,
+     "d2": 2.5605896845108402,
+     "margem": 1.9577711246688974,
+     "confianca": "alta",
+     "sugestao": "alta",
+     "regra_sem_zona": "alta",
+     "c0": "P1342",
+     "c0_grupo": null,
+     "atribuida": "P1342",
+     "cartao": [
+      "alta",
+      "P1342"
+     ],
+     "verdade": "P1342",
+     "verdade_quando": 3341,
+     "verdade_no_pool": true,
+     "verdade_rank": 1,
+     "verdade_rejeitada_aqui": false,
+     "n_rejeitadas_aqui": 0
+    },
+    {
+     "cell": [
+      5,
+      62
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.118091522534622,
+     "d2": 1.5736432052851184,
+     "margem": 1.4074368453467907,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1329",
+     "c0_grupo": null,
+     "atribuida": "P1007",
+     "cartao": null,
+     "verdade": "P1329",
+     "verdade_quando": 3524,
+     "verdade_no_pool": true,
+     "verdade_rank": 1,
+     "verdade_rejeitada_aqui": false,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "afetacao"
+    }
+   ],
+   "n": 3308,
+   "t": "2026-12-01T00:28:57",
+   "ultimo": {
+    "action": "hole_confirmed",
+    "piece": "P0108",
+    "cell": [
+     7,
+     22
+    ],
+    "regra": "uma_vizinha"
+   }
+  },
+  {
+   "pausa": {
+    "alta": false,
+    "uma_vizinha": false
+   },
+   "n_buracos": 203,
+   "n_pool": 560,
+   "linhas": [
+    {
+     "cell": [
+      6,
+      15
+     ],
+     "m": 4,
+     "viz_ocupadas": 4,
+     "viz_fora": false,
+     "d1": 1.307910639934427,
+     "d2": 2.7586690091419994,
+     "margem": 2.109218263780091,
+     "confianca": "alta",
+     "sugestao": "alta",
+     "regra_sem_zona": "alta",
+     "c0": "P1342",
+     "c0_grupo": null,
+     "atribuida": "P1342",
+     "cartao": [
+      "alta",
+      "P1342"
+     ],
+     "verdade": "P1342",
+     "verdade_quando": 3341,
+     "verdade_no_pool": true,
+     "verdade_rank": 1,
+     "verdade_rejeitada_aqui": false,
+     "n_rejeitadas_aqui": 0
+    },
+    {
+     "cell": [
+      5,
+      62
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.118091522534622,
+     "d2": 1.5736432052851184,
+     "margem": 1.4074368453467907,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1329",
+     "c0_grupo": null,
+     "atribuida": "P1007",
+     "cartao": null,
+     "verdade": "P1329",
+     "verdade_quando": 3524,
+     "verdade_no_pool": true,
+     "verdade_rank": 1,
+     "verdade_rejeitada_aqui": false,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "afetacao"
+    }
+   ],
+   "n": 3311,
+   "t": "2026-12-01T00:29:41",
+   "ultimo": {
+    "action": "hole_confirmed",
+    "piece": "P0118",
+    "cell": [
+     7,
+     21
+    ],
+    "regra": "alta"
+   }
+  },
+  {
+   "pausa": {
+    "alta": false,
+    "uma_vizinha": false
+   },
+   "n_buracos": 203,
+   "n_pool": 559,
+   "linhas": [
+    {
+     "cell": [
+      6,
+      15
+     ],
+     "m": 4,
+     "viz_ocupadas": 4,
+     "viz_fora": false,
+     "d1": 1.307910639934427,
+     "d2": 2.7586690091419994,
+     "margem": 2.109218263780091,
+     "confianca": "alta",
+     "sugestao": "alta",
+     "regra_sem_zona": "alta",
+     "c0": "P1342",
+     "c0_grupo": null,
+     "atribuida": "P1342",
+     "cartao": [
+      "alta",
+      "P1342"
+     ],
+     "verdade": "P1342",
+     "verdade_quando": 3341,
+     "verdade_no_pool": true,
+     "verdade_rank": 1,
+     "verdade_rejeitada_aqui": false,
+     "n_rejeitadas_aqui": 0
+    },
+    {
+     "cell": [
+      5,
+      62
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.118091522534622,
+     "d2": 1.5736432052851184,
+     "margem": 1.4074368453467907,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1329",
+     "c0_grupo": null,
+     "atribuida": "P1007",
+     "cartao": null,
+     "verdade": "P1329",
+     "verdade_quando": 3524,
+     "verdade_no_pool": true,
+     "verdade_rank": 1,
+     "verdade_rejeitada_aqui": false,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "afetacao"
+    }
+   ],
+   "n": 3314,
+   "t": "2026-12-01T00:30:10",
+   "ultimo": {
+    "action": "hole_confirmed",
+    "piece": "P0102",
+    "cell": [
+     8,
+     12
+    ],
+    "regra": "uma_vizinha"
+   }
+  },
+  {
+   "pausa": {
+    "alta": false,
+    "uma_vizinha": false
+   },
+   "n_buracos": 203,
+   "n_pool": 558,
+   "linhas": [
+    {
+     "cell": [
+      6,
+      15
+     ],
+     "m": 4,
+     "viz_ocupadas": 4,
+     "viz_fora": false,
+     "d1": 1.307910639934427,
+     "d2": 2.7586690091419994,
+     "margem": 2.109218263780091,
+     "confianca": "alta",
+     "sugestao": "alta",
+     "regra_sem_zona": "alta",
+     "c0": "P1342",
+     "c0_grupo": null,
+     "atribuida": "P1342",
+     "cartao": [
+      "alta",
+      "P1342"
+     ],
+     "verdade": "P1342",
+     "verdade_quando": 3341,
+     "verdade_no_pool": true,
+     "verdade_rank": 1,
+     "verdade_rejeitada_aqui": false,
+     "n_rejeitadas_aqui": 0
+    },
+    {
+     "cell": [
+      8,
+      13
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 0.9588589429309616,
+     "d2": 2.014089405348977,
+     "margem": 2.1005064615578104,
+     "confianca": "alta",
+     "sugestao": "alta",
+     "regra_sem_zona": "alta",
+     "c0": "P1476",
+     "c0_grupo": null,
+     "atribuida": "P1476",
+     "cartao": [
+      "alta",
+      "P1476"
+     ],
+     "verdade": "P1476",
+     "verdade_quando": 3320,
+     "verdade_no_pool": true,
+     "verdade_rank": 1,
+     "verdade_rejeitada_aqui": false,
+     "n_rejeitadas_aqui": 0
+    },
+    {
+     "cell": [
+      5,
+      62
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.118091522534622,
+     "d2": 1.5736432052851184,
+     "margem": 1.4074368453467907,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1329",
+     "c0_grupo": null,
+     "atribuida": "P1260",
+     "cartao": null,
+     "verdade": "P1329",
+     "verdade_quando": 3524,
+     "verdade_no_pool": true,
+     "verdade_rank": 1,
+     "verdade_rejeitada_aqui": false,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "afetacao"
+    },
+    {
+     "cell": [
+      8,
+      11
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.4103661561112142,
+     "d2": 1.905951564442556,
+     "margem": 1.3513877628046702,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1477",
+     "c0_grupo": null,
+     "atribuida": "P1477",
+     "cartao": null,
+     "verdade": null,
+     "verdade_quando": null,
+     "verdade_no_pool": null,
+     "verdade_rank": null,
+     "verdade_rejeitada_aqui": null,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "margem"
+    }
+   ],
+   "n": 3317,
+   "t": "2026-12-01T00:31:11",
+   "ultimo": {
+    "action": "hole_rejected",
+    "piece": "P0127",
+    "cell": [
+     13,
+     60
+    ],
+    "regra": "uma_vizinha"
+   }
+  },
+  {
+   "pausa": {
+    "alta": false,
+    "uma_vizinha": false
+   },
+   "n_buracos": 203,
+   "n_pool": 558,
+   "linhas": [
+    {
+     "cell": [
+      6,
+      15
+     ],
+     "m": 4,
+     "viz_ocupadas": 4,
+     "viz_fora": false,
+     "d1": 1.307910639934427,
+     "d2": 2.7586690091419994,
+     "margem": 2.109218263780091,
+     "confianca": "alta",
+     "sugestao": "alta",
+     "regra_sem_zona": "alta",
+     "c0": "P1342",
+     "c0_grupo": null,
+     "atribuida": "P1342",
+     "cartao": [
+      "alta",
+      "P1342"
+     ],
+     "verdade": "P1342",
+     "verdade_quando": 3341,
+     "verdade_no_pool": true,
+     "verdade_rank": 1,
+     "verdade_rejeitada_aqui": false,
+     "n_rejeitadas_aqui": 0
+    },
+    {
+     "cell": [
+      8,
+      13
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 0.9588589429309616,
+     "d2": 2.014089405348977,
+     "margem": 2.1005064615578104,
+     "confianca": "alta",
+     "sugestao": "alta",
+     "regra_sem_zona": "alta",
+     "c0": "P1476",
+     "c0_grupo": null,
+     "atribuida": "P1476",
+     "cartao": [
+      "alta",
+      "P1476"
+     ],
+     "verdade": "P1476",
+     "verdade_quando": 3320,
+     "verdade_no_pool": true,
+     "verdade_rank": 1,
+     "verdade_rejeitada_aqui": false,
+     "n_rejeitadas_aqui": 0
+    },
+    {
+     "cell": [
+      5,
+      62
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.118091522534622,
+     "d2": 1.5736432052851184,
+     "margem": 1.4074368453467907,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1329",
+     "c0_grupo": null,
+     "atribuida": "P1260",
+     "cartao": null,
+     "verdade": "P1329",
+     "verdade_quando": 3524,
+     "verdade_no_pool": true,
+     "verdade_rank": 1,
+     "verdade_rejeitada_aqui": false,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "afetacao"
+    },
+    {
+     "cell": [
+      8,
+      11
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.4103661561112142,
+     "d2": 1.905951564442556,
+     "margem": 1.3513877628046702,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1477",
+     "c0_grupo": null,
+     "atribuida": "P1477",
+     "cartao": null,
+     "verdade": null,
+     "verdade_quando": null,
+     "verdade_no_pool": null,
+     "verdade_rank": null,
+     "verdade_rejeitada_aqui": null,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "margem"
+    }
+   ],
+   "n": 3320,
+   "t": "2026-12-01T00:32:20",
+   "ultimo": {
+    "action": "hole_confirmed",
+    "piece": "P1476",
+    "cell": [
+     8,
+     13
+    ],
+    "regra": "alta"
+   }
+  },
+  {
+   "pausa": {
+    "alta": false,
+    "uma_vizinha": false
+   },
+   "n_buracos": 203,
+   "n_pool": 557,
+   "linhas": [
+    {
+     "cell": [
+      6,
+      15
+     ],
+     "m": 4,
+     "viz_ocupadas": 4,
+     "viz_fora": false,
+     "d1": 1.307910639934427,
+     "d2": 2.7586690091419994,
+     "margem": 2.109218263780091,
+     "confianca": "alta",
+     "sugestao": "alta",
+     "regra_sem_zona": "alta",
+     "c0": "P1342",
+     "c0_grupo": null,
+     "atribuida": "P1342",
+     "cartao": [
+      "alta",
+      "P1342"
+     ],
+     "verdade": "P1342",
+     "verdade_quando": 3341,
+     "verdade_no_pool": true,
+     "verdade_rank": 1,
+     "verdade_rejeitada_aqui": false,
+     "n_rejeitadas_aqui": 0
+    },
+    {
+     "cell": [
+      5,
+      62
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.118091522534622,
+     "d2": 1.5736432052851184,
+     "margem": 1.4074368453467907,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1329",
+     "c0_grupo": null,
+     "atribuida": "P1260",
+     "cartao": null,
+     "verdade": "P1329",
+     "verdade_quando": 3524,
+     "verdade_no_pool": true,
+     "verdade_rank": 1,
+     "verdade_rejeitada_aqui": false,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "afetacao"
+    },
+    {
+     "cell": [
+      8,
+      11
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.4103661561112142,
+     "d2": 1.905951564442556,
+     "margem": 1.3513877628046702,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1477",
+     "c0_grupo": null,
+     "atribuida": "P1477",
+     "cartao": null,
+     "verdade": null,
+     "verdade_quando": null,
+     "verdade_no_pool": null,
+     "verdade_rank": null,
+     "verdade_rejeitada_aqui": null,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "margem"
+    }
+   ],
+   "n": 3323,
+   "t": "2026-12-01T00:33:38",
+   "ultimo": {
+    "action": "hole_confirmed",
+    "piece": "P1125",
+    "cell": [
+     7,
+     20
+    ],
+    "regra": "alta"
+   }
+  },
+  {
+   "pausa": {
+    "alta": false,
+    "uma_vizinha": false
+   },
+   "n_buracos": 203,
+   "n_pool": 556,
+   "linhas": [
+    {
+     "cell": [
+      6,
+      15
+     ],
+     "m": 4,
+     "viz_ocupadas": 4,
+     "viz_fora": false,
+     "d1": 1.307910639934427,
+     "d2": 2.902965913615673,
+     "margem": 2.2195445353676573,
+     "confianca": "alta",
+     "sugestao": "alta",
+     "regra_sem_zona": "alta",
+     "c0": "P1342",
+     "c0_grupo": null,
+     "atribuida": "P1342",
+     "cartao": [
+      "alta",
+      "P1342"
+     ],
+     "verdade": "P1342",
+     "verdade_quando": 3341,
+     "verdade_no_pool": true,
+     "verdade_rank": 1,
+     "verdade_rejeitada_aqui": false,
+     "n_rejeitadas_aqui": 0
+    },
+    {
+     "cell": [
+      5,
+      62
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.118091522534622,
+     "d2": 1.5736432052851184,
+     "margem": 1.4074368453467907,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1329",
+     "c0_grupo": null,
+     "atribuida": "P1260",
+     "cartao": null,
+     "verdade": "P1329",
+     "verdade_quando": 3524,
+     "verdade_no_pool": true,
+     "verdade_rank": 1,
+     "verdade_rejeitada_aqui": false,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "afetacao"
+    },
+    {
+     "cell": [
+      8,
+      11
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.4103661561112142,
+     "d2": 1.905951564442556,
+     "margem": 1.3513877628046702,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1477",
+     "c0_grupo": null,
+     "atribuida": "P1477",
+     "cartao": null,
+     "verdade": null,
+     "verdade_quando": null,
+     "verdade_no_pool": null,
+     "verdade_rank": null,
+     "verdade_rejeitada_aqui": null,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "margem"
+    }
+   ],
+   "n": 3326,
+   "t": "2026-12-01T00:34:23",
+   "ultimo": {
+    "action": "hole_confirmed",
+    "piece": "P1162",
+    "cell": [
+     5,
+     59
+    ],
+    "regra": "alta"
+   }
+  },
+  {
+   "pausa": {
+    "alta": false,
+    "uma_vizinha": false
+   },
+   "n_buracos": 203,
+   "n_pool": 555,
+   "linhas": [
+    {
+     "cell": [
+      6,
+      15
+     ],
+     "m": 4,
+     "viz_ocupadas": 4,
+     "viz_fora": false,
+     "d1": 1.307910639934427,
+     "d2": 2.902965913615673,
+     "margem": 2.2195445353676573,
+     "confianca": "alta",
+     "sugestao": "alta",
+     "regra_sem_zona": "alta",
+     "c0": "P1342",
+     "c0_grupo": null,
+     "atribuida": "P1342",
+     "cartao": [
+      "alta",
+      "P1342"
+     ],
+     "verdade": "P1342",
+     "verdade_quando": 3341,
+     "verdade_no_pool": true,
+     "verdade_rank": 1,
+     "verdade_rejeitada_aqui": false,
+     "n_rejeitadas_aqui": 0
+    },
+    {
+     "cell": [
+      5,
+      62
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.118091522534622,
+     "d2": 1.5736432052851184,
+     "margem": 1.4074368453467907,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1329",
+     "c0_grupo": null,
+     "atribuida": "P1260",
+     "cartao": null,
+     "verdade": "P1329",
+     "verdade_quando": 3524,
+     "verdade_no_pool": true,
+     "verdade_rank": 1,
+     "verdade_rejeitada_aqui": false,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "afetacao"
+    },
+    {
+     "cell": [
+      8,
+      11
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.4103661561112142,
+     "d2": 1.905951564442556,
+     "margem": 1.3513877628046702,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1477",
+     "c0_grupo": null,
+     "atribuida": "P1477",
+     "cartao": null,
+     "verdade": null,
+     "verdade_quando": null,
+     "verdade_no_pool": null,
+     "verdade_rank": null,
+     "verdade_rejeitada_aqui": null,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "margem"
+    }
+   ],
+   "n": 3329,
+   "t": "2026-12-01T00:37:25",
+   "ultimo": {
+    "action": "hole_confirmed",
+    "piece": "P1139",
+    "cell": [
+     6,
+     32
+    ],
+    "regra": "uma_vizinha"
+   }
+  },
+  {
+   "pausa": {
+    "alta": false,
+    "uma_vizinha": false
+   },
+   "n_buracos": 204,
+   "n_pool": 554,
+   "linhas": [
+    {
+     "cell": [
+      6,
+      15
+     ],
+     "m": 4,
+     "viz_ocupadas": 4,
+     "viz_fora": false,
+     "d1": 1.307910639934427,
+     "d2": 2.902965913615673,
+     "margem": 2.2195445353676573,
+     "confianca": "alta",
+     "sugestao": "alta",
+     "regra_sem_zona": "alta",
+     "c0": "P1342",
+     "c0_grupo": null,
+     "atribuida": "P1342",
+     "cartao": [
+      "alta",
+      "P1342"
+     ],
+     "verdade": "P1342",
+     "verdade_quando": 3341,
+     "verdade_no_pool": true,
+     "verdade_rank": 1,
+     "verdade_rejeitada_aqui": false,
+     "n_rejeitadas_aqui": 0
+    },
+    {
+     "cell": [
+      5,
+      62
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.118091522534622,
+     "d2": 1.5736432052851184,
+     "margem": 1.4074368453467907,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1329",
+     "c0_grupo": null,
+     "atribuida": "P1260",
+     "cartao": null,
+     "verdade": "P1329",
+     "verdade_quando": 3524,
+     "verdade_no_pool": true,
+     "verdade_rank": 1,
+     "verdade_rejeitada_aqui": false,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "afetacao"
+    },
+    {
+     "cell": [
+      8,
+      11
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.4103661561112142,
+     "d2": 1.905951564442556,
+     "margem": 1.3513877628046702,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1477",
+     "c0_grupo": null,
+     "atribuida": "P1477",
+     "cartao": null,
+     "verdade": null,
+     "verdade_quando": null,
+     "verdade_no_pool": null,
+     "verdade_rank": null,
+     "verdade_rejeitada_aqui": null,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "margem"
+    }
+   ],
+   "n": 3332,
+   "t": "2026-12-01T00:43:17",
+   "ultimo": {
+    "action": "hole_confirmed",
+    "piece": "P0988",
+    "cell": [
+     5,
+     58
+    ],
+    "regra": "alta"
+   }
+  },
+  {
+   "pausa": {
+    "alta": false,
+    "uma_vizinha": false
+   },
+   "n_buracos": 204,
+   "n_pool": 553,
+   "linhas": [
+    {
+     "cell": [
+      6,
+      15
+     ],
+     "m": 4,
+     "viz_ocupadas": 4,
+     "viz_fora": false,
+     "d1": 1.307910639934427,
+     "d2": 2.902965913615673,
+     "margem": 2.2195445353676573,
+     "confianca": "alta",
+     "sugestao": "alta",
+     "regra_sem_zona": "alta",
+     "c0": "P1342",
+     "c0_grupo": null,
+     "atribuida": "P1342",
+     "cartao": [
+      "alta",
+      "P1342"
+     ],
+     "verdade": "P1342",
+     "verdade_quando": 3341,
+     "verdade_no_pool": true,
+     "verdade_rank": 1,
+     "verdade_rejeitada_aqui": false,
+     "n_rejeitadas_aqui": 0
+    },
+    {
+     "cell": [
+      5,
+      62
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.118091522534622,
+     "d2": 1.5736432052851184,
+     "margem": 1.4074368453467907,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1329",
+     "c0_grupo": null,
+     "atribuida": "P1260",
+     "cartao": null,
+     "verdade": "P1329",
+     "verdade_quando": 3524,
+     "verdade_no_pool": true,
+     "verdade_rank": 1,
+     "verdade_rejeitada_aqui": false,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "afetacao"
+    },
+    {
+     "cell": [
+      8,
+      11
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.4103661561112142,
+     "d2": 1.905951564442556,
+     "margem": 1.3513877628046702,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1477",
+     "c0_grupo": null,
+     "atribuida": "P1477",
+     "cartao": null,
+     "verdade": null,
+     "verdade_quando": null,
+     "verdade_no_pool": null,
+     "verdade_rank": null,
+     "verdade_rejeitada_aqui": null,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "margem"
+    }
+   ],
+   "n": 3335,
+   "t": "2026-12-01T00:44:38",
+   "ultimo": {
+    "action": "hole_confirmed",
+    "piece": "P0959",
+    "cell": [
+     5,
+     36
+    ],
+    "regra": "uma_vizinha"
+   }
+  },
+  {
+   "pausa": {
+    "alta": false,
+    "uma_vizinha": false
+   },
+   "n_buracos": 204,
+   "n_pool": 552,
+   "linhas": [
+    {
+     "cell": [
+      6,
+      15
+     ],
+     "m": 4,
+     "viz_ocupadas": 4,
+     "viz_fora": false,
+     "d1": 1.307910639934427,
+     "d2": 2.902965913615673,
+     "margem": 2.2195445353676573,
+     "confianca": "alta",
+     "sugestao": "alta",
+     "regra_sem_zona": "alta",
+     "c0": "P1342",
+     "c0_grupo": null,
+     "atribuida": "P1342",
+     "cartao": [
+      "alta",
+      "P1342"
+     ],
+     "verdade": "P1342",
+     "verdade_quando": 3341,
+     "verdade_no_pool": true,
+     "verdade_rank": 1,
+     "verdade_rejeitada_aqui": false,
+     "n_rejeitadas_aqui": 0
+    },
+    {
+     "cell": [
+      5,
+      62
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.118091522534622,
+     "d2": 1.5736432052851184,
+     "margem": 1.4074368453467907,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1329",
+     "c0_grupo": null,
+     "atribuida": "P1260",
+     "cartao": null,
+     "verdade": "P1329",
+     "verdade_quando": 3524,
+     "verdade_no_pool": true,
+     "verdade_rank": 1,
+     "verdade_rejeitada_aqui": false,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "afetacao"
+    },
+    {
+     "cell": [
+      8,
+      11
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.4103661561112142,
+     "d2": 1.905951564442556,
+     "margem": 1.3513877628046702,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1477",
+     "c0_grupo": null,
+     "atribuida": "P1477",
+     "cartao": null,
+     "verdade": null,
+     "verdade_quando": null,
+     "verdade_no_pool": null,
+     "verdade_rank": null,
+     "verdade_rejeitada_aqui": null,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "margem"
+    }
+   ],
+   "n": 3338,
+   "t": "2026-12-01T00:45:06",
+   "ultimo": {
+    "action": "hole_confirmed",
+    "piece": "P0966",
+    "cell": [
+     5,
+     54
+    ],
+    "regra": "uma_vizinha"
+   }
+  },
+  {
+   "pausa": {
+    "alta": false,
+    "uma_vizinha": false
+   },
+   "n_buracos": 204,
+   "n_pool": 551,
+   "linhas": [
+    {
+     "cell": [
+      6,
+      15
+     ],
+     "m": 4,
+     "viz_ocupadas": 4,
+     "viz_fora": false,
+     "d1": 1.307910639934427,
+     "d2": 2.902965913615673,
+     "margem": 2.2195445353676573,
+     "confianca": "alta",
+     "sugestao": "alta",
+     "regra_sem_zona": "alta",
+     "c0": "P1342",
+     "c0_grupo": null,
+     "atribuida": "P1342",
+     "cartao": [
+      "alta",
+      "P1342"
+     ],
+     "verdade": "P1342",
+     "verdade_quando": 3341,
+     "verdade_no_pool": true,
+     "verdade_rank": 1,
+     "verdade_rejeitada_aqui": false,
+     "n_rejeitadas_aqui": 0
+    },
+    {
+     "cell": [
+      5,
+      62
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.118091522534622,
+     "d2": 1.5736432052851184,
+     "margem": 1.4074368453467907,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1329",
+     "c0_grupo": null,
+     "atribuida": "P1260",
+     "cartao": null,
+     "verdade": "P1329",
+     "verdade_quando": 3524,
+     "verdade_no_pool": true,
+     "verdade_rank": 1,
+     "verdade_rejeitada_aqui": false,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "afetacao"
+    },
+    {
+     "cell": [
+      8,
+      11
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.4103661561112142,
+     "d2": 1.905951564442556,
+     "margem": 1.3513877628046702,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1477",
+     "c0_grupo": null,
+     "atribuida": "P1477",
+     "cartao": null,
+     "verdade": null,
+     "verdade_quando": null,
+     "verdade_no_pool": null,
+     "verdade_rank": null,
+     "verdade_rejeitada_aqui": null,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "margem"
+    }
+   ],
+   "n": 3341,
+   "t": "2026-12-01T00:52:01",
+   "ultimo": {
+    "action": "hole_confirmed",
+    "piece": "P1342",
+    "cell": [
+     6,
+     15
+    ],
+    "regra": "alta"
+   }
+  },
+  {
+   "pausa": {
+    "alta": false,
+    "uma_vizinha": false
+   },
+   "n_buracos": 203,
+   "n_pool": 550,
+   "linhas": [
+    {
+     "cell": [
+      5,
+      62
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.118091522534622,
+     "d2": 1.5736432052851184,
+     "margem": 1.4074368453467907,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1329",
+     "c0_grupo": null,
+     "atribuida": "P1260",
+     "cartao": null,
+     "verdade": "P1329",
+     "verdade_quando": 3524,
+     "verdade_no_pool": true,
+     "verdade_rank": 1,
+     "verdade_rejeitada_aqui": false,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "afetacao"
+    },
+    {
+     "cell": [
+      8,
+      11
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.4103661561112142,
+     "d2": 1.905951564442556,
+     "margem": 1.3513877628046702,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1477",
+     "c0_grupo": null,
+     "atribuida": "P1477",
+     "cartao": null,
+     "verdade": null,
+     "verdade_quando": null,
+     "verdade_no_pool": null,
+     "verdade_rank": null,
+     "verdade_rejeitada_aqui": null,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "margem"
+    }
+   ],
+   "n": 3344,
+   "t": "2026-12-01T00:53:15",
+   "ultimo": {
+    "action": "hole_confirmed",
+    "piece": "P1363",
+    "cell": [
+     5,
+     55
+    ],
+    "regra": "alta"
+   }
+  },
+  {
+   "pausa": {
+    "alta": false,
+    "uma_vizinha": false
+   },
+   "n_buracos": 203,
+   "n_pool": 549,
+   "linhas": [
+    {
+     "cell": [
+      5,
+      62
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.118091522534622,
+     "d2": 1.5736432052851184,
+     "margem": 1.4074368453467907,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1329",
+     "c0_grupo": null,
+     "atribuida": "P1260",
+     "cartao": null,
+     "verdade": "P1329",
+     "verdade_quando": 3524,
+     "verdade_no_pool": true,
+     "verdade_rank": 1,
+     "verdade_rejeitada_aqui": false,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "afetacao"
+    },
+    {
+     "cell": [
+      8,
+      11
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.4103661561112142,
+     "d2": 1.905951564442556,
+     "margem": 1.3513877628046702,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1477",
+     "c0_grupo": null,
+     "atribuida": "P1477",
+     "cartao": null,
+     "verdade": null,
+     "verdade_quando": null,
+     "verdade_no_pool": null,
+     "verdade_rank": null,
+     "verdade_rejeitada_aqui": null,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "margem"
+    }
+   ],
+   "n": 3347,
+   "t": "2026-12-01T00:53:32",
+   "ultimo": {
+    "action": "hole_confirmed",
+    "piece": "P1431",
+    "cell": [
+     5,
+     37
+    ],
+    "regra": "alta"
+   }
+  },
+  {
+   "pausa": {
+    "alta": false,
+    "uma_vizinha": false
+   },
+   "n_buracos": 203,
+   "n_pool": 548,
+   "linhas": [
+    {
+     "cell": [
+      5,
+      62
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.118091522534622,
+     "d2": 1.5736432052851184,
+     "margem": 1.4074368453467907,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1329",
+     "c0_grupo": null,
+     "atribuida": "P1260",
+     "cartao": null,
+     "verdade": "P1329",
+     "verdade_quando": 3524,
+     "verdade_no_pool": true,
+     "verdade_rank": 1,
+     "verdade_rejeitada_aqui": false,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "afetacao"
+    },
+    {
+     "cell": [
+      8,
+      11
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.4103661561112142,
+     "d2": 1.905951564442556,
+     "margem": 1.3513877628046702,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1477",
+     "c0_grupo": null,
+     "atribuida": "P1477",
+     "cartao": null,
+     "verdade": null,
+     "verdade_quando": null,
+     "verdade_no_pool": null,
+     "verdade_rank": null,
+     "verdade_rejeitada_aqui": null,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "margem"
+    }
+   ],
+   "n": 3350,
+   "t": "2026-12-01T00:55:22",
+   "ultimo": {
+    "action": "hole_confirmed",
+    "piece": "P1485",
+    "cell": [
+     7,
+     4
+    ],
+    "regra": "alta"
+   }
+  },
+  {
+   "pausa": {
+    "alta": false,
+    "uma_vizinha": false
+   },
+   "n_buracos": 202,
+   "n_pool": 547,
+   "linhas": [
+    {
+     "cell": [
+      7,
+      5
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.168195043928714,
+     "d2": 2.372554581227402,
+     "margem": 2.030957581576746,
+     "confianca": "alta",
+     "sugestao": "alta",
+     "regra_sem_zona": "alta",
+     "c0": "P1414",
+     "c0_grupo": null,
+     "atribuida": "P1414",
+     "cartao": [
+      "alta",
+      "P1414"
+     ],
+     "verdade": "P1414",
+     "verdade_quando": 3362,
+     "verdade_no_pool": true,
+     "verdade_rank": 1,
+     "verdade_rejeitada_aqui": false,
+     "n_rejeitadas_aqui": 0
+    },
+    {
+     "cell": [
+      5,
+      62
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.118091522534622,
+     "d2": 1.5736432052851184,
+     "margem": 1.4074368453467907,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1329",
+     "c0_grupo": null,
+     "atribuida": "P1260",
+     "cartao": null,
+     "verdade": "P1329",
+     "verdade_quando": 3524,
+     "verdade_no_pool": true,
+     "verdade_rank": 1,
+     "verdade_rejeitada_aqui": false,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "afetacao"
+    },
+    {
+     "cell": [
+      8,
+      11
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.4103661561112142,
+     "d2": 1.905951564442556,
+     "margem": 1.3513877628046702,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1477",
+     "c0_grupo": null,
+     "atribuida": "P1477",
+     "cartao": null,
+     "verdade": null,
+     "verdade_quando": null,
+     "verdade_no_pool": null,
+     "verdade_rank": null,
+     "verdade_rejeitada_aqui": null,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "margem"
+    }
+   ],
+   "n": 3353,
+   "t": "2026-12-01T00:57:45",
+   "ultimo": {
+    "action": "hole_confirmed",
+    "piece": "P1241",
+    "cell": [
+     7,
+     19
+    ],
+    "regra": "alta"
+   }
+  },
+  {
+   "pausa": {
+    "alta": false,
+    "uma_vizinha": false
+   },
+   "n_buracos": 202,
+   "n_pool": 546,
+   "linhas": [
+    {
+     "cell": [
+      7,
+      5
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.168195043928714,
+     "d2": 2.372554581227402,
+     "margem": 2.030957581576746,
+     "confianca": "alta",
+     "sugestao": "alta",
+     "regra_sem_zona": "alta",
+     "c0": "P1414",
+     "c0_grupo": null,
+     "atribuida": "P1414",
+     "cartao": [
+      "alta",
+      "P1414"
+     ],
+     "verdade": "P1414",
+     "verdade_quando": 3362,
+     "verdade_no_pool": true,
+     "verdade_rank": 1,
+     "verdade_rejeitada_aqui": false,
+     "n_rejeitadas_aqui": 0
+    },
+    {
+     "cell": [
+      5,
+      62
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.118091522534622,
+     "d2": 1.5736432052851184,
+     "margem": 1.4074368453467907,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1329",
+     "c0_grupo": null,
+     "atribuida": "P1260",
+     "cartao": null,
+     "verdade": "P1329",
+     "verdade_quando": 3524,
+     "verdade_no_pool": true,
+     "verdade_rank": 1,
+     "verdade_rejeitada_aqui": false,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "afetacao"
+    },
+    {
+     "cell": [
+      8,
+      11
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.4103661561112142,
+     "d2": 1.905951564442556,
+     "margem": 1.3513877628046702,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1477",
+     "c0_grupo": null,
+     "atribuida": "P1477",
+     "cartao": null,
+     "verdade": null,
+     "verdade_quando": null,
+     "verdade_no_pool": null,
+     "verdade_rank": null,
+     "verdade_rejeitada_aqui": null,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "margem"
+    }
+   ],
+   "n": 3356,
+   "t": "2026-12-01T00:58:08",
+   "ultimo": {
+    "action": "hole_confirmed",
+    "piece": "P1208",
+    "cell": [
+     5,
+     53
+    ],
+    "regra": "alta"
+   }
+  },
+  {
+   "pausa": {
+    "alta": false,
+    "uma_vizinha": false
+   },
+   "n_buracos": 202,
+   "n_pool": 545,
+   "linhas": [
+    {
+     "cell": [
+      7,
+      5
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.168195043928714,
+     "d2": 2.372554581227402,
+     "margem": 2.030957581576746,
+     "confianca": "alta",
+     "sugestao": "alta",
+     "regra_sem_zona": "alta",
+     "c0": "P1414",
+     "c0_grupo": null,
+     "atribuida": "P1414",
+     "cartao": [
+      "alta",
+      "P1414"
+     ],
+     "verdade": "P1414",
+     "verdade_quando": 3362,
+     "verdade_no_pool": true,
+     "verdade_rank": 1,
+     "verdade_rejeitada_aqui": false,
+     "n_rejeitadas_aqui": 0
+    },
+    {
+     "cell": [
+      5,
+      62
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.118091522534622,
+     "d2": 1.5736432052851184,
+     "margem": 1.4074368453467907,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1329",
+     "c0_grupo": null,
+     "atribuida": "P1260",
+     "cartao": null,
+     "verdade": "P1329",
+     "verdade_quando": 3524,
+     "verdade_no_pool": true,
+     "verdade_rank": 1,
+     "verdade_rejeitada_aqui": false,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "afetacao"
+    },
+    {
+     "cell": [
+      8,
+      11
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.4103661561112142,
+     "d2": 1.905951564442556,
+     "margem": 1.3513877628046702,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1477",
+     "c0_grupo": null,
+     "atribuida": "P1477",
+     "cartao": null,
+     "verdade": null,
+     "verdade_quando": null,
+     "verdade_no_pool": null,
+     "verdade_rank": null,
+     "verdade_rejeitada_aqui": null,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "margem"
+    }
+   ],
+   "n": 3359,
+   "t": "2026-12-01T00:59:23",
+   "ultimo": {
+    "action": "hole_confirmed",
+    "piece": "P1195",
+    "cell": [
+     6,
+     33
+    ],
+    "regra": "uma_vizinha"
+   }
+  },
+  {
+   "pausa": {
+    "alta": false,
+    "uma_vizinha": false
+   },
+   "n_buracos": 203,
+   "n_pool": 544,
+   "linhas": [
+    {
+     "cell": [
+      7,
+      5
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.168195043928714,
+     "d2": 2.372554581227402,
+     "margem": 2.030957581576746,
+     "confianca": "alta",
+     "sugestao": "alta",
+     "regra_sem_zona": "alta",
+     "c0": "P1414",
+     "c0_grupo": null,
+     "atribuida": "P1414",
+     "cartao": [
+      "alta",
+      "P1414"
+     ],
+     "verdade": "P1414",
+     "verdade_quando": 3362,
+     "verdade_no_pool": true,
+     "verdade_rank": 1,
+     "verdade_rejeitada_aqui": false,
+     "n_rejeitadas_aqui": 0
+    },
+    {
+     "cell": [
+      5,
+      62
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.118091522534622,
+     "d2": 1.5736432052851184,
+     "margem": 1.4074368453467907,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1329",
+     "c0_grupo": null,
+     "atribuida": "P1260",
+     "cartao": null,
+     "verdade": "P1329",
+     "verdade_quando": 3524,
+     "verdade_no_pool": true,
+     "verdade_rank": 1,
+     "verdade_rejeitada_aqui": false,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "afetacao"
+    },
+    {
+     "cell": [
+      8,
+      11
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.4103661561112142,
+     "d2": 1.905951564442556,
+     "margem": 1.3513877628046702,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1477",
+     "c0_grupo": null,
+     "atribuida": "P1477",
+     "cartao": null,
+     "verdade": null,
+     "verdade_quando": null,
+     "verdade_no_pool": null,
+     "verdade_rank": null,
+     "verdade_rejeitada_aqui": null,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "margem"
+    },
+    {
+     "cell": [
+      5,
+      33
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.2017110167018403,
+     "d2": 1.4398370259948532,
+     "margem": 1.1981558011730327,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1115",
+     "c0_grupo": null,
+     "atribuida": "P1115",
+     "cartao": null,
+     "verdade": null,
+     "verdade_quando": null,
+     "verdade_no_pool": null,
+     "verdade_rank": null,
+     "verdade_rejeitada_aqui": null,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "margem"
+    }
+   ],
+   "n": 3362,
+   "t": "2026-12-01T00:59:54",
+   "ultimo": {
+    "action": "hole_confirmed",
+    "piece": "P1414",
+    "cell": [
+     7,
+     5
+    ],
+    "regra": "alta"
+   }
+  },
+  {
+   "pausa": {
+    "alta": false,
+    "uma_vizinha": false
+   },
+   "n_buracos": 203,
+   "n_pool": 543,
+   "linhas": [
+    {
+     "cell": [
+      5,
+      62
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.118091522534622,
+     "d2": 1.5736432052851184,
+     "margem": 1.4074368453467907,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1329",
+     "c0_grupo": null,
+     "atribuida": "P1260",
+     "cartao": null,
+     "verdade": "P1329",
+     "verdade_quando": 3524,
+     "verdade_no_pool": true,
+     "verdade_rank": 1,
+     "verdade_rejeitada_aqui": false,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "afetacao"
+    },
+    {
+     "cell": [
+      8,
+      11
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.4103661561112142,
+     "d2": 1.905951564442556,
+     "margem": 1.3513877628046702,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1477",
+     "c0_grupo": null,
+     "atribuida": "P1477",
+     "cartao": null,
+     "verdade": null,
+     "verdade_quando": null,
+     "verdade_no_pool": null,
+     "verdade_rank": null,
+     "verdade_rejeitada_aqui": null,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "margem"
+    },
+    {
+     "cell": [
+      5,
+      33
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.2017110167018403,
+     "d2": 1.4398370259948532,
+     "margem": 1.1981558011730327,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1115",
+     "c0_grupo": null,
+     "atribuida": "P1115",
+     "cartao": null,
+     "verdade": null,
+     "verdade_quando": null,
+     "verdade_no_pool": null,
+     "verdade_rank": null,
+     "verdade_rejeitada_aqui": null,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "margem"
+    }
+   ],
+   "n": 3365,
+   "t": "2026-12-01T01:02:43",
+   "ultimo": {
+    "action": "hole_confirmed",
+    "piece": "P1039",
+    "cell": [
+     5,
+     38
+    ],
+    "regra": "alta"
+   }
+  },
+  {
+   "pausa": {
+    "alta": false,
+    "uma_vizinha": false
+   },
+   "n_buracos": 203,
+   "n_pool": 542,
+   "linhas": [
+    {
+     "cell": [
+      5,
+      62
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.118091522534622,
+     "d2": 1.5736432052851184,
+     "margem": 1.4074368453467907,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1329",
+     "c0_grupo": null,
+     "atribuida": "P1260",
+     "cartao": null,
+     "verdade": "P1329",
+     "verdade_quando": 3524,
+     "verdade_no_pool": true,
+     "verdade_rank": 1,
+     "verdade_rejeitada_aqui": false,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "afetacao"
+    },
+    {
+     "cell": [
+      8,
+      11
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.4103661561112142,
+     "d2": 1.905951564442556,
+     "margem": 1.3513877628046702,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1477",
+     "c0_grupo": null,
+     "atribuida": "P1477",
+     "cartao": null,
+     "verdade": null,
+     "verdade_quando": null,
+     "verdade_no_pool": null,
+     "verdade_rank": null,
+     "verdade_rejeitada_aqui": null,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "margem"
+    },
+    {
+     "cell": [
+      5,
+      33
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.2017110167018403,
+     "d2": 1.4398370259948532,
+     "margem": 1.1981558011730327,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1115",
+     "c0_grupo": null,
+     "atribuida": "P1115",
+     "cartao": null,
+     "verdade": null,
+     "verdade_quando": null,
+     "verdade_no_pool": null,
+     "verdade_rank": null,
+     "verdade_rejeitada_aqui": null,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "margem"
+    }
+   ],
+   "n": 3368,
+   "t": "2026-12-01T01:03:13",
+   "ultimo": {
+    "action": "hole_confirmed",
+    "piece": "P1092",
+    "cell": [
+     6,
+     53
+    ],
+    "regra": "uma_vizinha"
+   }
+  },
+  {
+   "pausa": {
+    "alta": false,
+    "uma_vizinha": false
+   },
+   "n_buracos": 204,
+   "n_pool": 541,
+   "linhas": [
+    {
+     "cell": [
+      5,
+      62
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.118091522534622,
+     "d2": 1.5736432052851184,
+     "margem": 1.4074368453467907,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1329",
+     "c0_grupo": null,
+     "atribuida": "P1260",
+     "cartao": null,
+     "verdade": "P1329",
+     "verdade_quando": 3524,
+     "verdade_no_pool": true,
+     "verdade_rank": 1,
+     "verdade_rejeitada_aqui": false,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "afetacao"
+    },
+    {
+     "cell": [
+      8,
+      11
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.4103661561112142,
+     "d2": 1.905951564442556,
+     "margem": 1.3513877628046702,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1477",
+     "c0_grupo": null,
+     "atribuida": "P1477",
+     "cartao": null,
+     "verdade": null,
+     "verdade_quando": null,
+     "verdade_no_pool": null,
+     "verdade_rank": null,
+     "verdade_rejeitada_aqui": null,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "margem"
+    },
+    {
+     "cell": [
+      5,
+      33
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.2017110167018403,
+     "d2": 1.4398370259948532,
+     "margem": 1.1981558011730327,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1115",
+     "c0_grupo": null,
+     "atribuida": "P1115",
+     "cartao": null,
+     "verdade": null,
+     "verdade_quando": null,
+     "verdade_no_pool": null,
+     "verdade_rank": null,
+     "verdade_rejeitada_aqui": null,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "margem"
+    }
+   ],
+   "n": 3371,
+   "t": "2026-12-01T01:04:15",
+   "ultimo": {
+    "action": "hole_confirmed",
+    "piece": "P0191",
+    "cell": [
+     5,
+     39
+    ],
+    "regra": "alta"
+   }
+  },
+  {
+   "pausa": {
+    "alta": false,
+    "uma_vizinha": false
+   },
+   "n_buracos": 204,
+   "n_pool": 540,
+   "linhas": [
+    {
+     "cell": [
+      5,
+      62
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.118091522534622,
+     "d2": 1.5736432052851184,
+     "margem": 1.4074368453467907,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1329",
+     "c0_grupo": null,
+     "atribuida": "P1260",
+     "cartao": null,
+     "verdade": "P1329",
+     "verdade_quando": 3524,
+     "verdade_no_pool": true,
+     "verdade_rank": 1,
+     "verdade_rejeitada_aqui": false,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "afetacao"
+    },
+    {
+     "cell": [
+      8,
+      11
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.4103661561112142,
+     "d2": 1.905951564442556,
+     "margem": 1.3513877628046702,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1477",
+     "c0_grupo": null,
+     "atribuida": "P1477",
+     "cartao": null,
+     "verdade": null,
+     "verdade_quando": null,
+     "verdade_no_pool": null,
+     "verdade_rank": null,
+     "verdade_rejeitada_aqui": null,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "margem"
+    },
+    {
+     "cell": [
+      5,
+      33
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.2017110167018403,
+     "d2": 1.4398370259948532,
+     "margem": 1.1981558011730327,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1115",
+     "c0_grupo": null,
+     "atribuida": "P1115",
+     "cartao": null,
+     "verdade": null,
+     "verdade_quando": null,
+     "verdade_no_pool": null,
+     "verdade_rank": null,
+     "verdade_rejeitada_aqui": null,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "margem"
+    }
+   ],
+   "n": 3374,
+   "t": "2026-12-01T01:04:56",
+   "ultimo": {
+    "action": "hole_confirmed",
+    "piece": "P0151",
+    "cell": [
+     5,
+     40
+    ],
+    "regra": "alta"
+   }
+  },
+  {
+   "pausa": {
+    "alta": false,
+    "uma_vizinha": false
+   },
+   "n_buracos": 204,
+   "n_pool": 539,
+   "linhas": [
+    {
+     "cell": [
+      5,
+      62
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.118091522534622,
+     "d2": 1.5736432052851184,
+     "margem": 1.4074368453467907,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1329",
+     "c0_grupo": null,
+     "atribuida": "P1260",
+     "cartao": null,
+     "verdade": "P1329",
+     "verdade_quando": 3524,
+     "verdade_no_pool": true,
+     "verdade_rank": 1,
+     "verdade_rejeitada_aqui": false,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "afetacao"
+    },
+    {
+     "cell": [
+      8,
+      11
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.4103661561112142,
+     "d2": 1.905951564442556,
+     "margem": 1.3513877628046702,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1477",
+     "c0_grupo": null,
+     "atribuida": "P1477",
+     "cartao": null,
+     "verdade": null,
+     "verdade_quando": null,
+     "verdade_no_pool": null,
+     "verdade_rank": null,
+     "verdade_rejeitada_aqui": null,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "margem"
+    },
+    {
+     "cell": [
+      5,
+      33
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.2017110167018403,
+     "d2": 1.4398370259948532,
+     "margem": 1.1981558011730327,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1115",
+     "c0_grupo": null,
+     "atribuida": "P1115",
+     "cartao": null,
+     "verdade": null,
+     "verdade_quando": null,
+     "verdade_no_pool": null,
+     "verdade_rank": null,
+     "verdade_rejeitada_aqui": null,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "margem"
+    }
+   ],
+   "n": 3383,
+   "t": "2026-12-01T01:07:11",
+   "ultimo": {
+    "action": "hole_confirmed",
+    "piece": "P0175",
+    "cell": [
+     5,
+     45
+    ],
+    "regra": "uma_vizinha"
+   }
+  },
+  {
+   "pausa": {
+    "alta": false,
+    "uma_vizinha": false
+   },
+   "n_buracos": 204,
+   "n_pool": 538,
+   "linhas": [
+    {
+     "cell": [
+      5,
+      62
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.118091522534622,
+     "d2": 1.5736432052851184,
+     "margem": 1.4074368453467907,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1329",
+     "c0_grupo": null,
+     "atribuida": "P1260",
+     "cartao": null,
+     "verdade": "P1329",
+     "verdade_quando": 3524,
+     "verdade_no_pool": true,
+     "verdade_rank": 1,
+     "verdade_rejeitada_aqui": false,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "afetacao"
+    },
+    {
+     "cell": [
+      8,
+      11
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.4103661561112142,
+     "d2": 1.905951564442556,
+     "margem": 1.3513877628046702,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1477",
+     "c0_grupo": null,
+     "atribuida": "P1477",
+     "cartao": null,
+     "verdade": null,
+     "verdade_quando": null,
+     "verdade_no_pool": null,
+     "verdade_rank": null,
+     "verdade_rejeitada_aqui": null,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "margem"
+    },
+    {
+     "cell": [
+      5,
+      33
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.2017110167018403,
+     "d2": 1.4398370259948532,
+     "margem": 1.1981558011730327,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1115",
+     "c0_grupo": null,
+     "atribuida": "P1115",
+     "cartao": null,
+     "verdade": null,
+     "verdade_quando": null,
+     "verdade_no_pool": null,
+     "verdade_rank": null,
+     "verdade_rejeitada_aqui": null,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "margem"
+    }
+   ],
+   "n": 3386,
+   "t": "2026-12-01T01:08:49",
+   "ultimo": {
+    "action": "hole_confirmed",
+    "piece": "P1451",
+    "cell": [
+     6,
+     52
+    ],
+    "regra": "uma_vizinha"
+   }
+  },
+  {
+   "pausa": {
+    "alta": false,
+    "uma_vizinha": false
+   },
+   "n_buracos": 205,
+   "n_pool": 537,
+   "linhas": [
+    {
+     "cell": [
+      5,
+      52
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.0942172185668062,
+     "d2": 2.7263946473164844,
+     "margem": 2.491639320835662,
+     "confianca": "alta",
+     "sugestao": "alta",
+     "regra_sem_zona": "alta",
+     "c0": "P1491",
+     "c0_grupo": null,
+     "atribuida": "P1491",
+     "cartao": [
+      "alta",
+      "P1491"
+     ],
+     "verdade": "P1491",
+     "verdade_quando": 3389,
+     "verdade_no_pool": true,
+     "verdade_rank": 1,
+     "verdade_rejeitada_aqui": false,
+     "n_rejeitadas_aqui": 0
+    },
+    {
+     "cell": [
+      5,
+      62
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.118091522534622,
+     "d2": 1.5736432052851184,
+     "margem": 1.4074368453467907,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1329",
+     "c0_grupo": null,
+     "atribuida": "P1260",
+     "cartao": null,
+     "verdade": "P1329",
+     "verdade_quando": 3524,
+     "verdade_no_pool": true,
+     "verdade_rank": 1,
+     "verdade_rejeitada_aqui": false,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "afetacao"
+    },
+    {
+     "cell": [
+      8,
+      11
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.4103661561112142,
+     "d2": 1.905951564442556,
+     "margem": 1.3513877628046702,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1477",
+     "c0_grupo": null,
+     "atribuida": "P1477",
+     "cartao": null,
+     "verdade": null,
+     "verdade_quando": null,
+     "verdade_no_pool": null,
+     "verdade_rank": null,
+     "verdade_rejeitada_aqui": null,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "margem"
+    },
+    {
+     "cell": [
+      5,
+      33
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.2017110167018403,
+     "d2": 1.4398370259948532,
+     "margem": 1.1981558011730327,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1115",
+     "c0_grupo": null,
+     "atribuida": "P1115",
+     "cartao": null,
+     "verdade": null,
+     "verdade_quando": null,
+     "verdade_no_pool": null,
+     "verdade_rank": null,
+     "verdade_rejeitada_aqui": null,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "margem"
+    }
+   ],
+   "n": 3389,
+   "t": "2026-12-01T01:09:25",
+   "ultimo": {
+    "action": "hole_confirmed",
+    "piece": "P1491",
+    "cell": [
+     5,
+     52
+    ],
+    "regra": "alta"
+   }
+  },
+  {
+   "pausa": {
+    "alta": false,
+    "uma_vizinha": false
+   },
+   "n_buracos": 204,
+   "n_pool": 536,
+   "linhas": [
+    {
+     "cell": [
+      5,
+      62
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.118091522534622,
+     "d2": 1.5736432052851184,
+     "margem": 1.4074368453467907,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1329",
+     "c0_grupo": null,
+     "atribuida": "P1260",
+     "cartao": null,
+     "verdade": "P1329",
+     "verdade_quando": 3524,
+     "verdade_no_pool": true,
+     "verdade_rank": 1,
+     "verdade_rejeitada_aqui": false,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "afetacao"
+    },
+    {
+     "cell": [
+      8,
+      11
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.4103661561112142,
+     "d2": 1.905951564442556,
+     "margem": 1.3513877628046702,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1477",
+     "c0_grupo": null,
+     "atribuida": "P1477",
+     "cartao": null,
+     "verdade": null,
+     "verdade_quando": null,
+     "verdade_no_pool": null,
+     "verdade_rank": null,
+     "verdade_rejeitada_aqui": null,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "margem"
+    },
+    {
+     "cell": [
+      5,
+      33
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.2017110167018403,
+     "d2": 1.4398370259948532,
+     "margem": 1.1981558011730327,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1115",
+     "c0_grupo": null,
+     "atribuida": "P1115",
+     "cartao": null,
+     "verdade": null,
+     "verdade_quando": null,
+     "verdade_no_pool": null,
+     "verdade_rank": null,
+     "verdade_rejeitada_aqui": null,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "margem"
+    }
+   ],
+   "n": 3392,
+   "t": "2026-12-01T01:10:04",
+   "ultimo": {
+    "action": "hole_confirmed",
+    "piece": "P1473",
+    "cell": [
+     6,
+     45
+    ],
+    "regra": "uma_vizinha"
+   }
+  },
+  {
+   "pausa": {
+    "alta": false,
+    "uma_vizinha": false
+   },
+   "n_buracos": 210,
+   "n_pool": 520,
+   "linhas": [
+    {
+     "cell": [
+      5,
+      62
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.118091522534622,
+     "d2": 1.5736432052851184,
+     "margem": 1.4074368453467907,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1329",
+     "c0_grupo": null,
+     "atribuida": "P1260",
+     "cartao": null,
+     "verdade": "P1329",
+     "verdade_quando": 3524,
+     "verdade_no_pool": true,
+     "verdade_rank": 1,
+     "verdade_rejeitada_aqui": false,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "afetacao"
+    },
+    {
+     "cell": [
+      8,
+      11
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.4103661561112142,
+     "d2": 1.905951564442556,
+     "margem": 1.3513877628046702,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1477",
+     "c0_grupo": null,
+     "atribuida": "P1477",
+     "cartao": null,
+     "verdade": null,
+     "verdade_quando": null,
+     "verdade_no_pool": null,
+     "verdade_rank": null,
+     "verdade_rejeitada_aqui": null,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "margem"
+    },
+    {
+     "cell": [
+      5,
+      33
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.2017110167018403,
+     "d2": 1.4398370259948532,
+     "margem": 1.1981558011730327,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1115",
+     "c0_grupo": null,
+     "atribuida": "P1115",
+     "cartao": null,
+     "verdade": null,
+     "verdade_quando": null,
+     "verdade_no_pool": null,
+     "verdade_rank": null,
+     "verdade_rejeitada_aqui": null,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "margem"
+    }
+   ],
+   "n": 3443,
+   "t": "2026-12-01T03:24:47",
+   "ultimo": {
+    "action": "hole_confirmed",
+    "piece": "P1244",
+    "cell": [
+     6,
+     40
+    ],
+    "regra": "alta"
+   }
+  },
+  {
+   "pausa": {
+    "alta": false,
+    "uma_vizinha": false
+   },
+   "n_buracos": 210,
+   "n_pool": 519,
+   "linhas": [
+    {
+     "cell": [
+      5,
+      62
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.118091522534622,
+     "d2": 1.5736432052851184,
+     "margem": 1.4074368453467907,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1329",
+     "c0_grupo": null,
+     "atribuida": "P1260",
+     "cartao": null,
+     "verdade": "P1329",
+     "verdade_quando": 3524,
+     "verdade_no_pool": true,
+     "verdade_rank": 1,
+     "verdade_rejeitada_aqui": false,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "afetacao"
+    },
+    {
+     "cell": [
+      8,
+      11
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.4103661561112142,
+     "d2": 1.905951564442556,
+     "margem": 1.3513877628046702,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1477",
+     "c0_grupo": null,
+     "atribuida": "P1477",
+     "cartao": null,
+     "verdade": null,
+     "verdade_quando": null,
+     "verdade_no_pool": null,
+     "verdade_rank": null,
+     "verdade_rejeitada_aqui": null,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "margem"
+    },
+    {
+     "cell": [
+      5,
+      33
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.2017110167018403,
+     "d2": 1.4398370259948532,
+     "margem": 1.1981558011730327,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1115",
+     "c0_grupo": null,
+     "atribuida": "P1115",
+     "cartao": null,
+     "verdade": null,
+     "verdade_quando": null,
+     "verdade_no_pool": null,
+     "verdade_rank": null,
+     "verdade_rejeitada_aqui": null,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "margem"
+    }
+   ],
+   "n": 3446,
+   "t": "2026-12-01T03:25:14",
+   "ultimo": {
+    "action": "hole_confirmed",
+    "piece": "P1196",
+    "cell": [
+     5,
+     51
+    ],
+    "regra": "alta"
+   }
+  },
+  {
+   "pausa": {
+    "alta": false,
+    "uma_vizinha": false
+   },
+   "n_buracos": 209,
+   "n_pool": 518,
+   "linhas": [
+    {
+     "cell": [
+      5,
+      62
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.118091522534622,
+     "d2": 1.5736432052851184,
+     "margem": 1.4074368453467907,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1329",
+     "c0_grupo": null,
+     "atribuida": "P1260",
+     "cartao": null,
+     "verdade": "P1329",
+     "verdade_quando": 3524,
+     "verdade_no_pool": true,
+     "verdade_rank": 1,
+     "verdade_rejeitada_aqui": false,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "afetacao"
+    },
+    {
+     "cell": [
+      8,
+      11
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.4103661561112142,
+     "d2": 1.905951564442556,
+     "margem": 1.3513877628046702,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1477",
+     "c0_grupo": null,
+     "atribuida": "P1477",
+     "cartao": null,
+     "verdade": null,
+     "verdade_quando": null,
+     "verdade_no_pool": null,
+     "verdade_rank": null,
+     "verdade_rejeitada_aqui": null,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "margem"
+    },
+    {
+     "cell": [
+      5,
+      33
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.2017110167018403,
+     "d2": 1.4398370259948532,
+     "margem": 1.1981558011730327,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1115",
+     "c0_grupo": null,
+     "atribuida": "P1115",
+     "cartao": null,
+     "verdade": null,
+     "verdade_quando": null,
+     "verdade_no_pool": null,
+     "verdade_rank": null,
+     "verdade_rejeitada_aqui": null,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "margem"
+    }
+   ],
+   "n": 3449,
+   "t": "2026-12-01T03:25:41",
+   "ultimo": {
+    "action": "hole_confirmed",
+    "piece": "P1462",
+    "cell": [
+     5,
+     49
+    ],
+    "regra": "alta"
+   }
+  },
+  {
+   "pausa": {
+    "alta": false,
+    "uma_vizinha": false
+   },
+   "n_buracos": 208,
+   "n_pool": 517,
+   "linhas": [
+    {
+     "cell": [
+      6,
+      49
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.2654278037427518,
+     "d2": 1.948050854917808,
+     "margem": 1.539440534778882,
+     "confianca": "alta",
+     "sugestao": "alta",
+     "regra_sem_zona": "alta",
+     "c0": "P1242",
+     "c0_grupo": null,
+     "atribuida": "P1242",
+     "cartao": [
+      "alta",
+      "P1242"
+     ],
+     "verdade": "P1242",
+     "verdade_quando": 3518,
+     "verdade_no_pool": true,
+     "verdade_rank": 1,
+     "verdade_rejeitada_aqui": false,
+     "n_rejeitadas_aqui": 0
+    },
+    {
+     "cell": [
+      5,
+      50
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.1735856372730946,
+     "d2": 1.7622226093355413,
+     "margem": 1.5015713837723716,
+     "confianca": "alta",
+     "sugestao": "alta",
+     "regra_sem_zona": "alta",
+     "c0": "P1402",
+     "c0_grupo": null,
+     "atribuida": "P1402",
+     "cartao": [
+      "alta",
+      "P1402"
+     ],
+     "verdade": "P1402",
+     "verdade_quando": 3470,
+     "verdade_no_pool": true,
+     "verdade_rank": 1,
+     "verdade_rejeitada_aqui": false,
+     "n_rejeitadas_aqui": 0
+    },
+    {
+     "cell": [
+      5,
+      62
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.118091522534622,
+     "d2": 1.5736432052851184,
+     "margem": 1.4074368453467907,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1329",
+     "c0_grupo": null,
+     "atribuida": "P1260",
+     "cartao": null,
+     "verdade": "P1329",
+     "verdade_quando": 3524,
+     "verdade_no_pool": true,
+     "verdade_rank": 1,
+     "verdade_rejeitada_aqui": false,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "afetacao"
+    },
+    {
+     "cell": [
+      8,
+      11
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.4103661561112142,
+     "d2": 1.905951564442556,
+     "margem": 1.3513877628046702,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1477",
+     "c0_grupo": null,
+     "atribuida": "P1477",
+     "cartao": null,
+     "verdade": null,
+     "verdade_quando": null,
+     "verdade_no_pool": null,
+     "verdade_rank": null,
+     "verdade_rejeitada_aqui": null,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "margem"
+    },
+    {
+     "cell": [
+      5,
+      33
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.2017110167018403,
+     "d2": 1.4398370259948532,
+     "margem": 1.1981558011730327,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1115",
+     "c0_grupo": null,
+     "atribuida": "P1115",
+     "cartao": null,
+     "verdade": null,
+     "verdade_quando": null,
+     "verdade_no_pool": null,
+     "verdade_rank": null,
+     "verdade_rejeitada_aqui": null,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "margem"
+    }
+   ],
+   "n": 3452,
+   "t": "2026-12-01T03:26:02",
+   "ultimo": {
+    "action": "hole_confirmed",
+    "piece": "P1276",
+    "cell": [
+     5,
+     43
+    ],
+    "regra": "alta"
+   }
+  },
+  {
+   "pausa": {
+    "alta": false,
+    "uma_vizinha": false
+   },
+   "n_buracos": 207,
+   "n_pool": 516,
+   "linhas": [
+    {
+     "cell": [
+      5,
+      44
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.1823950013928848,
+     "d2": 2.511126512096242,
+     "margem": 2.123762794276096,
+     "confianca": "alta",
+     "sugestao": "alta",
+     "regra_sem_zona": "alta",
+     "c0": "P1261",
+     "c0_grupo": null,
+     "atribuida": "P1261",
+     "cartao": [
+      "alta",
+      "P1261"
+     ],
+     "verdade": "P1261",
+     "verdade_quando": 3455,
+     "verdade_no_pool": true,
+     "verdade_rank": 1,
+     "verdade_rejeitada_aqui": false,
+     "n_rejeitadas_aqui": 0
+    },
+    {
+     "cell": [
+      6,
+      49
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.2654278037427518,
+     "d2": 1.948050854917808,
+     "margem": 1.539440534778882,
+     "confianca": "alta",
+     "sugestao": "alta",
+     "regra_sem_zona": "alta",
+     "c0": "P1242",
+     "c0_grupo": null,
+     "atribuida": "P1242",
+     "cartao": [
+      "alta",
+      "P1242"
+     ],
+     "verdade": "P1242",
+     "verdade_quando": 3518,
+     "verdade_no_pool": true,
+     "verdade_rank": 1,
+     "verdade_rejeitada_aqui": false,
+     "n_rejeitadas_aqui": 0
+    },
+    {
+     "cell": [
+      5,
+      50
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.1735856372730946,
+     "d2": 1.7622226093355413,
+     "margem": 1.5015713837723716,
+     "confianca": "alta",
+     "sugestao": "alta",
+     "regra_sem_zona": "alta",
+     "c0": "P1402",
+     "c0_grupo": null,
+     "atribuida": "P1402",
+     "cartao": [
+      "alta",
+      "P1402"
+     ],
+     "verdade": "P1402",
+     "verdade_quando": 3470,
+     "verdade_no_pool": true,
+     "verdade_rank": 1,
+     "verdade_rejeitada_aqui": false,
+     "n_rejeitadas_aqui": 0
+    },
+    {
+     "cell": [
+      5,
+      62
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.118091522534622,
+     "d2": 1.5736432052851184,
+     "margem": 1.4074368453467907,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1329",
+     "c0_grupo": null,
+     "atribuida": "P1260",
+     "cartao": null,
+     "verdade": "P1329",
+     "verdade_quando": 3524,
+     "verdade_no_pool": true,
+     "verdade_rank": 1,
+     "verdade_rejeitada_aqui": false,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "afetacao"
+    },
+    {
+     "cell": [
+      8,
+      11
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.4103661561112142,
+     "d2": 1.905951564442556,
+     "margem": 1.3513877628046702,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1477",
+     "c0_grupo": null,
+     "atribuida": "P1477",
+     "cartao": null,
+     "verdade": null,
+     "verdade_quando": null,
+     "verdade_no_pool": null,
+     "verdade_rank": null,
+     "verdade_rejeitada_aqui": null,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "margem"
+    },
+    {
+     "cell": [
+      5,
+      33
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.2017110167018403,
+     "d2": 1.4398370259948532,
+     "margem": 1.1981558011730327,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1115",
+     "c0_grupo": null,
+     "atribuida": "P1115",
+     "cartao": null,
+     "verdade": null,
+     "verdade_quando": null,
+     "verdade_no_pool": null,
+     "verdade_rank": null,
+     "verdade_rejeitada_aqui": null,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "margem"
+    }
+   ],
+   "n": 3455,
+   "t": "2026-12-01T03:26:27",
+   "ultimo": {
+    "action": "hole_confirmed",
+    "piece": "P1261",
+    "cell": [
+     5,
+     44
+    ],
+    "regra": "alta"
+   }
+  },
+  {
+   "pausa": {
+    "alta": false,
+    "uma_vizinha": false
+   },
+   "n_buracos": 206,
+   "n_pool": 515,
+   "linhas": [
+    {
+     "cell": [
+      6,
+      49
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.2654278037427518,
+     "d2": 1.948050854917808,
+     "margem": 1.539440534778882,
+     "confianca": "alta",
+     "sugestao": "alta",
+     "regra_sem_zona": "alta",
+     "c0": "P1242",
+     "c0_grupo": null,
+     "atribuida": "P1242",
+     "cartao": [
+      "alta",
+      "P1242"
+     ],
+     "verdade": "P1242",
+     "verdade_quando": 3518,
+     "verdade_no_pool": true,
+     "verdade_rank": 1,
+     "verdade_rejeitada_aqui": false,
+     "n_rejeitadas_aqui": 0
+    },
+    {
+     "cell": [
+      5,
+      50
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.1735856372730946,
+     "d2": 1.7622226093355413,
+     "margem": 1.5015713837723716,
+     "confianca": "alta",
+     "sugestao": "alta",
+     "regra_sem_zona": "alta",
+     "c0": "P1402",
+     "c0_grupo": null,
+     "atribuida": "P1402",
+     "cartao": [
+      "alta",
+      "P1402"
+     ],
+     "verdade": "P1402",
+     "verdade_quando": 3470,
+     "verdade_no_pool": true,
+     "verdade_rank": 1,
+     "verdade_rejeitada_aqui": false,
+     "n_rejeitadas_aqui": 0
+    },
+    {
+     "cell": [
+      5,
+      62
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.118091522534622,
+     "d2": 1.5736432052851184,
+     "margem": 1.4074368453467907,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1329",
+     "c0_grupo": null,
+     "atribuida": "P1260",
+     "cartao": null,
+     "verdade": "P1329",
+     "verdade_quando": 3524,
+     "verdade_no_pool": true,
+     "verdade_rank": 1,
+     "verdade_rejeitada_aqui": false,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "afetacao"
+    },
+    {
+     "cell": [
+      8,
+      11
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.4103661561112142,
+     "d2": 1.905951564442556,
+     "margem": 1.3513877628046702,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1477",
+     "c0_grupo": null,
+     "atribuida": "P1477",
+     "cartao": null,
+     "verdade": null,
+     "verdade_quando": null,
+     "verdade_no_pool": null,
+     "verdade_rank": null,
+     "verdade_rejeitada_aqui": null,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "margem"
+    },
+    {
+     "cell": [
+      5,
+      33
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.2017110167018403,
+     "d2": 1.4398370259948532,
+     "margem": 1.1981558011730327,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1115",
+     "c0_grupo": null,
+     "atribuida": "P1115",
+     "cartao": null,
+     "verdade": null,
+     "verdade_quando": null,
+     "verdade_no_pool": null,
+     "verdade_rank": null,
+     "verdade_rejeitada_aqui": null,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "margem"
+    }
+   ],
+   "n": 3458,
+   "t": "2026-12-01T03:27:45",
+   "ultimo": {
+    "action": "hole_confirmed",
+    "piece": "P1283",
+    "cell": [
+     6,
+     51
+    ],
+    "regra": "alta"
+   }
+  },
+  {
+   "pausa": {
+    "alta": false,
+    "uma_vizinha": false
+   },
+   "n_buracos": 207,
+   "n_pool": 514,
+   "linhas": [
+    {
+     "cell": [
+      6,
+      49
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.2654278037427518,
+     "d2": 1.948050854917808,
+     "margem": 1.539440534778882,
+     "confianca": "alta",
+     "sugestao": "alta",
+     "regra_sem_zona": "alta",
+     "c0": "P1242",
+     "c0_grupo": null,
+     "atribuida": "P1242",
+     "cartao": [
+      "alta",
+      "P1242"
+     ],
+     "verdade": "P1242",
+     "verdade_quando": 3518,
+     "verdade_no_pool": true,
+     "verdade_rank": 1,
+     "verdade_rejeitada_aqui": false,
+     "n_rejeitadas_aqui": 0
+    },
+    {
+     "cell": [
+      5,
+      50
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.1735856372730946,
+     "d2": 1.7622226093355413,
+     "margem": 1.5015713837723716,
+     "confianca": "alta",
+     "sugestao": "alta",
+     "regra_sem_zona": "alta",
+     "c0": "P1402",
+     "c0_grupo": null,
+     "atribuida": "P1402",
+     "cartao": [
+      "alta",
+      "P1402"
+     ],
+     "verdade": "P1402",
+     "verdade_quando": 3470,
+     "verdade_no_pool": true,
+     "verdade_rank": 1,
+     "verdade_rejeitada_aqui": false,
+     "n_rejeitadas_aqui": 0
+    },
+    {
+     "cell": [
+      5,
+      62
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.118091522534622,
+     "d2": 1.5736432052851184,
+     "margem": 1.4074368453467907,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1329",
+     "c0_grupo": null,
+     "atribuida": "P1260",
+     "cartao": null,
+     "verdade": "P1329",
+     "verdade_quando": 3524,
+     "verdade_no_pool": true,
+     "verdade_rank": 1,
+     "verdade_rejeitada_aqui": false,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "afetacao"
+    },
+    {
+     "cell": [
+      8,
+      11
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.4103661561112142,
+     "d2": 1.905951564442556,
+     "margem": 1.3513877628046702,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1477",
+     "c0_grupo": null,
+     "atribuida": "P1477",
+     "cartao": null,
+     "verdade": null,
+     "verdade_quando": null,
+     "verdade_no_pool": null,
+     "verdade_rank": null,
+     "verdade_rejeitada_aqui": null,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "margem"
+    },
+    {
+     "cell": [
+      5,
+      33
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.2017110167018403,
+     "d2": 1.4398370259948532,
+     "margem": 1.1981558011730327,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1115",
+     "c0_grupo": null,
+     "atribuida": "P1115",
+     "cartao": null,
+     "verdade": null,
+     "verdade_quando": null,
+     "verdade_no_pool": null,
+     "verdade_rank": null,
+     "verdade_rejeitada_aqui": null,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "margem"
+    }
+   ],
+   "n": 3461,
+   "t": "2026-12-01T03:28:12",
+   "ultimo": {
+    "action": "hole_confirmed",
+    "piece": "P1088",
+    "cell": [
+     6,
+     43
+    ],
+    "regra": "alta"
+   }
+  },
+  {
+   "pausa": {
+    "alta": false,
+    "uma_vizinha": false
+   },
+   "n_buracos": 207,
+   "n_pool": 513,
+   "linhas": [
+    {
+     "cell": [
+      6,
+      44
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.1379406870608133,
+     "d2": 2.2319416648115884,
+     "margem": 1.9613866436013199,
+     "confianca": "alta",
+     "sugestao": "alta",
+     "regra_sem_zona": "alta",
+     "c0": "P1105",
+     "c0_grupo": null,
+     "atribuida": "P1105",
+     "cartao": [
+      "alta",
+      "P1105"
+     ],
+     "verdade": "P1105",
+     "verdade_quando": 3464,
+     "verdade_no_pool": true,
+     "verdade_rank": 1,
+     "verdade_rejeitada_aqui": false,
+     "n_rejeitadas_aqui": 0
+    },
+    {
+     "cell": [
+      6,
+      49
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.2654278037427518,
+     "d2": 1.948050854917808,
+     "margem": 1.539440534778882,
+     "confianca": "alta",
+     "sugestao": "alta",
+     "regra_sem_zona": "alta",
+     "c0": "P1242",
+     "c0_grupo": null,
+     "atribuida": "P1242",
+     "cartao": [
+      "alta",
+      "P1242"
+     ],
+     "verdade": "P1242",
+     "verdade_quando": 3518,
+     "verdade_no_pool": true,
+     "verdade_rank": 1,
+     "verdade_rejeitada_aqui": false,
+     "n_rejeitadas_aqui": 0
+    },
+    {
+     "cell": [
+      5,
+      50
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.1735856372730946,
+     "d2": 1.7622226093355413,
+     "margem": 1.5015713837723716,
+     "confianca": "alta",
+     "sugestao": "alta",
+     "regra_sem_zona": "alta",
+     "c0": "P1402",
+     "c0_grupo": null,
+     "atribuida": "P1402",
+     "cartao": [
+      "alta",
+      "P1402"
+     ],
+     "verdade": "P1402",
+     "verdade_quando": 3470,
+     "verdade_no_pool": true,
+     "verdade_rank": 1,
+     "verdade_rejeitada_aqui": false,
+     "n_rejeitadas_aqui": 0
+    },
+    {
+     "cell": [
+      5,
+      62
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.118091522534622,
+     "d2": 1.5736432052851184,
+     "margem": 1.4074368453467907,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1329",
+     "c0_grupo": null,
+     "atribuida": "P1260",
+     "cartao": null,
+     "verdade": "P1329",
+     "verdade_quando": 3524,
+     "verdade_no_pool": true,
+     "verdade_rank": 1,
+     "verdade_rejeitada_aqui": false,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "afetacao"
+    },
+    {
+     "cell": [
+      8,
+      11
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.4103661561112142,
+     "d2": 1.905951564442556,
+     "margem": 1.3513877628046702,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1477",
+     "c0_grupo": null,
+     "atribuida": "P1477",
+     "cartao": null,
+     "verdade": null,
+     "verdade_quando": null,
+     "verdade_no_pool": null,
+     "verdade_rank": null,
+     "verdade_rejeitada_aqui": null,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "margem"
+    },
+    {
+     "cell": [
+      5,
+      33
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.2017110167018403,
+     "d2": 1.4398370259948532,
+     "margem": 1.1981558011730327,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1115",
+     "c0_grupo": null,
+     "atribuida": "P1115",
+     "cartao": null,
+     "verdade": null,
+     "verdade_quando": null,
+     "verdade_no_pool": null,
+     "verdade_rank": null,
+     "verdade_rejeitada_aqui": null,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "margem"
+    }
+   ],
+   "n": 3464,
+   "t": "2026-12-01T03:28:44",
+   "ultimo": {
+    "action": "hole_confirmed",
+    "piece": "P1105",
+    "cell": [
+     6,
+     44
+    ],
+    "regra": "alta"
+   }
+  },
+  {
+   "pausa": {
+    "alta": false,
+    "uma_vizinha": false
+   },
+   "n_buracos": 207,
+   "n_pool": 512,
+   "linhas": [
+    {
+     "cell": [
+      6,
+      49
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.2654278037427518,
+     "d2": 1.948050854917808,
+     "margem": 1.539440534778882,
+     "confianca": "alta",
+     "sugestao": "alta",
+     "regra_sem_zona": "alta",
+     "c0": "P1242",
+     "c0_grupo": null,
+     "atribuida": "P1242",
+     "cartao": [
+      "alta",
+      "P1242"
+     ],
+     "verdade": "P1242",
+     "verdade_quando": 3518,
+     "verdade_no_pool": true,
+     "verdade_rank": 1,
+     "verdade_rejeitada_aqui": false,
+     "n_rejeitadas_aqui": 0
+    },
+    {
+     "cell": [
+      5,
+      50
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.1735856372730946,
+     "d2": 1.7622226093355413,
+     "margem": 1.5015713837723716,
+     "confianca": "alta",
+     "sugestao": "alta",
+     "regra_sem_zona": "alta",
+     "c0": "P1402",
+     "c0_grupo": null,
+     "atribuida": "P1402",
+     "cartao": [
+      "alta",
+      "P1402"
+     ],
+     "verdade": "P1402",
+     "verdade_quando": 3470,
+     "verdade_no_pool": true,
+     "verdade_rank": 1,
+     "verdade_rejeitada_aqui": false,
+     "n_rejeitadas_aqui": 0
+    },
+    {
+     "cell": [
+      5,
+      62
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.118091522534622,
+     "d2": 1.5736432052851184,
+     "margem": 1.4074368453467907,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1329",
+     "c0_grupo": null,
+     "atribuida": "P1260",
+     "cartao": null,
+     "verdade": "P1329",
+     "verdade_quando": 3524,
+     "verdade_no_pool": true,
+     "verdade_rank": 1,
+     "verdade_rejeitada_aqui": false,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "afetacao"
+    },
+    {
+     "cell": [
+      8,
+      11
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.4103661561112142,
+     "d2": 1.905951564442556,
+     "margem": 1.3513877628046702,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1477",
+     "c0_grupo": null,
+     "atribuida": "P1477",
+     "cartao": null,
+     "verdade": null,
+     "verdade_quando": null,
+     "verdade_no_pool": null,
+     "verdade_rank": null,
+     "verdade_rejeitada_aqui": null,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "margem"
+    },
+    {
+     "cell": [
+      5,
+      33
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.2017110167018403,
+     "d2": 1.4398370259948532,
+     "margem": 1.1981558011730327,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1115",
+     "c0_grupo": null,
+     "atribuida": "P1115",
+     "cartao": null,
+     "verdade": null,
+     "verdade_quando": null,
+     "verdade_no_pool": null,
+     "verdade_rank": null,
+     "verdade_rejeitada_aqui": null,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "margem"
+    }
+   ],
+   "n": 3467,
+   "t": "2026-12-01T03:29:07",
+   "ultimo": {
+    "action": "hole_confirmed",
+    "piece": "P1353",
+    "cell": [
+     6,
+     54
+    ],
+    "regra": "alta"
+   }
+  },
+  {
+   "pausa": {
+    "alta": false,
+    "uma_vizinha": false
+   },
+   "n_buracos": 207,
+   "n_pool": 511,
+   "linhas": [
+    {
+     "cell": [
+      6,
+      49
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.2654278037427518,
+     "d2": 1.948050854917808,
+     "margem": 1.539440534778882,
+     "confianca": "alta",
+     "sugestao": "alta",
+     "regra_sem_zona": "alta",
+     "c0": "P1242",
+     "c0_grupo": null,
+     "atribuida": "P1242",
+     "cartao": [
+      "alta",
+      "P1242"
+     ],
+     "verdade": "P1242",
+     "verdade_quando": 3518,
+     "verdade_no_pool": true,
+     "verdade_rank": 1,
+     "verdade_rejeitada_aqui": false,
+     "n_rejeitadas_aqui": 0
+    },
+    {
+     "cell": [
+      5,
+      50
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.1735856372730946,
+     "d2": 1.7622226093355413,
+     "margem": 1.5015713837723716,
+     "confianca": "alta",
+     "sugestao": "alta",
+     "regra_sem_zona": "alta",
+     "c0": "P1402",
+     "c0_grupo": null,
+     "atribuida": "P1402",
+     "cartao": [
+      "alta",
+      "P1402"
+     ],
+     "verdade": "P1402",
+     "verdade_quando": 3470,
+     "verdade_no_pool": true,
+     "verdade_rank": 1,
+     "verdade_rejeitada_aqui": false,
+     "n_rejeitadas_aqui": 0
+    },
+    {
+     "cell": [
+      5,
+      62
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.118091522534622,
+     "d2": 1.5736432052851184,
+     "margem": 1.4074368453467907,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1329",
+     "c0_grupo": null,
+     "atribuida": "P1260",
+     "cartao": null,
+     "verdade": "P1329",
+     "verdade_quando": 3524,
+     "verdade_no_pool": true,
+     "verdade_rank": 1,
+     "verdade_rejeitada_aqui": false,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "afetacao"
+    },
+    {
+     "cell": [
+      8,
+      11
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.4103661561112142,
+     "d2": 1.905951564442556,
+     "margem": 1.3513877628046702,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1477",
+     "c0_grupo": null,
+     "atribuida": "P1477",
+     "cartao": null,
+     "verdade": null,
+     "verdade_quando": null,
+     "verdade_no_pool": null,
+     "verdade_rank": null,
+     "verdade_rejeitada_aqui": null,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "margem"
+    },
+    {
+     "cell": [
+      5,
+      33
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.2017110167018403,
+     "d2": 1.4398370259948532,
+     "margem": 1.1981558011730327,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1115",
+     "c0_grupo": null,
+     "atribuida": "P1115",
+     "cartao": null,
+     "verdade": null,
+     "verdade_quando": null,
+     "verdade_no_pool": null,
+     "verdade_rank": null,
+     "verdade_rejeitada_aqui": null,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "margem"
+    }
+   ],
+   "n": 3470,
+   "t": "2026-12-01T03:29:38",
+   "ultimo": {
+    "action": "hole_confirmed",
+    "piece": "P1402",
+    "cell": [
+     5,
+     50
+    ],
+    "regra": "alta"
+   }
+  },
+  {
+   "pausa": {
+    "alta": false,
+    "uma_vizinha": false
+   },
+   "n_buracos": 206,
+   "n_pool": 510,
+   "linhas": [
+    {
+     "cell": [
+      6,
+      49
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.2654278037427518,
+     "d2": 1.948050854917808,
+     "margem": 1.539440534778882,
+     "confianca": "alta",
+     "sugestao": "alta",
+     "regra_sem_zona": "alta",
+     "c0": "P1242",
+     "c0_grupo": null,
+     "atribuida": "P1242",
+     "cartao": [
+      "alta",
+      "P1242"
+     ],
+     "verdade": "P1242",
+     "verdade_quando": 3518,
+     "verdade_no_pool": true,
+     "verdade_rank": 1,
+     "verdade_rejeitada_aqui": false,
+     "n_rejeitadas_aqui": 0
+    },
+    {
+     "cell": [
+      5,
+      62
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.118091522534622,
+     "d2": 1.5736432052851184,
+     "margem": 1.4074368453467907,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1329",
+     "c0_grupo": null,
+     "atribuida": "P1260",
+     "cartao": null,
+     "verdade": "P1329",
+     "verdade_quando": 3524,
+     "verdade_no_pool": true,
+     "verdade_rank": 1,
+     "verdade_rejeitada_aqui": false,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "afetacao"
+    },
+    {
+     "cell": [
+      8,
+      11
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.4103661561112142,
+     "d2": 1.905951564442556,
+     "margem": 1.3513877628046702,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1477",
+     "c0_grupo": null,
+     "atribuida": "P1477",
+     "cartao": null,
+     "verdade": null,
+     "verdade_quando": null,
+     "verdade_no_pool": null,
+     "verdade_rank": null,
+     "verdade_rejeitada_aqui": null,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "margem"
+    },
+    {
+     "cell": [
+      5,
+      33
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.2017110167018403,
+     "d2": 1.4398370259948532,
+     "margem": 1.1981558011730327,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1115",
+     "c0_grupo": null,
+     "atribuida": "P1115",
+     "cartao": null,
+     "verdade": null,
+     "verdade_quando": null,
+     "verdade_no_pool": null,
+     "verdade_rank": null,
+     "verdade_rejeitada_aqui": null,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "margem"
+    }
+   ],
+   "n": 3473,
+   "t": "2026-12-01T03:30:12",
+   "ultimo": {
+    "action": "hole_confirmed",
+    "piece": "P0167",
+    "cell": [
+     7,
+     45
+    ],
+    "regra": "alta"
+   }
+  },
+  {
+   "pausa": {
+    "alta": false,
+    "uma_vizinha": false
+   },
+   "n_buracos": 206,
+   "n_pool": 509,
+   "linhas": [
+    {
+     "cell": [
+      6,
+      49
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.2654278037427518,
+     "d2": 1.948050854917808,
+     "margem": 1.539440534778882,
+     "confianca": "alta",
+     "sugestao": "alta",
+     "regra_sem_zona": "alta",
+     "c0": "P1242",
+     "c0_grupo": null,
+     "atribuida": "P1242",
+     "cartao": [
+      "alta",
+      "P1242"
+     ],
+     "verdade": "P1242",
+     "verdade_quando": 3518,
+     "verdade_no_pool": true,
+     "verdade_rank": 1,
+     "verdade_rejeitada_aqui": false,
+     "n_rejeitadas_aqui": 0
+    },
+    {
+     "cell": [
+      5,
+      62
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.118091522534622,
+     "d2": 1.5736432052851184,
+     "margem": 1.4074368453467907,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1329",
+     "c0_grupo": null,
+     "atribuida": "P1260",
+     "cartao": null,
+     "verdade": "P1329",
+     "verdade_quando": 3524,
+     "verdade_no_pool": true,
+     "verdade_rank": 1,
+     "verdade_rejeitada_aqui": false,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "afetacao"
+    },
+    {
+     "cell": [
+      8,
+      11
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.4103661561112142,
+     "d2": 1.905951564442556,
+     "margem": 1.3513877628046702,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1477",
+     "c0_grupo": null,
+     "atribuida": "P1477",
+     "cartao": null,
+     "verdade": null,
+     "verdade_quando": null,
+     "verdade_no_pool": null,
+     "verdade_rank": null,
+     "verdade_rejeitada_aqui": null,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "margem"
+    },
+    {
+     "cell": [
+      5,
+      33
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.2017110167018403,
+     "d2": 1.4398370259948532,
+     "margem": 1.1981558011730327,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1115",
+     "c0_grupo": null,
+     "atribuida": "P1115",
+     "cartao": null,
+     "verdade": null,
+     "verdade_quando": null,
+     "verdade_no_pool": null,
+     "verdade_rank": null,
+     "verdade_rejeitada_aqui": null,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "margem"
+    }
+   ],
+   "n": 3476,
+   "t": "2026-12-01T03:30:36",
+   "ultimo": {
+    "action": "hole_confirmed",
+    "piece": "P0152",
+    "cell": [
+     7,
+     54
+    ],
+    "regra": "uma_vizinha"
+   }
+  },
+  {
+   "pausa": {
+    "alta": false,
+    "uma_vizinha": false
+   },
+   "n_buracos": 210,
+   "n_pool": 508,
+   "linhas": [
+    {
+     "cell": [
+      6,
+      49
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.2654278037427518,
+     "d2": 1.948050854917808,
+     "margem": 1.539440534778882,
+     "confianca": "alta",
+     "sugestao": "alta",
+     "regra_sem_zona": "alta",
+     "c0": "P1242",
+     "c0_grupo": null,
+     "atribuida": "P1242",
+     "cartao": [
+      "alta",
+      "P1242"
+     ],
+     "verdade": "P1242",
+     "verdade_quando": 3518,
+     "verdade_no_pool": true,
+     "verdade_rank": 1,
+     "verdade_rejeitada_aqui": false,
+     "n_rejeitadas_aqui": 0
+    },
+    {
+     "cell": [
+      5,
+      62
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.118091522534622,
+     "d2": 1.5736432052851184,
+     "margem": 1.4074368453467907,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1329",
+     "c0_grupo": null,
+     "atribuida": "P1260",
+     "cartao": null,
+     "verdade": "P1329",
+     "verdade_quando": 3524,
+     "verdade_no_pool": true,
+     "verdade_rank": 1,
+     "verdade_rejeitada_aqui": false,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "afetacao"
+    },
+    {
+     "cell": [
+      8,
+      11
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.4103661561112142,
+     "d2": 1.905951564442556,
+     "margem": 1.3513877628046702,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1477",
+     "c0_grupo": null,
+     "atribuida": "P1477",
+     "cartao": null,
+     "verdade": null,
+     "verdade_quando": null,
+     "verdade_no_pool": null,
+     "verdade_rank": null,
+     "verdade_rejeitada_aqui": null,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "margem"
+    },
+    {
+     "cell": [
+      5,
+      33
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.2017110167018403,
+     "d2": 1.4398370259948532,
+     "margem": 1.1981558011730327,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1115",
+     "c0_grupo": null,
+     "atribuida": "P1115",
+     "cartao": null,
+     "verdade": null,
+     "verdade_quando": null,
+     "verdade_no_pool": null,
+     "verdade_rank": null,
+     "verdade_rejeitada_aqui": null,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "margem"
+    }
+   ],
+   "n": 3481,
+   "t": "2026-12-01T03:32:59",
+   "ultimo": {
+    "action": "hole_confirmed",
+    "piece": "P1465",
+    "cell": [
+     6,
+     50
+    ],
+    "regra": "alta"
+   }
+  },
+  {
+   "pausa": {
+    "alta": false,
+    "uma_vizinha": false
+   },
+   "n_buracos": 209,
+   "n_pool": 507,
+   "linhas": [
+    {
+     "cell": [
+      6,
+      49
+     ],
+     "m": 4,
+     "viz_ocupadas": 4,
+     "viz_fora": false,
+     "d1": 1.1558419119919527,
+     "d2": 2.123234886008428,
+     "margem": 1.8369595910822194,
+     "confianca": "alta",
+     "sugestao": "alta",
+     "regra_sem_zona": "alta",
+     "c0": "P1242",
+     "c0_grupo": null,
+     "atribuida": "P1242",
+     "cartao": [
+      "alta",
+      "P1242"
+     ],
+     "verdade": "P1242",
+     "verdade_quando": 3518,
+     "verdade_no_pool": true,
+     "verdade_rank": 1,
+     "verdade_rejeitada_aqui": false,
+     "n_rejeitadas_aqui": 0
+    },
+    {
+     "cell": [
+      5,
+      62
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.118091522534622,
+     "d2": 1.5736432052851184,
+     "margem": 1.4074368453467907,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1329",
+     "c0_grupo": null,
+     "atribuida": "P1260",
+     "cartao": null,
+     "verdade": "P1329",
+     "verdade_quando": 3524,
+     "verdade_no_pool": true,
+     "verdade_rank": 1,
+     "verdade_rejeitada_aqui": false,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "afetacao"
+    },
+    {
+     "cell": [
+      8,
+      11
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.4103661561112142,
+     "d2": 1.905951564442556,
+     "margem": 1.3513877628046702,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1477",
+     "c0_grupo": null,
+     "atribuida": "P1477",
+     "cartao": null,
+     "verdade": null,
+     "verdade_quando": null,
+     "verdade_no_pool": null,
+     "verdade_rank": null,
+     "verdade_rejeitada_aqui": null,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "margem"
+    },
+    {
+     "cell": [
+      5,
+      33
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.2017110167018403,
+     "d2": 1.4398370259948532,
+     "margem": 1.1981558011730327,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1115",
+     "c0_grupo": null,
+     "atribuida": "P1115",
+     "cartao": null,
+     "verdade": null,
+     "verdade_quando": null,
+     "verdade_no_pool": null,
+     "verdade_rank": null,
+     "verdade_rejeitada_aqui": null,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "margem"
+    }
+   ],
+   "n": 3484,
+   "t": "2026-12-01T03:33:20",
+   "ultimo": {
+    "action": "hole_confirmed",
+    "piece": "P1488",
+    "cell": [
+     7,
+     53
+    ],
+    "regra": "alta"
+   }
+  },
+  {
+   "pausa": {
+    "alta": false,
+    "uma_vizinha": false
+   },
+   "n_buracos": 209,
+   "n_pool": 506,
+   "linhas": [
+    {
+     "cell": [
+      6,
+      49
+     ],
+     "m": 4,
+     "viz_ocupadas": 4,
+     "viz_fora": false,
+     "d1": 1.1558419119919527,
+     "d2": 2.123234886008428,
+     "margem": 1.8369595910822194,
+     "confianca": "alta",
+     "sugestao": "alta",
+     "regra_sem_zona": "alta",
+     "c0": "P1242",
+     "c0_grupo": null,
+     "atribuida": "P1242",
+     "cartao": [
+      "alta",
+      "P1242"
+     ],
+     "verdade": "P1242",
+     "verdade_quando": 3518,
+     "verdade_no_pool": true,
+     "verdade_rank": 1,
+     "verdade_rejeitada_aqui": false,
+     "n_rejeitadas_aqui": 0
+    },
+    {
+     "cell": [
+      5,
+      62
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.118091522534622,
+     "d2": 1.5736432052851184,
+     "margem": 1.4074368453467907,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1329",
+     "c0_grupo": null,
+     "atribuida": "P1260",
+     "cartao": null,
+     "verdade": "P1329",
+     "verdade_quando": 3524,
+     "verdade_no_pool": true,
+     "verdade_rank": 1,
+     "verdade_rejeitada_aqui": false,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "afetacao"
+    },
+    {
+     "cell": [
+      8,
+      11
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.4103661561112142,
+     "d2": 1.905951564442556,
+     "margem": 1.3513877628046702,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1477",
+     "c0_grupo": null,
+     "atribuida": "P1477",
+     "cartao": null,
+     "verdade": null,
+     "verdade_quando": null,
+     "verdade_no_pool": null,
+     "verdade_rank": null,
+     "verdade_rejeitada_aqui": null,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "margem"
+    },
+    {
+     "cell": [
+      5,
+      33
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.2017110167018403,
+     "d2": 1.4398370259948532,
+     "margem": 1.1981558011730327,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1115",
+     "c0_grupo": null,
+     "atribuida": "P1115",
+     "cartao": null,
+     "verdade": null,
+     "verdade_quando": null,
+     "verdade_no_pool": null,
+     "verdade_rank": null,
+     "verdade_rejeitada_aqui": null,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "margem"
+    }
+   ],
+   "n": 3487,
+   "t": "2026-12-01T03:34:45",
+   "ultimo": {
+    "action": "hole_confirmed",
+    "piece": "P0984",
+    "cell": [
+     8,
+     47
+    ],
+    "regra": "alta"
+   }
+  },
+  {
+   "pausa": {
+    "alta": false,
+    "uma_vizinha": false
+   },
+   "n_buracos": 210,
+   "n_pool": 501,
+   "linhas": [
+    {
+     "cell": [
+      6,
+      49
+     ],
+     "m": 4,
+     "viz_ocupadas": 4,
+     "viz_fora": false,
+     "d1": 1.1558419119919527,
+     "d2": 2.123234886008428,
+     "margem": 1.8369595910822194,
+     "confianca": "alta",
+     "sugestao": "alta",
+     "regra_sem_zona": "alta",
+     "c0": "P1242",
+     "c0_grupo": null,
+     "atribuida": "P1242",
+     "cartao": [
+      "alta",
+      "P1242"
+     ],
+     "verdade": "P1242",
+     "verdade_quando": 3518,
+     "verdade_no_pool": true,
+     "verdade_rank": 1,
+     "verdade_rejeitada_aqui": false,
+     "n_rejeitadas_aqui": 0
+    },
+    {
+     "cell": [
+      5,
+      62
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.118091522534622,
+     "d2": 1.5736432052851184,
+     "margem": 1.4074368453467907,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1329",
+     "c0_grupo": null,
+     "atribuida": "P1329",
+     "cartao": null,
+     "verdade": "P1329",
+     "verdade_quando": 3524,
+     "verdade_no_pool": true,
+     "verdade_rank": 1,
+     "verdade_rejeitada_aqui": false,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "margem"
+    },
+    {
+     "cell": [
+      8,
+      11
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.4103661561112142,
+     "d2": 1.905951564442556,
+     "margem": 1.3513877628046702,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1477",
+     "c0_grupo": null,
+     "atribuida": "P1477",
+     "cartao": null,
+     "verdade": null,
+     "verdade_quando": null,
+     "verdade_no_pool": null,
+     "verdade_rank": null,
+     "verdade_rejeitada_aqui": null,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "margem"
+    },
+    {
+     "cell": [
+      9,
+      62
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.1275978043869757,
+     "d2": 1.4601925701083782,
+     "margem": 1.294958685115762,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1163",
+     "c0_grupo": null,
+     "atribuida": "P1163",
+     "cartao": null,
+     "verdade": null,
+     "verdade_quando": null,
+     "verdade_no_pool": null,
+     "verdade_rank": null,
+     "verdade_rejeitada_aqui": null,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "margem"
+    },
+    {
+     "cell": [
+      5,
+      33
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.2017110167018403,
+     "d2": 1.4398370259948532,
+     "margem": 1.1981558011730327,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1115",
+     "c0_grupo": null,
+     "atribuida": "P1115",
+     "cartao": null,
+     "verdade": null,
+     "verdade_quando": null,
+     "verdade_no_pool": null,
+     "verdade_rank": null,
+     "verdade_rejeitada_aqui": null,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "margem"
+    }
+   ],
+   "n": 3492,
+   "t": "2026-12-01T03:36:09",
+   "ultimo": {
+    "action": "hole_confirmed",
+    "piece": "P0965",
+    "cell": [
+     15,
+     57
+    ],
+    "regra": "alta"
+   }
+  },
+  {
+   "pausa": {
+    "alta": false,
+    "uma_vizinha": false
+   },
+   "n_buracos": 224,
+   "n_pool": 500,
+   "linhas": [
+    {
+     "cell": [
+      6,
+      49
+     ],
+     "m": 4,
+     "viz_ocupadas": 4,
+     "viz_fora": false,
+     "d1": 1.1558419119919527,
+     "d2": 2.123234886008428,
+     "margem": 1.8369595910822194,
+     "confianca": "alta",
+     "sugestao": "alta",
+     "regra_sem_zona": "alta",
+     "c0": "P1242",
+     "c0_grupo": null,
+     "atribuida": "P1242",
+     "cartao": [
+      "alta",
+      "P1242"
+     ],
+     "verdade": "P1242",
+     "verdade_quando": 3518,
+     "verdade_no_pool": true,
+     "verdade_rank": 1,
+     "verdade_rejeitada_aqui": false,
+     "n_rejeitadas_aqui": 0
+    },
+    {
+     "cell": [
+      5,
+      62
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.118091522534622,
+     "d2": 1.5736432052851184,
+     "margem": 1.4074368453467907,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1329",
+     "c0_grupo": null,
+     "atribuida": "P1329",
+     "cartao": null,
+     "verdade": "P1329",
+     "verdade_quando": 3524,
+     "verdade_no_pool": true,
+     "verdade_rank": 1,
+     "verdade_rejeitada_aqui": false,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "margem"
+    },
+    {
+     "cell": [
+      8,
+      11
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.4103661561112142,
+     "d2": 1.905951564442556,
+     "margem": 1.3513877628046702,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1477",
+     "c0_grupo": null,
+     "atribuida": "P1477",
+     "cartao": null,
+     "verdade": null,
+     "verdade_quando": null,
+     "verdade_no_pool": null,
+     "verdade_rank": null,
+     "verdade_rejeitada_aqui": null,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "margem"
+    },
+    {
+     "cell": [
+      9,
+      62
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.1275978043869757,
+     "d2": 1.4601925701083782,
+     "margem": 1.294958685115762,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1163",
+     "c0_grupo": null,
+     "atribuida": "P1163",
+     "cartao": null,
+     "verdade": null,
+     "verdade_quando": null,
+     "verdade_no_pool": null,
+     "verdade_rank": null,
+     "verdade_rejeitada_aqui": null,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "margem"
+    },
+    {
+     "cell": [
+      5,
+      33
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.2017110167018403,
+     "d2": 1.4398370259948532,
+     "margem": 1.1981558011730327,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1115",
+     "c0_grupo": null,
+     "atribuida": "P1115",
+     "cartao": null,
+     "verdade": null,
+     "verdade_quando": null,
+     "verdade_no_pool": null,
+     "verdade_rank": null,
+     "verdade_rejeitada_aqui": null,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "margem"
+    }
+   ],
+   "n": 3497,
+   "t": "2026-12-01T03:37:56",
+   "ultimo": {
+    "action": "hole_confirmed",
+    "piece": "P1003",
+    "cell": [
+     13,
+     58
+    ],
+    "regra": "uma_vizinha"
+   }
+  },
+  {
+   "pausa": {
+    "alta": false,
+    "uma_vizinha": false
+   },
+   "n_buracos": 224,
+   "n_pool": 499,
+   "linhas": [
+    {
+     "cell": [
+      6,
+      49
+     ],
+     "m": 4,
+     "viz_ocupadas": 4,
+     "viz_fora": false,
+     "d1": 1.1558419119919527,
+     "d2": 2.123234886008428,
+     "margem": 1.8369595910822194,
+     "confianca": "alta",
+     "sugestao": "alta",
+     "regra_sem_zona": "alta",
+     "c0": "P1242",
+     "c0_grupo": null,
+     "atribuida": "P1242",
+     "cartao": [
+      "alta",
+      "P1242"
+     ],
+     "verdade": "P1242",
+     "verdade_quando": 3518,
+     "verdade_no_pool": true,
+     "verdade_rank": 1,
+     "verdade_rejeitada_aqui": false,
+     "n_rejeitadas_aqui": 0
+    },
+    {
+     "cell": [
+      5,
+      62
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.118091522534622,
+     "d2": 1.5736432052851184,
+     "margem": 1.4074368453467907,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1329",
+     "c0_grupo": null,
+     "atribuida": "P1329",
+     "cartao": null,
+     "verdade": "P1329",
+     "verdade_quando": 3524,
+     "verdade_no_pool": true,
+     "verdade_rank": 1,
+     "verdade_rejeitada_aqui": false,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "margem"
+    },
+    {
+     "cell": [
+      8,
+      11
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.4103661561112142,
+     "d2": 1.905951564442556,
+     "margem": 1.3513877628046702,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1477",
+     "c0_grupo": null,
+     "atribuida": "P1477",
+     "cartao": null,
+     "verdade": null,
+     "verdade_quando": null,
+     "verdade_no_pool": null,
+     "verdade_rank": null,
+     "verdade_rejeitada_aqui": null,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "margem"
+    },
+    {
+     "cell": [
+      9,
+      62
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.1275978043869757,
+     "d2": 1.4601925701083782,
+     "margem": 1.294958685115762,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1163",
+     "c0_grupo": null,
+     "atribuida": "P1163",
+     "cartao": null,
+     "verdade": null,
+     "verdade_quando": null,
+     "verdade_no_pool": null,
+     "verdade_rank": null,
+     "verdade_rejeitada_aqui": null,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "margem"
+    },
+    {
+     "cell": [
+      5,
+      33
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.2017110167018403,
+     "d2": 1.4398370259948532,
+     "margem": 1.1981558011730327,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1115",
+     "c0_grupo": null,
+     "atribuida": "P1115",
+     "cartao": null,
+     "verdade": null,
+     "verdade_quando": null,
+     "verdade_no_pool": null,
+     "verdade_rank": null,
+     "verdade_rejeitada_aqui": null,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "margem"
+    }
+   ],
+   "n": 3500,
+   "t": "2026-12-01T03:39:58",
+   "ultimo": {
+    "action": "hole_confirmed",
+    "piece": "P0937",
+    "cell": [
+     6,
+     39
+    ],
+    "regra": "alta"
+   }
+  },
+  {
+   "pausa": {
+    "alta": false,
+    "uma_vizinha": false
+   },
+   "n_buracos": 224,
+   "n_pool": 498,
+   "linhas": [
+    {
+     "cell": [
+      6,
+      49
+     ],
+     "m": 4,
+     "viz_ocupadas": 4,
+     "viz_fora": false,
+     "d1": 1.1558419119919527,
+     "d2": 2.123234886008428,
+     "margem": 1.8369595910822194,
+     "confianca": "alta",
+     "sugestao": "alta",
+     "regra_sem_zona": "alta",
+     "c0": "P1242",
+     "c0_grupo": null,
+     "atribuida": "P1242",
+     "cartao": [
+      "alta",
+      "P1242"
+     ],
+     "verdade": "P1242",
+     "verdade_quando": 3518,
+     "verdade_no_pool": true,
+     "verdade_rank": 1,
+     "verdade_rejeitada_aqui": false,
+     "n_rejeitadas_aqui": 0
+    },
+    {
+     "cell": [
+      5,
+      62
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.118091522534622,
+     "d2": 1.5736432052851184,
+     "margem": 1.4074368453467907,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1329",
+     "c0_grupo": null,
+     "atribuida": "P1329",
+     "cartao": null,
+     "verdade": "P1329",
+     "verdade_quando": 3524,
+     "verdade_no_pool": true,
+     "verdade_rank": 1,
+     "verdade_rejeitada_aqui": false,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "margem"
+    },
+    {
+     "cell": [
+      8,
+      11
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.4103661561112142,
+     "d2": 1.905951564442556,
+     "margem": 1.3513877628046702,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1477",
+     "c0_grupo": null,
+     "atribuida": "P1477",
+     "cartao": null,
+     "verdade": null,
+     "verdade_quando": null,
+     "verdade_no_pool": null,
+     "verdade_rank": null,
+     "verdade_rejeitada_aqui": null,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "margem"
+    },
+    {
+     "cell": [
+      9,
+      62
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.1275978043869757,
+     "d2": 1.4601925701083782,
+     "margem": 1.294958685115762,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1163",
+     "c0_grupo": null,
+     "atribuida": "P1163",
+     "cartao": null,
+     "verdade": null,
+     "verdade_quando": null,
+     "verdade_no_pool": null,
+     "verdade_rank": null,
+     "verdade_rejeitada_aqui": null,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "margem"
+    },
+    {
+     "cell": [
+      5,
+      33
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.2017110167018403,
+     "d2": 1.4398370259948532,
+     "margem": 1.1981558011730327,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1115",
+     "c0_grupo": null,
+     "atribuida": "P1115",
+     "cartao": null,
+     "verdade": null,
+     "verdade_quando": null,
+     "verdade_no_pool": null,
+     "verdade_rank": null,
+     "verdade_rejeitada_aqui": null,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "margem"
+    }
+   ],
+   "n": 3503,
+   "t": "2026-12-01T03:40:30",
+   "ultimo": {
+    "action": "hole_confirmed",
+    "piece": "P0963",
+    "cell": [
+     13,
+     57
+    ],
+    "regra": "alta"
+   }
+  },
+  {
+   "pausa": {
+    "alta": false,
+    "uma_vizinha": false
+   },
+   "n_buracos": 225,
+   "n_pool": 497,
+   "linhas": [
+    {
+     "cell": [
+      6,
+      49
+     ],
+     "m": 4,
+     "viz_ocupadas": 4,
+     "viz_fora": false,
+     "d1": 1.1558419119919527,
+     "d2": 2.123234886008428,
+     "margem": 1.8369595910822194,
+     "confianca": "alta",
+     "sugestao": "alta",
+     "regra_sem_zona": "alta",
+     "c0": "P1242",
+     "c0_grupo": null,
+     "atribuida": "P1242",
+     "cartao": [
+      "alta",
+      "P1242"
+     ],
+     "verdade": "P1242",
+     "verdade_quando": 3518,
+     "verdade_no_pool": true,
+     "verdade_rank": 1,
+     "verdade_rejeitada_aqui": false,
+     "n_rejeitadas_aqui": 0
+    },
+    {
+     "cell": [
+      5,
+      62
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.118091522534622,
+     "d2": 1.5736432052851184,
+     "margem": 1.4074368453467907,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1329",
+     "c0_grupo": null,
+     "atribuida": "P1329",
+     "cartao": null,
+     "verdade": "P1329",
+     "verdade_quando": 3524,
+     "verdade_no_pool": true,
+     "verdade_rank": 1,
+     "verdade_rejeitada_aqui": false,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "margem"
+    },
+    {
+     "cell": [
+      8,
+      11
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.4103661561112142,
+     "d2": 1.905951564442556,
+     "margem": 1.3513877628046702,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1477",
+     "c0_grupo": null,
+     "atribuida": "P1477",
+     "cartao": null,
+     "verdade": null,
+     "verdade_quando": null,
+     "verdade_no_pool": null,
+     "verdade_rank": null,
+     "verdade_rejeitada_aqui": null,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "margem"
+    },
+    {
+     "cell": [
+      9,
+      62
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.1275978043869757,
+     "d2": 1.4601925701083782,
+     "margem": 1.294958685115762,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1163",
+     "c0_grupo": null,
+     "atribuida": "P1163",
+     "cartao": null,
+     "verdade": null,
+     "verdade_quando": null,
+     "verdade_no_pool": null,
+     "verdade_rank": null,
+     "verdade_rejeitada_aqui": null,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "margem"
+    },
+    {
+     "cell": [
+      5,
+      33
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.2017110167018403,
+     "d2": 1.4398370259948532,
+     "margem": 1.1981558011730327,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1115",
+     "c0_grupo": null,
+     "atribuida": "P1115",
+     "cartao": null,
+     "verdade": null,
+     "verdade_quando": null,
+     "verdade_no_pool": null,
+     "verdade_rank": null,
+     "verdade_rejeitada_aqui": null,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "margem"
+    }
+   ],
+   "n": 3506,
+   "t": "2026-12-01T03:41:10",
+   "ultimo": {
+    "action": "hole_confirmed",
+    "piece": "P1268",
+    "cell": [
+     7,
+     50
+    ],
+    "regra": "alta"
+   }
+  },
+  {
+   "pausa": {
+    "alta": false,
+    "uma_vizinha": false
+   },
+   "n_buracos": 224,
+   "n_pool": 496,
+   "linhas": [
+    {
+     "cell": [
+      6,
+      49
+     ],
+     "m": 4,
+     "viz_ocupadas": 4,
+     "viz_fora": false,
+     "d1": 1.1558419119919527,
+     "d2": 2.123234886008428,
+     "margem": 1.8369595910822194,
+     "confianca": "alta",
+     "sugestao": "alta",
+     "regra_sem_zona": "alta",
+     "c0": "P1242",
+     "c0_grupo": null,
+     "atribuida": "P1242",
+     "cartao": [
+      "alta",
+      "P1242"
+     ],
+     "verdade": "P1242",
+     "verdade_quando": 3518,
+     "verdade_no_pool": true,
+     "verdade_rank": 1,
+     "verdade_rejeitada_aqui": false,
+     "n_rejeitadas_aqui": 0
+    },
+    {
+     "cell": [
+      5,
+      62
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.118091522534622,
+     "d2": 1.5736432052851184,
+     "margem": 1.4074368453467907,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1329",
+     "c0_grupo": null,
+     "atribuida": "P1329",
+     "cartao": null,
+     "verdade": "P1329",
+     "verdade_quando": 3524,
+     "verdade_no_pool": true,
+     "verdade_rank": 1,
+     "verdade_rejeitada_aqui": false,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "margem"
+    },
+    {
+     "cell": [
+      8,
+      11
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.4103661561112142,
+     "d2": 1.905951564442556,
+     "margem": 1.3513877628046702,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1477",
+     "c0_grupo": null,
+     "atribuida": "P1477",
+     "cartao": null,
+     "verdade": null,
+     "verdade_quando": null,
+     "verdade_no_pool": null,
+     "verdade_rank": null,
+     "verdade_rejeitada_aqui": null,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "margem"
+    },
+    {
+     "cell": [
+      9,
+      62
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.1275978043869757,
+     "d2": 1.4601925701083782,
+     "margem": 1.294958685115762,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1163",
+     "c0_grupo": null,
+     "atribuida": "P1163",
+     "cartao": null,
+     "verdade": null,
+     "verdade_quando": null,
+     "verdade_no_pool": null,
+     "verdade_rank": null,
+     "verdade_rejeitada_aqui": null,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "margem"
+    },
+    {
+     "cell": [
+      5,
+      33
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.2017110167018403,
+     "d2": 1.4398370259948532,
+     "margem": 1.1981558011730327,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1115",
+     "c0_grupo": null,
+     "atribuida": "P1115",
+     "cartao": null,
+     "verdade": null,
+     "verdade_quando": null,
+     "verdade_no_pool": null,
+     "verdade_rank": null,
+     "verdade_rejeitada_aqui": null,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "margem"
+    }
+   ],
+   "n": 3509,
+   "t": "2026-12-01T03:41:54",
+   "ultimo": {
+    "action": "hole_confirmed",
+    "piece": "P1048",
+    "cell": [
+     7,
+     60
+    ],
+    "regra": "uma_vizinha"
+   }
+  },
+  {
+   "pausa": {
+    "alta": false,
+    "uma_vizinha": false
+   },
+   "n_buracos": 224,
+   "n_pool": 495,
+   "linhas": [
+    {
+     "cell": [
+      6,
+      49
+     ],
+     "m": 4,
+     "viz_ocupadas": 4,
+     "viz_fora": false,
+     "d1": 1.1558419119919527,
+     "d2": 2.123234886008428,
+     "margem": 1.8369595910822194,
+     "confianca": "alta",
+     "sugestao": "alta",
+     "regra_sem_zona": "alta",
+     "c0": "P1242",
+     "c0_grupo": null,
+     "atribuida": "P1242",
+     "cartao": [
+      "alta",
+      "P1242"
+     ],
+     "verdade": "P1242",
+     "verdade_quando": 3518,
+     "verdade_no_pool": true,
+     "verdade_rank": 1,
+     "verdade_rejeitada_aqui": false,
+     "n_rejeitadas_aqui": 0
+    },
+    {
+     "cell": [
+      5,
+      62
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.118091522534622,
+     "d2": 1.5736432052851184,
+     "margem": 1.4074368453467907,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1329",
+     "c0_grupo": null,
+     "atribuida": "P1329",
+     "cartao": null,
+     "verdade": "P1329",
+     "verdade_quando": 3524,
+     "verdade_no_pool": true,
+     "verdade_rank": 1,
+     "verdade_rejeitada_aqui": false,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "margem"
+    },
+    {
+     "cell": [
+      8,
+      11
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.4103661561112142,
+     "d2": 1.905951564442556,
+     "margem": 1.3513877628046702,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1477",
+     "c0_grupo": null,
+     "atribuida": "P1477",
+     "cartao": null,
+     "verdade": null,
+     "verdade_quando": null,
+     "verdade_no_pool": null,
+     "verdade_rank": null,
+     "verdade_rejeitada_aqui": null,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "margem"
+    },
+    {
+     "cell": [
+      9,
+      62
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.1275978043869757,
+     "d2": 1.4601925701083782,
+     "margem": 1.294958685115762,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1163",
+     "c0_grupo": null,
+     "atribuida": "P1163",
+     "cartao": null,
+     "verdade": null,
+     "verdade_quando": null,
+     "verdade_no_pool": null,
+     "verdade_rank": null,
+     "verdade_rejeitada_aqui": null,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "margem"
+    },
+    {
+     "cell": [
+      5,
+      33
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.2017110167018403,
+     "d2": 1.4398370259948532,
+     "margem": 1.1981558011730327,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1115",
+     "c0_grupo": null,
+     "atribuida": "P1115",
+     "cartao": null,
+     "verdade": null,
+     "verdade_quando": null,
+     "verdade_no_pool": null,
+     "verdade_rank": null,
+     "verdade_rejeitada_aqui": null,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "margem"
+    }
+   ],
+   "n": 3512,
+   "t": "2026-12-01T03:43:09",
+   "ultimo": {
+    "action": "hole_confirmed",
+    "piece": "P1138",
+    "cell": [
+     6,
+     61
+    ],
+    "regra": "alta"
+   }
+  },
+  {
+   "pausa": {
+    "alta": false,
+    "uma_vizinha": false
+   },
+   "n_buracos": 223,
+   "n_pool": 494,
+   "linhas": [
+    {
+     "cell": [
+      6,
+      49
+     ],
+     "m": 4,
+     "viz_ocupadas": 4,
+     "viz_fora": false,
+     "d1": 1.1558419119919527,
+     "d2": 2.123234886008428,
+     "margem": 1.8369595910822194,
+     "confianca": "alta",
+     "sugestao": "alta",
+     "regra_sem_zona": "alta",
+     "c0": "P1242",
+     "c0_grupo": null,
+     "atribuida": "P1242",
+     "cartao": [
+      "alta",
+      "P1242"
+     ],
+     "verdade": "P1242",
+     "verdade_quando": 3518,
+     "verdade_no_pool": true,
+     "verdade_rank": 1,
+     "verdade_rejeitada_aqui": false,
+     "n_rejeitadas_aqui": 0
+    },
+    {
+     "cell": [
+      6,
+      62
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 0.9677275838752794,
+     "d2": 1.743269085145025,
+     "margem": 1.8014047694745645,
+     "confianca": "alta",
+     "sugestao": "alta",
+     "regra_sem_zona": "alta",
+     "c0": "P1209",
+     "c0_grupo": null,
+     "atribuida": "P1209",
+     "cartao": [
+      "alta",
+      "P1209"
+     ],
+     "verdade": "P1209",
+     "verdade_quando": 3515,
+     "verdade_no_pool": true,
+     "verdade_rank": 1,
+     "verdade_rejeitada_aqui": false,
+     "n_rejeitadas_aqui": 0
+    },
+    {
+     "cell": [
+      6,
+      60
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.1207596957352215,
+     "d2": 1.7987358040814285,
+     "margem": 1.6049254902064023,
+     "confianca": "alta",
+     "sugestao": "alta",
+     "regra_sem_zona": "alta",
+     "c0": "P1032",
+     "c0_grupo": null,
+     "atribuida": "P1032",
+     "cartao": [
+      "alta",
+      "P1032"
+     ],
+     "verdade": "P1032",
+     "verdade_quando": 3521,
+     "verdade_no_pool": true,
+     "verdade_rank": 1,
+     "verdade_rejeitada_aqui": false,
+     "n_rejeitadas_aqui": 0
+    },
+    {
+     "cell": [
+      5,
+      62
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.118091522534622,
+     "d2": 1.5736432052851184,
+     "margem": 1.4074368453467907,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1329",
+     "c0_grupo": null,
+     "atribuida": "P1329",
+     "cartao": null,
+     "verdade": "P1329",
+     "verdade_quando": 3524,
+     "verdade_no_pool": true,
+     "verdade_rank": 1,
+     "verdade_rejeitada_aqui": false,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "margem"
+    },
+    {
+     "cell": [
+      8,
+      11
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.4103661561112142,
+     "d2": 1.905951564442556,
+     "margem": 1.3513877628046702,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1477",
+     "c0_grupo": null,
+     "atribuida": "P1477",
+     "cartao": null,
+     "verdade": null,
+     "verdade_quando": null,
+     "verdade_no_pool": null,
+     "verdade_rank": null,
+     "verdade_rejeitada_aqui": null,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "margem"
+    },
+    {
+     "cell": [
+      9,
+      62
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.1275978043869757,
+     "d2": 1.4601925701083782,
+     "margem": 1.294958685115762,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1163",
+     "c0_grupo": null,
+     "atribuida": "P1163",
+     "cartao": null,
+     "verdade": null,
+     "verdade_quando": null,
+     "verdade_no_pool": null,
+     "verdade_rank": null,
+     "verdade_rejeitada_aqui": null,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "margem"
+    },
+    {
+     "cell": [
+      5,
+      33
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.2017110167018403,
+     "d2": 1.4398370259948532,
+     "margem": 1.1981558011730327,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1115",
+     "c0_grupo": null,
+     "atribuida": "P1115",
+     "cartao": null,
+     "verdade": null,
+     "verdade_quando": null,
+     "verdade_no_pool": null,
+     "verdade_rank": null,
+     "verdade_rejeitada_aqui": null,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "margem"
+    }
+   ],
+   "n": 3515,
+   "t": "2026-12-01T03:44:04",
+   "ultimo": {
+    "action": "hole_confirmed",
+    "piece": "P1209",
+    "cell": [
+     6,
+     62
+    ],
+    "regra": "alta"
+   }
+  },
+  {
+   "pausa": {
+    "alta": false,
+    "uma_vizinha": false
+   },
+   "n_buracos": 222,
+   "n_pool": 493,
+   "linhas": [
+    {
+     "cell": [
+      5,
+      62
+     ],
+     "m": 4,
+     "viz_ocupadas": 4,
+     "viz_fora": false,
+     "d1": 1.1114292541514081,
+     "d2": 2.1976180117677906,
+     "margem": 1.9772900556281496,
+     "confianca": "alta",
+     "sugestao": "alta",
+     "regra_sem_zona": "alta",
+     "c0": "P1329",
+     "c0_grupo": null,
+     "atribuida": "P1329",
+     "cartao": [
+      "alta",
+      "P1329"
+     ],
+     "verdade": "P1329",
+     "verdade_quando": 3524,
+     "verdade_no_pool": true,
+     "verdade_rank": 1,
+     "verdade_rejeitada_aqui": false,
+     "n_rejeitadas_aqui": 0
+    },
+    {
+     "cell": [
+      6,
+      49
+     ],
+     "m": 4,
+     "viz_ocupadas": 4,
+     "viz_fora": false,
+     "d1": 1.1558419119919527,
+     "d2": 2.123234886008428,
+     "margem": 1.8369595910822194,
+     "confianca": "alta",
+     "sugestao": "alta",
+     "regra_sem_zona": "alta",
+     "c0": "P1242",
+     "c0_grupo": null,
+     "atribuida": "P1242",
+     "cartao": [
+      "alta",
+      "P1242"
+     ],
+     "verdade": "P1242",
+     "verdade_quando": 3518,
+     "verdade_no_pool": true,
+     "verdade_rank": 1,
+     "verdade_rejeitada_aqui": false,
+     "n_rejeitadas_aqui": 0
+    },
+    {
+     "cell": [
+      6,
+      60
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.1207596957352215,
+     "d2": 1.7987358040814285,
+     "margem": 1.6049254902064023,
+     "confianca": "alta",
+     "sugestao": "alta",
+     "regra_sem_zona": "alta",
+     "c0": "P1032",
+     "c0_grupo": null,
+     "atribuida": "P1032",
+     "cartao": [
+      "alta",
+      "P1032"
+     ],
+     "verdade": "P1032",
+     "verdade_quando": 3521,
+     "verdade_no_pool": true,
+     "verdade_rank": 1,
+     "verdade_rejeitada_aqui": false,
+     "n_rejeitadas_aqui": 0
+    },
+    {
+     "cell": [
+      8,
+      11
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.4103661561112142,
+     "d2": 1.905951564442556,
+     "margem": 1.3513877628046702,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1477",
+     "c0_grupo": null,
+     "atribuida": "P1477",
+     "cartao": null,
+     "verdade": null,
+     "verdade_quando": null,
+     "verdade_no_pool": null,
+     "verdade_rank": null,
+     "verdade_rejeitada_aqui": null,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "margem"
+    },
+    {
+     "cell": [
+      9,
+      62
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.1275978043869757,
+     "d2": 1.4601925701083782,
+     "margem": 1.294958685115762,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1163",
+     "c0_grupo": null,
+     "atribuida": "P1163",
+     "cartao": null,
+     "verdade": null,
+     "verdade_quando": null,
+     "verdade_no_pool": null,
+     "verdade_rank": null,
+     "verdade_rejeitada_aqui": null,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "margem"
+    },
+    {
+     "cell": [
+      5,
+      33
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.2017110167018403,
+     "d2": 1.4398370259948532,
+     "margem": 1.1981558011730327,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1115",
+     "c0_grupo": null,
+     "atribuida": "P1115",
+     "cartao": null,
+     "verdade": null,
+     "verdade_quando": null,
+     "verdade_no_pool": null,
+     "verdade_rank": null,
+     "verdade_rejeitada_aqui": null,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "margem"
+    }
+   ],
+   "n": 3518,
+   "t": "2026-12-01T03:44:23",
+   "ultimo": {
+    "action": "hole_confirmed",
+    "piece": "P1242",
+    "cell": [
+     6,
+     49
+    ],
+    "regra": "alta"
+   }
+  },
+  {
+   "pausa": {
+    "alta": false,
+    "uma_vizinha": false
+   },
+   "n_buracos": 221,
+   "n_pool": 492,
+   "linhas": [
+    {
+     "cell": [
+      5,
+      62
+     ],
+     "m": 4,
+     "viz_ocupadas": 4,
+     "viz_fora": false,
+     "d1": 1.1114292541514081,
+     "d2": 2.1976180117677906,
+     "margem": 1.9772900556281496,
+     "confianca": "alta",
+     "sugestao": "alta",
+     "regra_sem_zona": "alta",
+     "c0": "P1329",
+     "c0_grupo": null,
+     "atribuida": "P1329",
+     "cartao": [
+      "alta",
+      "P1329"
+     ],
+     "verdade": "P1329",
+     "verdade_quando": 3524,
+     "verdade_no_pool": true,
+     "verdade_rank": 1,
+     "verdade_rejeitada_aqui": false,
+     "n_rejeitadas_aqui": 0
+    },
+    {
+     "cell": [
+      6,
+      60
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.1207596957352215,
+     "d2": 1.7987358040814285,
+     "margem": 1.6049254902064023,
+     "confianca": "alta",
+     "sugestao": "alta",
+     "regra_sem_zona": "alta",
+     "c0": "P1032",
+     "c0_grupo": null,
+     "atribuida": "P1032",
+     "cartao": [
+      "alta",
+      "P1032"
+     ],
+     "verdade": "P1032",
+     "verdade_quando": 3521,
+     "verdade_no_pool": true,
+     "verdade_rank": 1,
+     "verdade_rejeitada_aqui": false,
+     "n_rejeitadas_aqui": 0
+    },
+    {
+     "cell": [
+      8,
+      11
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.4103661561112142,
+     "d2": 1.905951564442556,
+     "margem": 1.3513877628046702,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1477",
+     "c0_grupo": null,
+     "atribuida": "P1477",
+     "cartao": null,
+     "verdade": null,
+     "verdade_quando": null,
+     "verdade_no_pool": null,
+     "verdade_rank": null,
+     "verdade_rejeitada_aqui": null,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "margem"
+    },
+    {
+     "cell": [
+      9,
+      62
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.1275978043869757,
+     "d2": 1.4601925701083782,
+     "margem": 1.294958685115762,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1163",
+     "c0_grupo": null,
+     "atribuida": "P1163",
+     "cartao": null,
+     "verdade": null,
+     "verdade_quando": null,
+     "verdade_no_pool": null,
+     "verdade_rank": null,
+     "verdade_rejeitada_aqui": null,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "margem"
+    },
+    {
+     "cell": [
+      5,
+      33
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.2017110167018403,
+     "d2": 1.4398370259948532,
+     "margem": 1.1981558011730327,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1115",
+     "c0_grupo": null,
+     "atribuida": "P1115",
+     "cartao": null,
+     "verdade": null,
+     "verdade_quando": null,
+     "verdade_no_pool": null,
+     "verdade_rank": null,
+     "verdade_rejeitada_aqui": null,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "margem"
+    }
+   ],
+   "n": 3521,
+   "t": "2026-12-01T03:44:50",
+   "ultimo": {
+    "action": "hole_confirmed",
+    "piece": "P1032",
+    "cell": [
+     6,
+     60
+    ],
+    "regra": "alta"
+   }
+  },
+  {
+   "pausa": {
+    "alta": false,
+    "uma_vizinha": false
+   },
+   "n_buracos": 220,
+   "n_pool": 491,
+   "linhas": [
+    {
+     "cell": [
+      5,
+      62
+     ],
+     "m": 4,
+     "viz_ocupadas": 4,
+     "viz_fora": false,
+     "d1": 1.1114292541514081,
+     "d2": 2.1976180117677906,
+     "margem": 1.9772900556281496,
+     "confianca": "alta",
+     "sugestao": "alta",
+     "regra_sem_zona": "alta",
+     "c0": "P1329",
+     "c0_grupo": null,
+     "atribuida": "P1329",
+     "cartao": [
+      "alta",
+      "P1329"
+     ],
+     "verdade": "P1329",
+     "verdade_quando": 3524,
+     "verdade_no_pool": true,
+     "verdade_rank": 1,
+     "verdade_rejeitada_aqui": false,
+     "n_rejeitadas_aqui": 0
+    },
+    {
+     "cell": [
+      8,
+      11
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.4103661561112142,
+     "d2": 1.905951564442556,
+     "margem": 1.3513877628046702,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1477",
+     "c0_grupo": null,
+     "atribuida": "P1477",
+     "cartao": null,
+     "verdade": null,
+     "verdade_quando": null,
+     "verdade_no_pool": null,
+     "verdade_rank": null,
+     "verdade_rejeitada_aqui": null,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "margem"
+    },
+    {
+     "cell": [
+      9,
+      62
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.1275978043869757,
+     "d2": 1.4601925701083782,
+     "margem": 1.294958685115762,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1163",
+     "c0_grupo": null,
+     "atribuida": "P1163",
+     "cartao": null,
+     "verdade": null,
+     "verdade_quando": null,
+     "verdade_no_pool": null,
+     "verdade_rank": null,
+     "verdade_rejeitada_aqui": null,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "margem"
+    },
+    {
+     "cell": [
+      5,
+      33
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.2017110167018403,
+     "d2": 1.4398370259948532,
+     "margem": 1.1981558011730327,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1115",
+     "c0_grupo": null,
+     "atribuida": "P1115",
+     "cartao": null,
+     "verdade": null,
+     "verdade_quando": null,
+     "verdade_no_pool": null,
+     "verdade_rank": null,
+     "verdade_rejeitada_aqui": null,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "margem"
+    }
+   ],
+   "n": 3524,
+   "t": "2026-12-01T03:45:31",
+   "ultimo": {
+    "action": "hole_confirmed",
+    "piece": "P1329",
+    "cell": [
+     5,
+     62
+    ],
+    "regra": "alta"
+   }
+  },
+  {
+   "pausa": {
+    "alta": false,
+    "uma_vizinha": false
+   },
+   "n_buracos": 219,
+   "n_pool": 490,
+   "linhas": [
+    {
+     "cell": [
+      8,
+      11
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.4103661561112142,
+     "d2": 1.905951564442556,
+     "margem": 1.3513877628046702,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1477",
+     "c0_grupo": null,
+     "atribuida": "P1477",
+     "cartao": null,
+     "verdade": null,
+     "verdade_quando": null,
+     "verdade_no_pool": null,
+     "verdade_rank": null,
+     "verdade_rejeitada_aqui": null,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "margem"
+    },
+    {
+     "cell": [
+      9,
+      62
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.1275978043869757,
+     "d2": 1.4601925701083782,
+     "margem": 1.294958685115762,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1163",
+     "c0_grupo": null,
+     "atribuida": "P1163",
+     "cartao": null,
+     "verdade": null,
+     "verdade_quando": null,
+     "verdade_no_pool": null,
+     "verdade_rank": null,
+     "verdade_rejeitada_aqui": null,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "margem"
+    },
+    {
+     "cell": [
+      5,
+      33
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.2017110167018403,
+     "d2": 1.4398370259948532,
+     "margem": 1.1981558011730327,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1115",
+     "c0_grupo": null,
+     "atribuida": "P1115",
+     "cartao": null,
+     "verdade": null,
+     "verdade_quando": null,
+     "verdade_no_pool": null,
+     "verdade_rank": null,
+     "verdade_rejeitada_aqui": null,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "margem"
+    }
+   ],
+   "n": 3527,
+   "t": "2026-12-01T03:46:15",
+   "ultimo": {
+    "action": "hole_confirmed",
+    "piece": "P1232",
+    "cell": [
+     6,
+     59
+    ],
+    "regra": "alta"
+   }
+  },
+  {
+   "pausa": {
+    "alta": false,
+    "uma_vizinha": false
+   },
+   "n_buracos": 218,
+   "n_pool": 489,
+   "linhas": [
+    {
+     "cell": [
+      8,
+      11
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.4103661561112142,
+     "d2": 1.905951564442556,
+     "margem": 1.3513877628046702,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1477",
+     "c0_grupo": null,
+     "atribuida": "P1477",
+     "cartao": null,
+     "verdade": null,
+     "verdade_quando": null,
+     "verdade_no_pool": null,
+     "verdade_rank": null,
+     "verdade_rejeitada_aqui": null,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "margem"
+    },
+    {
+     "cell": [
+      9,
+      62
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.1275978043869757,
+     "d2": 1.4601925701083782,
+     "margem": 1.294958685115762,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1163",
+     "c0_grupo": null,
+     "atribuida": "P1163",
+     "cartao": null,
+     "verdade": null,
+     "verdade_quando": null,
+     "verdade_no_pool": null,
+     "verdade_rank": null,
+     "verdade_rejeitada_aqui": null,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "margem"
+    },
+    {
+     "cell": [
+      5,
+      33
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.2017110167018403,
+     "d2": 1.4398370259948532,
+     "margem": 1.1981558011730327,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1115",
+     "c0_grupo": null,
+     "atribuida": "P1115",
+     "cartao": null,
+     "verdade": null,
+     "verdade_quando": null,
+     "verdade_no_pool": null,
+     "verdade_rank": null,
+     "verdade_rejeitada_aqui": null,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "margem"
+    }
+   ],
+   "n": 3530,
+   "t": "2026-12-01T03:47:22",
+   "ultimo": {
+    "action": "hole_confirmed",
+    "piece": "P1104",
+    "cell": [
+     7,
+     59
+    ],
+    "regra": "alta"
+   }
+  },
+  {
+   "pausa": {
+    "alta": false,
+    "uma_vizinha": false
+   },
+   "n_buracos": 219,
+   "n_pool": 488,
+   "linhas": [
+    {
+     "cell": [
+      8,
+      11
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.4103661561112142,
+     "d2": 1.905951564442556,
+     "margem": 1.3513877628046702,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1477",
+     "c0_grupo": null,
+     "atribuida": "P1477",
+     "cartao": null,
+     "verdade": null,
+     "verdade_quando": null,
+     "verdade_no_pool": null,
+     "verdade_rank": null,
+     "verdade_rejeitada_aqui": null,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "margem"
+    },
+    {
+     "cell": [
+      9,
+      62
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.1275978043869757,
+     "d2": 1.4601925701083782,
+     "margem": 1.294958685115762,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1163",
+     "c0_grupo": null,
+     "atribuida": "P1163",
+     "cartao": null,
+     "verdade": null,
+     "verdade_quando": null,
+     "verdade_no_pool": null,
+     "verdade_rank": null,
+     "verdade_rejeitada_aqui": null,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "margem"
+    },
+    {
+     "cell": [
+      5,
+      33
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.2017110167018403,
+     "d2": 1.4398370259948532,
+     "margem": 1.1981558011730327,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1115",
+     "c0_grupo": null,
+     "atribuida": "P1115",
+     "cartao": null,
+     "verdade": null,
+     "verdade_quando": null,
+     "verdade_no_pool": null,
+     "verdade_rank": null,
+     "verdade_rejeitada_aqui": null,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "margem"
+    }
+   ],
+   "n": 3533,
+   "t": "2026-12-01T03:47:54",
+   "ultimo": {
+    "action": "hole_confirmed",
+    "piece": "P1083",
+    "cell": [
+     14,
+     52
+    ],
+    "regra": "uma_vizinha"
+   }
+  },
+  {
+   "pausa": {
+    "alta": false,
+    "uma_vizinha": false
+   },
+   "n_buracos": 219,
+   "n_pool": 487,
+   "linhas": [
+    {
+     "cell": [
+      8,
+      11
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.4103661561112142,
+     "d2": 1.905951564442556,
+     "margem": 1.3513877628046702,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1477",
+     "c0_grupo": null,
+     "atribuida": "P1477",
+     "cartao": null,
+     "verdade": null,
+     "verdade_quando": null,
+     "verdade_no_pool": null,
+     "verdade_rank": null,
+     "verdade_rejeitada_aqui": null,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "margem"
+    },
+    {
+     "cell": [
+      9,
+      62
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.1275978043869757,
+     "d2": 1.4601925701083782,
+     "margem": 1.294958685115762,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1163",
+     "c0_grupo": null,
+     "atribuida": "P1163",
+     "cartao": null,
+     "verdade": null,
+     "verdade_quando": null,
+     "verdade_no_pool": null,
+     "verdade_rank": null,
+     "verdade_rejeitada_aqui": null,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "margem"
+    },
+    {
+     "cell": [
+      5,
+      33
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.2017110167018403,
+     "d2": 1.4398370259948532,
+     "margem": 1.1981558011730327,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1115",
+     "c0_grupo": null,
+     "atribuida": "P1115",
+     "cartao": null,
+     "verdade": null,
+     "verdade_quando": null,
+     "verdade_no_pool": null,
+     "verdade_rank": null,
+     "verdade_rejeitada_aqui": null,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "margem"
+    }
+   ],
+   "n": 3536,
+   "t": "2026-12-01T03:48:56",
+   "ultimo": {
+    "action": "hole_confirmed",
+    "piece": "P1058",
+    "cell": [
+     14,
+     53
+    ],
+    "regra": "alta"
+   }
+  },
+  {
+   "pausa": {
+    "alta": false,
+    "uma_vizinha": false
+   },
+   "n_buracos": 219,
+   "n_pool": 486,
+   "linhas": [
+    {
+     "cell": [
+      8,
+      11
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.4103661561112142,
+     "d2": 1.905951564442556,
+     "margem": 1.3513877628046702,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1477",
+     "c0_grupo": null,
+     "atribuida": "P1477",
+     "cartao": null,
+     "verdade": null,
+     "verdade_quando": null,
+     "verdade_no_pool": null,
+     "verdade_rank": null,
+     "verdade_rejeitada_aqui": null,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "margem"
+    },
+    {
+     "cell": [
+      9,
+      62
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.1275978043869757,
+     "d2": 1.4601925701083782,
+     "margem": 1.294958685115762,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1163",
+     "c0_grupo": null,
+     "atribuida": "P1163",
+     "cartao": null,
+     "verdade": null,
+     "verdade_quando": null,
+     "verdade_no_pool": null,
+     "verdade_rank": null,
+     "verdade_rejeitada_aqui": null,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "margem"
+    },
+    {
+     "cell": [
+      5,
+      33
+     ],
+     "m": 3,
+     "viz_ocupadas": 3,
+     "viz_fora": false,
+     "d1": 1.2017110167018403,
+     "d2": 1.4398370259948532,
+     "margem": 1.1981558011730327,
+     "confianca": "media",
+     "sugestao": null,
+     "regra_sem_zona": null,
+     "c0": "P1115",
+     "c0_grupo": null,
+     "atribuida": "P1115",
+     "cartao": null,
+     "verdade": null,
+     "verdade_quando": null,
+     "verdade_no_pool": null,
+     "verdade_rank": null,
+     "verdade_rejeitada_aqui": null,
+     "n_rejeitadas_aqui": 0,
+     "motivo": "margem"
+    }
+   ],
+   "n": 3540,
+   "t": "2026-12-01T03:54:24",
+   "ultimo": {
+    "action": "fetch_listed",
+    "piece": null,
+    "cell": null,
+    "regra": null
+   }
+  }
+ ],
+ "resumo": {
+  "5,33": {
+   "margem": 40
+  },
+  "5,62": {
+   "afetacao": 49,
+   "margem": 8
+  },
+  "8,11": {
+   "margem": 55
+  },
+  "9,62": {
+   "margem": 16
+  }
+ },
+ "motivos_total": {
+  "afetacao": 49,
+  "margem": 119
+ },
+ "segundos": 323.1
+}

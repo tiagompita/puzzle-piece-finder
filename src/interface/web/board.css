@@ -1,0 +1,34 @@
+/* Tabuleiro da interface web (board.js): área, SVG, raster, botões de zoom, classes b-* da sobreposição.
+ * Carregado ANTES de novo/novo.css (as regras de ecrã de novo.css vêm depois destas). */
+/* ------------------------------------------------------------ board */
+#board-wrap { grid-area: board; position: relative; overflow: hidden; background: #101215; touch-action: none; }
+#board { width: 100%; height: 100%; display: block; cursor: grab; user-select: none; -webkit-user-select: none; touch-action: none; }
+#board.dragging { cursor: grabbing; }
+#board-bg { fill: #282828; }
+#raster, #detail { image-rendering: auto; }
+.zoom-ui { position: absolute; right: 12px; top: 12px; display: flex; flex-direction: column; gap: 6px; }
+.zoom-ui button { width: var(--tap); height: var(--tap); border-radius: 10px; border: 1px solid var(--line);
+  background: rgba(27, 30, 35, .92); font-size: 22px; cursor: pointer; }
+.zoom-ui button:hover { border-color: var(--muted); }
+.board-hint { position: absolute; left: 12px; bottom: 10px; font-size: 12px; color: var(--muted);
+  background: rgba(16, 18, 21, .8); padding: 4px 8px; border-radius: 6px; pointer-events: none; }
+
+/* SVG overlay: every b-* class has a row in the legend (LEGEND in src/interface/server.py; tests/test_server.py) */
+.b-legado { fill: url(#hatch); stroke: rgba(170, 190, 215, .55); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.hatch-bg { fill: rgba(20, 24, 30, .35); }
+.hatch-line { stroke: rgba(176, 196, 222, .85); stroke-width: 1.4px; vector-effect: non-scaling-stroke; }
+.b-borda-falta { fill: rgba(255, 90, 82, .14); stroke: var(--red); stroke-width: 2.5px; vector-effect: non-scaling-stroke; }
+.b-fantasma { fill: rgba(255, 255, 255, .07); stroke: rgba(240, 244, 255, .92); stroke-width: 1.4px;
+  stroke-dasharray: 4 2; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.b-grelha { fill: none; stroke: rgba(255, 255, 255, .16); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+#lyr-fantasma.off, #lyr-grelha.off { display: none; }
+/* ESPEC §4.1: o lugar da peça atual e os das seguintes (linhas «alvo» / «seguinte» de LEGEND) */
+.b-alvo { fill: rgba(242, 180, 60, .22); stroke: #f2b43c; stroke-width: 3px; vector-effect: non-scaling-stroke;
+  filter: drop-shadow(0 0 3px rgba(0, 0, 0, .85)); }
+.b-alvo-tracejado { fill: rgba(242, 180, 60, .10); stroke: #f2b43c; stroke-width: 2.5px; stroke-dasharray: 6 4;
+  vector-effect: non-scaling-stroke; filter: drop-shadow(0 0 3px rgba(0, 0, 0, .85)); }
+/* F1d: peça posta sem vizinha montada («por confirmar»): contorno tracejado da própria peça */
+.b-por-confirmar { fill: none; stroke: #6fc3c9; stroke-width: 2px; stroke-dasharray: 5 4; vector-effect: non-scaling-stroke;
+  filter: drop-shadow(0 0 2px rgba(0, 0, 0, .9)); }
+.b-seguinte { fill: none; stroke: rgba(242, 180, 60, .55); stroke-width: 1.5px; stroke-dasharray: 4 3;
+  vector-effect: non-scaling-stroke; }

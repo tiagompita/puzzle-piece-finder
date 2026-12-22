@@ -1,0 +1,1526 @@
+{
+ "n_recusas": 94,
+ "com_pontos": 38,
+ "disparos": 1,
+ "resultado": {
+  "acerto": 1
+ },
+ "recusadas_que_acabaram_no_lugar": 2,
+ "apanhadas_destas": 1,
+ "linhas": [
+  {
+   "i": 2989,
+   "t": "2026-11-09T21:27:02",
+   "piece": "P0102",
+   "cell": [
+    3,
+    43
+   ],
+   "origin": "buraco",
+   "regra": null,
+   "m0": 4,
+   "n_pontos": 0,
+   "disparo": null,
+   "verdade": "P1446",
+   "peca_acabou_aqui": false
+  },
+  {
+   "i": 2991,
+   "t": "2026-11-09T21:27:46",
+   "piece": "P0102",
+   "cell": [
+    4,
+    52
+   ],
+   "origin": "buraco",
+   "regra": null,
+   "m0": 2,
+   "n_pontos": 0,
+   "disparo": null,
+   "verdade": "P1458",
+   "peca_acabou_aqui": false
+  },
+  {
+   "i": 2993,
+   "t": "2026-11-09T21:28:05",
+   "piece": "P0107",
+   "cell": [
+    42,
+    50
+   ],
+   "origin": "buraco",
+   "regra": null,
+   "m0": 2,
+   "n_pontos": 0,
+   "disparo": null,
+   "verdade": null,
+   "peca_acabou_aqui": false
+  },
+  {
+   "i": 2995,
+   "t": "2026-11-09T21:29:59",
+   "piece": "P0103",
+   "cell": [
+    7,
+    14
+   ],
+   "origin": "buraco",
+   "regra": null,
+   "m0": 2,
+   "n_pontos": 0,
+   "disparo": null,
+   "verdade": "P1483",
+   "peca_acabou_aqui": false
+  },
+  {
+   "i": 2997,
+   "t": "2026-11-09T21:30:36",
+   "piece": "P0113",
+   "cell": [
+    3,
+    51
+   ],
+   "origin": "buraco",
+   "regra": null,
+   "m0": 2,
+   "n_pontos": 2,
+   "disparo": null,
+   "verdade": "P1471",
+   "peca_acabou_aqui": false
+  },
+  {
+   "i": 2999,
+   "t": "2026-11-09T21:31:09",
+   "piece": "P0112",
+   "cell": [
+    42,
+    48
+   ],
+   "origin": "buraco",
+   "regra": null,
+   "m0": 2,
+   "n_pontos": 0,
+   "disparo": null,
+   "verdade": null,
+   "peca_acabou_aqui": false
+  },
+  {
+   "i": 3027,
+   "t": "2026-11-10T19:33:13",
+   "piece": "P0112",
+   "cell": [
+    3,
+    51
+   ],
+   "origin": "buraco",
+   "regra": null,
+   "m0": 2,
+   "n_pontos": 2,
+   "disparo": null,
+   "verdade": "P1471",
+   "peca_acabou_aqui": false
+  },
+  {
+   "i": 3029,
+   "t": "2026-11-10T19:33:28",
+   "piece": "P0102",
+   "cell": [
+    42,
+    48
+   ],
+   "origin": "buraco",
+   "regra": null,
+   "m0": 2,
+   "n_pontos": 0,
+   "disparo": null,
+   "verdade": null,
+   "peca_acabou_aqui": false
+  },
+  {
+   "i": 3031,
+   "t": "2026-11-10T19:33:41",
+   "piece": "P0102",
+   "cell": [
+    42,
+    50
+   ],
+   "origin": "buraco",
+   "regra": null,
+   "m0": 2,
+   "n_pontos": 0,
+   "disparo": null,
+   "verdade": null,
+   "peca_acabou_aqui": false
+  },
+  {
+   "i": 3033,
+   "t": "2026-11-10T19:33:57",
+   "piece": "P0161",
+   "cell": [
+    42,
+    59
+   ],
+   "origin": "buraco",
+   "regra": null,
+   "m0": 2,
+   "n_pontos": 0,
+   "disparo": null,
+   "verdade": null,
+   "peca_acabou_aqui": false
+  },
+  {
+   "i": 3035,
+   "t": "2026-11-10T19:37:40",
+   "piece": "P0175",
+   "cell": [
+    4,
+    48
+   ],
+   "origin": "buraco",
+   "regra": null,
+   "m0": 2,
+   "n_pontos": 0,
+   "disparo": null,
+   "verdade": "P1435",
+   "peca_acabou_aqui": false
+  },
+  {
+   "i": 3037,
+   "t": "2026-11-10T19:42:03",
+   "piece": "P0175",
+   "cell": [
+    7,
+    14
+   ],
+   "origin": "buraco",
+   "regra": null,
+   "m0": 2,
+   "n_pontos": 0,
+   "disparo": null,
+   "verdade": "P1483",
+   "peca_acabou_aqui": false
+  },
+  {
+   "i": 3042,
+   "t": "2026-11-10T19:49:03",
+   "piece": "P0949",
+   "cell": [
+    6,
+    6
+   ],
+   "origin": "buraco",
+   "regra": null,
+   "m0": 3,
+   "n_pontos": 0,
+   "disparo": null,
+   "verdade": "P1454",
+   "peca_acabou_aqui": false
+  },
+  {
+   "i": 3044,
+   "t": "2026-11-10T19:50:33",
+   "piece": "P0940",
+   "cell": [
+    6,
+    29
+   ],
+   "origin": "buraco",
+   "regra": null,
+   "m0": 2,
+   "n_pontos": 1,
+   "disparo": null,
+   "verdade": "P1298",
+   "peca_acabou_aqui": false
+  },
+  {
+   "i": 3046,
+   "t": "2026-11-10T19:55:44",
+   "piece": "P1030",
+   "cell": [
+    6,
+    6
+   ],
+   "origin": "buraco",
+   "regra": null,
+   "m0": 3,
+   "n_pontos": 0,
+   "disparo": null,
+   "verdade": "P1454",
+   "peca_acabou_aqui": false
+  },
+  {
+   "i": 3048,
+   "t": "2026-11-10T19:57:13",
+   "piece": "P0166",
+   "cell": [
+    6,
+    6
+   ],
+   "origin": "buraco",
+   "regra": null,
+   "m0": 3,
+   "n_pontos": 0,
+   "disparo": null,
+   "verdade": "P1454",
+   "peca_acabou_aqui": false
+  },
+  {
+   "i": 3050,
+   "t": "2026-11-10T19:57:54",
+   "piece": "P1057",
+   "cell": [
+    42,
+    50
+   ],
+   "origin": "buraco",
+   "regra": null,
+   "m0": 2,
+   "n_pontos": 0,
+   "disparo": null,
+   "verdade": null,
+   "peca_acabou_aqui": false
+  },
+  {
+   "i": 3052,
+   "t": "2026-11-10T19:59:20",
+   "piece": "P1036",
+   "cell": [
+    8,
+    3
+   ],
+   "origin": "buraco",
+   "regra": null,
+   "m0": 2,
+   "n_pontos": 0,
+   "disparo": null,
+   "verdade": "P1489",
+   "peca_acabou_aqui": false
+  },
+  {
+   "i": 3054,
+   "t": "2026-11-10T19:59:43",
+   "piece": "P1039",
+   "cell": [
+    3,
+    49
+   ],
+   "origin": "buraco",
+   "regra": null,
+   "m0": 2,
+   "n_pontos": 0,
+   "disparo": null,
+   "verdade": "P1457",
+   "peca_acabou_aqui": false
+  },
+  {
+   "i": 3056,
+   "t": "2026-11-10T19:59:52",
+   "piece": "P1036",
+   "cell": [
+    42,
+    48
+   ],
+   "origin": "buraco",
+   "regra": null,
+   "m0": 2,
+   "n_pontos": 0,
+   "disparo": null,
+   "verdade": null,
+   "peca_acabou_aqui": false
+  },
+  {
+   "i": 3067,
+   "t": "2026-11-10T20:25:23",
+   "piece": "P0102",
+   "cell": [
+    8,
+    3
+   ],
+   "origin": "buraco",
+   "regra": null,
+   "m0": 2,
+   "n_pontos": 0,
+   "disparo": null,
+   "verdade": "P1489",
+   "peca_acabou_aqui": false
+  },
+  {
+   "i": 3069,
+   "t": "2026-11-10T20:26:09",
+   "piece": "P1241",
+   "cell": [
+    7,
+    14
+   ],
+   "origin": "buraco",
+   "regra": null,
+   "m0": 2,
+   "n_pontos": 0,
+   "disparo": null,
+   "verdade": "P1483",
+   "peca_acabou_aqui": false
+  },
+  {
+   "i": 3073,
+   "t": "2026-11-10T20:28:29",
+   "piece": "P1352",
+   "cell": [
+    7,
+    14
+   ],
+   "origin": "buraco",
+   "regra": null,
+   "m0": 2,
+   "n_pontos": 0,
+   "disparo": null,
+   "verdade": "P1483",
+   "peca_acabou_aqui": false
+  },
+  {
+   "i": 3075,
+   "t": "2026-11-10T20:28:55",
+   "piece": "P1241",
+   "cell": [
+    3,
+    51
+   ],
+   "origin": "buraco",
+   "regra": null,
+   "m0": 2,
+   "n_pontos": 2,
+   "disparo": null,
+   "verdade": "P1471",
+   "peca_acabou_aqui": false
+  },
+  {
+   "i": 3145,
+   "t": "2026-11-29T01:29:37",
+   "piece": "P1056",
+   "cell": [
+    15,
+    58
+   ],
+   "origin": "teste",
+   "regra": null,
+   "m0": 1,
+   "n_pontos": 0,
+   "disparo": null,
+   "verdade": "P0845",
+   "peca_acabou_aqui": false
+  },
+  {
+   "i": 3147,
+   "t": "2026-11-29T01:29:41",
+   "piece": "P1041",
+   "cell": [
+    15,
+    58
+   ],
+   "origin": "teste",
+   "regra": null,
+   "m0": 1,
+   "n_pontos": 0,
+   "disparo": null,
+   "verdade": "P0845",
+   "peca_acabou_aqui": false
+  },
+  {
+   "i": 3149,
+   "t": "2026-11-29T01:29:45",
+   "piece": "P0965",
+   "cell": [
+    15,
+    58
+   ],
+   "origin": "teste",
+   "regra": null,
+   "m0": 1,
+   "n_pontos": 0,
+   "disparo": null,
+   "verdade": "P0845",
+   "peca_acabou_aqui": false
+  },
+  {
+   "i": 3151,
+   "t": "2026-11-29T01:29:59",
+   "piece": "P1019",
+   "cell": [
+    15,
+    58
+   ],
+   "origin": "teste",
+   "regra": null,
+   "m0": 1,
+   "n_pontos": 0,
+   "disparo": null,
+   "verdade": "P0845",
+   "peca_acabou_aqui": false
+  },
+  {
+   "i": 3153,
+   "t": "2026-11-29T01:30:03",
+   "piece": "P1242",
+   "cell": [
+    15,
+    58
+   ],
+   "origin": "teste",
+   "regra": null,
+   "m0": 1,
+   "n_pontos": 0,
+   "disparo": null,
+   "verdade": "P0845",
+   "peca_acabou_aqui": false
+  },
+  {
+   "i": 3155,
+   "t": "2026-11-29T01:30:07",
+   "piece": "P0161",
+   "cell": [
+    15,
+    58
+   ],
+   "origin": "teste",
+   "regra": null,
+   "m0": 1,
+   "n_pontos": 0,
+   "disparo": null,
+   "verdade": "P0845",
+   "peca_acabou_aqui": false
+  },
+  {
+   "i": 3157,
+   "t": "2026-11-29T01:30:13",
+   "piece": "P1171",
+   "cell": [
+    15,
+    58
+   ],
+   "origin": "teste",
+   "regra": null,
+   "m0": 1,
+   "n_pontos": 0,
+   "disparo": null,
+   "verdade": "P0845",
+   "peca_acabou_aqui": false
+  },
+  {
+   "i": 3159,
+   "t": "2026-11-29T01:30:21",
+   "piece": "P0115",
+   "cell": [
+    15,
+    58
+   ],
+   "origin": "teste",
+   "regra": null,
+   "m0": 1,
+   "n_pontos": 0,
+   "disparo": null,
+   "verdade": "P0845",
+   "peca_acabou_aqui": false
+  },
+  {
+   "i": 3161,
+   "t": "2026-11-29T01:30:26",
+   "piece": "P1049",
+   "cell": [
+    15,
+    58
+   ],
+   "origin": "teste",
+   "regra": null,
+   "m0": 1,
+   "n_pontos": 0,
+   "disparo": null,
+   "verdade": "P0845",
+   "peca_acabou_aqui": false
+  },
+  {
+   "i": 3163,
+   "t": "2026-11-29T01:30:30",
+   "piece": "P1364",
+   "cell": [
+    15,
+    58
+   ],
+   "origin": "teste",
+   "regra": null,
+   "m0": 1,
+   "n_pontos": 0,
+   "disparo": null,
+   "verdade": "P0845",
+   "peca_acabou_aqui": false
+  },
+  {
+   "i": 3316,
+   "t": "2026-12-01T00:31:11",
+   "piece": "P0127",
+   "cell": [
+    13,
+    60
+   ],
+   "origin": "buraco",
+   "regra": "uma_vizinha",
+   "m0": 1,
+   "n_pontos": 0,
+   "disparo": null,
+   "verdade": "P0127",
+   "peca_acabou_aqui": true
+  },
+  {
+   "i": 3546,
+   "t": "2026-12-01T17:40:19",
+   "piece": "P1056",
+   "cell": [
+    16,
+    59
+   ],
+   "origin": "teste",
+   "regra": null,
+   "m0": 1,
+   "n_pontos": 1,
+   "disparo": null,
+   "verdade": null,
+   "peca_acabou_aqui": false
+  },
+  {
+   "i": 3548,
+   "t": "2026-12-01T17:40:31",
+   "piece": "P1041",
+   "cell": [
+    16,
+    59
+   ],
+   "origin": "teste",
+   "regra": null,
+   "m0": 1,
+   "n_pontos": 1,
+   "disparo": null,
+   "verdade": null,
+   "peca_acabou_aqui": false
+  },
+  {
+   "i": 3550,
+   "t": "2026-12-01T17:41:07",
+   "piece": "P1094",
+   "cell": [
+    16,
+    59
+   ],
+   "origin": "teste",
+   "regra": null,
+   "m0": 1,
+   "n_pontos": 1,
+   "disparo": null,
+   "verdade": null,
+   "peca_acabou_aqui": false
+  },
+  {
+   "i": 3552,
+   "t": "2026-12-01T17:41:22",
+   "piece": "P1049",
+   "cell": [
+    16,
+    59
+   ],
+   "origin": "teste",
+   "regra": null,
+   "m0": 1,
+   "n_pontos": 1,
+   "disparo": null,
+   "verdade": null,
+   "peca_acabou_aqui": false
+  },
+  {
+   "i": 3553,
+   "t": "2026-12-01T17:41:22",
+   "piece": "P1062",
+   "cell": [
+    16,
+    59
+   ],
+   "origin": "teste",
+   "regra": null,
+   "m0": 1,
+   "n_pontos": 1,
+   "disparo": null,
+   "verdade": null,
+   "peca_acabou_aqui": false
+  },
+  {
+   "i": 3554,
+   "t": "2026-12-01T17:41:22",
+   "piece": "P1394",
+   "cell": [
+    16,
+    59
+   ],
+   "origin": "teste",
+   "regra": null,
+   "m0": 1,
+   "n_pontos": 1,
+   "disparo": null,
+   "verdade": null,
+   "peca_acabou_aqui": false
+  },
+  {
+   "i": 3555,
+   "t": "2026-12-01T17:41:22",
+   "piece": "P0136",
+   "cell": [
+    16,
+    59
+   ],
+   "origin": "teste",
+   "regra": null,
+   "m0": 1,
+   "n_pontos": 1,
+   "disparo": null,
+   "verdade": null,
+   "peca_acabou_aqui": false
+  },
+  {
+   "i": 3556,
+   "t": "2026-12-01T17:41:23",
+   "piece": "P1274",
+   "cell": [
+    16,
+    59
+   ],
+   "origin": "teste",
+   "regra": null,
+   "m0": 1,
+   "n_pontos": 1,
+   "disparo": null,
+   "verdade": null,
+   "peca_acabou_aqui": false
+  },
+  {
+   "i": 3557,
+   "t": "2026-12-01T17:41:23",
+   "piece": "P1419",
+   "cell": [
+    16,
+    59
+   ],
+   "origin": "teste",
+   "regra": null,
+   "m0": 1,
+   "n_pontos": 1,
+   "disparo": null,
+   "verdade": null,
+   "peca_acabou_aqui": false
+  },
+  {
+   "i": 3559,
+   "t": "2026-12-01T17:41:43",
+   "piece": "P1062",
+   "cell": [
+    16,
+    60
+   ],
+   "origin": "teste",
+   "regra": null,
+   "m0": 1,
+   "n_pontos": 0,
+   "disparo": null,
+   "verdade": "P1415",
+   "peca_acabou_aqui": false
+  },
+  {
+   "i": 3561,
+   "t": "2026-12-01T17:41:51",
+   "piece": "P1049",
+   "cell": [
+    16,
+    60
+   ],
+   "origin": "teste",
+   "regra": null,
+   "m0": 1,
+   "n_pontos": 0,
+   "disparo": null,
+   "verdade": "P1415",
+   "peca_acabou_aqui": false
+  },
+  {
+   "i": 3566,
+   "t": "2026-12-01T17:42:30",
+   "piece": "P1056",
+   "cell": [
+    16,
+    61
+   ],
+   "origin": "teste",
+   "regra": null,
+   "m0": 2,
+   "n_pontos": 0,
+   "disparo": null,
+   "verdade": null,
+   "peca_acabou_aqui": false
+  },
+  {
+   "i": 3568,
+   "t": "2026-12-01T17:43:02",
+   "piece": "P1094",
+   "cell": [
+    16,
+    61
+   ],
+   "origin": "teste",
+   "regra": null,
+   "m0": 2,
+   "n_pontos": 0,
+   "disparo": null,
+   "verdade": null,
+   "peca_acabou_aqui": false
+  },
+  {
+   "i": 3570,
+   "t": "2026-12-01T17:43:09",
+   "piece": "P1041",
+   "cell": [
+    16,
+    61
+   ],
+   "origin": "teste",
+   "regra": null,
+   "m0": 2,
+   "n_pontos": 0,
+   "disparo": null,
+   "verdade": null,
+   "peca_acabou_aqui": false
+  },
+  {
+   "i": 3572,
+   "t": "2026-12-01T17:43:31",
+   "piece": "P1049",
+   "cell": [
+    16,
+    61
+   ],
+   "origin": "teste",
+   "regra": null,
+   "m0": 2,
+   "n_pontos": 0,
+   "disparo": null,
+   "verdade": null,
+   "peca_acabou_aqui": false
+  },
+  {
+   "i": 3574,
+   "t": "2026-12-01T17:44:17",
+   "piece": "P1384",
+   "cell": [
+    12,
+    61
+   ],
+   "origin": "teste",
+   "regra": null,
+   "m0": 2,
+   "n_pontos": 0,
+   "disparo": null,
+   "verdade": "P0148",
+   "peca_acabou_aqui": false
+  },
+  {
+   "i": 3576,
+   "t": "2026-12-01T17:44:45",
+   "piece": "P0956",
+   "cell": [
+    12,
+    61
+   ],
+   "origin": "teste",
+   "regra": null,
+   "m0": 2,
+   "n_pontos": 0,
+   "disparo": null,
+   "verdade": "P0148",
+   "peca_acabou_aqui": false
+  },
+  {
+   "i": 3581,
+   "t": "2026-12-01T17:45:38",
+   "piece": "P0136",
+   "cell": [
+    8,
+    9
+   ],
+   "origin": "teste",
+   "regra": null,
+   "m0": 2,
+   "n_pontos": 2,
+   "disparo": null,
+   "verdade": "P1452",
+   "peca_acabou_aqui": false
+  },
+  {
+   "i": 3589,
+   "t": "2026-12-01T17:48:11",
+   "piece": "P0994",
+   "cell": [
+    6,
+    31
+   ],
+   "origin": "teste",
+   "regra": null,
+   "m0": 2,
+   "n_pontos": 0,
+   "disparo": null,
+   "verdade": "P1438",
+   "peca_acabou_aqui": false
+  },
+  {
+   "i": 3591,
+   "t": "2026-12-01T17:48:40",
+   "piece": "P1225",
+   "cell": [
+    6,
+    31
+   ],
+   "origin": "teste",
+   "regra": null,
+   "m0": 2,
+   "n_pontos": 0,
+   "disparo": null,
+   "verdade": "P1438",
+   "peca_acabou_aqui": false
+  },
+  {
+   "i": 3599,
+   "t": "2026-12-01T17:50:15",
+   "piece": "P1318",
+   "cell": [
+    5,
+    35
+   ],
+   "origin": "teste",
+   "regra": null,
+   "m0": 3,
+   "n_pontos": 0,
+   "disparo": null,
+   "verdade": "P0921",
+   "peca_acabou_aqui": false
+  },
+  {
+   "i": 3601,
+   "t": "2026-12-01T17:50:39",
+   "piece": "P0964",
+   "cell": [
+    5,
+    35
+   ],
+   "origin": "teste",
+   "regra": null,
+   "m0": 3,
+   "n_pontos": 0,
+   "disparo": null,
+   "verdade": "P0921",
+   "peca_acabou_aqui": false
+  },
+  {
+   "i": 3603,
+   "t": "2026-12-01T17:50:50",
+   "piece": "P1019",
+   "cell": [
+    5,
+    35
+   ],
+   "origin": "teste",
+   "regra": null,
+   "m0": 3,
+   "n_pontos": 0,
+   "disparo": null,
+   "verdade": "P0921",
+   "peca_acabou_aqui": false
+  },
+  {
+   "i": 3611,
+   "t": "2026-12-01T17:52:40",
+   "piece": "P1291",
+   "cell": [
+    8,
+    24
+   ],
+   "origin": "buraco",
+   "regra": "uma_vizinha",
+   "m0": 1,
+   "n_pontos": 3,
+   "disparo": {
+    "n": 3698,
+    "t": "2026-12-01T18:07:24",
+    "m": 2,
+    "d1": 1.0911262290700217,
+    "margem": 2.0737334449563267,
+    "regra": "alta",
+    "verdade": "P1291",
+    "resultado": "acerto"
+   },
+   "verdade": "P1291",
+   "peca_acabou_aqui": true
+  },
+  {
+   "i": 3867,
+   "t": "2026-12-02T01:56:23",
+   "piece": "P1199",
+   "cell": [
+    14,
+    56
+   ],
+   "origin": "buraco",
+   "regra": "testar_3",
+   "m0": 3,
+   "n_pontos": 1,
+   "disparo": null,
+   "verdade": "P1013",
+   "peca_acabou_aqui": false
+  },
+  {
+   "i": 3873,
+   "t": "2026-12-02T01:57:22",
+   "piece": "P1223",
+   "cell": [
+    14,
+    56
+   ],
+   "origin": "buraco",
+   "regra": "testar_3",
+   "m0": 3,
+   "n_pontos": 1,
+   "disparo": null,
+   "verdade": "P1013",
+   "peca_acabou_aqui": false
+  },
+  {
+   "i": 3882,
+   "t": "2026-12-02T01:58:41",
+   "piece": "P1322",
+   "cell": [
+    14,
+    56
+   ],
+   "origin": "buraco",
+   "regra": "testar_3",
+   "m0": 3,
+   "n_pontos": 1,
+   "disparo": null,
+   "verdade": "P1013",
+   "peca_acabou_aqui": false
+  },
+  {
+   "i": 4013,
+   "t": "2026-12-02T22:03:11",
+   "piece": "P1440",
+   "cell": [
+    7,
+    38
+   ],
+   "origin": "buraco",
+   "regra": "fim_zona",
+   "m0": 1,
+   "n_pontos": 1,
+   "disparo": null,
+   "verdade": "P1412",
+   "peca_acabou_aqui": false
+  },
+  {
+   "i": 4031,
+   "t": "2026-12-02T22:06:35",
+   "piece": "P1060",
+   "cell": [
+    7,
+    38
+   ],
+   "origin": "buraco",
+   "regra": "fim_zona",
+   "m0": 1,
+   "n_pontos": 1,
+   "disparo": null,
+   "verdade": "P1412",
+   "peca_acabou_aqui": false
+  },
+  {
+   "i": 4034,
+   "t": "2026-12-02T22:06:53",
+   "piece": "P1107",
+   "cell": [
+    7,
+    38
+   ],
+   "origin": "buraco",
+   "regra": "fim_zona",
+   "m0": 1,
+   "n_pontos": 1,
+   "disparo": null,
+   "verdade": "P1412",
+   "peca_acabou_aqui": false
+  },
+  {
+   "i": 4037,
+   "t": "2026-12-02T22:07:33",
+   "piece": "P1043",
+   "cell": [
+    7,
+    35
+   ],
+   "origin": "buraco",
+   "regra": "fim_zona",
+   "m0": 1,
+   "n_pontos": 2,
+   "disparo": null,
+   "verdade": "P1038",
+   "peca_acabou_aqui": false
+  },
+  {
+   "i": 4055,
+   "t": "2026-12-02T22:10:05",
+   "piece": "P0989",
+   "cell": [
+    10,
+    16
+   ],
+   "origin": "buraco",
+   "regra": "fim_zona",
+   "m0": 1,
+   "n_pontos": 0,
+   "disparo": null,
+   "verdade": "P1379",
+   "peca_acabou_aqui": false
+  },
+  {
+   "i": 4058,
+   "t": "2026-12-02T22:10:36",
+   "piece": "P1001",
+   "cell": [
+    7,
+    28
+   ],
+   "origin": "buraco",
+   "regra": "fim_zona",
+   "m0": 1,
+   "n_pontos": 1,
+   "disparo": null,
+   "verdade": "P0910",
+   "peca_acabou_aqui": false
+  },
+  {
+   "i": 4085,
+   "t": "2026-12-02T22:15:32",
+   "piece": "P1390",
+   "cell": [
+    8,
+    41
+   ],
+   "origin": "buraco",
+   "regra": "fim_zona",
+   "m0": 1,
+   "n_pontos": 2,
+   "disparo": null,
+   "verdade": "P1121",
+   "peca_acabou_aqui": false
+  },
+  {
+   "i": 4106,
+   "t": "2026-12-02T22:18:11",
+   "piece": "P1381",
+   "cell": [
+    8,
+    40
+   ],
+   "origin": "buraco",
+   "regra": "fim_zona",
+   "m0": 1,
+   "n_pontos": 2,
+   "disparo": null,
+   "verdade": "P1087",
+   "peca_acabou_aqui": false
+  },
+  {
+   "i": 4108,
+   "t": "2026-12-02T22:18:50",
+   "piece": "P1375",
+   "cell": [
+    10,
+    23
+   ],
+   "origin": "buraco",
+   "regra": "fim_zona",
+   "m0": 1,
+   "n_pontos": 0,
+   "disparo": null,
+   "verdade": "P1243",
+   "peca_acabou_aqui": false
+  },
+  {
+   "i": 4115,
+   "t": "2026-12-02T22:19:31",
+   "piece": "P1411",
+   "cell": [
+    10,
+    50
+   ],
+   "origin": "buraco",
+   "regra": "fim_zona",
+   "m0": 1,
+   "n_pontos": 2,
+   "disparo": null,
+   "verdade": "P1233",
+   "peca_acabou_aqui": false
+  },
+  {
+   "i": 4118,
+   "t": "2026-12-02T22:19:45",
+   "piece": "P1388",
+   "cell": [
+    10,
+    50
+   ],
+   "origin": "buraco",
+   "regra": "fim_zona",
+   "m0": 1,
+   "n_pontos": 2,
+   "disparo": null,
+   "verdade": "P1233",
+   "peca_acabou_aqui": false
+  },
+  {
+   "i": 4125,
+   "t": "2026-12-02T22:20:40",
+   "piece": "P1432",
+   "cell": [
+    10,
+    17
+   ],
+   "origin": "buraco",
+   "regra": "fim_zona",
+   "m0": 1,
+   "n_pontos": 1,
+   "disparo": null,
+   "verdade": "P0184",
+   "peca_acabou_aqui": false
+  },
+  {
+   "i": 4136,
+   "t": "2026-12-02T22:22:48",
+   "piece": "P1389",
+   "cell": [
+    14,
+    6
+   ],
+   "origin": "buraco",
+   "regra": "fim_zona",
+   "m0": 1,
+   "n_pontos": 0,
+   "disparo": null,
+   "verdade": "P1034",
+   "peca_acabou_aqui": false
+  },
+  {
+   "i": 4498,
+   "t": "2026-12-02T23:05:39",
+   "piece": "P1469",
+   "cell": [
+    8,
+    41
+   ],
+   "origin": "buraco",
+   "regra": "fim_zona",
+   "m0": 1,
+   "n_pontos": 2,
+   "disparo": null,
+   "verdade": "P1121",
+   "peca_acabou_aqui": false
+  },
+  {
+   "i": 4513,
+   "t": "2026-12-02T23:08:39",
+   "piece": "P0973",
+   "cell": [
+    13,
+    27
+   ],
+   "origin": "buraco",
+   "regra": "fim_zona",
+   "m0": 1,
+   "n_pontos": 2,
+   "disparo": null,
+   "verdade": "P1084",
+   "peca_acabou_aqui": false
+  },
+  {
+   "i": 4528,
+   "t": "2026-12-02T23:10:18",
+   "piece": "P1095",
+   "cell": [
+    8,
+    31
+   ],
+   "origin": "buraco",
+   "regra": "fim_zona",
+   "m0": 2,
+   "n_pontos": 0,
+   "disparo": null,
+   "verdade": "P1359",
+   "peca_acabou_aqui": false
+  },
+  {
+   "i": 4540,
+   "t": "2026-12-02T23:11:46",
+   "piece": "P1091",
+   "cell": [
+    12,
+    49
+   ],
+   "origin": "buraco",
+   "regra": "fim_zona",
+   "m0": 1,
+   "n_pontos": 1,
+   "disparo": null,
+   "verdade": "P1228",
+   "peca_acabou_aqui": false
+  },
+  {
+   "i": 4542,
+   "t": "2026-12-02T23:12:07",
+   "piece": "P1107",
+   "cell": [
+    10,
+    52
+   ],
+   "origin": "buraco",
+   "regra": "fim_zona",
+   "m0": 1,
+   "n_pontos": 0,
+   "disparo": null,
+   "verdade": "P1167",
+   "peca_acabou_aqui": false
+  },
+  {
+   "i": 4585,
+   "t": "2026-12-02T23:25:25",
+   "piece": "P1231",
+   "cell": [
+    13,
+    27
+   ],
+   "origin": "buraco",
+   "regra": "fim_zona",
+   "m0": 1,
+   "n_pontos": 2,
+   "disparo": null,
+   "verdade": "P1084",
+   "peca_acabou_aqui": false
+  },
+  {
+   "i": 4603,
+   "t": "2026-12-02T23:27:40",
+   "piece": "P1293",
+   "cell": [
+    14,
+    8
+   ],
+   "origin": "buraco",
+   "regra": "fim_zona",
+   "m0": 2,
+   "n_pontos": 0,
+   "disparo": null,
+   "verdade": "P0836",
+   "peca_acabou_aqui": false
+  },
+  {
+   "i": 4645,
+   "t": "2026-12-02T23:31:35",
+   "piece": "P0975",
+   "cell": [
+    11,
+    22
+   ],
+   "origin": "buraco",
+   "regra": "uma_vizinha",
+   "m0": 1,
+   "n_pontos": 1,
+   "disparo": null,
+   "verdade": "P1469",
+   "peca_acabou_aqui": false
+  },
+  {
+   "i": 4660,
+   "t": "2026-12-02T23:33:20",
+   "piece": "P1001",
+   "cell": [
+    9,
+    44
+   ],
+   "origin": "buraco",
+   "regra": "fim_zona",
+   "m0": 1,
+   "n_pontos": 0,
+   "disparo": null,
+   "verdade": "P0973",
+   "peca_acabou_aqui": false
+  },
+  {
+   "i": 4663,
+   "t": "2026-12-02T23:33:52",
+   "piece": "P1001",
+   "cell": [
+    10,
+    43
+   ],
+   "origin": "buraco",
+   "regra": "fim_zona",
+   "m0": 2,
+   "n_pontos": 1,
+   "disparo": null,
+   "verdade": "P1207",
+   "peca_acabou_aqui": false
+  },
+  {
+   "i": 4669,
+   "t": "2026-12-02T23:34:38",
+   "piece": "P0979",
+   "cell": [
+    14,
+    49
+   ],
+   "origin": "buraco",
+   "regra": "fim_zona",
+   "m0": 1,
+   "n_pontos": 1,
+   "disparo": null,
+   "verdade": "P1277",
+   "peca_acabou_aqui": false
+  },
+  {
+   "i": 4686,
+   "t": "2026-12-02T23:36:30",
+   "piece": "P1053",
+   "cell": [
+    13,
+    27
+   ],
+   "origin": "buraco",
+   "regra": "fim_zona",
+   "m0": 1,
+   "n_pontos": 2,
+   "disparo": null,
+   "verdade": "P1084",
+   "peca_acabou_aqui": false
+  },
+  {
+   "i": 4692,
+   "t": "2026-12-02T23:36:50",
+   "piece": "P1062",
+   "cell": [
+    14,
+    2
+   ],
+   "origin": "buraco",
+   "regra": "fim_zona",
+   "m0": 1,
+   "n_pontos": 0,
+   "disparo": null,
+   "verdade": null,
+   "peca_acabou_aqui": false
+  },
+  {
+   "i": 4695,
+   "t": "2026-12-02T23:37:14",
+   "piece": "P1095",
+   "cell": [
+    13,
+    47
+   ],
+   "origin": "buraco",
+   "regra": "fim_zona",
+   "m0": 1,
+   "n_pontos": 3,
+   "disparo": null,
+   "verdade": "P0952",
+   "peca_acabou_aqui": false
+  },
+  {
+   "i": 4733,
+   "t": "2026-12-02T23:40:35",
+   "piece": "P1137",
+   "cell": [
+    14,
+    27
+   ],
+   "origin": "buraco",
+   "regra": "fim_zona",
+   "m0": 1,
+   "n_pontos": 0,
+   "disparo": null,
+   "verdade": "P1264",
+   "peca_acabou_aqui": false
+  },
+  {
+   "i": 4786,
+   "t": "2026-12-02T23:45:20",
+   "piece": "P0913",
+   "cell": [
+    13,
+    47
+   ],
+   "origin": "buraco",
+   "regra": "fim_zona",
+   "m0": 1,
+   "n_pontos": 3,
+   "disparo": null,
+   "verdade": "P0952",
+   "peca_acabou_aqui": false
+  },
+  {
+   "i": 4843,
+   "t": "2026-12-02T23:50:13",
+   "piece": "P0969",
+   "cell": [
+    14,
+    56
+   ],
+   "origin": "buraco",
+   "regra": "testar_2a",
+   "m0": 4,
+   "n_pontos": 0,
+   "disparo": null,
+   "verdade": "P1013",
+   "peca_acabou_aqui": false
+  },
+  {
+   "i": 4916,
+   "t": "2026-12-02T23:58:26",
+   "piece": "P1029",
+   "cell": [
+    14,
+    14
+   ],
+   "origin": "buraco",
+   "regra": "fim_zona",
+   "m0": 2,
+   "n_pontos": 0,
+   "disparo": null,
+   "verdade": null,
+   "peca_acabou_aqui": false
+  },
+  {
+   "i": 4928,
+   "t": "2026-12-02T23:59:33",
+   "piece": "P1076",
+   "cell": [
+    15,
+    21
+   ],
+   "origin": "buraco",
+   "regra": "alta",
+   "m0": 2,
+   "n_pontos": 0,
+   "disparo": null,
+   "verdade": null,
+   "peca_acabou_aqui": false
+  }
+ ],
+ "segundos": 118
+}

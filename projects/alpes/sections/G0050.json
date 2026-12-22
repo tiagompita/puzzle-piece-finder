@@ -1,0 +1,54 @@
+{
+ "id": "G0050",
+ "scan_id": "S0018",
+ "kind": "montado",
+ "cells_local": {
+  "P0589": [
+   0,
+   0
+  ]
+ },
+ "anchor": {
+  "anchored": true,
+  "l0": 47,
+  "c0": 19,
+  "rot": 0,
+  "mirror": false,
+  "fonte": "legado_scan",
+  "confianca": "alta",
+  "margin": null
+ },
+ "candidates": [
+  {
+   "cell0": [
+    28,
+    64
+   ],
+   "rot": 270,
+   "mirror": false,
+   "score": 25.051,
+   "margin": 0.845
+  },
+  {
+   "cell0": [
+    36,
+    1
+   ],
+   "rot": 90,
+   "mirror": false,
+   "score": 21.171,
+   "margin": 0.845
+  },
+  {
+   "cell0": [
+    25,
+    64
+   ],
+   "rot": 270,
+   "mirror": false,
+   "score": 21.778,
+   "margin": 0.845
+  }
+ ],
+ "notes": "montado_p10 comp 3: ambigua; margem 0.85; 1 peça sem gémea; margem 0.85, ganho 0.1; 1 par(es) de gémeas violado(s); G0050 (peça 39, 1 peças): A filas 28–28, colunas 64–64 (rot 270°) ou B filas 36–36, colunas 1–1 (rot 90°) ou C filas 25–25, colunas 64–64 (rot 270°)?"
+}

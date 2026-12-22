@@ -1,0 +1,226 @@
+{
+ "V0 X=log m=1": {
+  "n": 452,
+  "n_pecas": 136,
+  "P_mostra_presente": 0.0,
+  "P_certo_se_mostra": null,
+  "ic_certo": [
+   null,
+   null
+  ],
+  "P_mostra_ausente": 0.0,
+  "precisao_pi0.5": null,
+  "precisao_pi0.73": null,
+  "precisao_pi0.9": null
+ },
+ "V0 X=log m=2": {
+  "n": 553,
+  "n_pecas": 135,
+  "P_mostra_presente": 0.653,
+  "P_certo_se_mostra": 1.0,
+  "ic_certo": [
+   0.989,
+   1.0
+  ],
+  "P_mostra_ausente": 0.002,
+  "precisao_pi0.5": 0.997,
+  "precisao_pi0.73": 0.999,
+  "precisao_pi0.9": 1.0
+ },
+ "V0 X=todas m=1": {
+  "n": 1286,
+  "n_pecas": 369,
+  "P_mostra_presente": 0.0,
+  "P_certo_se_mostra": null,
+  "ic_certo": [
+   null,
+   null
+  ],
+  "P_mostra_ausente": 0.0,
+  "precisao_pi0.5": null,
+  "precisao_pi0.73": null,
+  "precisao_pi0.9": null
+ },
+ "V0 X=todas m=2": {
+  "n": 1664,
+  "n_pecas": 368,
+  "P_mostra_presente": 0.749,
+  "P_certo_se_mostra": 1.0,
+  "ic_certo": [
+   0.997,
+   1.0
+  ],
+  "P_mostra_ausente": 0.002,
+  "precisao_pi0.5": 0.997,
+  "precisao_pi0.73": 0.999,
+  "precisao_pi0.9": 1.0
+ },
+ "V1 X=log m=1": {
+  "n": 452,
+  "n_pecas": 136,
+  "P_mostra_presente": 0.294,
+  "P_certo_se_mostra": 1.0,
+  "ic_certo": [
+   0.972,
+   1.0
+  ],
+  "P_mostra_ausente": 0.009,
+  "precisao_pi0.5": 0.971,
+  "precisao_pi0.73": 0.989,
+  "precisao_pi0.9": 0.997
+ },
+ "V1 X=log m=2": {
+  "n": 553,
+  "n_pecas": 135,
+  "P_mostra_presente": 0.653,
+  "P_certo_se_mostra": 1.0,
+  "ic_certo": [
+   0.989,
+   1.0
+  ],
+  "P_mostra_ausente": 0.002,
+  "precisao_pi0.5": 0.997,
+  "precisao_pi0.73": 0.999,
+  "precisao_pi0.9": 1.0
+ },
+ "V1 X=todas m=1": {
+  "n": 1286,
+  "n_pecas": 369,
+  "P_mostra_presente": 0.533,
+  "P_certo_se_mostra": 1.0,
+  "ic_certo": [
+   0.994,
+   1.0
+  ],
+  "P_mostra_ausente": 0.006,
+  "precisao_pi0.5": 0.988,
+  "precisao_pi0.73": 0.996,
+  "precisao_pi0.9": 0.999
+ },
+ "V1 X=todas m=2": {
+  "n": 1664,
+  "n_pecas": 368,
+  "P_mostra_presente": 0.749,
+  "P_certo_se_mostra": 1.0,
+  "ic_certo": [
+   0.997,
+   1.0
+  ],
+  "P_mostra_ausente": 0.002,
+  "precisao_pi0.5": 0.997,
+  "precisao_pi0.73": 0.999,
+  "precisao_pi0.9": 1.0
+ },
+ "V2 X=log m=1": {
+  "n": 452,
+  "n_pecas": 136,
+  "P_mostra_presente": 0.449,
+  "P_certo_se_mostra": 0.99,
+  "ic_certo": [
+   0.965,
+   0.997
+  ],
+  "P_mostra_ausente": 0.049,
+  "precisao_pi0.5": 0.893,
+  "precisao_pi0.73": 0.952,
+  "precisao_pi0.9": 0.978
+ },
+ "V2 X=log m=2": {
+  "n": 553,
+  "n_pecas": 135,
+  "P_mostra_presente": 0.787,
+  "P_certo_se_mostra": 1.0,
+  "ic_certo": [
+   0.991,
+   1.0
+  ],
+  "P_mostra_ausente": 0.022,
+  "precisao_pi0.5": 0.973,
+  "precisao_pi0.73": 0.99,
+  "precisao_pi0.9": 0.997
+ },
+ "V2 X=todas m=1": {
+  "n": 1286,
+  "n_pecas": 369,
+  "P_mostra_presente": 0.608,
+  "P_certo_se_mostra": 0.997,
+  "ic_certo": [
+   0.991,
+   0.999
+  ],
+  "P_mostra_ausente": 0.033,
+  "precisao_pi0.5": 0.945,
+  "precisao_pi0.73": 0.978,
+  "precisao_pi0.9": 0.991
+ },
+ "V2 X=todas m=2": {
+  "n": 1664,
+  "n_pecas": 368,
+  "P_mostra_presente": 0.804,
+  "P_certo_se_mostra": 1.0,
+  "ic_certo": [
+   0.997,
+   1.0
+  ],
+  "P_mostra_ausente": 0.011,
+  "precisao_pi0.5": 0.986,
+  "precisao_pi0.73": 0.995,
+  "precisao_pi0.9": 0.998
+ },
+ "V3 X=log m=1": {
+  "n": 452,
+  "n_pecas": 136,
+  "P_mostra_presente": 1.0,
+  "P_certo_se_mostra": 0.929,
+  "ic_certo": [
+   0.902,
+   0.949
+  ],
+  "P_mostra_ausente": 0.805,
+  "precisao_pi0.5": 0.515,
+  "precisao_pi0.73": 0.716,
+  "precisao_pi0.9": 0.853
+ },
+ "V3 X=log m=2": {
+  "n": 553,
+  "n_pecas": 135,
+  "P_mostra_presente": 1.0,
+  "P_certo_se_mostra": 0.998,
+  "ic_certo": [
+   0.99,
+   1.0
+  ],
+  "P_mostra_ausente": 0.787,
+  "precisao_pi0.5": 0.559,
+  "precisao_pi0.73": 0.773,
+  "precisao_pi0.9": 0.918
+ },
+ "V3 X=todas m=1": {
+  "n": 1286,
+  "n_pecas": 369,
+  "P_mostra_presente": 0.997,
+  "P_certo_se_mostra": 0.969,
+  "ic_certo": [
+   0.958,
+   0.977
+  ],
+  "P_mostra_ausente": 0.451,
+  "precisao_pi0.5": 0.667,
+  "precisao_pi0.73": 0.83,
+  "precisao_pi0.9": 0.922
+ },
+ "V3 X=todas m=2": {
+  "n": 1664,
+  "n_pecas": 368,
+  "P_mostra_presente": 0.996,
+  "P_certo_se_mostra": 0.999,
+  "ic_certo": [
+   0.997,
+   1.0
+  ],
+  "P_mostra_ausente": 0.362,
+  "precisao_pi0.5": 0.733,
+  "precisao_pi0.73": 0.881,
+  "precisao_pi0.9": 0.961
+ }
+}

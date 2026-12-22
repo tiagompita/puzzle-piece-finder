@@ -1,0 +1,79 @@
+{
+ "id": "G0069",
+ "scan_id": "S0024",
+ "kind": "blocos",
+ "cells_local": {
+  "P0857": [
+   0,
+   0
+  ],
+  "P0858": [
+   0,
+   1
+  ],
+  "P0859": [
+   0,
+   2
+  ],
+  "P0860": [
+   0,
+   3
+  ],
+  "P0861": [
+   0,
+   4
+  ]
+ },
+ "anchor": {
+  "anchored": true,
+  "l0": 15,
+  "c0": 44,
+  "rot": 0,
+  "mirror": false,
+  "fonte": "manual",
+  "confianca": "confirmado",
+  "margin": null,
+  "rot_fonte": "programa",
+  "vizinhas": "confirmam",
+  "vizinhas_pecas": {
+   "P0857": "confirmam",
+   "P0858": "confirmam",
+   "P0859": "confirmam",
+   "P0860": "inconclusivas",
+   "P0861": "confirmam"
+  }
+ },
+ "candidates": [
+  {
+   "cell0": [
+    13,
+    20
+   ],
+   "rot": 180,
+   "mirror": false,
+   "score": 19.457,
+   "margin": 1.03
+  },
+  {
+   "cell0": [
+    13,
+    18
+   ],
+   "rot": 180,
+   "mirror": false,
+   "score": 20.044,
+   "margin": 1.03
+  },
+  {
+   "cell0": [
+    8,
+    23
+   ],
+   "rot": 180,
+   "mirror": false,
+   "score": 20.607,
+   "margin": 1.03
+  }
+ ],
+ "notes": "blocos_p01 comp 0: ambigua; margem 1.03; margem 1.03, ganho 0.6; blocos_p01 (peças 24–28, 5 peças): A filas 13–13, colunas 16–20 (rot 180°) ou B filas 13–13, colunas 14–18 (rot 180°) ou C filas 8–8, colunas 19–23 (rot 180°)?"
+}

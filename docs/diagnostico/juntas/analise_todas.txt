@@ -1,0 +1,178 @@
+{
+ "C1": {
+  "k0": 0.0338,
+  "k1": 0.1053,
+  "k2": 0.2256,
+  "ok": false
+ },
+ "C2": {
+  "frac_k1_legado_mesma_secao": 1.0,
+  "k1_por_grupo": {
+   "legado_mesma_secao": 0.0973,
+   "soltas": 0.1053,
+   "legado_x_outra": 0.1393,
+   "outras": 0.129
+  },
+  "amplitude_k1": 0.042,
+  "ok": true
+ },
+ "C3": {
+  "spearman_face_gap_preto_ceu": 0.6407584897908043,
+  "n": 1062,
+  "ok": true
+ },
+ "H2": {
+  "semsombra": {
+   "k2": 0.2256,
+   "queda": 0.0
+  },
+  "banda07": {
+   "k2": 0.2307,
+   "queda": -0.023
+  },
+  "ok_causa_principal": false
+ },
+ "C4": {
+  "corrigida": {
+   "0": 0.0413,
+   "1": 0.1031,
+   "2": 0.1287
+  },
+  "hoje": {
+   "k0": 0.0338,
+   "k1": 0.1053,
+   "k2": 0.2256
+  },
+  "legado_hoje": 0.0973,
+  "legado_corrigida": 0.0964,
+  "ok": false
+ }
+}
+
+== gui
+ceu|legado_mesma_secao|k*                n= 297 preto 0.097 (p90 0.202) buraco 0.000 esc.desenh 0.092 larg 0.30 mm gap -0.04 face +0.79
+ceu|legado_mesma_secao|k1                n= 297 preto 0.097 (p90 0.202) buraco 0.000 esc.desenh 0.092 larg 0.30 mm gap -0.04 face +0.79
+ceu|legado_x_outra|k*                    n= 213 preto 0.118 (p90 0.236) buraco 0.000 esc.desenh 0.114 larg 0.37 mm gap +0.09 face +0.89
+ceu|legado_x_outra|k0                    n=  51 preto 0.038 (p90 0.107) buraco 0.000 esc.desenh 0.038 larg 0.12 mm gap +0.19 face +0.27
+ceu|legado_x_outra|k1                    n= 129 preto 0.139 (p90 0.237) buraco 0.000 esc.desenh 0.135 larg 0.42 mm gap +0.07 face +0.89
+ceu|legado_x_outra|k2                    n=  33 preto 0.203 (p90 0.271) buraco 0.000 esc.desenh 0.180 larg 0.62 mm gap -0.02 face +1.35
+ceu|outras|k*                            n=  81 preto 0.113 (p90 0.278) buraco 0.000 esc.desenh 0.112 larg 0.34 mm gap +0.12 face +0.79
+ceu|outras|k0                            n=  21 preto 0.043 (p90 0.080) buraco 0.000 esc.desenh 0.043 larg 0.14 mm gap +0.39 face +0.10
+ceu|outras|k1                            n=  40 preto 0.129 (p90 0.279) buraco 0.000 esc.desenh 0.122 larg 0.40 mm gap +0.11 face +0.77
+ceu|outras|k2                            n=  20 preto 0.266 (p90 0.337) buraco 0.000 esc.desenh 0.266 larg 0.83 mm gap -0.12 face +1.27
+ceu|soltas|k*                            n= 484 preto 0.103 (p90 0.277) buraco 0.000 esc.desenh 0.099 larg 0.32 mm gap +0.08 face +0.66
+ceu|soltas|k0                            n= 117 preto 0.034 (p90 0.087) buraco 0.000 esc.desenh 0.033 larg 0.11 mm gap +0.20 face -0.13
+ceu|soltas|k1                            n= 256 preto 0.105 (p90 0.233) buraco 0.000 esc.desenh 0.104 larg 0.33 mm gap +0.07 face +0.62
+ceu|soltas|k2                            n= 111 preto 0.226 (p90 0.363) buraco 0.000 esc.desenh 0.226 larg 0.70 mm gap -0.03 face +1.31
+ceu|todas|k*                             n=1075 preto 0.105 (p90 0.255) buraco 0.000 esc.desenh 0.100 larg 0.32 mm gap +0.06 face +0.76
+ceu|todas|k0                             n= 189 preto 0.036 (p90 0.094) buraco 0.000 esc.desenh 0.036 larg 0.11 mm gap +0.22 face +0.09
+ceu|todas|k1                             n= 722 preto 0.108 (p90 0.225) buraco 0.000 esc.desenh 0.104 larg 0.33 mm gap +0.04 face +0.76
+ceu|todas|k2                             n= 164 preto 0.224 (p90 0.336) buraco 0.000 esc.desenh 0.221 larg 0.69 mm gap -0.03 face +1.32
+montanha|legado_mesma_secao|k*           n=  29 preto 0.078 (p90 0.261) buraco 0.000 esc.desenh 0.078 larg 0.24 mm gap -0.04 face +0.73
+montanha|legado_mesma_secao|k1           n=  29 preto 0.078 (p90 0.261) buraco 0.000 esc.desenh 0.078 larg 0.24 mm gap -0.04 face +0.73
+montanha|legado_x_outra|k*               n=  10 preto 0.056 (p90 0.162) buraco 0.001 esc.desenh 0.056 larg 0.17 mm gap +0.13 face +0.89
+montanha|legado_x_outra|k1               n=   6 preto 0.056 (p90 0.115) buraco 0.000 esc.desenh 0.056 larg 0.17 mm gap +0.10 face +0.89
+montanha|todas|k*                        n=  39 preto 0.075 (p90 0.261) buraco 0.000 esc.desenh 0.075 larg 0.23 mm gap +0.01 face +0.73
+montanha|todas|k1                        n=  35 preto 0.075 (p90 0.250) buraco 0.000 esc.desenh 0.075 larg 0.23 mm gap -0.04 face +0.73
+relva|legado_mesma_secao|k*              n= 296 preto 0.216 (p90 0.362) buraco 0.000 esc.desenh 0.216 larg 0.67 mm gap +0.11 face +0.76
+relva|legado_mesma_secao|k1              n= 296 preto 0.216 (p90 0.362) buraco 0.000 esc.desenh 0.216 larg 0.67 mm gap +0.11 face +0.76
+relva|legado_x_outra|k*                  n=  96 preto 0.228 (p90 0.384) buraco 0.000 esc.desenh 0.228 larg 0.70 mm gap +0.04 face +0.86
+relva|legado_x_outra|k0                  n=  20 preto 0.202 (p90 0.327) buraco 0.000 esc.desenh 0.202 larg 0.61 mm gap +0.17 face -0.07
+relva|legado_x_outra|k1                  n=  45 preto 0.214 (p90 0.357) buraco 0.000 esc.desenh 0.214 larg 0.67 mm gap +0.06 face +0.85
+relva|legado_x_outra|k2                  n=  31 preto 0.277 (p90 0.428) buraco 0.000 esc.desenh 0.277 larg 0.85 mm gap -0.06 face +1.43
+relva|soltas|k*                          n=  97 preto 0.205 (p90 0.373) buraco 0.000 esc.desenh 0.205 larg 0.64 mm gap -0.16 face +0.45
+relva|soltas|k1                          n=  95 preto 0.205 (p90 0.374) buraco 0.000 esc.desenh 0.205 larg 0.64 mm gap -0.16 face +0.45
+relva|todas|k*                           n= 489 preto 0.217 (p90 0.368) buraco 0.000 esc.desenh 0.217 larg 0.67 mm gap +0.05 face +0.73
+relva|todas|k0                           n=  21 preto 0.191 (p90 0.321) buraco 0.000 esc.desenh 0.191 larg 0.58 mm gap +0.13 face -0.08
+relva|todas|k1                           n= 436 preto 0.212 (p90 0.365) buraco 0.000 esc.desenh 0.212 larg 0.66 mm gap +0.06 face +0.72
+relva|todas|k2                           n=  32 preto 0.286 (p90 0.427) buraco 0.000 esc.desenh 0.286 larg 0.87 mm gap -0.09 face +1.40
+vale|legado_mesma_secao|k*               n=  20 preto 0.000 (p90 0.289) buraco 0.000 esc.desenh 0.000 larg 0.00 mm gap -0.02 face +0.77
+vale|legado_mesma_secao|k1               n=  20 preto 0.000 (p90 0.289) buraco 0.000 esc.desenh 0.000 larg 0.00 mm gap -0.02 face +0.77
+vale|legado_x_outra|k*                   n=   6 preto 0.091 (p90 0.241) buraco 0.000 esc.desenh 0.091 larg 0.28 mm gap -0.02 face +0.77
+vale|legado_x_outra|k1                   n=   6 preto 0.091 (p90 0.241) buraco 0.000 esc.desenh 0.091 larg 0.28 mm gap -0.02 face +0.77
+vale|todas|k*                            n=  26 preto 0.036 (p90 0.296) buraco 0.000 esc.desenh 0.036 larg 0.11 mm gap -0.02 face +0.77
+vale|todas|k1                            n=  26 preto 0.036 (p90 0.296) buraco 0.000 esc.desenh 0.036 larg 0.11 mm gap -0.02 face +0.77
+
+== semsombra
+ceu|legado_mesma_secao|k*                n= 297 preto 0.098 (p90 0.203) buraco 0.000 esc.desenh 0.092 larg 0.30 mm gap -0.04 face +0.79
+ceu|legado_mesma_secao|k1                n= 297 preto 0.098 (p90 0.203) buraco 0.000 esc.desenh 0.092 larg 0.30 mm gap -0.04 face +0.79
+ceu|legado_x_outra|k*                    n= 213 preto 0.118 (p90 0.239) buraco 0.000 esc.desenh 0.114 larg 0.37 mm gap +0.09 face +0.89
+ceu|legado_x_outra|k0                    n=  51 preto 0.040 (p90 0.107) buraco 0.000 esc.desenh 0.038 larg 0.12 mm gap +0.19 face +0.27
+ceu|legado_x_outra|k1                    n= 129 preto 0.140 (p90 0.237) buraco 0.000 esc.desenh 0.136 larg 0.43 mm gap +0.07 face +0.89
+ceu|legado_x_outra|k2                    n=  33 preto 0.212 (p90 0.272) buraco 0.000 esc.desenh 0.185 larg 0.65 mm gap -0.02 face +1.35
+ceu|outras|k*                            n=  81 preto 0.124 (p90 0.281) buraco 0.000 esc.desenh 0.120 larg 0.38 mm gap +0.12 face +0.79
+ceu|outras|k0                            n=  21 preto 0.044 (p90 0.080) buraco 0.000 esc.desenh 0.044 larg 0.14 mm gap +0.39 face +0.10
+ceu|outras|k1                            n=  40 preto 0.140 (p90 0.280) buraco 0.000 esc.desenh 0.129 larg 0.43 mm gap +0.11 face +0.77
+ceu|outras|k2                            n=  20 preto 0.266 (p90 0.337) buraco 0.000 esc.desenh 0.266 larg 0.83 mm gap -0.12 face +1.27
+ceu|soltas|k*                            n= 484 preto 0.106 (p90 0.277) buraco 0.000 esc.desenh 0.101 larg 0.33 mm gap +0.08 face +0.66
+ceu|soltas|k0                            n= 117 preto 0.034 (p90 0.087) buraco 0.000 esc.desenh 0.033 larg 0.11 mm gap +0.20 face -0.13
+ceu|soltas|k1                            n= 256 preto 0.112 (p90 0.233) buraco 0.000 esc.desenh 0.109 larg 0.34 mm gap +0.07 face +0.62
+ceu|soltas|k2                            n= 111 preto 0.226 (p90 0.361) buraco 0.000 esc.desenh 0.226 larg 0.70 mm gap -0.03 face +1.31
+ceu|todas|k*                             n=1075 preto 0.107 (p90 0.255) buraco 0.000 esc.desenh 0.101 larg 0.33 mm gap +0.06 face +0.76
+ceu|todas|k0                             n= 189 preto 0.037 (p90 0.094) buraco 0.000 esc.desenh 0.037 larg 0.12 mm gap +0.22 face +0.09
+ceu|todas|k1                             n= 722 preto 0.110 (p90 0.228) buraco 0.000 esc.desenh 0.105 larg 0.34 mm gap +0.04 face +0.76
+ceu|todas|k2                             n= 164 preto 0.225 (p90 0.336) buraco 0.000 esc.desenh 0.224 larg 0.70 mm gap -0.03 face +1.32
+
+== banda07
+ceu|legado_mesma_secao|k*                n= 297 preto 0.104 (p90 0.204) buraco 0.000 esc.desenh 0.104 larg 0.33 mm gap -0.04 face +0.79
+ceu|legado_mesma_secao|k1                n= 297 preto 0.104 (p90 0.204) buraco 0.000 esc.desenh 0.104 larg 0.33 mm gap -0.04 face +0.79
+ceu|legado_x_outra|k*                    n= 213 preto 0.129 (p90 0.231) buraco 0.000 esc.desenh 0.124 larg 0.39 mm gap +0.09 face +0.89
+ceu|legado_x_outra|k0                    n=  51 preto 0.047 (p90 0.102) buraco 0.000 esc.desenh 0.042 larg 0.15 mm gap +0.19 face +0.27
+ceu|legado_x_outra|k1                    n= 129 preto 0.143 (p90 0.237) buraco 0.000 esc.desenh 0.143 larg 0.45 mm gap +0.07 face +0.89
+ceu|legado_x_outra|k2                    n=  33 preto 0.191 (p90 0.254) buraco 0.000 esc.desenh 0.191 larg 0.60 mm gap -0.02 face +1.35
+ceu|outras|k*                            n=  81 preto 0.115 (p90 0.287) buraco 0.000 esc.desenh 0.113 larg 0.35 mm gap +0.12 face +0.79
+ceu|outras|k0                            n=  21 preto 0.046 (p90 0.077) buraco 0.000 esc.desenh 0.046 larg 0.14 mm gap +0.39 face +0.10
+ceu|outras|k1                            n=  40 preto 0.125 (p90 0.287) buraco 0.000 esc.desenh 0.115 larg 0.39 mm gap +0.11 face +0.77
+ceu|outras|k2                            n=  20 preto 0.257 (p90 0.335) buraco 0.000 esc.desenh 0.257 larg 0.80 mm gap -0.12 face +1.27
+ceu|soltas|k*                            n= 484 preto 0.102 (p90 0.276) buraco 0.000 esc.desenh 0.100 larg 0.32 mm gap +0.08 face +0.66
+ceu|soltas|k0                            n= 117 preto 0.033 (p90 0.086) buraco 0.000 esc.desenh 0.033 larg 0.10 mm gap +0.20 face -0.13
+ceu|soltas|k1                            n= 256 preto 0.104 (p90 0.236) buraco 0.000 esc.desenh 0.104 larg 0.33 mm gap +0.07 face +0.62
+ceu|soltas|k2                            n= 111 preto 0.231 (p90 0.347) buraco 0.000 esc.desenh 0.231 larg 0.71 mm gap -0.03 face +1.31
+ceu|todas|k*                             n=1075 preto 0.108 (p90 0.255) buraco 0.000 esc.desenh 0.106 larg 0.33 mm gap +0.06 face +0.76
+ceu|todas|k0                             n= 189 preto 0.037 (p90 0.092) buraco 0.000 esc.desenh 0.036 larg 0.11 mm gap +0.22 face +0.09
+ceu|todas|k1                             n= 722 preto 0.112 (p90 0.228) buraco 0.000 esc.desenh 0.110 larg 0.35 mm gap +0.04 face +0.76
+ceu|todas|k2                             n= 164 preto 0.219 (p90 0.336) buraco 0.000 esc.desenh 0.218 larg 0.67 mm gap -0.03 face +1.32
+
+== corrigida
+ceu|legado_mesma_secao|k*                n= 297 preto 0.096 (p90 0.201) buraco 0.000 esc.desenh 0.092 larg 0.30 mm gap -0.04 face +0.79
+ceu|legado_mesma_secao|k1                n= 297 preto 0.096 (p90 0.201) buraco 0.000 esc.desenh 0.092 larg 0.30 mm gap -0.04 face +0.79
+ceu|legado_x_outra|k*                    n= 213 preto 0.108 (p90 0.207) buraco 0.000 esc.desenh 0.103 larg 0.34 mm gap +0.09 face +0.89
+ceu|legado_x_outra|k0                    n=  51 preto 0.043 (p90 0.112) buraco 0.000 esc.desenh 0.040 larg 0.13 mm gap +0.19 face +0.27
+ceu|legado_x_outra|k1                    n= 129 preto 0.136 (p90 0.232) buraco 0.000 esc.desenh 0.132 larg 0.42 mm gap +0.07 face +0.89
+ceu|legado_x_outra|k2                    n=  33 preto 0.118 (p90 0.175) buraco 0.000 esc.desenh 0.118 larg 0.37 mm gap -0.02 face +1.35
+ceu|outras|k*                            n=  81 preto 0.114 (p90 0.231) buraco 0.000 esc.desenh 0.106 larg 0.35 mm gap +0.12 face +0.79
+ceu|outras|k0                            n=  21 preto 0.053 (p90 0.092) buraco 0.002 esc.desenh 0.049 larg 0.17 mm gap +0.39 face +0.10
+ceu|outras|k1                            n=  40 preto 0.139 (p90 0.282) buraco 0.000 esc.desenh 0.131 larg 0.43 mm gap +0.11 face +0.77
+ceu|outras|k2                            n=  20 preto 0.154 (p90 0.192) buraco 0.000 esc.desenh 0.154 larg 0.47 mm gap -0.12 face +1.27
+ceu|soltas|k*                            n= 484 preto 0.088 (p90 0.213) buraco 0.000 esc.desenh 0.085 larg 0.28 mm gap +0.08 face +0.66
+ceu|soltas|k0                            n= 117 preto 0.041 (p90 0.097) buraco 0.000 esc.desenh 0.033 larg 0.13 mm gap +0.20 face -0.13
+ceu|soltas|k1                            n= 256 preto 0.103 (p90 0.226) buraco 0.000 esc.desenh 0.101 larg 0.32 mm gap +0.07 face +0.62
+ceu|soltas|k2                            n= 111 preto 0.129 (p90 0.227) buraco 0.000 esc.desenh 0.129 larg 0.40 mm gap -0.03 face +1.31
+ceu|todas|k*                             n=1075 preto 0.096 (p90 0.208) buraco 0.000 esc.desenh 0.092 larg 0.29 mm gap +0.06 face +0.76
+ceu|todas|k0                             n= 189 preto 0.043 (p90 0.100) buraco 0.000 esc.desenh 0.037 larg 0.13 mm gap +0.22 face +0.09
+ceu|todas|k1                             n= 722 preto 0.106 (p90 0.224) buraco 0.000 esc.desenh 0.104 larg 0.33 mm gap +0.04 face +0.76
+ceu|todas|k2                             n= 164 preto 0.129 (p90 0.212) buraco 0.000 esc.desenh 0.129 larg 0.40 mm gap -0.03 face +1.32
+montanha|legado_mesma_secao|k*           n=  29 preto 0.091 (p90 0.235) buraco 0.000 esc.desenh 0.091 larg 0.28 mm gap -0.04 face +0.73
+montanha|legado_mesma_secao|k1           n=  29 preto 0.091 (p90 0.235) buraco 0.000 esc.desenh 0.091 larg 0.28 mm gap -0.04 face +0.73
+montanha|legado_x_outra|k*               n=  10 preto 0.055 (p90 0.157) buraco 0.000 esc.desenh 0.055 larg 0.17 mm gap +0.13 face +0.89
+montanha|legado_x_outra|k1               n=   6 preto 0.055 (p90 0.107) buraco 0.000 esc.desenh 0.055 larg 0.17 mm gap +0.10 face +0.89
+montanha|todas|k*                        n=  39 preto 0.066 (p90 0.229) buraco 0.000 esc.desenh 0.066 larg 0.21 mm gap +0.01 face +0.73
+montanha|todas|k1                        n=  35 preto 0.079 (p90 0.229) buraco 0.000 esc.desenh 0.079 larg 0.24 mm gap -0.04 face +0.73
+relva|legado_mesma_secao|k*              n= 296 preto 0.215 (p90 0.350) buraco 0.000 esc.desenh 0.215 larg 0.67 mm gap +0.11 face +0.76
+relva|legado_mesma_secao|k1              n= 296 preto 0.215 (p90 0.350) buraco 0.000 esc.desenh 0.215 larg 0.67 mm gap +0.11 face +0.76
+relva|legado_x_outra|k*                  n=  96 preto 0.215 (p90 0.361) buraco 0.000 esc.desenh 0.215 larg 0.66 mm gap +0.04 face +0.86
+relva|legado_x_outra|k0                  n=  20 preto 0.190 (p90 0.326) buraco 0.000 esc.desenh 0.185 larg 0.58 mm gap +0.17 face -0.07
+relva|legado_x_outra|k1                  n=  45 preto 0.215 (p90 0.356) buraco 0.000 esc.desenh 0.215 larg 0.66 mm gap +0.06 face +0.85
+relva|legado_x_outra|k2                  n=  31 preto 0.240 (p90 0.398) buraco 0.000 esc.desenh 0.240 larg 0.73 mm gap -0.06 face +1.43
+relva|soltas|k*                          n=  97 preto 0.207 (p90 0.382) buraco 0.000 esc.desenh 0.207 larg 0.65 mm gap -0.16 face +0.45
+relva|soltas|k1                          n=  95 preto 0.207 (p90 0.383) buraco 0.000 esc.desenh 0.207 larg 0.65 mm gap -0.16 face +0.45
+relva|todas|k*                           n= 489 preto 0.214 (p90 0.355) buraco 0.000 esc.desenh 0.214 larg 0.66 mm gap +0.05 face +0.73
+relva|todas|k0                           n=  21 preto 0.182 (p90 0.323) buraco 0.000 esc.desenh 0.182 larg 0.55 mm gap +0.13 face -0.08
+relva|todas|k1                           n= 436 preto 0.214 (p90 0.354) buraco 0.000 esc.desenh 0.214 larg 0.66 mm gap +0.06 face +0.72
+relva|todas|k2                           n=  32 preto 0.240 (p90 0.394) buraco 0.000 esc.desenh 0.240 larg 0.73 mm gap -0.09 face +1.40
+vale|legado_mesma_secao|k*               n=  20 preto 0.000 (p90 0.276) buraco 0.000 esc.desenh 0.000 larg 0.00 mm gap -0.02 face +0.77
+vale|legado_mesma_secao|k1               n=  20 preto 0.000 (p90 0.276) buraco 0.000 esc.desenh 0.000 larg 0.00 mm gap -0.02 face +0.77
+vale|legado_x_outra|k*                   n=   6 preto 0.098 (p90 0.255) buraco 0.000 esc.desenh 0.098 larg 0.30 mm gap -0.02 face +0.77
+vale|legado_x_outra|k1                   n=   6 preto 0.098 (p90 0.255) buraco 0.000 esc.desenh 0.098 larg 0.30 mm gap -0.02 face +0.77
+vale|todas|k*                            n=  26 preto 0.034 (p90 0.302) buraco 0.000 esc.desenh 0.034 larg 0.11 mm gap -0.02 face +0.77
+vale|todas|k1                            n=  26 preto 0.034 (p90 0.302) buraco 0.000 esc.desenh 0.034 larg 0.11 mm gap -0.02 face +0.77

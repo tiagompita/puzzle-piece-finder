@@ -1,0 +1,89 @@
+{
+ "id": "G0081",
+ "scan_id": "S0025",
+ "kind": "blocos",
+ "cells_local": {
+  "P0866": [
+   0,
+   0
+  ],
+  "P0871": [
+   1,
+   0
+  ],
+  "P0876": [
+   2,
+   0
+  ],
+  "P0881": [
+   3,
+   0
+  ],
+  "P0880": [
+   4,
+   0
+  ],
+  "P0885": [
+   5,
+   0
+  ],
+  "P0890": [
+   6,
+   0
+  ]
+ },
+ "anchor": {
+  "anchored": true,
+  "l0": 15,
+  "c0": 56,
+  "rot": 90,
+  "mirror": false,
+  "fonte": "manual",
+  "confianca": "confirmado",
+  "margin": null,
+  "rot_fonte": "tiago",
+  "vizinhas": "confirmam",
+  "vizinhas_pecas": {
+   "P0866": "confirmam",
+   "P0871": "sem_vizinhas",
+   "P0876": "sem_vizinhas",
+   "P0880": "sem_vizinhas",
+   "P0881": "sem_vizinhas",
+   "P0885": "sem_vizinhas",
+   "P0890": "sem_vizinhas"
+  }
+ },
+ "candidates": [
+  {
+   "cell0": [
+    14,
+    16
+   ],
+   "rot": 90,
+   "mirror": false,
+   "score": 18.218,
+   "margin": 1.017
+  },
+  {
+   "cell0": [
+    14,
+    15
+   ],
+   "rot": 90,
+   "mirror": false,
+   "score": 18.526,
+   "margin": 1.017
+  },
+  {
+   "cell0": [
+    14,
+    14
+   ],
+   "rot": 90,
+   "mirror": false,
+   "score": 18.629,
+   "margin": 1.017
+  }
+ ],
+ "notes": "blocos_p02 comp 1: ambigua; margem 1.02; margem 1.02, ganho 0.3; blocos_p02 (peças 5–29, 7 peças): A filas 14–14, colunas 10–16 (rot 90°) ou B filas 14–14, colunas 9–15 (rot 90°) ou C filas 14–14, colunas 8–14 (rot 90°)?"
+}

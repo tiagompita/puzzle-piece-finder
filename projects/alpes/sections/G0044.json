@@ -1,0 +1,58 @@
+{
+ "id": "G0044",
+ "scan_id": "S0016",
+ "kind": "montado",
+ "cells_local": {
+  "P0501": [
+   0,
+   0
+  ],
+  "P0506": [
+   1,
+   0
+  ]
+ },
+ "anchor": {
+  "anchored": true,
+  "l0": 44,
+  "c0": 37,
+  "rot": 0,
+  "mirror": false,
+  "fonte": "manual",
+  "confianca": "confirmado",
+  "margin": null
+ },
+ "candidates": [
+  {
+   "cell0": [
+    44,
+    55
+   ],
+   "rot": 0,
+   "mirror": false,
+   "score": 21.745,
+   "margin": 0.868
+  },
+  {
+   "cell0": [
+    44,
+    47
+   ],
+   "rot": 0,
+   "mirror": false,
+   "score": 18.869,
+   "margin": 0.868
+  },
+  {
+   "cell0": [
+    44,
+    48
+   ],
+   "rot": 0,
+   "mirror": false,
+   "score": 19.738,
+   "margin": 0.868
+  }
+ ],
+ "notes": "montado_p08 comp 1: ambigua; margem 0.87; margem 0.87, ganho 4.3; G0044 (peças 22–27, 2 peças): A filas 44–45, colunas 55–55 (rot 0°) ou B filas 44–45, colunas 47–47 (rot 0°) ou C filas 44–45, colunas 48–48 (rot 0°)?"
+}

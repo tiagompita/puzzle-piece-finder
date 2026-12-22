@@ -1,0 +1,621 @@
+{
+ "n_propostas": 13,
+ "n_juntas": 66,
+ "limite_mm": 1.5,
+ "folga_cantos_abs_max_mm": {
+  "mediana": 0.629,
+  "p95": 1.127,
+  "max": 1.711
+ },
+ "junta_abs_mm": {
+  "mediana": 0.271,
+  "max": 1.163
+ },
+ "acima_do_limite": [
+  {
+   "proposta": "Q03",
+   "a": "P1210",
+   "b": "P0982",
+   "junta": "N|S",
+   "folga_cantos_mm": -1.108,
+   "folga_cantos_max_mm": 1.711,
+   "junta_mm": -0.244
+  }
+ ],
+ "juntas": [
+  {
+   "proposta": "Q01+Q12",
+   "a": "P1314",
+   "b": "P1374",
+   "junta": "W|E",
+   "folga_cantos_mm": -0.861,
+   "folga_cantos_max_mm": 1.134,
+   "junta_mm": -0.09
+  },
+  {
+   "proposta": "Q01+Q12",
+   "a": "P1314",
+   "b": "P1229",
+   "junta": "N|S",
+   "folga_cantos_mm": 0.106,
+   "folga_cantos_max_mm": 0.216,
+   "junta_mm": 0.231
+  },
+  {
+   "proposta": "Q01+Q12",
+   "a": "P1374",
+   "b": "P1128",
+   "junta": "N|S",
+   "folga_cantos_mm": -0.111,
+   "folga_cantos_max_mm": 0.259,
+   "junta_mm": 0.17
+  },
+  {
+   "proposta": "Q01+Q12",
+   "a": "P1229",
+   "b": "P1128",
+   "junta": "W|E",
+   "folga_cantos_mm": -0.293,
+   "folga_cantos_max_mm": 0.708,
+   "junta_mm": -0.046
+  },
+  {
+   "proposta": "Q01+Q12",
+   "a": "P1128",
+   "b": "P1348",
+   "junta": "W|E",
+   "folga_cantos_mm": 0.292,
+   "folga_cantos_max_mm": 0.729,
+   "junta_mm": 0.454
+  },
+  {
+   "proposta": "Q01+Q12",
+   "a": "P1128",
+   "b": "P1133",
+   "junta": "N|S",
+   "folga_cantos_mm": -0.527,
+   "folga_cantos_max_mm": 0.597,
+   "junta_mm": -0.064
+  },
+  {
+   "proposta": "Q01+Q12",
+   "a": "P1348",
+   "b": "P1308",
+   "junta": "N|S",
+   "folga_cantos_mm": -0.032,
+   "folga_cantos_max_mm": 0.13,
+   "junta_mm": 0.209
+  },
+  {
+   "proposta": "Q01+Q12",
+   "a": "P1133",
+   "b": "P1308",
+   "junta": "W|E",
+   "folga_cantos_mm": 0.628,
+   "folga_cantos_max_mm": 0.636,
+   "junta_mm": 0.889
+  },
+  {
+   "proposta": "Q02",
+   "a": "P0170",
+   "b": "P1063",
+   "junta": "W|E",
+   "folga_cantos_mm": 0.007,
+   "folga_cantos_max_mm": 0.166,
+   "junta_mm": 0.048
+  },
+  {
+   "proposta": "Q02",
+   "a": "P0170",
+   "b": "P1129",
+   "junta": "N|S",
+   "folga_cantos_mm": -0.645,
+   "folga_cantos_max_mm": 1.08,
+   "junta_mm": -0.159
+  },
+  {
+   "proposta": "Q02",
+   "a": "P1063",
+   "b": "P0927",
+   "junta": "N|S",
+   "folga_cantos_mm": -0.177,
+   "folga_cantos_max_mm": 0.337,
+   "junta_mm": 0.188
+  },
+  {
+   "proposta": "Q02",
+   "a": "P1129",
+   "b": "P0927",
+   "junta": "W|E",
+   "folga_cantos_mm": -0.328,
+   "folga_cantos_max_mm": 0.507,
+   "junta_mm": 0.352
+  },
+  {
+   "proposta": "Q03",
+   "a": "P1024",
+   "b": "P1210",
+   "junta": "W|E",
+   "folga_cantos_mm": 0.742,
+   "folga_cantos_max_mm": 0.897,
+   "junta_mm": 0.82
+  },
+  {
+   "proposta": "Q03",
+   "a": "P1024",
+   "b": "P0182",
+   "junta": "N|S",
+   "folga_cantos_mm": -0.706,
+   "folga_cantos_max_mm": 0.829,
+   "junta_mm": -0.201
+  },
+  {
+   "proposta": "Q03",
+   "a": "P1210",
+   "b": "P0982",
+   "junta": "N|S",
+   "folga_cantos_mm": -1.108,
+   "folga_cantos_max_mm": 1.711,
+   "junta_mm": -0.244
+  },
+  {
+   "proposta": "Q03",
+   "a": "P0182",
+   "b": "P0982",
+   "junta": "W|E",
+   "folga_cantos_mm": 0.614,
+   "folga_cantos_max_mm": 0.689,
+   "junta_mm": 0.763
+  },
+  {
+   "proposta": "Q04",
+   "a": "P1216",
+   "b": "P0970",
+   "junta": "W|E",
+   "folga_cantos_mm": -0.182,
+   "folga_cantos_max_mm": 0.183,
+   "junta_mm": 0.255
+  },
+  {
+   "proposta": "Q04",
+   "a": "P1216",
+   "b": "P0174",
+   "junta": "N|S",
+   "folga_cantos_mm": -0.142,
+   "folga_cantos_max_mm": 0.174,
+   "junta_mm": 0.26
+  },
+  {
+   "proposta": "Q04",
+   "a": "P0970",
+   "b": "P1136",
+   "junta": "N|S",
+   "folga_cantos_mm": -0.296,
+   "folga_cantos_max_mm": 0.65,
+   "junta_mm": 0.207
+  },
+  {
+   "proposta": "Q04",
+   "a": "P0174",
+   "b": "P1136",
+   "junta": "W|E",
+   "folga_cantos_mm": -0.232,
+   "folga_cantos_max_mm": 0.351,
+   "junta_mm": -0.283
+  },
+  {
+   "proposta": "Q05",
+   "a": "P0997",
+   "b": "P0160",
+   "junta": "W|E",
+   "folga_cantos_mm": 0.038,
+   "folga_cantos_max_mm": 0.298,
+   "junta_mm": 0.399
+  },
+  {
+   "proposta": "Q05",
+   "a": "P0997",
+   "b": "P1418",
+   "junta": "N|S",
+   "folga_cantos_mm": -0.472,
+   "folga_cantos_max_mm": 0.683,
+   "junta_mm": -0.117
+  },
+  {
+   "proposta": "Q05",
+   "a": "P0160",
+   "b": "P1306",
+   "junta": "N|S",
+   "folga_cantos_mm": -0.162,
+   "folga_cantos_max_mm": 0.476,
+   "junta_mm": -0.012
+  },
+  {
+   "proposta": "Q05",
+   "a": "P1418",
+   "b": "P1306",
+   "junta": "W|E",
+   "folga_cantos_mm": 0.096,
+   "folga_cantos_max_mm": 0.133,
+   "junta_mm": 0.304
+  },
+  {
+   "proposta": "Q06",
+   "a": "P1156",
+   "b": "P1278",
+   "junta": "W|E",
+   "folga_cantos_mm": 0.241,
+   "folga_cantos_max_mm": 0.363,
+   "junta_mm": 0.745
+  },
+  {
+   "proposta": "Q06",
+   "a": "P1156",
+   "b": "P1262",
+   "junta": "N|S",
+   "folga_cantos_mm": -0.421,
+   "folga_cantos_max_mm": 0.553,
+   "junta_mm": -0.156
+  },
+  {
+   "proposta": "Q06",
+   "a": "P1278",
+   "b": "P1005",
+   "junta": "N|S",
+   "folga_cantos_mm": -0.93,
+   "folga_cantos_max_mm": 1.008,
+   "junta_mm": -0.188
+  },
+  {
+   "proposta": "Q06",
+   "a": "P1262",
+   "b": "P1005",
+   "junta": "W|E",
+   "folga_cantos_mm": 0.871,
+   "folga_cantos_max_mm": 0.882,
+   "junta_mm": 0.91
+  },
+  {
+   "proposta": "Q07+Q08+Q16+Q17",
+   "a": "P1350",
+   "b": "P1193",
+   "junta": "W|E",
+   "folga_cantos_mm": 0.019,
+   "folga_cantos_max_mm": 0.536,
+   "junta_mm": 0.631
+  },
+  {
+   "proposta": "Q07+Q08+Q16+Q17",
+   "a": "P1350",
+   "b": "P1270",
+   "junta": "N|S",
+   "folga_cantos_mm": -0.046,
+   "folga_cantos_max_mm": 0.246,
+   "junta_mm": 0.367
+  },
+  {
+   "proposta": "Q07+Q08+Q16+Q17",
+   "a": "P1193",
+   "b": "P1295",
+   "junta": "W|E",
+   "folga_cantos_mm": -0.266,
+   "folga_cantos_max_mm": 0.46,
+   "junta_mm": 0.134
+  },
+  {
+   "proposta": "Q07+Q08+Q16+Q17",
+   "a": "P1193",
+   "b": "P0161",
+   "junta": "N|S",
+   "folga_cantos_mm": -0.132,
+   "folga_cantos_max_mm": 0.299,
+   "junta_mm": 0.12
+  },
+  {
+   "proposta": "Q07+Q08+Q16+Q17",
+   "a": "P1295",
+   "b": "P1360",
+   "junta": "N|S",
+   "folga_cantos_mm": -0.586,
+   "folga_cantos_max_mm": 1.136,
+   "junta_mm": -0.216
+  },
+  {
+   "proposta": "Q07+Q08+Q16+Q17",
+   "a": "P1270",
+   "b": "P0161",
+   "junta": "W|E",
+   "folga_cantos_mm": 0.344,
+   "folga_cantos_max_mm": 0.749,
+   "junta_mm": 0.528
+  },
+  {
+   "proposta": "Q07+Q08+Q16+Q17",
+   "a": "P1270",
+   "b": "P1377",
+   "junta": "N|S",
+   "folga_cantos_mm": -1.035,
+   "folga_cantos_max_mm": 1.048,
+   "junta_mm": -0.658
+  },
+  {
+   "proposta": "Q07+Q08+Q16+Q17",
+   "a": "P0161",
+   "b": "P1360",
+   "junta": "W|E",
+   "folga_cantos_mm": -0.165,
+   "folga_cantos_max_mm": 0.178,
+   "junta_mm": 0.455
+  },
+  {
+   "proposta": "Q07+Q08+Q16+Q17",
+   "a": "P0161",
+   "b": "P1171",
+   "junta": "N|S",
+   "folga_cantos_mm": -0.896,
+   "folga_cantos_max_mm": 0.941,
+   "junta_mm": -0.549
+  },
+  {
+   "proposta": "Q07+Q08+Q16+Q17",
+   "a": "P0114",
+   "b": "P1377",
+   "junta": "W|E",
+   "folga_cantos_mm": 0.218,
+   "folga_cantos_max_mm": 0.335,
+   "junta_mm": 0.403
+  },
+  {
+   "proposta": "Q07+Q08+Q16+Q17",
+   "a": "P0114",
+   "b": "P0981",
+   "junta": "N|S",
+   "folga_cantos_mm": -0.852,
+   "folga_cantos_max_mm": 0.881,
+   "junta_mm": -0.183
+  },
+  {
+   "proposta": "Q07+Q08+Q16+Q17",
+   "a": "P1377",
+   "b": "P1171",
+   "junta": "W|E",
+   "folga_cantos_mm": 0.48,
+   "folga_cantos_max_mm": 0.508,
+   "junta_mm": 0.984
+  },
+  {
+   "proposta": "Q07+Q08+Q16+Q17",
+   "a": "P1377",
+   "b": "P1172",
+   "junta": "N|S",
+   "folga_cantos_mm": -0.749,
+   "folga_cantos_max_mm": 0.917,
+   "junta_mm": -0.043
+  },
+  {
+   "proposta": "Q07+Q08+Q16+Q17",
+   "a": "P0981",
+   "b": "P1172",
+   "junta": "W|E",
+   "folga_cantos_mm": 0.443,
+   "folga_cantos_max_mm": 0.71,
+   "junta_mm": 0.124
+  },
+  {
+   "proposta": "Q09",
+   "a": "P1280",
+   "b": "P1167",
+   "junta": "W|E",
+   "folga_cantos_mm": 0.557,
+   "folga_cantos_max_mm": 0.672,
+   "junta_mm": 0.923
+  },
+  {
+   "proposta": "Q09",
+   "a": "P1280",
+   "b": "P1219",
+   "junta": "N|S",
+   "folga_cantos_mm": 0.296,
+   "folga_cantos_max_mm": 0.332,
+   "junta_mm": 0.255
+  },
+  {
+   "proposta": "Q09",
+   "a": "P1167",
+   "b": "P0985",
+   "junta": "N|S",
+   "folga_cantos_mm": -0.438,
+   "folga_cantos_max_mm": 0.877,
+   "junta_mm": 0.157
+  },
+  {
+   "proposta": "Q09",
+   "a": "P1219",
+   "b": "P0985",
+   "junta": "W|E",
+   "folga_cantos_mm": 1.073,
+   "folga_cantos_max_mm": 1.208,
+   "junta_mm": 1.163
+  },
+  {
+   "proposta": "Q10",
+   "a": "P1365",
+   "b": "P1255",
+   "junta": "W|E",
+   "folga_cantos_mm": 0.659,
+   "folga_cantos_max_mm": 0.827,
+   "junta_mm": 0.924
+  },
+  {
+   "proposta": "Q10",
+   "a": "P1365",
+   "b": "P1430",
+   "junta": "N|S",
+   "folga_cantos_mm": -0.605,
+   "folga_cantos_max_mm": 0.663,
+   "junta_mm": -0.145
+  },
+  {
+   "proposta": "Q10",
+   "a": "P1255",
+   "b": "P1057",
+   "junta": "N|S",
+   "folga_cantos_mm": -0.766,
+   "folga_cantos_max_mm": 0.768,
+   "junta_mm": -0.089
+  },
+  {
+   "proposta": "Q10",
+   "a": "P1430",
+   "b": "P1057",
+   "junta": "W|E",
+   "folga_cantos_mm": 0.683,
+   "folga_cantos_max_mm": 0.738,
+   "junta_mm": 0.599
+  },
+  {
+   "proposta": "Q11",
+   "a": "P1123",
+   "b": "P1332",
+   "junta": "W|E",
+   "folga_cantos_mm": 0.427,
+   "folga_cantos_max_mm": 0.773,
+   "junta_mm": 0.411
+  },
+  {
+   "proposta": "Q11",
+   "a": "P1123",
+   "b": "P1284",
+   "junta": "N|S",
+   "folga_cantos_mm": -0.965,
+   "folga_cantos_max_mm": 1.0,
+   "junta_mm": -0.704
+  },
+  {
+   "proposta": "Q11",
+   "a": "P1332",
+   "b": "P1059",
+   "junta": "N|S",
+   "folga_cantos_mm": -1.022,
+   "folga_cantos_max_mm": 1.106,
+   "junta_mm": -0.347
+  },
+  {
+   "proposta": "Q11",
+   "a": "P1284",
+   "b": "P1059",
+   "junta": "W|E",
+   "folga_cantos_mm": 0.165,
+   "folga_cantos_max_mm": 0.215,
+   "junta_mm": 0.512
+  },
+  {
+   "proposta": "Q13",
+   "a": "P1189",
+   "b": "P1213",
+   "junta": "W|E",
+   "folga_cantos_mm": -0.089,
+   "folga_cantos_max_mm": 0.155,
+   "junta_mm": 0.421
+  },
+  {
+   "proposta": "Q13",
+   "a": "P1189",
+   "b": "P1327",
+   "junta": "N|S",
+   "folga_cantos_mm": 0.443,
+   "folga_cantos_max_mm": 0.787,
+   "junta_mm": 0.654
+  },
+  {
+   "proposta": "Q13",
+   "a": "P1213",
+   "b": "P1159",
+   "junta": "N|S",
+   "folga_cantos_mm": 0.118,
+   "folga_cantos_max_mm": 0.126,
+   "junta_mm": 0.468
+  },
+  {
+   "proposta": "Q13",
+   "a": "P1327",
+   "b": "P1159",
+   "junta": "W|E",
+   "folga_cantos_mm": -0.333,
+   "folga_cantos_max_mm": 0.335,
+   "junta_mm": 0.207
+  },
+  {
+   "proposta": "Q14",
+   "a": "P1370",
+   "b": "P0172",
+   "junta": "W|E",
+   "folga_cantos_mm": 0.094,
+   "folga_cantos_max_mm": 0.108,
+   "junta_mm": 0.497
+  },
+  {
+   "proposta": "Q14",
+   "a": "P1370",
+   "b": "P1152",
+   "junta": "N|S",
+   "folga_cantos_mm": 0.079,
+   "folga_cantos_max_mm": 0.713,
+   "junta_mm": 0.523
+  },
+  {
+   "proposta": "Q14",
+   "a": "P0172",
+   "b": "P0944",
+   "junta": "N|S",
+   "folga_cantos_mm": -0.29,
+   "folga_cantos_max_mm": 0.336,
+   "junta_mm": 0.018
+  },
+  {
+   "proposta": "Q14",
+   "a": "P1152",
+   "b": "P0944",
+   "junta": "W|E",
+   "folga_cantos_mm": 0.011,
+   "folga_cantos_max_mm": 0.046,
+   "junta_mm": 0.238
+  },
+  {
+   "proposta": "Q15",
+   "a": "P1033",
+   "b": "P1309",
+   "junta": "W|E",
+   "folga_cantos_mm": 0.012,
+   "folga_cantos_max_mm": 0.104,
+   "junta_mm": 0.412
+  },
+  {
+   "proposta": "Q15",
+   "a": "P1033",
+   "b": "P1256",
+   "junta": "N|S",
+   "folga_cantos_mm": -0.391,
+   "folga_cantos_max_mm": 0.908,
+   "junta_mm": -0.029
+  },
+  {
+   "proposta": "Q15",
+   "a": "P1309",
+   "b": "P1386",
+   "junta": "N|S",
+   "folga_cantos_mm": -0.265,
+   "folga_cantos_max_mm": 0.621,
+   "junta_mm": 0.324
+  },
+  {
+   "proposta": "Q15",
+   "a": "P1256",
+   "b": "P1386",
+   "junta": "W|E",
+   "folga_cantos_mm": -0.248,
+   "folga_cantos_max_mm": 0.322,
+   "junta_mm": -0.023
+  }
+ ]
+}

@@ -1,0 +1,46 @@
+peças: 122; ondas na tua aresta (ideal) pelo vetor de hoje: total 0, peças com ≥ 1: 0
+
+== todas (n = 120; ideal: 0 ondas)
+regra               ondas  peças≥1    media      p95   comido    sobra
+hoje                    5        4   0.0892   0.2281   6.7584   3.0458
+suave_0.2               4        3   0.0894   0.2280   6.7924   3.0367
+suave_0.5               4        2   0.0923   0.2364   7.2155   2.9543
+suave_1                 2        2   0.1031   0.2735   8.3484   3.0493
+suave_2                 1        1   0.1353   0.4032  11.5629   3.4505
+ctrl_9                  2        2   0.0969   0.2536   7.7809   2.9511
+ctrl_9_suave_0.5        0        0   0.1045   0.2780   8.5558   3.0200
+
+== relva (n = 47; ideal: 0 ondas)
+regra               ondas  peças≥1    media      p95   comido    sobra
+hoje                    3        2   0.0977   0.2484   7.2758   3.6094
+suave_0.2               3        2   0.0980   0.2492   7.3059   3.6050
+suave_0.5               2        1   0.1005   0.2625   7.7131   3.4886
+suave_1                 1        1   0.1117   0.2939   8.8837   3.5871
+suave_2                 1        1   0.1447   0.4161  12.2529   3.9674
+ctrl_9                  1        1   0.1053   0.2771   8.3235   3.4666
+ctrl_9_suave_0.5        0        0   0.1132   0.3013   9.1286   3.5366
+
+== 8 novas (n = 8; ideal: 0 ondas)
+regra               ondas  peças≥1    media      p95   comido    sobra
+hoje                    1        1   0.0866   0.2190   6.7356   2.8656
+suave_0.2               2        1   0.0863   0.2137   6.6649   2.8943
+suave_0.5               2        1   0.0872   0.2196   6.9301   2.7330
+suave_1                 0        0   0.0977   0.2518   8.1066   2.7545
+suave_2                 0        0   0.1294   0.3935  11.4265   2.9866
+ctrl_9                  0        0   0.0952   0.2443   7.8324   2.7993
+ctrl_9_suave_0.5        0        0   0.1003   0.2603   8.3898   2.7876
+
+local · todas: ondas 0, peças mudadas 4 [('P0016', 'suave_2'), ('P0535', 'suave_1'), ('P0556', 'suave_0.5'), ('P0643', 'suave_0.2')]
+  media: hoje 0.0901 → local 0.0907; nas mudadas 0.0907 → 0.1081
+  p95: hoje 0.2364 → local 0.2388; nas mudadas 0.2200 → 0.2919
+  comido: hoje 6.7561 → local 6.8124; nas mudadas 6.0788 → 7.7831
+  sobra: hoje 3.1365 → local 3.1449; nas mudadas 3.8943 → 4.1505
+
+local · relva: ondas 0, peças mudadas 2 [('P0535', 'suave_1'), ('P0556', 'suave_0.5')]
+  media: hoje 0.0977 → local 0.0982; nas mudadas 0.1054 → 0.1159
+  p95: hoje 0.2484 → local 0.2494; nas mudadas 0.2623 → 0.2876
+  comido: hoje 7.2758 → local 7.3403; nas mudadas 7.6774 → 9.1935
+  sobra: hoje 3.6094 → local 3.5986; nas mudadas 4.4229 → 4.1685
+
+P0535 ondas por regra: {'hoje': 1, 'suave_0.2': 2, 'suave_0.5': 2, 'suave_1': 0, 'suave_2': 0, 'ctrl_9': 0, 'ctrl_9_suave_0.5': 0} ideal 0
+sem desenho (vetor falhou): {'hoje': 1, 'suave_0.2': 1, 'suave_0.5': 1, 'suave_1': 1, 'suave_2': 0, 'ctrl_9': 2, 'ctrl_9_suave_0.5': 1}

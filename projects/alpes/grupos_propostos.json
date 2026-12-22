@@ -1,0 +1,782 @@
+{
+ "versao": 1,
+ "descricao": "Grupos que o Tiago montou entre peças soltas (os 17 quadrados 2×2 de 2026-11-10, testados fisicamente 17/17), fundidos quando partilham peças. Nenhum está registado: cada um passa a grupo só com a resposta do Tiago na GUI («Tenho assim», «Está diferente», «Não tenho / desmanchei»).",
+ "gerado_por": "tools/diagnostico/grupos_soltos/propostas.py",
+ "fonte": "docs/diagnostico/grupos_soltos/quadrados_17.json",
+ "convencoes": {
+  "linha_coluna": "posição local no grupo, (0, 0) = canto de cima à esquerda, linha cresce para baixo",
+  "rot": "o lado k da peça olha a direção DIRS[(k - rot) % 4], DIRS = N, E, S, W (loose.py)",
+  "lado": "índice do lado em Project.shape(pid).sides no índice de 2026-11-10; uma re-segmentação posterior pode renumerar os lados [NT]",
+  "lado_por_direcao": "o mesmo que rot, explícito: direção no grupo -> índice do lado da peça",
+  "margem": "custo da 2.ª / custo da 1.ª (fit.side_costs); a do grupo é a mais fraca das 4 ligações"
+ },
+ "propostas": [
+  {
+   "id": "Q01+Q12",
+   "quadrados": [
+    1,
+    12
+   ],
+   "margem": 1.0169,
+   "pecas": [
+    {
+     "peca": "P1314",
+     "saco": 8,
+     "n_no_saco": 56,
+     "scan_id": "S0036",
+     "linha": 0,
+     "coluna": 0,
+     "rot": 3
+    },
+    {
+     "peca": "P1374",
+     "saco": 9,
+     "n_no_saco": 41,
+     "scan_id": "S0038",
+     "linha": 0,
+     "coluna": 1,
+     "rot": 0
+    },
+    {
+     "peca": "P1229",
+     "saco": 7,
+     "n_no_saco": 46,
+     "scan_id": "S0034",
+     "linha": 1,
+     "coluna": 0,
+     "rot": 1
+    },
+    {
+     "peca": "P1128",
+     "saco": 6,
+     "n_no_saco": 20,
+     "scan_id": "S0032",
+     "linha": 1,
+     "coluna": 1,
+     "rot": 0
+    },
+    {
+     "peca": "P1348",
+     "saco": 9,
+     "n_no_saco": 15,
+     "scan_id": "S0038",
+     "linha": 1,
+     "coluna": 2,
+     "rot": 2
+    },
+    {
+     "peca": "P1133",
+     "saco": 6,
+     "n_no_saco": 25,
+     "scan_id": "S0032",
+     "linha": 2,
+     "coluna": 1,
+     "rot": 2
+    },
+    {
+     "peca": "P1308",
+     "saco": 8,
+     "n_no_saco": 50,
+     "scan_id": "S0036",
+     "linha": 2,
+     "coluna": 2,
+     "rot": 3
+    }
+   ],
+   "estado_na_geracao": {
+    "P1314": "solta",
+    "P1374": "solta",
+    "P1229": "solta",
+    "P1128": "solta",
+    "P1348": "solta",
+    "P1133": "solta",
+    "P1308": "solta"
+   }
+  },
+  {
+   "id": "Q02",
+   "quadrados": [
+    2
+   ],
+   "margem": 1.1428,
+   "pecas": [
+    {
+     "peca": "P0170",
+     "saco": 2,
+     "n_no_saco": 27,
+     "scan_id": "S0007",
+     "linha": 0,
+     "coluna": 0,
+     "rot": 0
+    },
+    {
+     "peca": "P1063",
+     "saco": 5,
+     "n_no_saco": 30,
+     "scan_id": "S0030",
+     "linha": 0,
+     "coluna": 1,
+     "rot": 2
+    },
+    {
+     "peca": "P1129",
+     "saco": 6,
+     "n_no_saco": 21,
+     "scan_id": "S0032",
+     "linha": 1,
+     "coluna": 0,
+     "rot": 3
+    },
+    {
+     "peca": "P0927",
+     "saco": 3,
+     "n_no_saco": 19,
+     "scan_id": "S0027",
+     "linha": 1,
+     "coluna": 1,
+     "rot": 0
+    }
+   ],
+   "estado_na_geracao": {
+    "P0170": "solta",
+    "P1063": "solta",
+    "P1129": "solta",
+    "P0927": "solta"
+   }
+  },
+  {
+   "id": "Q03",
+   "quadrados": [
+    3
+   ],
+   "margem": 1.1287,
+   "pecas": [
+    {
+     "peca": "P1024",
+     "saco": 4,
+     "n_no_saco": 66,
+     "scan_id": "S0029",
+     "linha": 0,
+     "coluna": 0,
+     "rot": 2
+    },
+    {
+     "peca": "P1210",
+     "saco": 7,
+     "n_no_saco": 27,
+     "scan_id": "S0034",
+     "linha": 0,
+     "coluna": 1,
+     "rot": 0
+    },
+    {
+     "peca": "P0182",
+     "saco": 2,
+     "n_no_saco": 39,
+     "scan_id": "S0007",
+     "linha": 1,
+     "coluna": 0,
+     "rot": 0
+    },
+    {
+     "peca": "P0982",
+     "saco": 4,
+     "n_no_saco": 24,
+     "scan_id": "S0028",
+     "linha": 1,
+     "coluna": 1,
+     "rot": 1
+    }
+   ],
+   "estado_na_geracao": {
+    "P1024": "solta",
+    "P1210": "solta",
+    "P0182": "solta",
+    "P0982": "solta"
+   }
+  },
+  {
+   "id": "Q04",
+   "quadrados": [
+    4
+   ],
+   "margem": 1.1246,
+   "pecas": [
+    {
+     "peca": "P1216",
+     "saco": 7,
+     "n_no_saco": 33,
+     "scan_id": "S0034",
+     "linha": 0,
+     "coluna": 0,
+     "rot": 3
+    },
+    {
+     "peca": "P0970",
+     "saco": 4,
+     "n_no_saco": 12,
+     "scan_id": "S0028",
+     "linha": 0,
+     "coluna": 1,
+     "rot": 1
+    },
+    {
+     "peca": "P0174",
+     "saco": 2,
+     "n_no_saco": 31,
+     "scan_id": "S0007",
+     "linha": 1,
+     "coluna": 0,
+     "rot": 0
+    },
+    {
+     "peca": "P1136",
+     "saco": 6,
+     "n_no_saco": 28,
+     "scan_id": "S0032",
+     "linha": 1,
+     "coluna": 1,
+     "rot": 3
+    }
+   ],
+   "estado_na_geracao": {
+    "P1216": "solta",
+    "P0970": "solta",
+    "P0174": "solta",
+    "P1136": "solta"
+   }
+  },
+  {
+   "id": "Q05",
+   "quadrados": [
+    5
+   ],
+   "margem": 1.0817,
+   "pecas": [
+    {
+     "peca": "P0997",
+     "saco": 4,
+     "n_no_saco": 39,
+     "scan_id": "S0028",
+     "linha": 0,
+     "coluna": 0,
+     "rot": 0
+    },
+    {
+     "peca": "P0160",
+     "saco": 2,
+     "n_no_saco": 17,
+     "scan_id": "S0007",
+     "linha": 0,
+     "coluna": 1,
+     "rot": 0
+    },
+    {
+     "peca": "P1418",
+     "saco": 9,
+     "n_no_saco": 85,
+     "scan_id": "S0039",
+     "linha": 1,
+     "coluna": 0,
+     "rot": 0
+    },
+    {
+     "peca": "P1306",
+     "saco": 8,
+     "n_no_saco": 48,
+     "scan_id": "S0036",
+     "linha": 1,
+     "coluna": 1,
+     "rot": 3
+    }
+   ],
+   "estado_na_geracao": {
+    "P0997": "solta",
+    "P0160": "solta",
+    "P1418": "solta",
+    "P1306": "solta"
+   }
+  },
+  {
+   "id": "Q06",
+   "quadrados": [
+    6
+   ],
+   "margem": 1.0775,
+   "pecas": [
+    {
+     "peca": "P1156",
+     "saco": 6,
+     "n_no_saco": 48,
+     "scan_id": "S0032",
+     "linha": 0,
+     "coluna": 0,
+     "rot": 3
+    },
+    {
+     "peca": "P1278",
+     "saco": 8,
+     "n_no_saco": 20,
+     "scan_id": "S0036",
+     "linha": 0,
+     "coluna": 1,
+     "rot": 3
+    },
+    {
+     "peca": "P1262",
+     "saco": 8,
+     "n_no_saco": 4,
+     "scan_id": "S0036",
+     "linha": 1,
+     "coluna": 0,
+     "rot": 1
+    },
+    {
+     "peca": "P1005",
+     "saco": 4,
+     "n_no_saco": 47,
+     "scan_id": "S0028",
+     "linha": 1,
+     "coluna": 1,
+     "rot": 0
+    }
+   ],
+   "estado_na_geracao": {
+    "P1156": "solta",
+    "P1278": "solta",
+    "P1262": "solta",
+    "P1005": "solta"
+   }
+  },
+  {
+   "id": "Q07+Q08+Q16+Q17",
+   "quadrados": [
+    7,
+    8,
+    16,
+    17
+   ],
+   "margem": 1.0081,
+   "pecas": [
+    {
+     "peca": "P1350",
+     "saco": 9,
+     "n_no_saco": 17,
+     "scan_id": "S0038",
+     "linha": 0,
+     "coluna": 1,
+     "rot": 2
+    },
+    {
+     "peca": "P1193",
+     "saco": 7,
+     "n_no_saco": 10,
+     "scan_id": "S0034",
+     "linha": 0,
+     "coluna": 2,
+     "rot": 1
+    },
+    {
+     "peca": "P1295",
+     "saco": 8,
+     "n_no_saco": 37,
+     "scan_id": "S0036",
+     "linha": 0,
+     "coluna": 3,
+     "rot": 2
+    },
+    {
+     "peca": "P1270",
+     "saco": 8,
+     "n_no_saco": 12,
+     "scan_id": "S0036",
+     "linha": 1,
+     "coluna": 1,
+     "rot": 0
+    },
+    {
+     "peca": "P0161",
+     "saco": 2,
+     "n_no_saco": 18,
+     "scan_id": "S0007",
+     "linha": 1,
+     "coluna": 2,
+     "rot": 3
+    },
+    {
+     "peca": "P1360",
+     "saco": 9,
+     "n_no_saco": 27,
+     "scan_id": "S0038",
+     "linha": 1,
+     "coluna": 3,
+     "rot": 1
+    },
+    {
+     "peca": "P0114",
+     "saco": 1,
+     "n_no_saco": 21,
+     "scan_id": "S0005",
+     "linha": 2,
+     "coluna": 0,
+     "rot": 0
+    },
+    {
+     "peca": "P1377",
+     "saco": 9,
+     "n_no_saco": 44,
+     "scan_id": "S0038",
+     "linha": 2,
+     "coluna": 1,
+     "rot": 2
+    },
+    {
+     "peca": "P1171",
+     "saco": 6,
+     "n_no_saco": 63,
+     "scan_id": "S0032",
+     "linha": 2,
+     "coluna": 2,
+     "rot": 1
+    },
+    {
+     "peca": "P0981",
+     "saco": 4,
+     "n_no_saco": 23,
+     "scan_id": "S0028",
+     "linha": 3,
+     "coluna": 0,
+     "rot": 2
+    },
+    {
+     "peca": "P1172",
+     "saco": 6,
+     "n_no_saco": 64,
+     "scan_id": "S0032",
+     "linha": 3,
+     "coluna": 1,
+     "rot": 3
+    }
+   ],
+   "estado_na_geracao": {
+    "P1350": "solta",
+    "P1193": "solta",
+    "P1295": "solta",
+    "P1270": "solta",
+    "P0161": "solta",
+    "P1360": "solta",
+    "P0114": "solta",
+    "P1377": "solta",
+    "P1171": "solta",
+    "P0981": "solta",
+    "P1172": "solta"
+   }
+  },
+  {
+   "id": "Q09",
+   "quadrados": [
+    9
+   ],
+   "margem": 1.03,
+   "pecas": [
+    {
+     "peca": "P1280",
+     "saco": 8,
+     "n_no_saco": 22,
+     "scan_id": "S0036",
+     "linha": 0,
+     "coluna": 0,
+     "rot": 1
+    },
+    {
+     "peca": "P1167",
+     "saco": 6,
+     "n_no_saco": 59,
+     "scan_id": "S0032",
+     "linha": 0,
+     "coluna": 1,
+     "rot": 3
+    },
+    {
+     "peca": "P1219",
+     "saco": 7,
+     "n_no_saco": 36,
+     "scan_id": "S0034",
+     "linha": 1,
+     "coluna": 0,
+     "rot": 1
+    },
+    {
+     "peca": "P0985",
+     "saco": 4,
+     "n_no_saco": 27,
+     "scan_id": "S0028",
+     "linha": 1,
+     "coluna": 1,
+     "rot": 0
+    }
+   ],
+   "estado_na_geracao": {
+    "P1280": "solta",
+    "P1167": "solta",
+    "P1219": "solta",
+    "P0985": "solta"
+   }
+  },
+  {
+   "id": "Q10",
+   "quadrados": [
+    10
+   ],
+   "margem": 1.0213,
+   "pecas": [
+    {
+     "peca": "P1365",
+     "saco": 9,
+     "n_no_saco": 32,
+     "scan_id": "S0038",
+     "linha": 0,
+     "coluna": 0,
+     "rot": 2
+    },
+    {
+     "peca": "P1255",
+     "saco": 7,
+     "n_no_saco": 72,
+     "scan_id": "S0035",
+     "linha": 0,
+     "coluna": 1,
+     "rot": 0
+    },
+    {
+     "peca": "P1430",
+     "saco": 9,
+     "n_no_saco": 97,
+     "scan_id": "S0039",
+     "linha": 1,
+     "coluna": 0,
+     "rot": 2
+    },
+    {
+     "peca": "P1057",
+     "saco": 5,
+     "n_no_saco": 24,
+     "scan_id": "S0030",
+     "linha": 1,
+     "coluna": 1,
+     "rot": 0
+    }
+   ],
+   "estado_na_geracao": {
+    "P1365": "solta",
+    "P1255": "solta",
+    "P1430": "solta",
+    "P1057": "solta"
+   }
+  },
+  {
+   "id": "Q11",
+   "quadrados": [
+    11
+   ],
+   "margem": 1.0209,
+   "pecas": [
+    {
+     "peca": "P1123",
+     "saco": 6,
+     "n_no_saco": 15,
+     "scan_id": "S0032",
+     "linha": 0,
+     "coluna": 0,
+     "rot": 2
+    },
+    {
+     "peca": "P1332",
+     "saco": 8,
+     "n_no_saco": 74,
+     "scan_id": "S0037",
+     "linha": 0,
+     "coluna": 1,
+     "rot": 2
+    },
+    {
+     "peca": "P1284",
+     "saco": 8,
+     "n_no_saco": 26,
+     "scan_id": "S0036",
+     "linha": 1,
+     "coluna": 0,
+     "rot": 1
+    },
+    {
+     "peca": "P1059",
+     "saco": 5,
+     "n_no_saco": 26,
+     "scan_id": "S0030",
+     "linha": 1,
+     "coluna": 1,
+     "rot": 0
+    }
+   ],
+   "estado_na_geracao": {
+    "P1123": "solta",
+    "P1332": "solta",
+    "P1284": "solta",
+    "P1059": "solta"
+   }
+  },
+  {
+   "id": "Q13",
+   "quadrados": [
+    13
+   ],
+   "margem": 1.015,
+   "pecas": [
+    {
+     "peca": "P1189",
+     "saco": 7,
+     "n_no_saco": 6,
+     "scan_id": "S0034",
+     "linha": 0,
+     "coluna": 0,
+     "rot": 1
+    },
+    {
+     "peca": "P1213",
+     "saco": 7,
+     "n_no_saco": 30,
+     "scan_id": "S0034",
+     "linha": 0,
+     "coluna": 1,
+     "rot": 1
+    },
+    {
+     "peca": "P1327",
+     "saco": 8,
+     "n_no_saco": 69,
+     "scan_id": "S0037",
+     "linha": 1,
+     "coluna": 0,
+     "rot": 2
+    },
+    {
+     "peca": "P1159",
+     "saco": 6,
+     "n_no_saco": 51,
+     "scan_id": "S0032",
+     "linha": 1,
+     "coluna": 1,
+     "rot": 0
+    }
+   ],
+   "estado_na_geracao": {
+    "P1189": "solta",
+    "P1213": "solta",
+    "P1327": "solta",
+    "P1159": "solta"
+   }
+  },
+  {
+   "id": "Q14",
+   "quadrados": [
+    14
+   ],
+   "margem": 1.0124,
+   "pecas": [
+    {
+     "peca": "P1370",
+     "saco": 9,
+     "n_no_saco": 37,
+     "scan_id": "S0038",
+     "linha": 0,
+     "coluna": 0,
+     "rot": 0
+    },
+    {
+     "peca": "P0172",
+     "saco": 2,
+     "n_no_saco": 29,
+     "scan_id": "S0007",
+     "linha": 0,
+     "coluna": 1,
+     "rot": 0
+    },
+    {
+     "peca": "P1152",
+     "saco": 6,
+     "n_no_saco": 44,
+     "scan_id": "S0032",
+     "linha": 1,
+     "coluna": 0,
+     "rot": 3
+    },
+    {
+     "peca": "P0944",
+     "saco": 3,
+     "n_no_saco": 36,
+     "scan_id": "S0027",
+     "linha": 1,
+     "coluna": 1,
+     "rot": 0
+    }
+   ],
+   "estado_na_geracao": {
+    "P1370": "solta",
+    "P0172": "solta",
+    "P1152": "solta",
+    "P0944": "solta"
+   }
+  },
+  {
+   "id": "Q15",
+   "quadrados": [
+    15
+   ],
+   "margem": 1.0111,
+   "pecas": [
+    {
+     "peca": "P1033",
+     "saco": 4,
+     "n_no_saco": 75,
+     "scan_id": "S0029",
+     "linha": 0,
+     "coluna": 0,
+     "rot": 0
+    },
+    {
+     "peca": "P1309",
+     "saco": 8,
+     "n_no_saco": 51,
+     "scan_id": "S0036",
+     "linha": 0,
+     "coluna": 1,
+     "rot": 1
+    },
+    {
+     "peca": "P1256",
+     "saco": 7,
+     "n_no_saco": 73,
+     "scan_id": "S0035",
+     "linha": 1,
+     "coluna": 0,
+     "rot": 1
+    },
+    {
+     "peca": "P1386",
+     "saco": 9,
+     "n_no_saco": 53,
+     "scan_id": "S0038",
+     "linha": 1,
+     "coluna": 1,
+     "rot": 3
+    }
+   ],
+   "estado_na_geracao": {
+    "P1033": "solta",
+    "P1309": "solta",
+    "P1256": "solta",
+    "P1386": "solta"
+   }
+  }
+ ]
+}

@@ -1,0 +1,54 @@
+{
+ "id": "G0038",
+ "scan_id": "S0014",
+ "kind": "montado",
+ "cells_local": {
+  "P0420": [
+   0,
+   0
+  ]
+ },
+ "anchor": {
+  "anchored": true,
+  "l0": 45,
+  "c0": 55,
+  "rot": 180,
+  "mirror": false,
+  "fonte": "manual",
+  "confianca": "confirmado",
+  "margin": null
+ },
+ "candidates": [
+  {
+   "cell0": [
+    44,
+    59
+   ],
+   "rot": 270,
+   "mirror": false,
+   "score": 11.897,
+   "margin": 1.139
+  },
+  {
+   "cell0": [
+    44,
+    59
+   ],
+   "rot": 180,
+   "mirror": false,
+   "score": 12.654,
+   "margin": 1.139
+  },
+  {
+   "cell0": [
+    44,
+    59
+   ],
+   "rot": 0,
+   "mirror": false,
+   "score": 12.716,
+   "margin": 1.139
+  }
+ ],
+ "notes": "montado_p06 comp 4: ambigua; margem 1.14; 1 peça sem gémea; margem 1.14, ganho 1.7; 1 célula(s) partilhada(s) com outra secção; G0038 (peça 25, 1 peças): A filas 44–44, colunas 59–59 (rot 270°) ou B filas 45–45, colunas 49–49 (rot 0°) ou C filas 44–44, colunas 62–62 (rot 0°)?"
+}

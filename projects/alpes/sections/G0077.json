@@ -1,0 +1,58 @@
+{
+ "id": "G0077",
+ "scan_id": "S0024",
+ "kind": "blocos",
+ "cells_local": {
+  "P0847": [
+   0,
+   0
+  ],
+  "P0848": [
+   0,
+   1
+  ]
+ },
+ "anchor": {
+  "anchored": true,
+  "l0": 15,
+  "c0": 59,
+  "rot": 0,
+  "mirror": false,
+  "fonte": "manual",
+  "confianca": "confirmado",
+  "margin": null
+ },
+ "candidates": [
+  {
+   "cell0": [
+    15,
+    59
+   ],
+   "rot": 0,
+   "mirror": false,
+   "score": 6.986,
+   "margin": 3.318
+  },
+  {
+   "cell0": [
+    28,
+    57
+   ],
+   "rot": 270,
+   "mirror": false,
+   "score": 23.177,
+   "margin": 3.318
+  },
+  {
+   "cell0": [
+    28,
+    57
+   ],
+   "rot": 180,
+   "mirror": false,
+   "score": 23.183,
+   "margin": 3.318
+  }
+ ],
+ "notes": "blocos_p01 comp 8: alta; margem 3.32; "
+}

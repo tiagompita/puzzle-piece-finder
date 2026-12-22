@@ -1,0 +1,66 @@
+{
+ "id": "G0006",
+ "scan_id": "S0009",
+ "kind": "montado",
+ "cells_local": {
+  "P0199": [
+   0,
+   0
+  ],
+  "P0204": [
+   1,
+   0
+  ],
+  "P0209": [
+   2,
+   0
+  ],
+  "P0214": [
+   3,
+   0
+  ]
+ },
+ "anchor": {
+  "anchored": true,
+  "l0": 35,
+  "c0": 64,
+  "rot": 0,
+  "mirror": false,
+  "fonte": "legado_scan",
+  "confianca": "alta",
+  "margin": 1.908
+ },
+ "candidates": [
+  {
+   "cell0": [
+    35,
+    64
+   ],
+   "rot": 0,
+   "mirror": false,
+   "score": 9.091,
+   "margin": 1.908
+  },
+  {
+   "cell0": [
+    19,
+    64
+   ],
+   "rot": 0,
+   "mirror": false,
+   "score": 17.351,
+   "margin": 1.908
+  },
+  {
+   "cell0": [
+    21,
+    64
+   ],
+   "rot": 0,
+   "mirror": false,
+   "score": 17.978,
+   "margin": 1.908
+  }
+ ],
+ "notes": "montado_p01 comp 5: alta; margem 1.91; "
+}

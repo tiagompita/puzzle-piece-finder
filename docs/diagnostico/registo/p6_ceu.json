@@ -1,0 +1,601 @@
+{
+ "n_vazias": 1740,
+ "vazias_ceu_1_14": 11,
+ "vazias_ceu_15_17": 23,
+ "buracos_ceu": 22,
+ "motivos": {
+  "15–17 | d1>t_abs": 1,
+  "15–17 | sem_vizinha": 9,
+  "15–17 | zona": 13,
+  "1–14 | d1>t_abs": 7,
+  "1–14 | pausa fim_zona": 1,
+  "1–14 | sem_vizinha": 3
+ },
+ "pausas": {
+  "fim_zona": true
+ },
+ "contadores": {
+  "alta": {
+   "acertos": 283,
+   "falhas": 1,
+   "janela": 1
+  },
+  "uma_vizinha": {
+   "acertos": 51,
+   "falhas": 3,
+   "janela": 1
+  },
+  "testar_2a": {
+   "acertos": 97,
+   "falhas": 1,
+   "janela": 1
+  },
+  "testar_2b": {
+   "acertos": 0,
+   "falhas": 0,
+   "janela": 0
+  },
+  "testar_2c": {
+   "acertos": 0,
+   "falhas": 0,
+   "janela": 0
+  },
+  "testar_1a": {
+   "acertos": 35,
+   "falhas": 0,
+   "janela": 0
+  },
+  "testar_1b": {
+   "acertos": 0,
+   "falhas": 0,
+   "janela": 0
+  },
+  "testar_3": {
+   "acertos": 15,
+   "falhas": 3,
+   "janela": 0
+  },
+  "fim_zona": {
+   "acertos": 51,
+   "falhas": 29,
+   "janela": 9
+  }
+ },
+ "pecas": {
+  "solta": {
+   "n": 31,
+   "arte_mais_parecida": {
+    "outra": 23,
+    "ceu 15–17": 2,
+    "ceu 1–14": 6
+   }
+  },
+  "grupo_tiago": {
+   "n": 0,
+   "arte_mais_parecida": {}
+  },
+  "grupo_legado": {
+   "n": 55,
+   "arte_mais_parecida": {
+    "outra": 50,
+    "ceu 15–17": 1,
+    "ceu 1–14": 4
+   }
+  }
+ },
+ "grupos_tiago_por_fixar": {},
+ "grupos_legado_por_fixar": {
+  "G0049": 1,
+  "G0070": 4,
+  "G0071": 4,
+  "G0073": 2,
+  "G0076": 2,
+  "G0078": 1,
+  "G0079": 1,
+  "G0080": 8,
+  "G0082": 4,
+  "G0083": 3,
+  "G0084": 2,
+  "G0085": 2,
+  "G0086": 2,
+  "G0087": 2,
+  "G0088": 2,
+  "G0089": 2,
+  "G0090": 1,
+  "G0091": 1,
+  "G0092": 2,
+  "G0093": 2,
+  "G0094": 1,
+  "G0095": 1,
+  "G0096": 1,
+  "G0097": 1,
+  "G0098": 1,
+  "G0099": 1,
+  "G0100": 1
+ },
+ "n_pool": 31,
+ "linhas": [
+  {
+   "cell": [
+    12,
+    2
+   ],
+   "regiao": "1–14",
+   "m": 2,
+   "d1": 2.76261622732984,
+   "margem": 1.0981883905664214,
+   "sugestao": null,
+   "fim_prec": null,
+   "faixa_fim": null,
+   "c0": "P1094",
+   "atribuida": null,
+   "ausente": true,
+   "motivo": "d1>t_abs"
+  },
+  {
+   "cell": [
+    12,
+    3
+   ],
+   "regiao": "1–14",
+   "m": 2,
+   "d1": 4.449526399752402,
+   "margem": 1.1018296492611825,
+   "sugestao": null,
+   "fim_prec": null,
+   "faixa_fim": null,
+   "c0": "P1041",
+   "atribuida": null,
+   "ausente": true,
+   "motivo": "d1>t_abs"
+  },
+  {
+   "cell": [
+    13,
+    2
+   ],
+   "regiao": "1–14",
+   "m": 1,
+   "d1": 3.336595331121883,
+   "margem": 1.0405891471101612,
+   "sugestao": null,
+   "fim_prec": null,
+   "faixa_fim": null,
+   "c0": "P1331",
+   "atribuida": null,
+   "ausente": true,
+   "motivo": "d1>t_abs"
+  },
+  {
+   "cell": [
+    13,
+    3
+   ],
+   "regiao": "1–14",
+   "m": 0,
+   "motivo": "sem_vizinha"
+  },
+  {
+   "cell": [
+    13,
+    4
+   ],
+   "regiao": "1–14",
+   "m": 2,
+   "d1": 3.573147460977642,
+   "margem": 1.0719286478097378,
+   "sugestao": null,
+   "fim_prec": null,
+   "faixa_fim": null,
+   "c0": "P1076",
+   "atribuida": null,
+   "ausente": true,
+   "motivo": "d1>t_abs"
+  },
+  {
+   "cell": [
+    14,
+    2
+   ],
+   "regiao": "1–14",
+   "m": 1,
+   "d1": 2.7235500082885142,
+   "margem": 1.1832526997495028,
+   "sugestao": null,
+   "fim_prec": null,
+   "faixa_fim": null,
+   "c0": "P1094",
+   "atribuida": null,
+   "ausente": true,
+   "motivo": "d1>t_abs"
+  },
+  {
+   "cell": [
+    14,
+    3
+   ],
+   "regiao": "1–14",
+   "m": 0,
+   "motivo": "sem_vizinha"
+  },
+  {
+   "cell": [
+    14,
+    4
+   ],
+   "regiao": "1–14",
+   "m": 0,
+   "motivo": "sem_vizinha"
+  },
+  {
+   "cell": [
+    14,
+    5
+   ],
+   "regiao": "1–14",
+   "m": 2,
+   "d1": 4.354712284703334,
+   "margem": 1.0143180393818887,
+   "sugestao": null,
+   "fim_prec": null,
+   "faixa_fim": null,
+   "c0": "P1331",
+   "atribuida": null,
+   "ausente": true,
+   "motivo": "d1>t_abs"
+  },
+  {
+   "cell": [
+    14,
+    14
+   ],
+   "regiao": "1–14",
+   "m": 2,
+   "d1": 2.982915303990556,
+   "margem": 1.040028682453869,
+   "sugestao": null,
+   "fim_prec": null,
+   "faixa_fim": null,
+   "c0": "P1220",
+   "atribuida": null,
+   "ausente": true,
+   "motivo": "d1>t_abs"
+  },
+  {
+   "cell": [
+    14,
+    15
+   ],
+   "regiao": "1–14",
+   "m": 2,
+   "d1": 2.107597444784793,
+   "margem": 1.0832223480271397,
+   "sugestao": "fim_zona",
+   "fim_prec": 1.0,
+   "faixa_fim": 1.0,
+   "c0": "P0913",
+   "atribuida": null,
+   "ausente": false,
+   "motivo": "pausa fim_zona"
+  },
+  {
+   "cell": [
+    15,
+    16
+   ],
+   "regiao": "15–17",
+   "m": 1,
+   "d1": 0.9823835404685657,
+   "margem": 1.739770200887072,
+   "sugestao": null,
+   "fim_prec": null,
+   "faixa_fim": null,
+   "c0": "P1076",
+   "atribuida": "P1076",
+   "ausente": false,
+   "motivo": "zona"
+  },
+  {
+   "cell": [
+    15,
+    21
+   ],
+   "regiao": "15–17",
+   "m": 2,
+   "d1": 2.6966196532148077,
+   "margem": 1.0064404570843697,
+   "sugestao": null,
+   "fim_prec": null,
+   "faixa_fim": null,
+   "c0": "P0929",
+   "atribuida": null,
+   "ausente": false,
+   "motivo": "d1>t_abs"
+  },
+  {
+   "cell": [
+    15,
+    35
+   ],
+   "regiao": "15–17",
+   "m": 2,
+   "d1": 1.234415725201118,
+   "margem": 1.4641581730401294,
+   "sugestao": null,
+   "fim_prec": null,
+   "faixa_fim": null,
+   "c0": "P1191",
+   "atribuida": "P1191",
+   "ausente": false,
+   "motivo": "zona"
+  },
+  {
+   "cell": [
+    15,
+    36
+   ],
+   "regiao": "15–17",
+   "m": 1,
+   "d1": 0.9794175203916441,
+   "margem": 1.1090117396265724,
+   "sugestao": null,
+   "fim_prec": null,
+   "faixa_fim": 0.768,
+   "c0": "P0972",
+   "atribuida": "P1286",
+   "ausente": false,
+   "motivo": "zona"
+  },
+  {
+   "cell": [
+    15,
+    37
+   ],
+   "regiao": "15–17",
+   "m": 1,
+   "d1": 0.9690569781360668,
+   "margem": 1.1493208634140686,
+   "sugestao": null,
+   "fim_prec": null,
+   "faixa_fim": 0.768,
+   "c0": "P1341",
+   "atribuida": "P1341",
+   "ausente": false,
+   "motivo": "zona"
+  },
+  {
+   "cell": [
+    15,
+    38
+   ],
+   "regiao": "15–17",
+   "m": 2,
+   "d1": 0.9476120546875704,
+   "margem": 1.3622681738589362,
+   "sugestao": null,
+   "fim_prec": null,
+   "faixa_fim": null,
+   "c0": "P1220",
+   "atribuida": "P1220",
+   "ausente": false,
+   "motivo": "zona"
+  },
+  {
+   "cell": [
+    16,
+    29
+   ],
+   "regiao": "15–17",
+   "m": 1,
+   "d1": 0.7711676004054384,
+   "margem": 2.457672764817678,
+   "sugestao": null,
+   "fim_prec": null,
+   "faixa_fim": null,
+   "c0": "P1331",
+   "atribuida": "P1331",
+   "ausente": false,
+   "motivo": "zona"
+  },
+  {
+   "cell": [
+    16,
+    30
+   ],
+   "regiao": "15–17",
+   "m": 1,
+   "d1": 1.016201574846157,
+   "margem": 1.3299181697843263,
+   "sugestao": null,
+   "fim_prec": null,
+   "faixa_fim": null,
+   "c0": "P1481",
+   "atribuida": "P1481",
+   "ausente": false,
+   "motivo": "zona"
+  },
+  {
+   "cell": [
+    16,
+    31
+   ],
+   "regiao": "15–17",
+   "m": 1,
+   "d1": 1.3044089783013884,
+   "margem": 2.0124623393308436,
+   "sugestao": null,
+   "fim_prec": null,
+   "faixa_fim": null,
+   "c0": "P0929",
+   "atribuida": null,
+   "ausente": false,
+   "motivo": "zona"
+  },
+  {
+   "cell": [
+    16,
+    32
+   ],
+   "regiao": "15–17",
+   "m": 1,
+   "d1": 0.9369668036672992,
+   "margem": 2.2683889572949933,
+   "sugestao": null,
+   "fim_prec": null,
+   "faixa_fim": null,
+   "c0": "P1301",
+   "atribuida": "P1301",
+   "ausente": false,
+   "motivo": "zona"
+  },
+  {
+   "cell": [
+    16,
+    33
+   ],
+   "regiao": "15–17",
+   "m": 1,
+   "d1": 1.9755555019183837,
+   "margem": 2.1506457424520087,
+   "sugestao": null,
+   "fim_prec": null,
+   "faixa_fim": null,
+   "c0": "P0929",
+   "atribuida": null,
+   "ausente": false,
+   "motivo": "zona"
+  },
+  {
+   "cell": [
+    16,
+    34
+   ],
+   "regiao": "15–17",
+   "m": 1,
+   "d1": 1.1288397919532547,
+   "margem": 1.2691325766337844,
+   "sugestao": null,
+   "fim_prec": null,
+   "faixa_fim": 0.862,
+   "c0": "P0961",
+   "atribuida": "P0961",
+   "ausente": false,
+   "motivo": "zona"
+  },
+  {
+   "cell": [
+    16,
+    35
+   ],
+   "regiao": "15–17",
+   "m": 0,
+   "motivo": "sem_vizinha"
+  },
+  {
+   "cell": [
+    16,
+    36
+   ],
+   "regiao": "15–17",
+   "m": 0,
+   "motivo": "sem_vizinha"
+  },
+  {
+   "cell": [
+    16,
+    37
+   ],
+   "regiao": "15–17",
+   "m": 0,
+   "motivo": "sem_vizinha"
+  },
+  {
+   "cell": [
+    16,
+    38
+   ],
+   "regiao": "15–17",
+   "m": 0,
+   "motivo": "sem_vizinha"
+  },
+  {
+   "cell": [
+    16,
+    39
+   ],
+   "regiao": "15–17",
+   "m": 1,
+   "d1": 0.7065176803070123,
+   "margem": 1.3721456997007073,
+   "sugestao": null,
+   "fim_prec": null,
+   "faixa_fim": null,
+   "c0": "P0979",
+   "atribuida": "P0979",
+   "ausente": false,
+   "motivo": "zona"
+  },
+  {
+   "cell": [
+    16,
+    40
+   ],
+   "regiao": "15–17",
+   "m": 1,
+   "d1": 0.7875117532971536,
+   "margem": 1.8378852535359202,
+   "sugestao": null,
+   "fim_prec": null,
+   "faixa_fim": null,
+   "c0": "P0913",
+   "atribuida": "P0913",
+   "ausente": false,
+   "motivo": "zona"
+  },
+  {
+   "cell": [
+    17,
+    31
+   ],
+   "regiao": "15–17",
+   "m": 0,
+   "motivo": "sem_vizinha"
+  },
+  {
+   "cell": [
+    17,
+    34
+   ],
+   "regiao": "15–17",
+   "m": 0,
+   "motivo": "sem_vizinha"
+  },
+  {
+   "cell": [
+    17,
+    35
+   ],
+   "regiao": "15–17",
+   "m": 0,
+   "motivo": "sem_vizinha"
+  },
+  {
+   "cell": [
+    17,
+    36
+   ],
+   "regiao": "15–17",
+   "m": 0,
+   "motivo": "sem_vizinha"
+  },
+  {
+   "cell": [
+    17,
+    37
+   ],
+   "regiao": "15–17",
+   "m": 0,
+   "motivo": "sem_vizinha"
+  }
+ ]
+}

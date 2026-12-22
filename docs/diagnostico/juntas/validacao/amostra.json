@@ -1,0 +1,798 @@
+{
+ "formato": 1,
+ "ronda": "2026-12-03-juntas-validacao",
+ "semente": 20261203,
+ "criado": "2026-12-03T20:00:28",
+ "sha1_log": "f65378c34381df7fc367b52249224628b39088c8",
+ "codigo": {
+  "git": "2fa599c",
+  "guioes_sha1": "4f6d4c0bcfbf"
+ },
+ "versoes": [
+  "hoje",
+  "A",
+  "B"
+ ],
+ "regras": {
+  "classe": {
+   "ordem": [
+    "clara",
+    "verde",
+    "escura"
+   ],
+   "clara": "L* >= 75",
+   "verde": "a* <= -6",
+   "escura": "resto",
+   "erosao_mm": 2.0
+  },
+  "duvida": {
+   "top": 0.1,
+   "limiar_irr": 3.8,
+   "irr": "IQR + max do recuo silhueta->face"
+  },
+  "nuvens": {
+   "zona": "ceu",
+   "L_min": 88.0,
+   "croma_max": 20.0,
+   "croma_max_plano": 10.0,
+   "frac": [
+    0.15,
+    0.85
+   ]
+  }
+ },
+ "pool": 1165,
+ "candidatos": {
+  "duvida": 121,
+  "nuvens": 24,
+  "claras": 540,
+  "escuras": 278,
+  "verdes": 335
+ },
+ "exclusoes": {
+  "c3a": 35,
+  "contorno_manual": 0,
+  "pose_manual": 4,
+  "sem_arte": 64,
+  "sem_face": 0
+ },
+ "classes_pool": {
+  "clara": 552,
+  "escura": 278,
+  "verde": 335
+ },
+ "zona_classe_pool": {
+  "ceu": {
+   "clara": 517,
+   "escura": 220,
+   "verde": 115
+  },
+  "montanha": {
+   "clara": 35,
+   "escura": 30,
+   "verde": 2
+  },
+  "relva": {
+   "clara": 0,
+   "escura": 14,
+   "verde": 207
+  },
+  "vale": {
+   "clara": 0,
+   "escura": 14,
+   "verde": 11
+  }
+ },
+ "itens": [
+  {
+   "item": "i01",
+   "ordem": 1,
+   "pid": "P1027",
+   "rep_de": null
+  },
+  {
+   "item": "i02",
+   "ordem": 2,
+   "pid": "P0771",
+   "rep_de": null
+  },
+  {
+   "item": "i03",
+   "ordem": 3,
+   "pid": "P0131",
+   "rep_de": null
+  },
+  {
+   "item": "i04",
+   "ordem": 4,
+   "pid": "P1279",
+   "rep_de": null
+  },
+  {
+   "item": "i05",
+   "ordem": 5,
+   "pid": "P0565",
+   "rep_de": null
+  },
+  {
+   "item": "i06",
+   "ordem": 6,
+   "pid": "P0825",
+   "rep_de": null
+  },
+  {
+   "item": "i07",
+   "ordem": 7,
+   "pid": "P1412",
+   "rep_de": null
+  },
+  {
+   "item": "i08",
+   "ordem": 8,
+   "pid": "P0751",
+   "rep_de": null
+  },
+  {
+   "item": "i09",
+   "ordem": 9,
+   "pid": "P0794",
+   "rep_de": null
+  },
+  {
+   "item": "i10",
+   "ordem": 10,
+   "pid": "P1285",
+   "rep_de": null
+  },
+  {
+   "item": "i11",
+   "ordem": 11,
+   "pid": "P1315",
+   "rep_de": null
+  },
+  {
+   "item": "i12",
+   "ordem": 12,
+   "pid": "P1081",
+   "rep_de": null
+  },
+  {
+   "item": "i13",
+   "ordem": 13,
+   "pid": "P0240",
+   "rep_de": null
+  },
+  {
+   "item": "i14",
+   "ordem": 14,
+   "pid": "P0096",
+   "rep_de": null
+  },
+  {
+   "item": "i15",
+   "ordem": 15,
+   "pid": "P0486",
+   "rep_de": null
+  },
+  {
+   "item": "i16",
+   "ordem": 16,
+   "pid": "P1333",
+   "rep_de": null
+  },
+  {
+   "item": "i17",
+   "ordem": 17,
+   "pid": "P0459",
+   "rep_de": null
+  },
+  {
+   "item": "i18",
+   "ordem": 18,
+   "pid": "P1073",
+   "rep_de": null
+  },
+  {
+   "item": "i19",
+   "ordem": 19,
+   "pid": "P0240",
+   "rep_de": "i13"
+  },
+  {
+   "item": "i20",
+   "ordem": 20,
+   "pid": "P0486",
+   "rep_de": "i15"
+  },
+  {
+   "item": "i21",
+   "ordem": 21,
+   "pid": "P1065",
+   "rep_de": null
+  },
+  {
+   "item": "i22",
+   "ordem": 22,
+   "pid": "P0973",
+   "rep_de": null
+  },
+  {
+   "item": "i23",
+   "ordem": 23,
+   "pid": "P1175",
+   "rep_de": null
+  },
+  {
+   "item": "i24",
+   "ordem": 24,
+   "pid": "P0159",
+   "rep_de": null
+  },
+  {
+   "item": "i25",
+   "ordem": 25,
+   "pid": "P0434",
+   "rep_de": null
+  },
+  {
+   "item": "i26",
+   "ordem": 26,
+   "pid": "P1195",
+   "rep_de": null
+  },
+  {
+   "item": "i27",
+   "ordem": 27,
+   "pid": "P0753",
+   "rep_de": null
+  },
+  {
+   "item": "i28",
+   "ordem": 28,
+   "pid": "P0860",
+   "rep_de": null
+  },
+  {
+   "item": "i29",
+   "ordem": 29,
+   "pid": "P0771",
+   "rep_de": "i02"
+  },
+  {
+   "item": "i30",
+   "ordem": 30,
+   "pid": "P1174",
+   "rep_de": null
+  },
+  {
+   "item": "i31",
+   "ordem": 31,
+   "pid": "P0748",
+   "rep_de": null
+  },
+  {
+   "item": "i32",
+   "ordem": 32,
+   "pid": "P0951",
+   "rep_de": null
+  },
+  {
+   "item": "i33",
+   "ordem": 33,
+   "pid": "P1358",
+   "rep_de": null
+  }
+ ],
+ "pecas": {
+  "P0096": {
+   "L": 56.73,
+   "a": -2.28,
+   "b": 4.48,
+   "classe": "escura",
+   "nuvem_frac": 0.0008,
+   "irr_iqr": 0.87,
+   "irr_max": 1.66,
+   "irr": 2.53,
+   "n_nan": 0,
+   "celula": [
+    8,
+    10
+   ],
+   "zona": "ceu",
+   "estrato": "escuras"
+  },
+  "P0131": {
+   "L": 61.21,
+   "a": -3.95,
+   "b": 2.16,
+   "classe": "escura",
+   "nuvem_frac": 0.005,
+   "irr_iqr": 0.9,
+   "irr_max": 1.4,
+   "irr": 2.3,
+   "n_nan": 0,
+   "celula": [
+    3,
+    48
+   ],
+   "zona": "ceu",
+   "estrato": "escuras"
+  },
+  "P0159": {
+   "L": 87.48,
+   "a": -6.84,
+   "b": 17.81,
+   "classe": "clara",
+   "nuvem_frac": 0.2485,
+   "irr_iqr": 1.06,
+   "irr_max": 1.68,
+   "irr": 2.74,
+   "n_nan": 0,
+   "celula": [
+    8,
+    37
+   ],
+   "zona": "ceu",
+   "estrato": "nuvens"
+  },
+  "P0240": {
+   "L": 61.69,
+   "a": -4.69,
+   "b": 18.14,
+   "classe": "escura",
+   "nuvem_frac": 0.0039,
+   "irr_iqr": 0.64,
+   "irr_max": 1.3,
+   "irr": 1.94,
+   "n_nan": 0,
+   "celula": [
+    1,
+    63
+   ],
+   "zona": "ceu",
+   "estrato": "escuras"
+  },
+  "P0434": {
+   "L": 45.09,
+   "a": -16.83,
+   "b": 26.27,
+   "classe": "verde",
+   "nuvem_frac": 0.0001,
+   "irr_iqr": 0.94,
+   "irr_max": 1.4,
+   "irr": 2.34,
+   "n_nan": 0,
+   "celula": [
+    45,
+    53
+   ],
+   "zona": "relva",
+   "estrato": "verdes"
+  },
+  "P0459": {
+   "L": 47.0,
+   "a": -10.25,
+   "b": 24.06,
+   "classe": "verde",
+   "nuvem_frac": 0.0006,
+   "irr_iqr": 0.84,
+   "irr_max": 1.48,
+   "irr": 2.32,
+   "n_nan": 0,
+   "celula": [
+    46,
+    42
+   ],
+   "zona": "relva",
+   "estrato": "verdes"
+  },
+  "P0486": {
+   "L": 42.89,
+   "a": -11.52,
+   "b": 23.2,
+   "classe": "verde",
+   "nuvem_frac": 0.0002,
+   "irr_iqr": 0.94,
+   "irr_max": 1.76,
+   "irr": 2.7,
+   "n_nan": 5,
+   "celula": [
+    45,
+    30
+   ],
+   "zona": "relva",
+   "estrato": "verdes"
+  },
+  "P0565": {
+   "L": 47.05,
+   "a": -13.33,
+   "b": 24.64,
+   "classe": "verde",
+   "nuvem_frac": 0.0006,
+   "irr_iqr": 0.86,
+   "irr_max": 1.34,
+   "irr": 2.2,
+   "n_nan": 0,
+   "celula": [
+    46,
+    14
+   ],
+   "zona": "relva",
+   "estrato": "verdes"
+  },
+  "P0748": {
+   "L": 78.42,
+   "a": -5.61,
+   "b": -1.7,
+   "classe": "clara",
+   "nuvem_frac": 0.1916,
+   "irr_iqr": 1.06,
+   "irr_max": 2.66,
+   "irr": 3.72,
+   "n_nan": 8,
+   "celula": [
+    5,
+    15
+   ],
+   "zona": "ceu",
+   "estrato": "nuvens"
+  },
+  "P0751": {
+   "L": 58.15,
+   "a": -7.31,
+   "b": -29.19,
+   "classe": "verde",
+   "nuvem_frac": 0.0036,
+   "irr_iqr": 0.88,
+   "irr_max": 1.56,
+   "irr": 2.44,
+   "n_nan": 0,
+   "celula": [
+    3,
+    14
+   ],
+   "zona": "ceu",
+   "estrato": "verdes"
+  },
+  "P0753": {
+   "L": 74.47,
+   "a": -2.25,
+   "b": 2.89,
+   "classe": "escura",
+   "nuvem_frac": 0.0681,
+   "irr_iqr": 0.815,
+   "irr_max": 1.6,
+   "irr": 2.415,
+   "n_nan": 0,
+   "celula": [
+    5,
+    14
+   ],
+   "zona": "ceu",
+   "estrato": "escuras"
+  },
+  "P0771": {
+   "L": 57.3,
+   "a": -5.47,
+   "b": -29.72,
+   "classe": "escura",
+   "nuvem_frac": 0.0035,
+   "irr_iqr": 0.9,
+   "irr_max": 1.36,
+   "irr": 2.26,
+   "n_nan": 0,
+   "celula": [
+    4,
+    11
+   ],
+   "zona": "ceu",
+   "estrato": "escuras"
+  },
+  "P0794": {
+   "L": 60.75,
+   "a": -6.59,
+   "b": -23.33,
+   "classe": "verde",
+   "nuvem_frac": 0.0022,
+   "irr_iqr": 0.905,
+   "irr_max": 1.58,
+   "irr": 2.485,
+   "n_nan": 0,
+   "celula": [
+    6,
+    8
+   ],
+   "zona": "ceu",
+   "estrato": "verdes"
+  },
+  "P0825": {
+   "L": 50.6,
+   "a": -2.67,
+   "b": -6.34,
+   "classe": "escura",
+   "nuvem_frac": 0.0011,
+   "irr_iqr": 0.8,
+   "irr_max": 1.3,
+   "irr": 2.1,
+   "n_nan": 0,
+   "celula": [
+    6,
+    3
+   ],
+   "zona": "ceu",
+   "estrato": "escuras"
+  },
+  "P0860": {
+   "L": 95.46,
+   "a": -7.09,
+   "b": 27.47,
+   "classe": "clara",
+   "nuvem_frac": 0.0846,
+   "irr_iqr": 1.175,
+   "irr_max": 2.8,
+   "irr": 3.975,
+   "n_nan": 19,
+   "celula": [
+    15,
+    47
+   ],
+   "zona": "montanha",
+   "estrato": "duvida"
+  },
+  "P0951": {
+   "L": 90.61,
+   "a": -4.39,
+   "b": 29.46,
+   "classe": "clara",
+   "nuvem_frac": 0.052,
+   "irr_iqr": 1.225,
+   "irr_max": 2.96,
+   "irr": 4.185,
+   "n_nan": 3,
+   "celula": [
+    5,
+    34
+   ],
+   "zona": "ceu",
+   "estrato": "claras"
+  },
+  "P0973": {
+   "L": 91.98,
+   "a": -6.67,
+   "b": 37.25,
+   "classe": "clara",
+   "nuvem_frac": 0.0002,
+   "irr_iqr": 0.94,
+   "irr_max": 1.6,
+   "irr": 2.54,
+   "n_nan": 0,
+   "celula": [
+    9,
+    44
+   ],
+   "zona": "ceu",
+   "estrato": "claras"
+  },
+  "P1027": {
+   "L": 89.26,
+   "a": -6.22,
+   "b": 18.75,
+   "classe": "clara",
+   "nuvem_frac": 0.248,
+   "irr_iqr": 0.84,
+   "irr_max": 1.9,
+   "irr": 2.74,
+   "n_nan": 0,
+   "celula": [
+    10,
+    32
+   ],
+   "zona": "ceu",
+   "estrato": "nuvens"
+  },
+  "P1065": {
+   "L": 88.48,
+   "a": -1.94,
+   "b": 35.19,
+   "classe": "clara",
+   "nuvem_frac": 0.0005,
+   "irr_iqr": 1.0,
+   "irr_max": 2.94,
+   "irr": 3.94,
+   "n_nan": 6,
+   "celula": [
+    4,
+    60
+   ],
+   "zona": "ceu",
+   "estrato": "claras"
+  },
+  "P1073": {
+   "L": 83.76,
+   "a": 6.73,
+   "b": 50.66,
+   "classe": "clara",
+   "nuvem_frac": 0.0,
+   "irr_iqr": 0.98,
+   "irr_max": 2.16,
+   "irr": 3.14,
+   "n_nan": 7,
+   "celula": [
+    14,
+    37
+   ],
+   "zona": "ceu",
+   "estrato": "claras"
+  },
+  "P1081": {
+   "L": 90.39,
+   "a": -6.47,
+   "b": 53.2,
+   "classe": "clara",
+   "nuvem_frac": 0.0,
+   "irr_iqr": 1.04,
+   "irr_max": 1.7,
+   "irr": 2.74,
+   "n_nan": 0,
+   "celula": [
+    13,
+    42
+   ],
+   "zona": "ceu",
+   "estrato": "claras"
+  },
+  "P1174": {
+   "L": 87.9,
+   "a": -5.98,
+   "b": 16.58,
+   "classe": "clara",
+   "nuvem_frac": 0.2382,
+   "irr_iqr": 0.9,
+   "irr_max": 1.7,
+   "irr": 2.6,
+   "n_nan": 0,
+   "celula": [
+    7,
+    39
+   ],
+   "zona": "ceu",
+   "estrato": "nuvens"
+  },
+  "P1175": {
+   "L": 86.74,
+   "a": 1.2,
+   "b": 48.44,
+   "classe": "clara",
+   "nuvem_frac": 0.0,
+   "irr_iqr": 1.16,
+   "irr_max": 2.98,
+   "irr": 4.14,
+   "n_nan": 4,
+   "celula": [
+    14,
+    45
+   ],
+   "zona": "ceu",
+   "estrato": "duvida"
+  },
+  "P1195": {
+   "L": 89.48,
+   "a": -2.89,
+   "b": 37.25,
+   "classe": "clara",
+   "nuvem_frac": 0.0137,
+   "irr_iqr": 1.12,
+   "irr_max": 2.68,
+   "irr": 3.8,
+   "n_nan": 0,
+   "celula": [
+    6,
+    33
+   ],
+   "zona": "ceu",
+   "estrato": "duvida"
+  },
+  "P1279": {
+   "L": 87.93,
+   "a": -6.78,
+   "b": 14.22,
+   "classe": "clara",
+   "nuvem_frac": 0.3882,
+   "irr_iqr": 1.1,
+   "irr_max": 3.0,
+   "irr": 4.1,
+   "n_nan": 4,
+   "celula": [
+    9,
+    35
+   ],
+   "zona": "ceu",
+   "estrato": "nuvens"
+  },
+  "P1285": {
+   "L": 90.28,
+   "a": -7.17,
+   "b": 18.92,
+   "classe": "clara",
+   "nuvem_frac": 0.3233,
+   "irr_iqr": 1.1,
+   "irr_max": 3.0,
+   "irr": 4.1,
+   "n_nan": 10,
+   "celula": [
+    10,
+    34
+   ],
+   "zona": "ceu",
+   "estrato": "duvida"
+  },
+  "P1315": {
+   "L": 92.38,
+   "a": -5.83,
+   "b": 37.31,
+   "classe": "clara",
+   "nuvem_frac": 0.001,
+   "irr_iqr": 1.04,
+   "irr_max": 1.76,
+   "irr": 2.8,
+   "n_nan": 0,
+   "celula": [
+    12,
+    34
+   ],
+   "zona": "ceu",
+   "estrato": "claras"
+  },
+  "P1333": {
+   "L": 97.13,
+   "a": -6.05,
+   "b": 23.3,
+   "classe": "clara",
+   "nuvem_frac": 0.0563,
+   "irr_iqr": 0.94,
+   "irr_max": 2.96,
+   "irr": 3.9,
+   "n_nan": 2,
+   "celula": [
+    11,
+    57
+   ],
+   "zona": "ceu",
+   "estrato": "duvida"
+  },
+  "P1358": {
+   "L": 87.26,
+   "a": -5.98,
+   "b": 15.05,
+   "classe": "clara",
+   "nuvem_frac": 0.2477,
+   "irr_iqr": 1.16,
+   "irr_max": 1.92,
+   "irr": 3.08,
+   "n_nan": 0,
+   "celula": [
+    9,
+    31
+   ],
+   "zona": "ceu",
+   "estrato": "nuvens"
+  },
+  "P1412": {
+   "L": 86.08,
+   "a": -4.64,
+   "b": 25.19,
+   "classe": "clara",
+   "nuvem_frac": 0.066,
+   "irr_iqr": 1.26,
+   "irr_max": 3.0,
+   "irr": 4.26,
+   "n_nan": 10,
+   "celula": [
+    7,
+    38
+   ],
+   "zona": "ceu",
+   "estrato": "duvida"
+  }
+ }
+}

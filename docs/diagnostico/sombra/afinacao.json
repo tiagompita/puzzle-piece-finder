@@ -1,0 +1,1268 @@
+{
+ "modelo_sha256": "463fe5860c3e364f8e6188d42ecdd75135d8b69e0c68d84b3faf35fe1023e211",
+ "n_X_afinacao": 429,
+ "n_X_manual_fora": 5,
+ "variantes": {
+  "V1": {
+   "so_claras_L": null,
+   "grade_delta": {
+    "0.0": {
+     "score": 1639,
+     "resumo": {
+      "m=1": {
+       "n": 1468,
+       "top1": 1305,
+       "rot_errada": 36,
+       "sugestoes": {
+        "uma_vizinha": {
+         "certas": 545,
+         "erradas": 0
+        },
+        "testar_1a": {
+         "certas": 70,
+         "erradas": 3
+        }
+       },
+       "alta_erradas": 0,
+       "mostradas_certas": 615,
+       "mostradas_erradas": 3
+      },
+      "m>=2": {
+       "n": 420,
+       "top1": 414,
+       "rot_errada": 4,
+       "sugestoes": {
+        "alta": {
+         "certas": 283,
+         "erradas": 0
+        },
+        "testar_2a": {
+         "certas": 11,
+         "erradas": 0
+        },
+        "testar_3": {
+         "certas": 3,
+         "erradas": 0
+        }
+       },
+       "alta_erradas": 0,
+       "mostradas_certas": 297,
+       "mostradas_erradas": 0
+      }
+     },
+     "quedas": 2,
+     "usa_encaixe": 1042,
+     "segundos": 151.6
+    },
+    "0.1": {
+     "score": 1642,
+     "resumo": {
+      "m=1": {
+       "n": 1468,
+       "top1": 1304,
+       "rot_errada": 34,
+       "sugestoes": {
+        "uma_vizinha": {
+         "certas": 525,
+         "erradas": 1
+        },
+        "testar_1a": {
+         "certas": 69,
+         "erradas": 3
+        }
+       },
+       "alta_erradas": 0,
+       "mostradas_certas": 594,
+       "mostradas_erradas": 4
+      },
+      "m>=2": {
+       "n": 420,
+       "top1": 414,
+       "rot_errada": 4,
+       "sugestoes": {
+        "alta": {
+         "certas": 278,
+         "erradas": 0
+        },
+        "testar_2a": {
+         "certas": 10,
+         "erradas": 0
+        },
+        "testar_3": {
+         "certas": 5,
+         "erradas": 0
+        }
+       },
+       "alta_erradas": 0,
+       "mostradas_certas": 293,
+       "mostradas_erradas": 0
+      }
+     },
+     "quedas": 4,
+     "usa_encaixe": 1040,
+     "segundos": 151.4
+    },
+    "0.2": {
+     "score": 1613,
+     "resumo": {
+      "m=1": {
+       "n": 1468,
+       "top1": 1285,
+       "rot_errada": 38,
+       "sugestoes": {
+        "uma_vizinha": {
+         "certas": 502,
+         "erradas": 0
+        },
+        "testar_1a": {
+         "certas": 76,
+         "erradas": 3
+        }
+       },
+       "alta_erradas": 0,
+       "mostradas_certas": 578,
+       "mostradas_erradas": 3
+      },
+      "m>=2": {
+       "n": 420,
+       "top1": 412,
+       "rot_errada": 4,
+       "sugestoes": {
+        "alta": {
+         "certas": 266,
+         "erradas": 0
+        },
+        "testar_2a": {
+         "certas": 15,
+         "erradas": 0
+        },
+        "testar_3": {
+         "certas": 4,
+         "erradas": 2
+        }
+       },
+       "alta_erradas": 0,
+       "mostradas_certas": 285,
+       "mostradas_erradas": 2
+      }
+     },
+     "quedas": 5,
+     "usa_encaixe": 1039,
+     "segundos": 157.6
+    },
+    "0.3": {
+     "score": 1594,
+     "resumo": {
+      "m=1": {
+       "n": 1468,
+       "top1": 1271,
+       "rot_errada": 40,
+       "sugestoes": {
+        "uma_vizinha": {
+         "certas": 490,
+         "erradas": 1
+        },
+        "testar_1a": {
+         "certas": 66,
+         "erradas": 2
+        }
+       },
+       "alta_erradas": 0,
+       "mostradas_certas": 556,
+       "mostradas_erradas": 3
+      },
+      "m>=2": {
+       "n": 420,
+       "top1": 411,
+       "rot_errada": 4,
+       "sugestoes": {
+        "alta": {
+         "certas": 254,
+         "erradas": 0
+        },
+        "testar_2a": {
+         "certas": 18,
+         "erradas": 0
+        },
+        "testar_3": {
+         "certas": 6,
+         "erradas": 1
+        }
+       },
+       "alta_erradas": 0,
+       "mostradas_certas": 278,
+       "mostradas_erradas": 1
+      }
+     },
+     "quedas": 5,
+     "usa_encaixe": 1039,
+     "segundos": 135.0
+    },
+    "0.4": {
+     "score": 1569,
+     "resumo": {
+      "m=1": {
+       "n": 1468,
+       "top1": 1261,
+       "rot_errada": 47,
+       "sugestoes": {
+        "uma_vizinha": {
+         "certas": 469,
+         "erradas": 0
+        },
+        "testar_1a": {
+         "certas": 69,
+         "erradas": 2
+        }
+       },
+       "alta_erradas": 0,
+       "mostradas_certas": 538,
+       "mostradas_erradas": 2
+      },
+      "m>=2": {
+       "n": 419,
+       "top1": 410,
+       "rot_errada": 4,
+       "sugestoes": {
+        "alta": {
+         "certas": 239,
+         "erradas": 0
+        },
+        "testar_3": {
+         "certas": 10,
+         "erradas": 1
+        },
+        "testar_2a": {
+         "certas": 19,
+         "erradas": 0
+        }
+       },
+       "alta_erradas": 0,
+       "mostradas_certas": 268,
+       "mostradas_erradas": 1
+      }
+     },
+     "quedas": 8,
+     "usa_encaixe": 1036,
+     "segundos": 121.5
+    },
+    "0.5": {
+     "score": 1546,
+     "resumo": {
+      "m=1": {
+       "n": 1468,
+       "top1": 1237,
+       "rot_errada": 48,
+       "sugestoes": {
+        "uma_vizinha": {
+         "certas": 445,
+         "erradas": 0
+        },
+        "testar_1a": {
+         "certas": 66,
+         "erradas": 1
+        }
+       },
+       "alta_erradas": 0,
+       "mostradas_certas": 511,
+       "mostradas_erradas": 1
+      },
+      "m>=2": {
+       "n": 419,
+       "top1": 413,
+       "rot_errada": 4,
+       "sugestoes": {
+        "alta": {
+         "certas": 220,
+         "erradas": 0
+        },
+        "testar_2a": {
+         "certas": 24,
+         "erradas": 0
+        },
+        "testar_3": {
+         "certas": 17,
+         "erradas": 0
+        }
+       },
+       "alta_erradas": 0,
+       "mostradas_certas": 261,
+       "mostradas_erradas": 0
+      }
+     },
+     "quedas": 13,
+     "usa_encaixe": 1031,
+     "segundos": 120.2
+    },
+    "0.6": {
+     "score": 1533,
+     "resumo": {
+      "m=1": {
+       "n": 1468,
+       "top1": 1235,
+       "rot_errada": 54,
+       "sugestoes": {
+        "uma_vizinha": {
+         "certas": 431,
+         "erradas": 0
+        },
+        "testar_1a": {
+         "certas": 64,
+         "erradas": 2
+        }
+       },
+       "alta_erradas": 0,
+       "mostradas_certas": 495,
+       "mostradas_erradas": 2
+      },
+      "m>=2": {
+       "n": 420,
+       "top1": 414,
+       "rot_errada": 4,
+       "sugestoes": {
+        "alta": {
+         "certas": 206,
+         "erradas": 0
+        },
+        "testar_2a": {
+         "certas": 35,
+         "erradas": 0
+        },
+        "testar_3": {
+         "certas": 15,
+         "erradas": 0
+        }
+       },
+       "alta_erradas": 0,
+       "mostradas_certas": 256,
+       "mostradas_erradas": 0
+      }
+     },
+     "quedas": 27,
+     "usa_encaixe": 1017,
+     "segundos": 106.8
+    }
+   },
+   "delta_mm": 0.1,
+   "RMS_SCALE": 0.6246,
+   "t_abs": 2.926,
+   "t_abs_regra": {
+    "n_buracos": 422,
+    "n_J_finito": 416,
+    "tabela": {
+     "0.9": {
+      "t_abs": 2.926,
+      "cobertura": 0.8863,
+      "ok": 0.8839,
+      "falsas": 0.1351,
+      "precisao_pi10": 0.4205
+     },
+     "0.95": {
+      "t_abs": 3.2306,
+      "cobertura": 0.936,
+      "ok": 0.9336,
+      "falsas": 0.2109,
+      "precisao_pi10": 0.3294
+     },
+     "0.99": {
+      "t_abs": 3.6535,
+      "cobertura": 0.9739,
+      "ok": 0.9716,
+      "falsas": 0.2654,
+      "precisao_pi10": 0.2889
+     }
+    },
+    "q": 0.9,
+    "t_abs": 2.926,
+    "sem_cobertura": false
+   },
+   "resumo_final_afinacao": {
+    "m=1": {
+     "n": 1468,
+     "top1": 1277,
+     "rot_errada": 26,
+     "sugestoes": {
+      "uma_vizinha": {
+       "certas": 495,
+       "erradas": 0
+      },
+      "testar_1a": {
+       "certas": 74,
+       "erradas": 4
+      }
+     },
+     "alta_erradas": 0,
+     "mostradas_certas": 569,
+     "mostradas_erradas": 4
+    },
+    "m>=2": {
+     "n": 420,
+     "top1": 414,
+     "rot_errada": 4,
+     "sugestoes": {
+      "alta": {
+       "certas": 261,
+       "erradas": 0
+      },
+      "testar_2a": {
+       "certas": 14,
+       "erradas": 0
+      },
+      "testar_3": {
+       "certas": 6,
+       "erradas": 0
+      }
+     },
+     "alta_erradas": 0,
+     "mostradas_certas": 281,
+     "mostradas_erradas": 0
+    }
+   },
+   "quedas_C9": {
+    "n": 4,
+    "pecas": {
+     "P0286": "nao_simples",
+     "P1096": "sem_4_cantos",
+     "P1184": "classe_mudou",
+     "P1240": "classe_mudou"
+    }
+   }
+  },
+  "V2": {
+   "so_claras_L": 70.0,
+   "grade_delta": {
+    "0.0": {
+     "score": 1674,
+     "resumo": {
+      "m=1": {
+       "n": 1469,
+       "top1": 1315,
+       "rot_errada": 28,
+       "sugestoes": {
+        "uma_vizinha": {
+         "certas": 547,
+         "erradas": 0
+        },
+        "testar_1a": {
+         "certas": 73,
+         "erradas": 1
+        }
+       },
+       "alta_erradas": 0,
+       "mostradas_certas": 620,
+       "mostradas_erradas": 1
+      },
+      "m>=2": {
+       "n": 421,
+       "top1": 419,
+       "rot_errada": 2,
+       "sugestoes": {
+        "alta": {
+         "certas": 290,
+         "erradas": 0
+        },
+        "testar_2a": {
+         "certas": 9,
+         "erradas": 0
+        },
+        "testar_3": {
+         "certas": 2,
+         "erradas": 1
+        }
+       },
+       "alta_erradas": 0,
+       "mostradas_certas": 301,
+       "mostradas_erradas": 1
+      }
+     },
+     "quedas": 2,
+     "usa_encaixe": 597,
+     "segundos": 143.6
+    },
+    "0.1": {
+     "score": 1675,
+     "resumo": {
+      "m=1": {
+       "n": 1469,
+       "top1": 1318,
+       "rot_errada": 28,
+       "sugestoes": {
+        "uma_vizinha": {
+         "certas": 533,
+         "erradas": 1
+        },
+        "testar_1a": {
+         "certas": 70,
+         "erradas": 1
+        }
+       },
+       "alta_erradas": 0,
+       "mostradas_certas": 603,
+       "mostradas_erradas": 2
+      },
+      "m>=2": {
+       "n": 421,
+       "top1": 417,
+       "rot_errada": 2,
+       "sugestoes": {
+        "alta": {
+         "certas": 286,
+         "erradas": 0
+        },
+        "testar_2a": {
+         "certas": 8,
+         "erradas": 0
+        },
+        "testar_3": {
+         "certas": 4,
+         "erradas": 2
+        }
+       },
+       "alta_erradas": 0,
+       "mostradas_certas": 298,
+       "mostradas_erradas": 2
+      }
+     },
+     "quedas": 3,
+     "usa_encaixe": 596,
+     "segundos": 139.8
+    },
+    "0.2": {
+     "score": 1657,
+     "resumo": {
+      "m=1": {
+       "n": 1469,
+       "top1": 1302,
+       "rot_errada": 29,
+       "sugestoes": {
+        "uma_vizinha": {
+         "certas": 515,
+         "erradas": 0
+        },
+        "testar_1a": {
+         "certas": 71,
+         "erradas": 3
+        }
+       },
+       "alta_erradas": 0,
+       "mostradas_certas": 586,
+       "mostradas_erradas": 3
+      },
+      "m>=2": {
+       "n": 421,
+       "top1": 417,
+       "rot_errada": 2,
+       "sugestoes": {
+        "alta": {
+         "certas": 277,
+         "erradas": 0
+        },
+        "testar_2a": {
+         "certas": 16,
+         "erradas": 0
+        },
+        "testar_3": {
+         "certas": 4,
+         "erradas": 1
+        }
+       },
+       "alta_erradas": 0,
+       "mostradas_certas": 297,
+       "mostradas_erradas": 1
+      }
+     },
+     "quedas": 4,
+     "usa_encaixe": 595,
+     "segundos": 131.6
+    },
+    "0.3": {
+     "score": 1643,
+     "resumo": {
+      "m=1": {
+       "n": 1469,
+       "top1": 1291,
+       "rot_errada": 30,
+       "sugestoes": {
+        "uma_vizinha": {
+         "certas": 504,
+         "erradas": 1
+        },
+        "testar_1a": {
+         "certas": 59,
+         "erradas": 2
+        }
+       },
+       "alta_erradas": 0,
+       "mostradas_certas": 563,
+       "mostradas_erradas": 3
+      },
+      "m>=2": {
+       "n": 421,
+       "top1": 416,
+       "rot_errada": 2,
+       "sugestoes": {
+        "alta": {
+         "certas": 273,
+         "erradas": 0
+        },
+        "testar_2a": {
+         "certas": 19,
+         "erradas": 0
+        },
+        "testar_3": {
+         "certas": 5,
+         "erradas": 1
+        }
+       },
+       "alta_erradas": 0,
+       "mostradas_certas": 297,
+       "mostradas_erradas": 1
+      }
+     },
+     "quedas": 4,
+     "usa_encaixe": 595,
+     "segundos": 129.8
+    },
+    "0.4": {
+     "score": 1627,
+     "resumo": {
+      "m=1": {
+       "n": 1469,
+       "top1": 1276,
+       "rot_errada": 30,
+       "sugestoes": {
+        "uma_vizinha": {
+         "certas": 487,
+         "erradas": 0
+        },
+        "testar_1a": {
+         "certas": 57,
+         "erradas": 2
+        }
+       },
+       "alta_erradas": 0,
+       "mostradas_certas": 544,
+       "mostradas_erradas": 2
+      },
+      "m>=2": {
+       "n": 421,
+       "top1": 415,
+       "rot_errada": 2,
+       "sugestoes": {
+        "alta": {
+         "certas": 262,
+         "erradas": 0
+        },
+        "testar_3": {
+         "certas": 11,
+         "erradas": 1
+        },
+        "testar_2a": {
+         "certas": 18,
+         "erradas": 0
+        }
+       },
+       "alta_erradas": 0,
+       "mostradas_certas": 291,
+       "mostradas_erradas": 1
+      }
+     },
+     "quedas": 6,
+     "usa_encaixe": 593,
+     "segundos": 134.8
+    },
+    "0.5": {
+     "score": 1596,
+     "resumo": {
+      "m=1": {
+       "n": 1469,
+       "top1": 1249,
+       "rot_errada": 32,
+       "sugestoes": {
+        "uma_vizinha": {
+         "certas": 472,
+         "erradas": 0
+        },
+        "testar_1a": {
+         "certas": 49,
+         "erradas": 1
+        }
+       },
+       "alta_erradas": 0,
+       "mostradas_certas": 521,
+       "mostradas_erradas": 1
+      },
+      "m>=2": {
+       "n": 421,
+       "top1": 415,
+       "rot_errada": 2,
+       "sugestoes": {
+        "alta": {
+         "certas": 252,
+         "erradas": 0
+        },
+        "testar_2a": {
+         "certas": 22,
+         "erradas": 0
+        },
+        "testar_3": {
+         "certas": 17,
+         "erradas": 1
+        }
+       },
+       "alta_erradas": 0,
+       "mostradas_certas": 291,
+       "mostradas_erradas": 1
+      }
+     },
+     "quedas": 11,
+     "usa_encaixe": 588,
+     "segundos": 139.7
+    },
+    "0.6": {
+     "score": 1587,
+     "resumo": {
+      "m=1": {
+       "n": 1469,
+       "top1": 1247,
+       "rot_errada": 32,
+       "sugestoes": {
+        "uma_vizinha": {
+         "certas": 455,
+         "erradas": 0
+        },
+        "testar_1a": {
+         "certas": 46,
+         "erradas": 2
+        }
+       },
+       "alta_erradas": 0,
+       "mostradas_certas": 501,
+       "mostradas_erradas": 2
+      },
+      "m>=2": {
+       "n": 420,
+       "top1": 408,
+       "rot_errada": 2,
+       "sugestoes": {
+        "alta": {
+         "certas": 235,
+         "erradas": 0
+        },
+        "testar_2a": {
+         "certas": 32,
+         "erradas": 0
+        },
+        "testar_3": {
+         "certas": 16,
+         "erradas": 1
+        }
+       },
+       "alta_erradas": 0,
+       "mostradas_certas": 283,
+       "mostradas_erradas": 1
+      }
+     },
+     "quedas": 19,
+     "usa_encaixe": 580,
+     "segundos": 135.9
+    }
+   },
+   "delta_mm": 0.1,
+   "RMS_SCALE": 0.6129,
+   "t_abs": 2.8897,
+   "t_abs_regra": {
+    "n_buracos": 423,
+    "n_J_finito": 421,
+    "tabela": {
+     "0.9": {
+      "t_abs": 2.8897,
+      "cobertura": 0.8983,
+      "ok": 0.8913,
+      "falsas": 0.1253,
+      "precisao_pi10": 0.4399
+     },
+     "0.95": {
+      "t_abs": 3.1062,
+      "cobertura": 0.948,
+      "ok": 0.9409,
+      "falsas": 0.1773,
+      "precisao_pi10": 0.3699
+     },
+     "0.99": {
+      "t_abs": 3.4672,
+      "cobertura": 0.9882,
+      "ok": 0.9787,
+      "falsas": 0.2364,
+      "precisao_pi10": 0.3141
+     }
+    },
+    "q": 0.9,
+    "t_abs": 2.8897,
+    "sem_cobertura": false
+   },
+   "resumo_final_afinacao": {
+    "m=1": {
+     "n": 1469,
+     "top1": 1293,
+     "rot_errada": 18,
+     "sugestoes": {
+      "uma_vizinha": {
+       "certas": 492,
+       "erradas": 0
+      },
+      "testar_1a": {
+       "certas": 79,
+       "erradas": 3
+      }
+     },
+     "alta_erradas": 0,
+     "mostradas_certas": 571,
+     "mostradas_erradas": 3
+    },
+    "m>=2": {
+     "n": 421,
+     "top1": 417,
+     "rot_errada": 2,
+     "sugestoes": {
+      "alta": {
+       "certas": 264,
+       "erradas": 0
+      },
+      "testar_2a": {
+       "certas": 15,
+       "erradas": 0
+      },
+      "testar_3": {
+       "certas": 5,
+       "erradas": 1
+      }
+     },
+     "alta_erradas": 0,
+     "mostradas_certas": 284,
+     "mostradas_erradas": 1
+    }
+   },
+   "quedas_C9": {
+    "n": 3,
+    "pecas": {
+     "P1096": "sem_4_cantos",
+     "P1184": "classe_mudou",
+     "P1240": "classe_mudou"
+    }
+   }
+  }
+ },
+ "hoje": {
+  "resumo": {
+   "m=1": {
+    "n": 1469,
+    "top1": 1330,
+    "rot_errada": 30,
+    "sugestoes": {
+     "uma_vizinha": {
+      "certas": 568,
+      "erradas": 0
+     },
+     "testar_1a": {
+      "certas": 67,
+      "erradas": 2
+     }
+    },
+    "alta_erradas": 0,
+    "mostradas_certas": 635,
+    "mostradas_erradas": 2
+   },
+   "m>=2": {
+    "n": 421,
+    "top1": 420,
+    "rot_errada": 2,
+    "sugestoes": {
+     "alta": {
+      "certas": 294,
+      "erradas": 0
+     },
+     "testar_2a": {
+      "certas": 7,
+      "erradas": 0
+     },
+     "testar_3": {
+      "certas": 1,
+      "erradas": 0
+     }
+    },
+    "alta_erradas": 0,
+    "mostradas_certas": 302,
+    "mostradas_erradas": 0
+   }
+  },
+  "score": 1686,
+  "RMS_definicao": 0.5774,
+  "t_abs_pela_regra": {
+   "n_buracos": 423,
+   "n_J_finito": 422,
+   "tabela": {
+    "0.9": {
+     "t_abs": 2.3793,
+     "cobertura": 0.896,
+     "ok": 0.896,
+     "falsas": 0.2033,
+     "precisao_pi10": 0.3287
+    },
+    "0.95": {
+     "t_abs": 2.6217,
+     "cobertura": 0.9456,
+     "ok": 0.9456,
+     "falsas": 0.234,
+     "precisao_pi10": 0.3098
+    },
+    "0.99": {
+     "t_abs": 2.8802,
+     "cobertura": 0.9858,
+     "ok": 0.9858,
+     "falsas": 0.2884,
+     "precisao_pi10": 0.2752
+    }
+   },
+   "q": 0.9,
+   "t_abs": 2.3793,
+   "sem_cobertura": false
+  },
+  "t_abs_perfil": 2.6656
+ },
+ "diagnostico_hoje_com_RMS_definicao": {
+  "RMS_SCALE": 0.5774,
+  "resumo": {
+   "m=1": {
+    "n": 1469,
+    "top1": 1305,
+    "rot_errada": 17,
+    "sugestoes": {
+     "uma_vizinha": {
+      "certas": 500,
+      "erradas": 1
+     },
+     "testar_1a": {
+      "certas": 105,
+      "erradas": 0
+     }
+    },
+    "alta_erradas": 0,
+    "mostradas_certas": 605,
+    "mostradas_erradas": 1
+   },
+   "m>=2": {
+    "n": 421,
+    "top1": 420,
+    "rot_errada": 2,
+    "sugestoes": {
+     "alta": {
+      "certas": 258,
+      "erradas": 0
+     },
+     "testar_2a": {
+      "certas": 7,
+      "erradas": 0
+     },
+     "testar_3": {
+      "certas": 2,
+      "erradas": 0
+     }
+    },
+    "alta_erradas": 0,
+    "mostradas_certas": 267,
+    "mostradas_erradas": 0
+   }
+  },
+  "score": 1687
+ },
+ "parametros_congelados": {
+  "V1": {
+   "so_claras_L": null,
+   "delta_mm": 0.1,
+   "RMS_SCALE": 0.6246,
+   "t_abs": 2.926
+  },
+  "V2": {
+   "so_claras_L": 70.0,
+   "delta_mm": 0.1,
+   "RMS_SCALE": 0.6129,
+   "t_abs": 2.8897
+  },
+  "modelo_sha256": "463fe5860c3e364f8e6188d42ecdd75135d8b69e0c68d84b3faf35fe1023e211"
+ },
+ "parametros_sha256": "ee3ea8ed5014c5f1606b68959de8dbb5713673a88b2cbb3aae8917410ba673a2",
+ "segundos": 2290.8,
+ "P2": {
+  "linhas": {
+   "V1 final": {
+    "C5": {
+     "a": false,
+     "b": false,
+     "c": true,
+     "d": false,
+     "mostradas_antes": {
+      "certas": 937,
+      "erradas": 2
+     },
+     "mostradas_depois": {
+      "certas": 850,
+      "erradas": 4
+     },
+     "passa": false
+    },
+    "C6": {
+     "i": {
+      "rot_errada_m1_antes": 30,
+      "depois": 26,
+      "conta": true,
+      "passa": false
+     },
+     "ii": {
+      "ganhos": 36,
+      "perdas": 93,
+      "n": 1888,
+      "limiar": 18.88,
+      "p_mcnemar": 1.0,
+      "passa": false
+     },
+     "passa": false
+    },
+    "por_m": {
+     "m=1": {
+      "n": 1468,
+      "top1_antes": 1329,
+      "top1_depois": 1277,
+      "perdas": 88,
+      "ganhos": 36,
+      "rot_errada_antes": 30,
+      "rot_errada_depois": 26,
+      "alta_errada_nova": []
+     },
+     "m>=2": {
+      "n": 420,
+      "top1_antes": 419,
+      "top1_depois": 414,
+      "perdas": 5,
+      "ganhos": 0,
+      "rot_errada_antes": 2,
+      "rot_errada_depois": 4,
+      "alta_errada_nova": []
+     }
+    },
+    "zonas_falha": {
+     "m=1 céu": {
+      "n": 1000,
+      "perdas": 67,
+      "ganhos": 26,
+      "ok": false
+     },
+     "m=1 relva": {
+      "n": 402,
+      "perdas": 20,
+      "ganhos": 10,
+      "ok": false
+     },
+     "m>=2 relva": {
+      "n": 119,
+      "perdas": 3,
+      "ganhos": 0,
+      "ok": false
+     }
+    }
+   },
+   "V1 rms_1.1": {
+    "C5": {
+     "a": false,
+     "b": false,
+     "c": true,
+     "d": false,
+     "mostradas_antes": {
+      "certas": 937,
+      "erradas": 2
+     },
+     "mostradas_depois": {
+      "certas": 895,
+      "erradas": 4
+     },
+     "passa": false
+    },
+    "C6": {
+     "i": {
+      "rot_errada_m1_antes": 30,
+      "depois": 34,
+      "conta": true,
+      "passa": false
+     },
+     "ii": {
+      "ganhos": 37,
+      "perdas": 67,
+      "n": 1888,
+      "limiar": 18.88,
+      "p_mcnemar": 0.9989,
+      "passa": false
+     },
+     "passa": false
+    },
+    "por_m": {
+     "m=1": {
+      "n": 1468,
+      "top1_antes": 1329,
+      "top1_depois": 1304,
+      "perdas": 62,
+      "ganhos": 37,
+      "rot_errada_antes": 30,
+      "rot_errada_depois": 34,
+      "alta_errada_nova": []
+     },
+     "m>=2": {
+      "n": 420,
+      "top1_antes": 419,
+      "top1_depois": 414,
+      "perdas": 5,
+      "ganhos": 0,
+      "rot_errada_antes": 2,
+      "rot_errada_depois": 4,
+      "alta_errada_nova": []
+     }
+    },
+    "zonas_falha": {
+     "m=1 relva": {
+      "n": 402,
+      "perdas": 19,
+      "ganhos": 9,
+      "ok": false
+     },
+     "m>=2 relva": {
+      "n": 119,
+      "perdas": 3,
+      "ganhos": 0,
+      "ok": false
+     }
+    }
+   },
+   "V2 final": {
+    "C5": {
+     "a": false,
+     "b": true,
+     "c": true,
+     "d": false,
+     "mostradas_antes": {
+      "certas": 937,
+      "erradas": 2
+     },
+     "mostradas_depois": {
+      "certas": 855,
+      "erradas": 4
+     },
+     "passa": false
+    },
+    "C6": {
+     "i": {
+      "rot_errada_m1_antes": 30,
+      "depois": 18,
+      "conta": true,
+      "passa": true
+     },
+     "ii": {
+      "ganhos": 34,
+      "perdas": 74,
+      "n": 1890,
+      "limiar": 18.9,
+      "p_mcnemar": 0.99997,
+      "passa": false
+     },
+     "passa": true
+    },
+    "por_m": {
+     "m=1": {
+      "n": 1469,
+      "top1_antes": 1330,
+      "top1_depois": 1293,
+      "perdas": 71,
+      "ganhos": 34,
+      "rot_errada_antes": 30,
+      "rot_errada_depois": 18,
+      "alta_errada_nova": []
+     },
+     "m>=2": {
+      "n": 421,
+      "top1_antes": 420,
+      "top1_depois": 417,
+      "perdas": 3,
+      "ganhos": 0,
+      "rot_errada_antes": 2,
+      "rot_errada_depois": 2,
+      "alta_errada_nova": []
+     }
+    },
+    "zonas_falha": {
+     "m=1 céu": {
+      "n": 1001,
+      "perdas": 61,
+      "ganhos": 24,
+      "ok": false
+     }
+    }
+   },
+   "V2 rms_1.1": {
+    "C5": {
+     "a": false,
+     "b": true,
+     "c": true,
+     "d": false,
+     "mostradas_antes": {
+      "certas": 937,
+      "erradas": 2
+     },
+     "mostradas_depois": {
+      "certas": 905,
+      "erradas": 4
+     },
+     "passa": false
+    },
+    "C6": {
+     "i": {
+      "rot_errada_m1_antes": 30,
+      "depois": 28,
+      "conta": true,
+      "passa": false
+     },
+     "ii": {
+      "ganhos": 29,
+      "perdas": 44,
+      "n": 1890,
+      "limiar": 18.9,
+      "p_mcnemar": 0.96981,
+      "passa": false
+     },
+     "passa": false
+    },
+    "por_m": {
+     "m=1": {
+      "n": 1469,
+      "top1_antes": 1330,
+      "top1_depois": 1318,
+      "perdas": 41,
+      "ganhos": 29,
+      "rot_errada_antes": 30,
+      "rot_errada_depois": 28,
+      "alta_errada_nova": []
+     },
+     "m>=2": {
+      "n": 421,
+      "top1_antes": 420,
+      "top1_depois": 417,
+      "perdas": 3,
+      "ganhos": 0,
+      "rot_errada_antes": 2,
+      "rot_errada_depois": 2,
+      "alta_errada_nova": []
+     }
+    },
+    "zonas_falha": {}
+   }
+  },
+  "abre_validacao": false
+ }
+}

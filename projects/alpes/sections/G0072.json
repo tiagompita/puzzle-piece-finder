@@ -1,0 +1,69 @@
+{
+ "id": "G0072",
+ "scan_id": "S0024",
+ "kind": "blocos",
+ "cells_local": {
+  "P0843": [
+   0,
+   1
+  ],
+  "P0845": [
+   1,
+   0
+  ],
+  "P0846": [
+   1,
+   1
+  ]
+ },
+ "anchor": {
+  "anchored": true,
+  "l0": 15,
+  "c0": 57,
+  "rot": 270,
+  "mirror": false,
+  "fonte": "manual",
+  "confianca": "confirmado",
+  "margin": null,
+  "rot_fonte": "tiago",
+  "vizinhas": "confirmam",
+  "vizinhas_pecas": {
+   "P0843": "sem_vizinhas",
+   "P0845": "confirmam",
+   "P0846": "confirmam"
+  }
+ },
+ "candidates": [
+  {
+   "cell0": [
+    10,
+    37
+   ],
+   "rot": 90,
+   "mirror": false,
+   "score": 12.723,
+   "margin": 1.007
+  },
+  {
+   "cell0": [
+    9,
+    41
+   ],
+   "rot": 90,
+   "mirror": false,
+   "score": 12.814,
+   "margin": 1.007
+  },
+  {
+   "cell0": [
+    11,
+    42
+   ],
+   "rot": 180,
+   "mirror": false,
+   "score": 12.892,
+   "margin": 1.007
+  }
+ ],
+ "notes": "blocos_p01 comp 3: ambigua; margem 1.01; margem 1.01, ganho 0.1; blocos_p01 (peças 10–13, 3 peças): A filas 10–11, colunas 36–37 (rot 90°) ou B filas 9–10, colunas 40–41 (rot 90°) ou C filas 10–11, colunas 41–42 (rot 180°)?"
+}

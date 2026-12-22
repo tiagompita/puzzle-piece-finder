@@ -1,0 +1,54 @@
+{
+ "id": "G0041",
+ "scan_id": "S0014",
+ "kind": "montado",
+ "cells_local": {
+  "P0443": [
+   0,
+   0
+  ]
+ },
+ "anchor": {
+  "anchored": true,
+  "l0": 42,
+  "c0": 54,
+  "rot": 270,
+  "mirror": false,
+  "fonte": "legado_scan",
+  "confianca": "alta",
+  "margin": 1.325
+ },
+ "candidates": [
+  {
+   "cell0": [
+    44,
+    42
+   ],
+   "rot": 270,
+   "mirror": false,
+   "score": 16.695,
+   "margin": 1.134
+  },
+  {
+   "cell0": [
+    44,
+    41
+   ],
+   "rot": 270,
+   "mirror": false,
+   "score": 18.926,
+   "margin": 1.134
+  },
+  {
+   "cell0": [
+    27,
+    61
+   ],
+   "rot": 270,
+   "mirror": false,
+   "score": 20.338,
+   "margin": 1.134
+  }
+ ],
+ "notes": "montado_p06 comp 7: ambigua; margem 1.13; 1 peça sem gémea; margem 1.13, ganho 2.2; montado_p06 (peça 48, 1 peças): A filas 44–44, colunas 42–42 (rot 270°) ou B filas 44–44, colunas 41–41 (rot 270°) ou C filas 27–27, colunas 61–61 (rot 270°)?"
+}

@@ -1,0 +1,131 @@
+{
+ "id": "G0107",
+ "scan_id": null,
+ "kind": "seccao",
+ "cells_local": {
+  "P1350": [
+   0,
+   1
+  ],
+  "P1193": [
+   0,
+   2
+  ],
+  "P1295": [
+   0,
+   3
+  ],
+  "P1270": [
+   1,
+   1
+  ],
+  "P0161": [
+   1,
+   2
+  ],
+  "P1360": [
+   1,
+   3
+  ],
+  "P0114": [
+   2,
+   0
+  ],
+  "P1377": [
+   2,
+   1
+  ],
+  "P1171": [
+   2,
+   2
+  ],
+  "P0981": [
+   3,
+   0
+  ],
+  "P1172": [
+   3,
+   1
+  ]
+ },
+ "anchor": {
+  "anchored": true,
+  "l0": 8,
+  "c0": 46,
+  "rot": 270,
+  "mirror": false,
+  "fonte": "manual",
+  "confianca": "confirmado",
+  "margin": null,
+  "rot_fonte": "programa",
+  "vizinhas": "confirmam",
+  "vizinhas_pecas": {
+   "P0114": "sem_vizinhas",
+   "P0161": "sem_vizinhas",
+   "P0981": "sem_vizinhas",
+   "P1171": "inconclusivas",
+   "P1172": "sem_vizinhas",
+   "P1193": "confirmam",
+   "P1270": "sem_vizinhas",
+   "P1295": "confirmam",
+   "P1350": "sem_vizinhas",
+   "P1360": "confirmam",
+   "P1377": "sem_vizinhas"
+  },
+  "origem": "grupo",
+  "regra": "alta",
+  "peca": "P1295",
+  "celula": [
+   5,
+   46
+  ]
+ },
+ "candidates": [
+  {
+   "cell0": [
+    8,
+    46
+   ],
+   "rot": 270,
+   "mirror": false,
+   "score": 9.92,
+   "margin": 1.655
+  },
+  {
+   "cell0": [
+    12,
+    5
+   ],
+   "rot": 270,
+   "mirror": false,
+   "score": 16.418,
+   "margin": 1.655
+  },
+  {
+   "cell0": [
+    11,
+    7
+   ],
+   "rot": 180,
+   "mirror": false,
+   "score": 16.596,
+   "margin": 1.655
+  }
+ ],
+ "notes": "montado pelo Tiago (tenho assim)",
+ "rot_local": {
+  "P1350": 2,
+  "P1193": 1,
+  "P1295": 2,
+  "P1270": 0,
+  "P0161": 3,
+  "P1360": 1,
+  "P0114": 0,
+  "P1377": 2,
+  "P1171": 1,
+  "P0981": 2,
+  "P1172": 3
+ },
+ "proposta": "Q07+Q08+Q16+Q17",
+ "fonte": "tiago"
+}

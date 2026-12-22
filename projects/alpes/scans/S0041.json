@@ -1,0 +1,85 @@
+{
+ "id": "S0041",
+ "file": "images/pieces/lotes/lote07_20261203_170145_redigitalizar_P1184_saco_7_n1_corrigida.jpg",
+ "sha256": "20613cc94deec9776dac3946d7145a1854c38231ea6c497a421877ec95c9190d",
+ "dpi": 300.0,
+ "lote": 7,
+ "kind": "substituicao",
+ "date": "2026-12-03T17:01:54",
+ "meta": {
+  "substitui": "P1184",
+  "folha_original": "S0034",
+  "n_segmented": 1,
+  "n_rejected": 0,
+  "method": "scan",
+  "mm_per_px": 0.08466666666666667,
+  "escala": {
+   "n_lados": 4,
+   "lados": "não-F",
+   "corda_mediana_mm": 18.05,
+   "nominal_mm": 18.2,
+   "razao": 0.992,
+   "dpi_compativel": 298,
+   "area_mediana_mm2": 411.0,
+   "area_nominal_mm2": 370.9,
+   "razao_area": 1.108,
+   "aviso": null
+  },
+  "fundo": {
+   "lab": [
+    78.0,
+    -53.0,
+    50.0
+   ],
+   "dE": 4.4,
+   "aviso": null
+  },
+  "avisos": [],
+  "indices_ignorados": []
+ },
+ "pieces": [
+  {
+   "id": "P1184",
+   "scan_id": "S0041",
+   "index_in_scan": 0,
+   "lote": 7,
+   "n_no_lote": 1,
+   "estado": "colocada",
+   "celula": [
+    11,
+    49
+   ],
+   "theta_deg": -87.3435,
+   "seccao_id": null,
+   "same_as": null,
+   "flags": {
+    "touches_frame": false,
+    "touches_strip": false,
+    "is_cluster": false,
+    "objeto_duplo": false
+   },
+   "area_mm2": 415.59,
+   "cls": "BTTT",
+   "n_flat": 0,
+   "chords_mm": [
+    18.436,
+    17.921,
+    18.184,
+    17.089
+   ],
+   "shape_ok": true,
+   "bbox": [
+    999,
+    957,
+    310,
+    367
+   ],
+   "crop_path": "crops/P1184__S0041.png",
+   "mean_lab": [
+    86.58,
+    -9.74,
+    28.52
+   ]
+  }
+ ]
+}
