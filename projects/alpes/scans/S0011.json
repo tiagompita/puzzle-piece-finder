@@ -633,16 +633,17 @@
     "touches_frame": false,
     "touches_strip": false,
     "is_cluster": false,
-    "objeto_duplo": false
+    "objeto_duplo": false,
+    "manual_override": true
    },
-   "area_mm2": 350.17,
+   "area_mm2": 350.87,
    "cls": "BBBT",
    "n_flat": 0,
    "chords_mm": [
-    18.608,
-    17.479,
-    18.869,
-    16.513
+    18.604,
+    17.433,
+    18.966,
+    16.465
    ],
    "shape_ok": true,
    "bbox": [
@@ -653,9 +654,9 @@
    ],
    "crop_path": "crops/P0297.png",
    "mean_lab": [
-    52.81,
-    -9.94,
-    -0.82
+    52.85,
+    -9.98,
+    -0.77
    ]
   },
   {

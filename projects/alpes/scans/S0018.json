@@ -246,29 +246,30 @@
     "touches_frame": false,
     "touches_strip": false,
     "is_cluster": false,
-    "objeto_duplo": false
+    "objeto_duplo": false,
+    "manual_override": true
    },
-   "area_mm2": 371.15,
+   "area_mm2": 375.73,
    "cls": "BTBT",
    "n_flat": 0,
    "chords_mm": [
-    19.131,
-    18.163,
-    19.759,
-    16.731
+    19.162,
+    18.118,
+    19.773,
+    16.739
    ],
    "shape_ok": true,
    "bbox": [
     420,
-    462,
-    242,
-    368
+    460,
+    243,
+    370
    ],
    "crop_path": "crops/P0556.png",
    "mean_lab": [
-    49.25,
-    -15.83,
-    26.65
+    49.59,
+    -15.99,
+    26.79
    ]
   },
   {
@@ -332,29 +333,30 @@
     "touches_frame": false,
     "touches_strip": false,
     "is_cluster": false,
-    "objeto_duplo": false
+    "objeto_duplo": false,
+    "manual_override": true
    },
-   "area_mm2": 358.47,
+   "area_mm2": 364.08,
    "cls": "BBBT",
    "n_flat": 0,
    "chords_mm": [
-    20.26,
-    17.876,
+    20.238,
+    17.889,
     19.376,
-    18.589
+    18.741
    ],
    "shape_ok": true,
    "bbox": [
     1111,
-    558,
+    557,
     298,
-    267
+    268
    ],
    "crop_path": "crops/P0558.png",
    "mean_lab": [
-    51.39,
-    -16.72,
-    32.53
+    51.71,
+    -16.89,
+    32.51
    ]
   },
   {
@@ -762,29 +764,30 @@
     "touches_frame": false,
     "touches_strip": false,
     "is_cluster": false,
-    "objeto_duplo": false
+    "objeto_duplo": false,
+    "manual_override": true
    },
-   "area_mm2": 382.81,
+   "area_mm2": 385.78,
    "cls": "BTFT",
    "n_flat": 1,
    "chords_mm": [
-    17.407,
-    17.539,
-    18.702,
-    16.79
+    17.366,
+    17.64,
+    18.709,
+    16.885
    ],
    "shape_ok": true,
    "bbox": [
     29,
-    1624,
+    1623,
     243,
-    380
+    381
    ],
    "crop_path": "crops/P0568.png",
    "mean_lab": [
-    37.14,
-    -18.35,
-    17.4
+    37.4,
+    -18.44,
+    17.49
    ]
   },
   {
@@ -965,8 +968,11 @@
    "index_in_scan": 22,
    "lote": null,
    "n_no_lote": 23,
-   "estado": "em_seccao",
-   "celula": null,
+   "estado": "colocada",
+   "celula": [
+    44,
+    19
+   ],
    "theta_deg": null,
    "seccao_id": "G0049",
    "same_as": null,

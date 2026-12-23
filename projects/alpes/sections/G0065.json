@@ -230,9 +230,9 @@
   "c0": 19,
   "rot": 90,
   "mirror": false,
-  "fonte": "legado_scan",
+  "fonte": "manual",
   "confianca": "alta",
-  "margin": 0.993
+  "margin": null
  },
  "candidates": [
   {

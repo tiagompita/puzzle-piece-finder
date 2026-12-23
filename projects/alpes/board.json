@@ -4262,9 +4262,9 @@
     "foto_id": null
    },
    {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
+    "estado": "colocada",
+    "peca_id": "P1598",
+    "fonte": "log",
     "foto_id": null
    },
    {
@@ -4648,15 +4648,15 @@
     "foto_id": null
    },
    {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
+    "estado": "colocada",
+    "peca_id": "P1600",
+    "fonte": "log",
     "foto_id": null
    },
    {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
+    "estado": "colocada",
+    "peca_id": "P1615",
+    "fonte": "log",
     "foto_id": null
    },
    {
@@ -5034,15 +5034,15 @@
     "foto_id": null
    },
    {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
+    "estado": "colocada",
+    "peca_id": "P2619",
+    "fonte": "log",
     "foto_id": null
    },
    {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
+    "estado": "colocada",
+    "peca_id": "P1645",
+    "fonte": "log",
     "foto_id": null
    },
    {
@@ -5100,15 +5100,15 @@
     "foto_id": null
    },
    {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
+    "estado": "colocada",
+    "peca_id": "P0906",
+    "fonte": "legado_scan",
     "foto_id": null
    },
    {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
+    "estado": "colocada",
+    "peca_id": "P0908",
+    "fonte": "legado_scan",
     "foto_id": null
    },
    {
@@ -5414,92 +5414,20 @@
     "foto_id": null
    },
    {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
+    "estado": "colocada",
+    "peca_id": "P1602",
+    "fonte": "log",
     "foto_id": null
    },
    {
     "estado": "colocada",
-    "peca_id": "P1076",
+    "peca_id": "P1650",
+    "fonte": "log",
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P2679",
     "fonte": "log",
     "foto_id": null
    },
@@ -5528,9 +5456,81 @@
     "foto_id": null
    },
    {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
+    "estado": "colocada",
+    "peca_id": "P0898",
+    "fonte": "legado_scan",
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P0899",
+    "fonte": "legado_scan",
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P0900",
+    "fonte": "legado_scan",
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P0902",
+    "fonte": "legado_scan",
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P0904",
+    "fonte": "legado_scan",
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P0905",
+    "fonte": "legado_scan",
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P0907",
+    "fonte": "legado_scan",
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P1076",
+    "fonte": "log",
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P0838",
+    "fonte": "legado_scan",
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P0879",
+    "fonte": "legado_scan",
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P0874",
+    "fonte": "legado_scan",
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P0869",
+    "fonte": "legado_scan",
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P0864",
+    "fonte": "legado_scan",
     "foto_id": null
    },
    {
@@ -5780,9 +5780,9 @@
     "foto_id": null
    },
    {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
+    "estado": "colocada",
+    "peca_id": "P2715",
+    "fonte": "log",
     "foto_id": null
    },
    {
@@ -5800,9 +5800,21 @@
     "foto_id": null
    },
    {
+    "estado": "colocada",
+    "peca_id": "P1634",
+    "fonte": "log",
+    "foto_id": null
+   },
+   {
     "estado": "vazia",
     "peca_id": null,
     "fonte": null,
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P1651",
+    "fonte": "log",
     "foto_id": null
    },
    {
@@ -5830,9 +5842,33 @@
     "foto_id": null
    },
    {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
+    "estado": "colocada",
+    "peca_id": "P1595",
+    "fonte": "log",
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P1045",
+    "fonte": "log",
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P1609",
+    "fonte": "log",
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P0901",
+    "fonte": "legado_scan",
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P0903",
+    "fonte": "legado_scan",
     "foto_id": null
    },
    {
@@ -5842,81 +5878,45 @@
     "foto_id": null
    },
    {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
+    "estado": "colocada",
+    "peca_id": "P1652",
+    "fonte": "log",
     "foto_id": null
    },
    {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
+    "estado": "colocada",
+    "peca_id": "P0841",
+    "fonte": "legado_scan",
     "foto_id": null
    },
    {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
+    "estado": "colocada",
+    "peca_id": "P0842",
+    "fonte": "legado_scan",
     "foto_id": null
    },
    {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
+    "estado": "colocada",
+    "peca_id": "P1394",
+    "fonte": "log",
     "foto_id": null
    },
    {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
+    "estado": "colocada",
+    "peca_id": "P0875",
+    "fonte": "legado_scan",
     "foto_id": null
    },
    {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
+    "estado": "colocada",
+    "peca_id": "P0870",
+    "fonte": "legado_scan",
     "foto_id": null
    },
    {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
+    "estado": "colocada",
+    "peca_id": "P0865",
+    "fonte": "legado_scan",
     "foto_id": null
    },
    {
@@ -5938,27 +5938,27 @@
     "foto_id": null
    },
    {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
+    "estado": "colocada",
+    "peca_id": "P0883",
+    "fonte": "legado_scan",
     "foto_id": null
    },
    {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
+    "estado": "colocada",
+    "peca_id": "P0887",
+    "fonte": "legado_scan",
     "foto_id": null
    },
    {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
+    "estado": "colocada",
+    "peca_id": "P0892",
+    "fonte": "legado_scan",
     "foto_id": null
    },
    {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
+    "estado": "colocada",
+    "peca_id": "P0896",
+    "fonte": "legado_scan",
     "foto_id": null
    },
    {
@@ -5986,9 +5986,9 @@
     "foto_id": null
    },
    {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
+    "estado": "colocada",
+    "peca_id": "P1240",
+    "fonte": "log",
     "foto_id": null
    },
    {
@@ -6028,9 +6028,69 @@
     "foto_id": null
    },
    {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
+    "estado": "colocada",
+    "peca_id": "P0889",
+    "fonte": "legado_scan",
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P0894",
+    "fonte": "legado_scan",
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P0897",
+    "fonte": "legado_scan",
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P2662",
+    "fonte": "log",
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P1056",
+    "fonte": "log",
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P2622",
+    "fonte": "log",
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P1094",
+    "fonte": "log",
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P1049",
+    "fonte": "log",
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P1062",
+    "fonte": "log",
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P2706",
+    "fonte": "log",
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P2645",
+    "fonte": "log",
     "foto_id": null
    },
    {
@@ -6040,9 +6100,21 @@
     "foto_id": null
    },
    {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
+    "estado": "colocada",
+    "peca_id": "P1041",
+    "fonte": "log",
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P2611",
+    "fonte": "log",
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P1606",
+    "fonte": "log",
     "foto_id": null
    },
    {
@@ -6052,81 +6124,9 @@
     "foto_id": null
    },
    {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
+    "estado": "colocada",
+    "peca_id": "P1814",
+    "fonte": "log",
     "foto_id": null
    },
    {
@@ -6154,21 +6154,21 @@
     "foto_id": null
    },
    {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
+    "estado": "colocada",
+    "peca_id": "P1890",
+    "fonte": "log",
     "foto_id": null
    },
    {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
+    "estado": "colocada",
+    "peca_id": "P1782",
+    "fonte": "log",
     "foto_id": null
    },
    {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
+    "estado": "colocada",
+    "peca_id": "P1802",
+    "fonte": "log",
     "foto_id": null
    },
    {
@@ -6192,9 +6192,15 @@
     "foto_id": null
    },
    {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
+    "estado": "colocada",
+    "peca_id": "P1840",
+    "fonte": "log",
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P1829",
+    "fonte": "log",
     "foto_id": null
    },
    {
@@ -6228,9 +6234,27 @@
     "foto_id": null
    },
    {
+    "estado": "colocada",
+    "peca_id": "P1640",
+    "fonte": "log",
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P2638",
+    "fonte": "log",
+    "foto_id": null
+   },
+   {
     "estado": "vazia",
     "peca_id": null,
     "fonte": null,
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P1622",
+    "fonte": "log",
     "foto_id": null
    },
    {
@@ -6252,9 +6276,9 @@
     "foto_id": null
    },
    {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
+    "estado": "colocada",
+    "peca_id": "P1618",
+    "fonte": "log",
     "foto_id": null
    },
    {
@@ -6264,9 +6288,9 @@
     "foto_id": null
    },
    {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
+    "estado": "colocada",
+    "peca_id": "P1637",
+    "fonte": "log",
     "foto_id": null
    },
    {
@@ -6276,105 +6300,81 @@
     "foto_id": null
    },
    {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
+    "estado": "colocada",
+    "peca_id": "P1629",
+    "fonte": "log",
     "foto_id": null
    },
    {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
+    "estado": "colocada",
+    "peca_id": "P0853",
+    "fonte": "legado_scan",
     "foto_id": null
    },
    {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
+    "estado": "colocada",
+    "peca_id": "P0852",
+    "fonte": "legado_scan",
     "foto_id": null
    },
    {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
+    "estado": "colocada",
+    "peca_id": "P0851",
+    "fonte": "legado_scan",
     "foto_id": null
    },
    {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
+    "estado": "colocada",
+    "peca_id": "P0882",
+    "fonte": "legado_scan",
     "foto_id": null
    },
    {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
+    "estado": "colocada",
+    "peca_id": "P0886",
+    "fonte": "legado_scan",
     "foto_id": null
    },
    {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
+    "estado": "colocada",
+    "peca_id": "P0891",
+    "fonte": "legado_scan",
     "foto_id": null
    },
    {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
+    "estado": "colocada",
+    "peca_id": "P0895",
+    "fonte": "legado_scan",
     "foto_id": null
    },
    {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
+    "estado": "colocada",
+    "peca_id": "P0877",
+    "fonte": "legado_scan",
     "foto_id": null
    },
    {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
+    "estado": "colocada",
+    "peca_id": "P0872",
+    "fonte": "legado_scan",
     "foto_id": null
    },
    {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
+    "estado": "colocada",
+    "peca_id": "P0867",
+    "fonte": "legado_scan",
     "foto_id": null
    },
    {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
+    "estado": "colocada",
+    "peca_id": "P0862",
+    "fonte": "legado_scan",
     "foto_id": null
    },
    {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
+    "estado": "colocada",
+    "peca_id": "P0855",
+    "fonte": "legado_scan",
     "foto_id": null
    },
    {
@@ -6390,9 +6390,9 @@
     "foto_id": null
    },
    {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
+    "estado": "colocada",
+    "peca_id": "P0834",
+    "fonte": "legado_scan",
     "foto_id": null
    },
    {
@@ -6408,9 +6408,21 @@
     "foto_id": null
    },
    {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
+    "estado": "colocada",
+    "peca_id": "P0884",
+    "fonte": "legado_scan",
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P0888",
+    "fonte": "legado_scan",
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P0893",
+    "fonte": "legado_scan",
     "foto_id": null
    },
    {
@@ -6432,9 +6444,45 @@
     "foto_id": null
    },
    {
+    "estado": "colocada",
+    "peca_id": "P1950",
+    "fonte": "log",
+    "foto_id": null
+   },
+   {
     "estado": "vazia",
     "peca_id": null,
     "fonte": null,
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P1841",
+    "fonte": "log",
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P1943",
+    "fonte": "log",
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P1790",
+    "fonte": "log",
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P1867",
+    "fonte": "log",
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P1865",
+    "fonte": "log",
     "foto_id": null
    },
    {
@@ -6450,57 +6498,9 @@
     "foto_id": null
    },
    {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
+    "estado": "colocada",
+    "peca_id": "P1780",
+    "fonte": "log",
     "foto_id": null
    },
    {
@@ -6572,9 +6572,15 @@
     "foto_id": null
    },
    {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
+    "estado": "colocada",
+    "peca_id": "P1793",
+    "fonte": "log",
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P1940",
+    "fonte": "log",
     "foto_id": null
    },
    {
@@ -6620,9 +6626,21 @@
     "foto_id": null
    },
    {
+    "estado": "colocada",
+    "peca_id": "P2644",
+    "fonte": "log",
+    "foto_id": null
+   },
+   {
     "estado": "vazia",
     "peca_id": null,
     "fonte": null,
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P1653",
+    "fonte": "log",
     "foto_id": null
    },
    {
@@ -6644,9 +6662,153 @@
     "foto_id": null
    },
    {
+    "estado": "colocada",
+    "peca_id": "P1596",
+    "fonte": "log",
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P1613",
+    "fonte": "log",
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P1644",
+    "fonte": "log",
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P1625",
+    "fonte": "log",
+    "foto_id": null
+   },
+   {
     "estado": "vazia",
     "peca_id": null,
     "fonte": null,
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P1628",
+    "fonte": "log",
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P0849",
+    "fonte": "legado_scan",
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P1648",
+    "fonte": "log",
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P1619",
+    "fonte": "log",
+    "foto_id": null
+   },
+   {
+    "estado": "vazia",
+    "peca_id": null,
+    "fonte": null,
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P1638",
+    "fonte": "log",
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P1612",
+    "fonte": "log",
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P0878",
+    "fonte": "legado_scan",
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P0873",
+    "fonte": "legado_scan",
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P0868",
+    "fonte": "legado_scan",
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P0863",
+    "fonte": "legado_scan",
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P0856",
+    "fonte": "legado_scan",
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P0854",
+    "fonte": "legado_scan",
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P0850",
+    "fonte": "legado_scan",
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P0835",
+    "fonte": "legado_scan",
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P1012",
+    "fonte": "log",
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P1077",
+    "fonte": "log",
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P1844",
+    "fonte": "legado_scan",
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P1798",
+    "fonte": "legado_scan",
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P1948",
+    "fonte": "legado_scan",
     "foto_id": null
    },
    {
@@ -6668,9 +6830,27 @@
     "foto_id": null
    },
    {
+    "estado": "colocada",
+    "peca_id": "P1801",
+    "fonte": "log",
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P1957",
+    "fonte": "log",
+    "foto_id": null
+   },
+   {
     "estado": "vazia",
     "peca_id": null,
     "fonte": null,
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P1819",
+    "fonte": "log",
     "foto_id": null
    },
    {
@@ -6686,189 +6866,9 @@
     "foto_id": null
    },
    {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
+    "estado": "colocada",
+    "peca_id": "P1799",
+    "fonte": "log",
     "foto_id": null
    },
    {
@@ -6958,9 +6958,9 @@
     "foto_id": null
    },
    {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
+    "estado": "colocada",
+    "peca_id": "P1825",
+    "fonte": "log",
     "foto_id": null
    },
    {
@@ -7024,9 +7024,153 @@
     "foto_id": null
    },
    {
+    "estado": "colocada",
+    "peca_id": "P1843",
+    "fonte": "log",
+    "foto_id": null
+   },
+   {
     "estado": "vazia",
     "peca_id": null,
     "fonte": null,
+    "foto_id": null
+   },
+   {
+    "estado": "vazia",
+    "peca_id": null,
+    "fonte": null,
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P1639",
+    "fonte": "log",
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P1621",
+    "fonte": "log",
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P1902",
+    "fonte": "log",
+    "foto_id": null
+   },
+   {
+    "estado": "vazia",
+    "peca_id": null,
+    "fonte": null,
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P1626",
+    "fonte": "log",
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P1635",
+    "fonte": "log",
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P1608",
+    "fonte": "log",
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P1597",
+    "fonte": "log",
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P1649",
+    "fonte": "log",
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P1643",
+    "fonte": "log",
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P1610",
+    "fonte": "log",
+    "foto_id": null
+   },
+   {
+    "estado": "vazia",
+    "peca_id": null,
+    "fonte": null,
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P1624",
+    "fonte": "log",
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P1620",
+    "fonte": "log",
+    "foto_id": null
+   },
+   {
+    "estado": "vazia",
+    "peca_id": null,
+    "fonte": null,
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P1603",
+    "fonte": "log",
+    "foto_id": null
+   },
+   {
+    "estado": "vazia",
+    "peca_id": null,
+    "fonte": null,
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P1647",
+    "fonte": "log",
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P1611",
+    "fonte": "log",
+    "foto_id": null
+   },
+   {
+    "estado": "vazia",
+    "peca_id": null,
+    "fonte": null,
+    "foto_id": null
+   },
+   {
+    "estado": "vazia",
+    "peca_id": null,
+    "fonte": null,
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P1787",
+    "fonte": "log",
     "foto_id": null
    },
    {
@@ -7072,153 +7216,9 @@
     "foto_id": null
    },
    {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
+    "estado": "colocada",
+    "peca_id": "P1781",
+    "fonte": "log",
     "foto_id": null
    },
    {
@@ -7410,9 +7410,99 @@
     "foto_id": null
    },
    {
+    "estado": "colocada",
+    "peca_id": "P1901",
+    "fonte": "log",
+    "foto_id": null
+   },
+   {
     "estado": "vazia",
     "peca_id": null,
     "fonte": null,
+    "foto_id": null
+   },
+   {
+    "estado": "vazia",
+    "peca_id": null,
+    "fonte": null,
+    "foto_id": null
+   },
+   {
+    "estado": "vazia",
+    "peca_id": null,
+    "fonte": null,
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P2696",
+    "fonte": "log",
+    "foto_id": null
+   },
+   {
+    "estado": "vazia",
+    "peca_id": null,
+    "fonte": null,
+    "foto_id": null
+   },
+   {
+    "estado": "vazia",
+    "peca_id": null,
+    "fonte": null,
+    "foto_id": null
+   },
+   {
+    "estado": "vazia",
+    "peca_id": null,
+    "fonte": null,
+    "foto_id": null
+   },
+   {
+    "estado": "vazia",
+    "peca_id": null,
+    "fonte": null,
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P1878",
+    "fonte": "log",
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P1937",
+    "fonte": "log",
+    "foto_id": null
+   },
+   {
+    "estado": "vazia",
+    "peca_id": null,
+    "fonte": null,
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P1631",
+    "fonte": "log",
+    "foto_id": null
+   },
+   {
+    "estado": "vazia",
+    "peca_id": null,
+    "fonte": null,
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P1607",
+    "fonte": "log",
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P1614",
+    "fonte": "log",
     "foto_id": null
    },
    {
@@ -7446,9 +7536,15 @@
     "foto_id": null
    },
    {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
+    "estado": "colocada",
+    "peca_id": "P1838",
+    "fonte": "log",
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P1807",
+    "fonte": "log",
     "foto_id": null
    },
    {
@@ -7458,105 +7554,9 @@
     "foto_id": null
    },
    {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
+    "estado": "colocada",
+    "peca_id": "P1888",
+    "fonte": "log",
     "foto_id": null
    },
    {
@@ -7850,9 +7850,105 @@
     "foto_id": null
    },
    {
+    "estado": "colocada",
+    "peca_id": "P1895",
+    "fonte": "log",
+    "foto_id": null
+   },
+   {
     "estado": "vazia",
     "peca_id": null,
     "fonte": null,
+    "foto_id": null
+   },
+   {
+    "estado": "vazia",
+    "peca_id": null,
+    "fonte": null,
+    "foto_id": null
+   },
+   {
+    "estado": "vazia",
+    "peca_id": null,
+    "fonte": null,
+    "foto_id": null
+   },
+   {
+    "estado": "vazia",
+    "peca_id": null,
+    "fonte": null,
+    "foto_id": null
+   },
+   {
+    "estado": "vazia",
+    "peca_id": null,
+    "fonte": null,
+    "foto_id": null
+   },
+   {
+    "estado": "vazia",
+    "peca_id": null,
+    "fonte": null,
+    "foto_id": null
+   },
+   {
+    "estado": "vazia",
+    "peca_id": null,
+    "fonte": null,
+    "foto_id": null
+   },
+   {
+    "estado": "vazia",
+    "peca_id": null,
+    "fonte": null,
+    "foto_id": null
+   },
+   {
+    "estado": "vazia",
+    "peca_id": null,
+    "fonte": null,
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P1891",
+    "fonte": "log",
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P1847",
+    "fonte": "log",
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P1941",
+    "fonte": "log",
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P1855",
+    "fonte": "log",
+    "foto_id": null
+   },
+   {
+    "estado": "vazia",
+    "peca_id": null,
+    "fonte": null,
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P1837",
+    "fonte": "log",
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P1874",
+    "fonte": "log",
     "foto_id": null
    },
    {
@@ -8000,105 +8096,9 @@
     "foto_id": null
    },
    {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
+    "estado": "colocada",
+    "peca_id": "P1955",
+    "fonte": "log",
     "foto_id": null
    },
    {
@@ -8320,15 +8320,15 @@
     "foto_id": null
    },
    {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
+    "estado": "colocada",
+    "peca_id": "P1932",
+    "fonte": "log",
     "foto_id": null
    },
    {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
+    "estado": "colocada",
+    "peca_id": "P1922",
+    "fonte": "log",
     "foto_id": null
    },
    {
@@ -8706,9 +8706,9 @@
     "foto_id": null
    },
    {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
+    "estado": "colocada",
+    "peca_id": "P1947",
+    "fonte": "log",
     "foto_id": null
    },
    {
@@ -9254,9 +9254,9 @@
     "foto_id": null
    },
    {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
+    "estado": "colocada",
+    "peca_id": "P1934",
+    "fonte": "log",
     "foto_id": null
    },
    {
@@ -9280,9 +9280,9 @@
     "foto_id": null
    },
    {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
+    "estado": "colocada",
+    "peca_id": "P2587",
+    "fonte": "log",
     "foto_id": null
    },
    {
@@ -9660,15 +9660,15 @@
     "foto_id": null
    },
    {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
+    "estado": "colocada",
+    "peca_id": "P2106",
+    "fonte": "log",
     "foto_id": null
    },
    {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
+    "estado": "colocada",
+    "peca_id": "P2105",
+    "fonte": "log",
     "foto_id": null
    },
    {
@@ -10046,15 +10046,15 @@
     "foto_id": null
    },
    {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
+    "estado": "colocada",
+    "peca_id": "P2660",
+    "fonte": "log",
     "foto_id": null
    },
    {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
+    "estado": "colocada",
+    "peca_id": "P2648",
+    "fonte": "log",
     "foto_id": null
    },
    {
@@ -10432,9 +10432,9 @@
     "foto_id": null
    },
    {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
+    "estado": "colocada",
+    "peca_id": "P1642",
+    "fonte": "log",
     "foto_id": null
    },
    {
@@ -10818,9 +10818,9 @@
     "foto_id": null
    },
    {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
+    "estado": "colocada",
+    "peca_id": "P1646",
+    "fonte": "log",
     "foto_id": null
    },
    {
@@ -11184,9 +11184,9 @@
     "foto_id": null
    },
    {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
+    "estado": "colocada",
+    "peca_id": "P1833",
+    "fonte": "log",
     "foto_id": null
    },
    {
@@ -11590,27 +11590,27 @@
     "foto_id": null
    },
    {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
+    "estado": "colocada",
+    "peca_id": "P2705",
+    "fonte": "log",
     "foto_id": null
    },
    {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
+    "estado": "colocada",
+    "peca_id": "P2612",
+    "fonte": "log",
     "foto_id": null
    },
    {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
+    "estado": "colocada",
+    "peca_id": "P2728",
+    "fonte": "log",
     "foto_id": null
    },
    {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
+    "estado": "colocada",
+    "peca_id": "P2639",
+    "fonte": "log",
     "foto_id": null
    },
    {
@@ -11976,9 +11976,9 @@
     "foto_id": null
    },
    {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
+    "estado": "colocada",
+    "peca_id": "P2145",
+    "fonte": "log",
     "foto_id": null
    },
    {
@@ -12342,9 +12342,9 @@
     "foto_id": null
    },
    {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
+    "estado": "colocada",
+    "peca_id": "P2144",
+    "fonte": "log",
     "foto_id": null
    },
    {
@@ -12722,15 +12722,15 @@
     "foto_id": null
    },
    {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
+    "estado": "colocada",
+    "peca_id": "P2521",
+    "fonte": "log",
     "foto_id": null
    },
    {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
+    "estado": "colocada",
+    "peca_id": "P2570",
+    "fonte": "log",
     "foto_id": null
    },
    {
@@ -13500,9 +13500,9 @@
     "foto_id": null
    },
    {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
+    "estado": "colocada",
+    "peca_id": "P1857",
+    "fonte": "log",
     "foto_id": null
    },
    {
@@ -13880,15 +13880,15 @@
     "foto_id": null
    },
    {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
+    "estado": "colocada",
+    "peca_id": "P2655",
+    "fonte": "log",
     "foto_id": null
    },
    {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
+    "estado": "colocada",
+    "peca_id": "P1869",
+    "fonte": "log",
     "foto_id": null
    },
    {
@@ -13906,9 +13906,9 @@
     "foto_id": null
    },
    {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
+    "estado": "colocada",
+    "peca_id": "P2075",
+    "fonte": "log",
     "foto_id": null
    },
    {
@@ -14152,9 +14152,9 @@
     "foto_id": null
    },
    {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
+    "estado": "colocada",
+    "peca_id": "P2687",
+    "fonte": "log",
     "foto_id": null
    },
    {
@@ -14266,9 +14266,9 @@
     "foto_id": null
    },
    {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
+    "estado": "colocada",
+    "peca_id": "P2613",
+    "fonte": "log",
     "foto_id": null
    },
    {
@@ -14292,9 +14292,9 @@
     "foto_id": null
    },
    {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
+    "estado": "colocada",
+    "peca_id": "P1926",
+    "fonte": "legado_scan",
     "foto_id": null
    },
    {
@@ -14538,9 +14538,33 @@
     "foto_id": null
    },
    {
+    "estado": "colocada",
+    "peca_id": "P2737",
+    "fonte": "log",
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P2732",
+    "fonte": "log",
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P2668",
+    "fonte": "log",
+    "foto_id": null
+   },
+   {
     "estado": "vazia",
     "peca_id": null,
     "fonte": null,
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P2716",
+    "fonte": "log",
     "foto_id": null
    },
    {
@@ -14580,57 +14604,33 @@
     "foto_id": null
    },
    {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
+    "estado": "colocada",
+    "peca_id": "P1704",
+    "fonte": "legado_scan",
     "foto_id": null
    },
    {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
+    "estado": "colocada",
+    "peca_id": "P1767",
+    "fonte": "legado_scan",
     "foto_id": null
    },
    {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
+    "estado": "colocada",
+    "peca_id": "P1729",
+    "fonte": "legado_scan",
     "foto_id": null
    },
    {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
+    "estado": "colocada",
+    "peca_id": "P1700",
+    "fonte": "legado_scan",
     "foto_id": null
    },
    {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
+    "estado": "colocada",
+    "peca_id": "P1713",
+    "fonte": "legado_scan",
     "foto_id": null
    },
    {
@@ -14678,9 +14678,15 @@
     "foto_id": null
    },
    {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
+    "estado": "colocada",
+    "peca_id": "P1925",
+    "fonte": "legado_scan",
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P1881",
+    "fonte": "log",
     "foto_id": null
    },
    {
@@ -14930,9 +14936,69 @@
     "foto_id": null
    },
    {
+    "estado": "colocada",
+    "peca_id": "P2758",
+    "fonte": "log",
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P2698",
+    "fonte": "log",
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P2695",
+    "fonte": "log",
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P2675",
+    "fonte": "log",
+    "foto_id": null
+   },
+   {
     "estado": "vazia",
     "peca_id": null,
     "fonte": null,
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P2610",
+    "fonte": "log",
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P2731",
+    "fonte": "log",
+    "foto_id": null
+   },
+   {
+    "estado": "vazia",
+    "peca_id": null,
+    "fonte": null,
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P2671",
+    "fonte": "log",
+    "foto_id": null
+   },
+   {
+    "estado": "vazia",
+    "peca_id": null,
+    "fonte": null,
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P1665",
+    "fonte": "legado_scan",
     "foto_id": null
    },
    {
@@ -14948,87 +15014,21 @@
     "foto_id": null
    },
    {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
+    "estado": "colocada",
+    "peca_id": "P1732",
+    "fonte": "legado_scan",
     "foto_id": null
    },
    {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
+    "estado": "colocada",
+    "peca_id": "P1697",
+    "fonte": "legado_scan",
     "foto_id": null
    },
    {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
+    "estado": "colocada",
+    "peca_id": "P2669",
+    "fonte": "log",
     "foto_id": null
    },
    {
@@ -15064,9 +15064,15 @@
     "foto_id": null
    },
    {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
+    "estado": "colocada",
+    "peca_id": "P1917",
+    "fonte": "legado_scan",
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P1834",
+    "fonte": "legado_scan",
     "foto_id": null
    },
    {
@@ -15316,9 +15322,87 @@
     "foto_id": null
    },
    {
+    "estado": "colocada",
+    "peca_id": "P2616",
+    "fonte": "log",
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P2641",
+    "fonte": "log",
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P2673",
+    "fonte": "log",
+    "foto_id": null
+   },
+   {
     "estado": "vazia",
     "peca_id": null,
     "fonte": null,
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P2674",
+    "fonte": "log",
+    "foto_id": null
+   },
+   {
+    "estado": "vazia",
+    "peca_id": null,
+    "fonte": null,
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P2718",
+    "fonte": "log",
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P2710",
+    "fonte": "log",
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P2649",
+    "fonte": "log",
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P1703",
+    "fonte": "log",
+    "foto_id": null
+   },
+   {
+    "estado": "vazia",
+    "peca_id": null,
+    "fonte": null,
+    "foto_id": null
+   },
+   {
+    "estado": "vazia",
+    "peca_id": null,
+    "fonte": null,
+    "foto_id": null
+   },
+   {
+    "estado": "vazia",
+    "peca_id": null,
+    "fonte": null,
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P1774",
+    "fonte": "legado_scan",
     "foto_id": null
    },
    {
@@ -15346,93 +15430,9 @@
     "foto_id": null
    },
    {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
+    "estado": "colocada",
+    "peca_id": "P1820",
+    "fonte": "legado_scan",
     "foto_id": null
    },
    {
@@ -15456,9 +15456,159 @@
     "foto_id": null
    },
    {
+    "estado": "colocada",
+    "peca_id": "P2684",
+    "fonte": "log",
+    "foto_id": null
+   },
+   {
     "estado": "vazia",
     "peca_id": null,
     "fonte": null,
+    "foto_id": null
+   },
+   {
+    "estado": "vazia",
+    "peca_id": null,
+    "fonte": null,
+    "foto_id": null
+   },
+   {
+    "estado": "vazia",
+    "peca_id": null,
+    "fonte": null,
+    "foto_id": null
+   },
+   {
+    "estado": "vazia",
+    "peca_id": null,
+    "fonte": null,
+    "foto_id": null
+   },
+   {
+    "estado": "vazia",
+    "peca_id": null,
+    "fonte": null,
+    "foto_id": null
+   },
+   {
+    "estado": "vazia",
+    "peca_id": null,
+    "fonte": null,
+    "foto_id": null
+   },
+   {
+    "estado": "vazia",
+    "peca_id": null,
+    "fonte": null,
+    "foto_id": null
+   },
+   {
+    "estado": "vazia",
+    "peca_id": null,
+    "fonte": null,
+    "foto_id": null
+   },
+   {
+    "estado": "vazia",
+    "peca_id": null,
+    "fonte": null,
+    "foto_id": null
+   },
+   {
+    "estado": "vazia",
+    "peca_id": null,
+    "fonte": null,
+    "foto_id": null
+   },
+   {
+    "estado": "vazia",
+    "peca_id": null,
+    "fonte": null,
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P1872",
+    "fonte": "log",
+    "foto_id": null
+   },
+   {
+    "estado": "vazia",
+    "peca_id": null,
+    "fonte": null,
+    "foto_id": null
+   },
+   {
+    "estado": "vazia",
+    "peca_id": null,
+    "fonte": null,
+    "foto_id": null
+   },
+   {
+    "estado": "vazia",
+    "peca_id": null,
+    "fonte": null,
+    "foto_id": null
+   },
+   {
+    "estado": "vazia",
+    "peca_id": null,
+    "fonte": null,
+    "foto_id": null
+   },
+   {
+    "estado": "vazia",
+    "peca_id": null,
+    "fonte": null,
+    "foto_id": null
+   },
+   {
+    "estado": "vazia",
+    "peca_id": null,
+    "fonte": null,
+    "foto_id": null
+   },
+   {
+    "estado": "vazia",
+    "peca_id": null,
+    "fonte": null,
+    "foto_id": null
+   },
+   {
+    "estado": "vazia",
+    "peca_id": null,
+    "fonte": null,
+    "foto_id": null
+   },
+   {
+    "estado": "vazia",
+    "peca_id": null,
+    "fonte": null,
+    "foto_id": null
+   },
+   {
+    "estado": "vazia",
+    "peca_id": null,
+    "fonte": null,
+    "foto_id": null
+   },
+   {
+    "estado": "vazia",
+    "peca_id": null,
+    "fonte": null,
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P1889",
+    "fonte": "log",
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P1899",
+    "fonte": "log",
     "foto_id": null
    },
    {
@@ -15552,9 +15702,99 @@
     "foto_id": null
    },
    {
+    "estado": "colocada",
+    "peca_id": "P2729",
+    "fonte": "log",
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P1725",
+    "fonte": "log",
+    "foto_id": null
+   },
+   {
     "estado": "vazia",
     "peca_id": null,
     "fonte": null,
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P2676",
+    "fonte": "log",
+    "foto_id": null
+   },
+   {
+    "estado": "vazia",
+    "peca_id": null,
+    "fonte": null,
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P1734",
+    "fonte": "log",
+    "foto_id": null
+   },
+   {
+    "estado": "vazia",
+    "peca_id": null,
+    "fonte": null,
+    "foto_id": null
+   },
+   {
+    "estado": "vazia",
+    "peca_id": null,
+    "fonte": null,
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P2287",
+    "fonte": "log",
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P2087",
+    "fonte": "log",
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P1656",
+    "fonte": "log",
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P2724",
+    "fonte": "log",
+    "foto_id": null
+   },
+   {
+    "estado": "vazia",
+    "peca_id": null,
+    "fonte": null,
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P2665",
+    "fonte": "log",
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P1680",
+    "fonte": "legado_scan",
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P2690",
+    "fonte": "log",
     "foto_id": null
    },
    {
@@ -15576,249 +15816,9 @@
     "foto_id": null
    },
    {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
+    "estado": "colocada",
+    "peca_id": "P1913",
+    "fonte": "legado_scan",
     "foto_id": null
    },
    {
@@ -15914,9 +15914,9 @@
     "foto_id": null
    },
    {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
+    "estado": "colocada",
+    "peca_id": "P1975",
+    "fonte": "log",
     "foto_id": null
    },
    {
@@ -15968,9 +15968,9 @@
     "foto_id": null
    },
    {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
+    "estado": "colocada",
+    "peca_id": "P2707",
+    "fonte": "log",
     "foto_id": null
    },
    {
@@ -15992,39 +15992,9 @@
     "foto_id": null
    },
    {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
+    "estado": "colocada",
+    "peca_id": "P1601",
+    "fonte": "log",
     "foto_id": null
    },
    {
@@ -16119,6 +16089,36 @@
    },
    {
     "estado": "colocada",
+    "peca_id": "P2727",
+    "fonte": "log",
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P2137",
+    "fonte": "log",
+    "foto_id": null
+   },
+   {
+    "estado": "vazia",
+    "peca_id": null,
+    "fonte": null,
+    "foto_id": null
+   },
+   {
+    "estado": "vazia",
+    "peca_id": null,
+    "fonte": null,
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P2140",
+    "fonte": "log",
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
     "peca_id": "P0414",
     "fonte": "legado_scan",
     "foto_id": null
@@ -16130,9 +16130,9 @@
     "foto_id": null
    },
    {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
+    "estado": "colocada",
+    "peca_id": "P2186",
+    "fonte": "log",
     "foto_id": null
    },
    {
@@ -16246,9 +16246,9 @@
     "foto_id": null
    },
    {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
+    "estado": "colocada",
+    "peca_id": "P1967",
+    "fonte": "log",
     "foto_id": null
    },
    {
@@ -16282,9 +16282,9 @@
     "foto_id": null
    },
    {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
+    "estado": "colocada",
+    "peca_id": "P2156",
+    "fonte": "log",
     "foto_id": null
    },
    {
@@ -16324,9 +16324,39 @@
     "foto_id": null
    },
    {
+    "estado": "colocada",
+    "peca_id": "P1990",
+    "fonte": "log",
+    "foto_id": null
+   },
+   {
     "estado": "vazia",
     "peca_id": null,
     "fonte": null,
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P2004",
+    "fonte": "log",
+    "foto_id": null
+   },
+   {
+    "estado": "vazia",
+    "peca_id": null,
+    "fonte": null,
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P2733",
+    "fonte": "log",
+    "foto_id": null
+   },
+   {
+    "estado": "colocada",
+    "peca_id": "P1679",
+    "fonte": "log",
     "foto_id": null
    },
    {
@@ -16342,45 +16372,15 @@
     "foto_id": null
    },
    {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
+    "estado": "colocada",
+    "peca_id": "P1712",
+    "fonte": "log",
     "foto_id": null
    },
    {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
-    "foto_id": null
-   },
-   {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
+    "estado": "colocada",
+    "peca_id": "P2712",
+    "fonte": "log",
     "foto_id": null
    },
    {
@@ -16432,9 +16432,9 @@
     "foto_id": null
    },
    {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
+    "estado": "colocada",
+    "peca_id": "P1880",
+    "fonte": "log",
     "foto_id": null
    },
    {
@@ -16444,9 +16444,9 @@
     "foto_id": null
    },
    {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
+    "estado": "colocada",
+    "peca_id": "P2132",
+    "fonte": "log",
     "foto_id": null
    },
    {
@@ -16474,15 +16474,15 @@
     "foto_id": null
    },
    {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
+    "estado": "colocada",
+    "peca_id": "P2243",
+    "fonte": "log",
     "foto_id": null
    },
    {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
+    "estado": "colocada",
+    "peca_id": "P2205",
+    "fonte": "log",
     "foto_id": null
    },
    {
@@ -16632,15 +16632,15 @@
     "foto_id": null
    },
    {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
+    "estado": "colocada",
+    "peca_id": "P1985",
+    "fonte": "log",
     "foto_id": null
    },
    {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
+    "estado": "colocada",
+    "peca_id": "P1977",
+    "fonte": "log",
     "foto_id": null
    },
    {
@@ -16710,15 +16710,15 @@
     "foto_id": null
    },
    {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
+    "estado": "colocada",
+    "peca_id": "P0573",
+    "fonte": "legado_scan",
     "foto_id": null
    },
    {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
+    "estado": "colocada",
+    "peca_id": "P1984",
+    "fonte": "log",
     "foto_id": null
    },
    {
@@ -16836,9 +16836,9 @@
     "foto_id": null
    },
    {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
+    "estado": "colocada",
+    "peca_id": "P1980",
+    "fonte": "log",
     "foto_id": null
    },
    {
@@ -17222,9 +17222,9 @@
     "foto_id": null
    },
    {
-    "estado": "vazia",
-    "peca_id": null,
-    "fonte": null,
+    "estado": "colocada",
+    "peca_id": "P1974",
+    "fonte": "log",
     "foto_id": null
    },
    {

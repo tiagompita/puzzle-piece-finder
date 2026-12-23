@@ -1,0 +1,64 @@
+{
+ "id": "G0121",
+ "scan_id": null,
+ "kind": "seccao",
+ "cells_local": {
+  "P1908": [
+   0,
+   0
+  ],
+  "P1920": [
+   1,
+   0
+  ]
+ },
+ "anchor": {
+  "anchored": false,
+  "l0": null,
+  "c0": null,
+  "rot": 0,
+  "mirror": false,
+  "fonte": null,
+  "confianca": null,
+  "margin": null
+ },
+ "candidates": [
+  {
+   "cell0": [
+    21,
+    37
+   ],
+   "rot": 90,
+   "mirror": false,
+   "score": 9.339,
+   "margin": 1.014
+  },
+  {
+   "cell0": [
+    20,
+    19
+   ],
+   "rot": 90,
+   "mirror": false,
+   "score": 9.466,
+   "margin": 1.014
+  },
+  {
+   "cell0": [
+    21,
+    37
+   ],
+   "rot": 180,
+   "mirror": false,
+   "score": 9.469,
+   "margin": 1.014
+  }
+ ],
+ "notes": "montado pelo Tiago (está diferente)",
+ "rot_local": {
+  "P1908": 1,
+  "P1920": 3
+ },
+ "proposta": "J-P1836.0-P1944.2~P1908.0-P1944.1~P1908.3-P1920.3",
+ "fonte": "tiago"
+}

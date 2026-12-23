@@ -320,9 +320,12 @@
    "index_in_scan": 7,
    "lote": 5,
    "n_no_lote": 8,
-   "estado": "solta",
-   "celula": null,
-   "theta_deg": null,
+   "estado": "colocada",
+   "celula": [
+    16,
+    52
+   ],
+   "theta_deg": 173.91635661056955,
    "seccao_id": null,
    "same_as": null,
    "flags": {
@@ -489,9 +492,12 @@
    "index_in_scan": 11,
    "lote": 5,
    "n_no_lote": 12,
-   "estado": "solta",
-   "celula": null,
-   "theta_deg": null,
+   "estado": "colocada",
+   "celula": [
+    16,
+    10
+   ],
+   "theta_deg": -178.95534711353105,
    "seccao_id": null,
    "same_as": null,
    "flags": {
@@ -592,16 +598,17 @@
     "touches_frame": false,
     "touches_strip": false,
     "is_cluster": false,
-    "objeto_duplo": false
+    "objeto_duplo": false,
+    "manual_override": true
    },
-   "area_mm2": 348.36,
+   "area_mm2": 350.85,
    "cls": "BTBT",
    "n_flat": 0,
    "chords_mm": [
-    17.515,
-    16.702,
-    17.459,
-    18.347
+    17.6,
+    17.697,
+    17.153,
+    18.303
    ],
    "shape_ok": true,
    "bbox": [
@@ -612,9 +619,9 @@
    ],
    "crop_path": "crops/P1047.png",
    "mean_lab": [
-    75.7,
-    -0.51,
-    41.48
+    75.71,
+    -0.62,
+    41.43
    ]
   },
   {
@@ -666,9 +673,12 @@
    "index_in_scan": 15,
    "lote": 5,
    "n_no_lote": 16,
-   "estado": "solta",
-   "celula": null,
-   "theta_deg": null,
+   "estado": "colocada",
+   "celula": [
+    16,
+    47
+   ],
+   "theta_deg": -89.81831471434027,
    "seccao_id": null,
    "same_as": null,
    "flags": {
@@ -980,9 +990,12 @@
    "index_in_scan": 22,
    "lote": 5,
    "n_no_lote": 23,
-   "estado": "solta",
-   "celula": null,
-   "theta_deg": null,
+   "estado": "colocada",
+   "celula": [
+    16,
+    44
+   ],
+   "theta_deg": 179.346003494699,
    "seccao_id": null,
    "same_as": null,
    "flags": {
@@ -1260,9 +1273,12 @@
    "index_in_scan": 29,
    "lote": 5,
    "n_no_lote": 29,
-   "estado": "solta",
-   "celula": null,
-   "theta_deg": null,
+   "estado": "colocada",
+   "celula": [
+    16,
+    48
+   ],
+   "theta_deg": -89.85204116326601,
    "seccao_id": null,
    "same_as": null,
    "flags": {
@@ -1954,9 +1970,12 @@
    "index_in_scan": 43,
    "lote": 5,
    "n_no_lote": 44,
-   "estado": "solta",
-   "celula": null,
-   "theta_deg": null,
+   "estado": "colocada",
+   "celula": [
+    18,
+    38
+   ],
+   "theta_deg": -1.2282267151746282,
    "seccao_id": null,
    "same_as": null,
    "flags": {
@@ -1964,36 +1983,29 @@
     "touches_strip": false,
     "is_cluster": false,
     "objeto_duplo": false,
-    "contacto": {
-     "com": [
-      37
-     ],
-     "confianca": "alta",
-     "metodo": "conectividade",
-     "alterado": false
-    }
+    "manual_override": true
    },
-   "area_mm2": 501.55,
+   "area_mm2": 502.23,
    "cls": "TTTT",
    "n_flat": 0,
    "chords_mm": [
-    18.265,
-    19.442,
-    18.665,
-    18.979
+    18.209,
+    19.503,
+    18.66,
+    18.987
    ],
    "shape_ok": true,
    "bbox": [
     473,
-    2288,
+    2287,
     381,
-    361
+    362
    ],
    "crop_path": "crops/P1077.png",
    "mean_lab": [
-    36.02,
-    -2.81,
-    7.83
+    36.08,
+    -2.84,
+    7.85
    ]
   },
   {
@@ -2773,9 +2785,12 @@
    "index_in_scan": 60,
    "lote": 5,
    "n_no_lote": 61,
-   "estado": "solta",
-   "celula": null,
-   "theta_deg": null,
+   "estado": "colocada",
+   "celula": [
+    16,
+    46
+   ],
+   "theta_deg": -2.621784333649231,
    "seccao_id": null,
    "same_as": null,
    "flags": {

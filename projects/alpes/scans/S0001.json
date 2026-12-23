@@ -676,16 +676,17 @@
     "touches_frame": false,
     "touches_strip": false,
     "is_cluster": false,
-    "objeto_duplo": false
+    "objeto_duplo": false,
+    "manual_override": true
    },
-   "area_mm2": 378.37,
+   "area_mm2": 378.5,
    "cls": "BTFT",
    "n_flat": 1,
    "chords_mm": [
-    17.894,
-    17.864,
-    17.73,
-    18.309
+    17.948,
+    17.922,
+    17.695,
+    18.236
    ],
    "shape_ok": true,
    "bbox": [
@@ -696,9 +697,9 @@
    ],
    "crop_path": "crops/P0016.png",
    "mean_lab": [
-    55.1,
+    55.11,
     -11.99,
-    -22.97
+    -22.95
    ]
   },
   {

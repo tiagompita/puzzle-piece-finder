@@ -19,8 +19,11 @@
    "index_in_scan": 0,
    "lote": null,
    "n_no_lote": 1,
-   "estado": "em_seccao",
-   "celula": null,
+   "estado": "colocada",
+   "celula": [
+    15,
+    9
+   ],
    "theta_deg": null,
    "seccao_id": "G0094",
    "same_as": null,
@@ -59,8 +62,11 @@
    "index_in_scan": 1,
    "lote": null,
    "n_no_lote": 2,
-   "estado": "em_seccao",
-   "celula": null,
+   "estado": "colocada",
+   "celula": [
+    15,
+    10
+   ],
    "theta_deg": null,
    "seccao_id": "G0095",
    "same_as": null,
@@ -99,8 +105,11 @@
    "index_in_scan": 2,
    "lote": null,
    "n_no_lote": 3,
-   "estado": "em_seccao",
-   "celula": null,
+   "estado": "colocada",
+   "celula": [
+    15,
+    11
+   ],
    "theta_deg": null,
    "seccao_id": "G0096",
    "same_as": null,
@@ -108,16 +117,17 @@
     "touches_frame": false,
     "touches_strip": false,
     "is_cluster": false,
-    "objeto_duplo": false
+    "objeto_duplo": false,
+    "manual_override": true
    },
-   "area_mm2": 375.17,
+   "area_mm2": 378.09,
    "cls": "BTTT",
    "n_flat": 0,
    "chords_mm": [
-    19.245,
-    14.958,
-    17.574,
-    16.189
+    19.216,
+    15.828,
+    17.274,
+    16.396
    ],
    "shape_ok": true,
    "bbox": [
@@ -128,9 +138,9 @@
    ],
    "crop_path": "crops/P0900.png",
    "mean_lab": [
-    66.63,
-    -4.95,
-    29.32
+    66.59,
+    -5.06,
+    29.3
    ]
   },
   {
@@ -139,8 +149,11 @@
    "index_in_scan": 3,
    "lote": null,
    "n_no_lote": 4,
-   "estado": "em_seccao",
-   "celula": null,
+   "estado": "colocada",
+   "celula": [
+    16,
+    12
+   ],
    "theta_deg": null,
    "seccao_id": "G0092",
    "same_as": null,
@@ -148,29 +161,30 @@
     "touches_frame": false,
     "touches_strip": false,
     "is_cluster": false,
-    "objeto_duplo": false
+    "objeto_duplo": false,
+    "manual_override": true
    },
-   "area_mm2": 408.22,
+   "area_mm2": 406.52,
    "cls": "BTTT",
    "n_flat": 0,
    "chords_mm": [
-    18.757,
-    17.069,
-    17.546,
-    19.296
+    18.723,
+    17.077,
+    17.61,
+    19.291
    ],
    "shape_ok": true,
    "bbox": [
     563,
-    1414,
+    1426,
     370,
-    320
+    308
    ],
    "crop_path": "crops/P0901.png",
    "mean_lab": [
-    48.08,
-    1.79,
-    21.55
+    47.99,
+    1.82,
+    21.64
    ]
   },
   {
@@ -179,8 +193,11 @@
    "index_in_scan": 4,
    "lote": null,
    "n_no_lote": 5,
-   "estado": "em_seccao",
-   "celula": null,
+   "estado": "colocada",
+   "celula": [
+    15,
+    12
+   ],
    "theta_deg": null,
    "seccao_id": "G0092",
    "same_as": null,
@@ -219,8 +236,11 @@
    "index_in_scan": 5,
    "lote": null,
    "n_no_lote": 6,
-   "estado": "em_seccao",
-   "celula": null,
+   "estado": "colocada",
+   "celula": [
+    16,
+    13
+   ],
    "theta_deg": null,
    "seccao_id": "G0097",
    "same_as": null,
@@ -259,8 +279,11 @@
    "index_in_scan": 6,
    "lote": null,
    "n_no_lote": 7,
-   "estado": "em_seccao",
-   "celula": null,
+   "estado": "colocada",
+   "celula": [
+    15,
+    13
+   ],
    "theta_deg": null,
    "seccao_id": "G0098",
    "same_as": null,
@@ -299,8 +322,11 @@
    "index_in_scan": 7,
    "lote": null,
    "n_no_lote": 8,
-   "estado": "em_seccao",
-   "celula": null,
+   "estado": "colocada",
+   "celula": [
+    15,
+    14
+   ],
    "theta_deg": null,
    "seccao_id": "G0093",
    "same_as": null,
@@ -339,8 +365,11 @@
    "index_in_scan": 8,
    "lote": null,
    "n_no_lote": 9,
-   "estado": "em_seccao",
-   "celula": null,
+   "estado": "colocada",
+   "celula": [
+    14,
+    14
+   ],
    "theta_deg": null,
    "seccao_id": "G0099",
    "same_as": null,
@@ -379,8 +408,11 @@
    "index_in_scan": 9,
    "lote": null,
    "n_no_lote": 10,
-   "estado": "em_seccao",
-   "celula": null,
+   "estado": "colocada",
+   "celula": [
+    15,
+    15
+   ],
    "theta_deg": null,
    "seccao_id": "G0093",
    "same_as": null,
@@ -419,8 +451,11 @@
    "index_in_scan": 10,
    "lote": null,
    "n_no_lote": 11,
-   "estado": "em_seccao",
-   "celula": null,
+   "estado": "colocada",
+   "celula": [
+    14,
+    15
+   ],
    "theta_deg": null,
    "seccao_id": "G0100",
    "same_as": null,

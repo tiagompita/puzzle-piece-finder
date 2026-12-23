@@ -1,0 +1,101 @@
+{
+ "id": "G0115",
+ "scan_id": null,
+ "kind": "seccao",
+ "cells_local": {
+  "P1704": [
+   0,
+   0
+  ],
+  "P1767": [
+   0,
+   1
+  ],
+  "P1729": [
+   0,
+   2
+  ],
+  "P1700": [
+   0,
+   3
+  ],
+  "P1713": [
+   0,
+   4
+  ],
+  "P1665": [
+   1,
+   1
+  ]
+ },
+ "anchor": {
+  "anchored": true,
+  "l0": 38,
+  "c0": 54,
+  "rot": 0,
+  "mirror": false,
+  "fonte": "manual",
+  "confianca": "confirmado",
+  "margin": null,
+  "rot_fonte": "programa",
+  "vizinhas": "confirmam",
+  "vizinhas_pecas": {
+   "P1665": "sem_vizinhas",
+   "P1700": "sem_vizinhas",
+   "P1704": "sem_vizinhas",
+   "P1713": "confirmam",
+   "P1729": "sem_vizinhas",
+   "P1767": "sem_vizinhas"
+  },
+  "origem": "grupo",
+  "regra": "lugar_provavel",
+  "peca": "P1713",
+  "celula": [
+   38,
+   58
+  ]
+ },
+ "candidates": [
+  {
+   "cell0": [
+    30,
+    5
+   ],
+   "rot": 270,
+   "mirror": false,
+   "score": 27.485,
+   "margin": 1.01
+  },
+  {
+   "cell0": [
+    27,
+    6
+   ],
+   "rot": 90,
+   "mirror": false,
+   "score": 27.752,
+   "margin": 1.01
+  },
+  {
+   "cell0": [
+    28,
+    6
+   ],
+   "rot": 90,
+   "mirror": false,
+   "score": 28.302,
+   "margin": 1.01
+  }
+ ],
+ "notes": "montado pelo Tiago (tenho assim)",
+ "rot_local": {
+  "P1704": 3,
+  "P1767": 1,
+  "P1729": 2,
+  "P1700": 2,
+  "P1713": 2,
+  "P1665": 0
+ },
+ "proposta": "J-P1665.0-P1767.3~P1700.1-P1729.3~P1700.3-P1713.1~P1704.0-P1767.0~P1729.1-P1767.2",
+ "fonte": "tiago"
+}

@@ -17,14 +17,28 @@
   ]
  },
  "anchor": {
-  "anchored": false,
-  "l0": null,
-  "c0": null,
-  "rot": 0,
+  "anchored": true,
+  "l0": 17,
+  "c0": 39,
+  "rot": 270,
   "mirror": false,
-  "fonte": null,
-  "confianca": null,
-  "margin": null
+  "fonte": "manual",
+  "confianca": "confirmado",
+  "margin": null,
+  "rot_fonte": "programa",
+  "vizinhas": "confirmam",
+  "vizinhas_pecas": {
+   "P0884": "confirmam",
+   "P0888": "inconclusivas",
+   "P0893": "inconclusivas"
+  },
+  "origem": "grupo",
+  "regra": "alta",
+  "peca": "P0884",
+  "celula": [
+   17,
+   39
+  ]
  },
  "candidates": [
   {

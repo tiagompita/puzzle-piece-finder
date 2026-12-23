@@ -1,0 +1,2467 @@
+{
+ "id": "S0046",
+ "file": "images/pieces/lotes/lote12_20261215_191018_lote_12_p2.jpg",
+ "sha256": "cc05fad20d449bccbad713506e49357aa21bd097ae5dbdead1ff08b80d49791a",
+ "dpi": 300.0,
+ "lote": 12,
+ "kind": "soltas",
+ "date": "2026-12-15T19:18:17",
+ "meta": {
+  "n_segmented": 58,
+  "n_rejected": 0,
+  "method": "scan",
+  "mm_per_px": 0.08466666666666667,
+  "escala": {
+   "n_lados": 232,
+   "lados": "não-F",
+   "corda_mediana_mm": 18.3,
+   "nominal_mm": 18.2,
+   "razao": 1.006,
+   "dpi_compativel": 302,
+   "area_mediana_mm2": 376.8,
+   "area_nominal_mm2": 370.9,
+   "razao_area": 1.016,
+   "aviso": null
+  },
+  "fundo": {
+   "lab": [
+    77.3,
+    -51.0,
+    44.0
+   ],
+   "dE": 3.7,
+   "aviso": null
+  },
+  "avisos": [],
+  "fonte": {
+   "origem": "D:\\DEKSTOP\\puzzle_piece_finder\\images\\pieces\\lotes\\lote12_20261215_191018_lote_12.pdf",
+   "pagina": 2,
+   "dpi_fontes": {
+    "mediabox": 299.88,
+    "jfif": 300.0
+   },
+   "dpi": 300.0,
+   "dpi_argumento": 300.0
+  }
+ },
+ "pieces": [
+  {
+   "id": "P1720",
+   "scan_id": "S0046",
+   "index_in_scan": 0,
+   "lote": 12,
+   "n_no_lote": 66,
+   "estado": "posicao_conhecida",
+   "celula": [
+    31,
+    48
+   ],
+   "theta_deg": null,
+   "seccao_id": null,
+   "same_as": null,
+   "flags": {
+    "touches_frame": false,
+    "touches_strip": false,
+    "is_cluster": false,
+    "objeto_duplo": false
+   },
+   "area_mm2": 402.79,
+   "cls": "BBTT",
+   "n_flat": 0,
+   "chords_mm": [
+    18.767,
+    18.633,
+    19.806,
+    18.306
+   ],
+   "shape_ok": true,
+   "bbox": [
+    46,
+    33,
+    306,
+    319
+   ],
+   "crop_path": "crops/P1720.png",
+   "mean_lab": [
+    55.35,
+    2.11,
+    37.58
+   ]
+  },
+  {
+   "id": "P1721",
+   "scan_id": "S0046",
+   "index_in_scan": 1,
+   "lote": 12,
+   "n_no_lote": 67,
+   "estado": "solta",
+   "celula": null,
+   "theta_deg": null,
+   "seccao_id": null,
+   "same_as": null,
+   "flags": {
+    "touches_frame": false,
+    "touches_strip": false,
+    "is_cluster": false,
+    "objeto_duplo": false
+   },
+   "area_mm2": 345.84,
+   "cls": "BTBT",
+   "n_flat": 0,
+   "chords_mm": [
+    17.243,
+    19.264,
+    17.554,
+    17.785
+   ],
+   "shape_ok": true,
+   "bbox": [
+    414,
+    30,
+    255,
+    384
+   ],
+   "crop_path": "crops/P1721.png",
+   "mean_lab": [
+    64.53,
+    -5.14,
+    41.82
+   ]
+  },
+  {
+   "id": "P1722",
+   "scan_id": "S0046",
+   "index_in_scan": 2,
+   "lote": 12,
+   "n_no_lote": 68,
+   "estado": "solta",
+   "celula": null,
+   "theta_deg": null,
+   "seccao_id": null,
+   "same_as": null,
+   "flags": {
+    "touches_frame": false,
+    "touches_strip": false,
+    "is_cluster": false,
+    "objeto_duplo": false
+   },
+   "area_mm2": 426.79,
+   "cls": "BTTT",
+   "n_flat": 0,
+   "chords_mm": [
+    17.406,
+    17.301,
+    19.608,
+    16.979
+   ],
+   "shape_ok": true,
+   "bbox": [
+    696,
+    15,
+    302,
+    394
+   ],
+   "crop_path": "crops/P1722.png",
+   "mean_lab": [
+    65.65,
+    -3.45,
+    44.15
+   ]
+  },
+  {
+   "id": "P1723",
+   "scan_id": "S0046",
+   "index_in_scan": 3,
+   "lote": 12,
+   "n_no_lote": 69,
+   "estado": "solta",
+   "celula": null,
+   "theta_deg": null,
+   "seccao_id": null,
+   "same_as": null,
+   "flags": {
+    "touches_frame": false,
+    "touches_strip": false,
+    "is_cluster": false,
+    "objeto_duplo": false
+   },
+   "area_mm2": 360.59,
+   "cls": "BBTT",
+   "n_flat": 0,
+   "chords_mm": [
+    17.965,
+    19.495,
+    16.203,
+    17.676
+   ],
+   "shape_ok": true,
+   "bbox": [
+    1077,
+    77,
+    323,
+    290
+   ],
+   "crop_path": "crops/P1723.png",
+   "mean_lab": [
+    51.28,
+    -0.51,
+    33.43
+   ]
+  },
+  {
+   "id": "P1724",
+   "scan_id": "S0046",
+   "index_in_scan": 4,
+   "lote": 12,
+   "n_no_lote": 70,
+   "estado": "solta",
+   "celula": null,
+   "theta_deg": null,
+   "seccao_id": null,
+   "same_as": null,
+   "flags": {
+    "touches_frame": false,
+    "touches_strip": false,
+    "is_cluster": false,
+    "objeto_duplo": false
+   },
+   "area_mm2": 385.77,
+   "cls": "BBTT",
+   "n_flat": 0,
+   "chords_mm": [
+    18.092,
+    17.622,
+    17.499,
+    17.578
+   ],
+   "shape_ok": true,
+   "bbox": [
+    1469,
+    78,
+    322,
+    310
+   ],
+   "crop_path": "crops/P1724.png",
+   "mean_lab": [
+    55.1,
+    4.79,
+    38.77
+   ]
+  },
+  {
+   "id": "P1725",
+   "scan_id": "S0046",
+   "index_in_scan": 5,
+   "lote": 12,
+   "n_no_lote": 71,
+   "estado": "colocada",
+   "celula": [
+    41,
+    45
+   ],
+   "theta_deg": 178.28,
+   "seccao_id": null,
+   "same_as": null,
+   "flags": {
+    "touches_frame": false,
+    "touches_strip": false,
+    "is_cluster": false,
+    "objeto_duplo": false,
+    "contacto": {
+     "com": [
+      10
+     ],
+     "confianca": "alta",
+     "metodo": "conectividade",
+     "alterado": true
+    }
+   },
+   "area_mm2": 435.06,
+   "cls": "BTTT",
+   "n_flat": 0,
+   "chords_mm": [
+    20.275,
+    17.927,
+    18.943,
+    17.532
+   ],
+   "shape_ok": true,
+   "bbox": [
+    1817,
+    52,
+    301,
+    380
+   ],
+   "crop_path": "crops/P1725.png",
+   "mean_lab": [
+    42.18,
+    -1.65,
+    27.18
+   ]
+  },
+  {
+   "id": "P1726",
+   "scan_id": "S0046",
+   "index_in_scan": 6,
+   "lote": 12,
+   "n_no_lote": 72,
+   "estado": "solta",
+   "celula": null,
+   "theta_deg": null,
+   "seccao_id": null,
+   "same_as": null,
+   "flags": {
+    "touches_frame": false,
+    "touches_strip": false,
+    "is_cluster": false,
+    "objeto_duplo": false
+   },
+   "area_mm2": 350.67,
+   "cls": "BTBT",
+   "n_flat": 0,
+   "chords_mm": [
+    18.358,
+    16.821,
+    18.834,
+    18.786
+   ],
+   "shape_ok": true,
+   "bbox": [
+    2177,
+    55,
+    251,
+    366
+   ],
+   "crop_path": "crops/P1726.png",
+   "mean_lab": [
+    60.73,
+    -5.91,
+    39.75
+   ]
+  },
+  {
+   "id": "P1727",
+   "scan_id": "S0046",
+   "index_in_scan": 7,
+   "lote": 12,
+   "n_no_lote": 73,
+   "estado": "solta",
+   "celula": null,
+   "theta_deg": null,
+   "seccao_id": null,
+   "same_as": null,
+   "flags": {
+    "touches_frame": false,
+    "touches_strip": false,
+    "is_cluster": false,
+    "objeto_duplo": false
+   },
+   "area_mm2": 423.81,
+   "cls": "TTTT",
+   "n_flat": 0,
+   "chords_mm": [
+    19.476,
+    17.271,
+    18.277,
+    18.002
+   ],
+   "shape_ok": true,
+   "bbox": [
+    81,
+    393,
+    333,
+    355
+   ],
+   "crop_path": "crops/P1727.png",
+   "mean_lab": [
+    72.77,
+    -3.07,
+    48.91
+   ]
+  },
+  {
+   "id": "P1728",
+   "scan_id": "S0046",
+   "index_in_scan": 11,
+   "lote": 12,
+   "n_no_lote": 74,
+   "estado": "solta",
+   "celula": null,
+   "theta_deg": null,
+   "seccao_id": null,
+   "same_as": null,
+   "flags": {
+    "touches_frame": false,
+    "touches_strip": false,
+    "is_cluster": false,
+    "objeto_duplo": false
+   },
+   "area_mm2": 380.44,
+   "cls": "BTBT",
+   "n_flat": 0,
+   "chords_mm": [
+    18.641,
+    18.885,
+    17.323,
+    18.687
+   ],
+   "shape_ok": true,
+   "bbox": [
+    508,
+    458,
+    253,
+    381
+   ],
+   "crop_path": "crops/P1728.png",
+   "mean_lab": [
+    58.09,
+    2.27,
+    43.22
+   ]
+  },
+  {
+   "id": "P1729",
+   "scan_id": "S0046",
+   "index_in_scan": 8,
+   "lote": 12,
+   "n_no_lote": 75,
+   "estado": "colocada",
+   "celula": [
+    38,
+    56
+   ],
+   "theta_deg": null,
+   "seccao_id": "G0115",
+   "same_as": null,
+   "flags": {
+    "touches_frame": false,
+    "touches_strip": false,
+    "is_cluster": false,
+    "objeto_duplo": false
+   },
+   "area_mm2": 345.12,
+   "cls": "BBBT",
+   "n_flat": 0,
+   "chords_mm": [
+    18.449,
+    19.373,
+    19.414,
+    18.195
+   ],
+   "shape_ok": true,
+   "bbox": [
+    835,
+    427,
+    246,
+    316
+   ],
+   "crop_path": "crops/P1729.png",
+   "mean_lab": [
+    56.93,
+    1.07,
+    39.54
+   ]
+  },
+  {
+   "id": "P1730",
+   "scan_id": "S0046",
+   "index_in_scan": 9,
+   "lote": 12,
+   "n_no_lote": 76,
+   "estado": "solta",
+   "celula": null,
+   "theta_deg": null,
+   "seccao_id": null,
+   "same_as": null,
+   "flags": {
+    "touches_frame": false,
+    "touches_strip": false,
+    "is_cluster": false,
+    "objeto_duplo": false
+   },
+   "area_mm2": 359.42,
+   "cls": "BBBT",
+   "n_flat": 0,
+   "chords_mm": [
+    17.696,
+    19.2,
+    20.466,
+    19.264
+   ],
+   "shape_ok": true,
+   "bbox": [
+    1199,
+    394,
+    255,
+    319
+   ],
+   "crop_path": "crops/P1730.png",
+   "mean_lab": [
+    49.52,
+    2.18,
+    32.8
+   ]
+  },
+  {
+   "id": "P1731",
+   "scan_id": "S0046",
+   "index_in_scan": 10,
+   "lote": 12,
+   "n_no_lote": 77,
+   "estado": "solta",
+   "celula": null,
+   "theta_deg": null,
+   "seccao_id": null,
+   "same_as": null,
+   "flags": {
+    "touches_frame": false,
+    "touches_strip": false,
+    "is_cluster": false,
+    "objeto_duplo": false,
+    "contacto": {
+     "com": [
+      5
+     ],
+     "confianca": "alta",
+     "metodo": "conectividade",
+     "alterado": true
+    }
+   },
+   "area_mm2": 481.84,
+   "cls": "TTTT",
+   "n_flat": 0,
+   "chords_mm": [
+    20.885,
+    17.874,
+    19.231,
+    17.789
+   ],
+   "shape_ok": true,
+   "bbox": [
+    1497,
+    403,
+    365,
+    364
+   ],
+   "crop_path": "crops/P1731.png",
+   "mean_lab": [
+    67.19,
+    4.36,
+    45.79
+   ]
+  },
+  {
+   "id": "P1732",
+   "scan_id": "S0046",
+   "index_in_scan": 12,
+   "lote": 12,
+   "n_no_lote": 78,
+   "estado": "colocada",
+   "celula": [
+    39,
+    58
+   ],
+   "theta_deg": null,
+   "seccao_id": "G0124",
+   "same_as": null,
+   "flags": {
+    "touches_frame": false,
+    "touches_strip": false,
+    "is_cluster": false,
+    "objeto_duplo": false
+   },
+   "area_mm2": 426.9,
+   "cls": "BTBT",
+   "n_flat": 0,
+   "chords_mm": [
+    18.723,
+    19.332,
+    18.899,
+    19.594
+   ],
+   "shape_ok": true,
+   "bbox": [
+    1876,
+    450,
+    267,
+    367
+   ],
+   "crop_path": "crops/P1732.png",
+   "mean_lab": [
+    61.8,
+    -4.29,
+    41.6
+   ]
+  },
+  {
+   "id": "P1733",
+   "scan_id": "S0046",
+   "index_in_scan": 13,
+   "lote": 12,
+   "n_no_lote": 79,
+   "estado": "solta",
+   "celula": null,
+   "theta_deg": null,
+   "seccao_id": null,
+   "same_as": null,
+   "flags": {
+    "touches_frame": false,
+    "touches_strip": true,
+    "is_cluster": false,
+    "objeto_duplo": false
+   },
+   "area_mm2": 406.39,
+   "cls": "BTTT",
+   "n_flat": 0,
+   "chords_mm": [
+    17.189,
+    17.168,
+    16.812,
+    18.316
+   ],
+   "shape_ok": true,
+   "bbox": [
+    2186,
+    478,
+    300,
+    375
+   ],
+   "crop_path": "crops/P1733.png",
+   "mean_lab": [
+    65.72,
+    -3.45,
+    42.92
+   ]
+  },
+  {
+   "id": "P1734",
+   "scan_id": "S0046",
+   "index_in_scan": 14,
+   "lote": 12,
+   "n_no_lote": 80,
+   "estado": "colocada",
+   "celula": [
+    41,
+    49
+   ],
+   "theta_deg": 176.85,
+   "seccao_id": null,
+   "same_as": null,
+   "flags": {
+    "touches_frame": false,
+    "touches_strip": false,
+    "is_cluster": false,
+    "objeto_duplo": false,
+    "manual_override": true
+   },
+   "area_mm2": 394.67,
+   "cls": "BBTT",
+   "n_flat": 0,
+   "chords_mm": [
+    17.142,
+    19.888,
+    19.005,
+    18.705
+   ],
+   "shape_ok": true,
+   "bbox": [
+    35,
+    802,
+    318,
+    311
+   ],
+   "crop_path": "crops/P1734.png",
+   "mean_lab": [
+    64.34,
+    -5.11,
+    46.17
+   ]
+  },
+  {
+   "id": "P1735",
+   "scan_id": "S0046",
+   "index_in_scan": 15,
+   "lote": 12,
+   "n_no_lote": 81,
+   "estado": "solta",
+   "celula": null,
+   "theta_deg": null,
+   "seccao_id": null,
+   "same_as": null,
+   "flags": {
+    "touches_frame": false,
+    "touches_strip": false,
+    "is_cluster": false,
+    "objeto_duplo": false
+   },
+   "area_mm2": 385.48,
+   "cls": "BTTT",
+   "n_flat": 0,
+   "chords_mm": [
+    17.372,
+    18.037,
+    16.682,
+    18.128
+   ],
+   "shape_ok": true,
+   "bbox": [
+    475,
+    858,
+    310,
+    359
+   ],
+   "crop_path": "crops/P1735.png",
+   "mean_lab": [
+    57.18,
+    4.43,
+    41.78
+   ]
+  },
+  {
+   "id": "P1736",
+   "scan_id": "S0046",
+   "index_in_scan": 16,
+   "lote": 12,
+   "n_no_lote": 82,
+   "estado": "solta",
+   "celula": null,
+   "theta_deg": null,
+   "seccao_id": null,
+   "same_as": null,
+   "flags": {
+    "touches_frame": false,
+    "touches_strip": false,
+    "is_cluster": false,
+    "objeto_duplo": false,
+    "contacto": {
+     "com": [
+      17
+     ],
+     "confianca": "alta",
+     "metodo": "conectividade",
+     "alterado": false
+    }
+   },
+   "area_mm2": 403.94,
+   "cls": "BTTT",
+   "n_flat": 0,
+   "chords_mm": [
+    19.525,
+    18.199,
+    16.207,
+    18.309
+   ],
+   "shape_ok": true,
+   "bbox": [
+    850,
+    788,
+    304,
+    371
+   ],
+   "crop_path": "crops/P1736.png",
+   "mean_lab": [
+    61.56,
+    -1.95,
+    41.39
+   ]
+  },
+  {
+   "id": "P1737",
+   "scan_id": "S0046",
+   "index_in_scan": 17,
+   "lote": 12,
+   "n_no_lote": 83,
+   "estado": "solta",
+   "celula": null,
+   "theta_deg": null,
+   "seccao_id": null,
+   "same_as": null,
+   "flags": {
+    "touches_frame": false,
+    "touches_strip": false,
+    "is_cluster": false,
+    "objeto_duplo": false,
+    "contacto": {
+     "com": [
+      16
+     ],
+     "confianca": "alta",
+     "metodo": "conectividade",
+     "alterado": false
+    }
+   },
+   "area_mm2": 361.44,
+   "cls": "BBTT",
+   "n_flat": 0,
+   "chords_mm": [
+    16.565,
+    18.405,
+    18.427,
+    17.77
+   ],
+   "shape_ok": true,
+   "bbox": [
+    1124,
+    797,
+    316,
+    310
+   ],
+   "crop_path": "crops/P1737.png",
+   "mean_lab": [
+    61.58,
+    -5.73,
+    42.7
+   ]
+  },
+  {
+   "id": "P1738",
+   "scan_id": "S0046",
+   "index_in_scan": 18,
+   "lote": 12,
+   "n_no_lote": 84,
+   "estado": "solta",
+   "celula": null,
+   "theta_deg": null,
+   "seccao_id": null,
+   "same_as": null,
+   "flags": {
+    "touches_frame": false,
+    "touches_strip": false,
+    "is_cluster": false,
+    "objeto_duplo": false
+   },
+   "area_mm2": 374.79,
+   "cls": "BBTT",
+   "n_flat": 0,
+   "chords_mm": [
+    18.666,
+    18.154,
+    15.793,
+    18.685
+   ],
+   "shape_ok": true,
+   "bbox": [
+    1476,
+    800,
+    308,
+    305
+   ],
+   "crop_path": "crops/P1738.png",
+   "mean_lab": [
+    65.67,
+    1.93,
+    44.6
+   ]
+  },
+  {
+   "id": "P1739",
+   "scan_id": "S0046",
+   "index_in_scan": 19,
+   "lote": 12,
+   "n_no_lote": 85,
+   "estado": "solta",
+   "celula": null,
+   "theta_deg": null,
+   "seccao_id": null,
+   "same_as": null,
+   "flags": {
+    "touches_frame": false,
+    "touches_strip": false,
+    "is_cluster": false,
+    "objeto_duplo": false
+   },
+   "area_mm2": 404.52,
+   "cls": "BTTT",
+   "n_flat": 0,
+   "chords_mm": [
+    18.811,
+    17.574,
+    18.893,
+    17.185
+   ],
+   "shape_ok": true,
+   "bbox": [
+    1844,
+    876,
+    294,
+    361
+   ],
+   "crop_path": "crops/P1739.png",
+   "mean_lab": [
+    60.56,
+    1.12,
+    41.11
+   ]
+  },
+  {
+   "id": "P1740",
+   "scan_id": "S0046",
+   "index_in_scan": 21,
+   "lote": 12,
+   "n_no_lote": 86,
+   "estado": "solta",
+   "celula": null,
+   "theta_deg": null,
+   "seccao_id": null,
+   "same_as": null,
+   "flags": {
+    "touches_frame": false,
+    "touches_strip": false,
+    "is_cluster": false,
+    "objeto_duplo": false
+   },
+   "area_mm2": 355.05,
+   "cls": "BBTT",
+   "n_flat": 0,
+   "chords_mm": [
+    18.245,
+    16.934,
+    17.44,
+    15.958
+   ],
+   "shape_ok": true,
+   "bbox": [
+    108,
+    1171,
+    292,
+    308
+   ],
+   "crop_path": "crops/P1740.png",
+   "mean_lab": [
+    66.4,
+    -2.19,
+    43.56
+   ]
+  },
+  {
+   "id": "P1741",
+   "scan_id": "S0046",
+   "index_in_scan": 22,
+   "lote": 12,
+   "n_no_lote": 87,
+   "estado": "solta",
+   "celula": null,
+   "theta_deg": null,
+   "seccao_id": null,
+   "same_as": null,
+   "flags": {
+    "touches_frame": false,
+    "touches_strip": false,
+    "is_cluster": false,
+    "objeto_duplo": false
+   },
+   "area_mm2": 327.61,
+   "cls": "BBBT",
+   "n_flat": 0,
+   "chords_mm": [
+    17.261,
+    19.927,
+    18.513,
+    17.951
+   ],
+   "shape_ok": true,
+   "bbox": [
+    419,
+    1248,
+    316,
+    239
+   ],
+   "crop_path": "crops/P1741.png",
+   "mean_lab": [
+    54.66,
+    6.83,
+    39.77
+   ]
+  },
+  {
+   "id": "P1742",
+   "scan_id": "S0046",
+   "index_in_scan": 23,
+   "lote": 12,
+   "n_no_lote": 88,
+   "estado": "solta",
+   "celula": null,
+   "theta_deg": null,
+   "seccao_id": null,
+   "same_as": null,
+   "flags": {
+    "touches_frame": false,
+    "touches_strip": false,
+    "is_cluster": false,
+    "objeto_duplo": false
+   },
+   "area_mm2": 353.69,
+   "cls": "BBBT",
+   "n_flat": 0,
+   "chords_mm": [
+    18.981,
+    18.912,
+    18.912,
+    17.209
+   ],
+   "shape_ok": true,
+   "bbox": [
+    822,
+    1197,
+    304,
+    259
+   ],
+   "crop_path": "crops/P1742.png",
+   "mean_lab": [
+    68.56,
+    -1.16,
+    46.95
+   ]
+  },
+  {
+   "id": "P1743",
+   "scan_id": "S0046",
+   "index_in_scan": 24,
+   "lote": 12,
+   "n_no_lote": 89,
+   "estado": "solta",
+   "celula": null,
+   "theta_deg": null,
+   "seccao_id": null,
+   "same_as": null,
+   "flags": {
+    "touches_frame": false,
+    "touches_strip": false,
+    "is_cluster": false,
+    "objeto_duplo": false
+   },
+   "area_mm2": 364.19,
+   "cls": "BTBT",
+   "n_flat": 0,
+   "chords_mm": [
+    18.84,
+    17.952,
+    20.259,
+    17.761
+   ],
+   "shape_ok": true,
+   "bbox": [
+    1216,
+    1137,
+    246,
+    368
+   ],
+   "crop_path": "crops/P1743.png",
+   "mean_lab": [
+    50.28,
+    6.56,
+    34.29
+   ]
+  },
+  {
+   "id": "P1744",
+   "scan_id": "S0046",
+   "index_in_scan": 20,
+   "lote": 12,
+   "n_no_lote": 90,
+   "estado": "solta",
+   "celula": null,
+   "theta_deg": null,
+   "seccao_id": null,
+   "same_as": null,
+   "flags": {
+    "touches_frame": false,
+    "touches_strip": false,
+    "is_cluster": false,
+    "objeto_duplo": false
+   },
+   "area_mm2": 361.63,
+   "cls": "BBBT",
+   "n_flat": 0,
+   "chords_mm": [
+    19.588,
+    18.909,
+    19.947,
+    18.437
+   ],
+   "shape_ok": true,
+   "bbox": [
+    1508,
+    1129,
+    264,
+    326
+   ],
+   "crop_path": "crops/P1744.png",
+   "mean_lab": [
+    61.83,
+    3.43,
+    43.15
+   ]
+  },
+  {
+   "id": "P1745",
+   "scan_id": "S0046",
+   "index_in_scan": 25,
+   "lote": 12,
+   "n_no_lote": 91,
+   "estado": "solta",
+   "celula": null,
+   "theta_deg": null,
+   "seccao_id": null,
+   "same_as": null,
+   "flags": {
+    "touches_frame": false,
+    "touches_strip": false,
+    "is_cluster": false,
+    "objeto_duplo": false,
+    "recuperado_mm2": 20.86
+   },
+   "area_mm2": 412.63,
+   "cls": "BTTT",
+   "n_flat": 0,
+   "chords_mm": [
+    17.881,
+    16.037,
+    17.807,
+    17.11
+   ],
+   "shape_ok": true,
+   "bbox": [
+    1828,
+    1266,
+    369,
+    303
+   ],
+   "crop_path": "crops/P1745.png",
+   "mean_lab": [
+    51.16,
+    -2.12,
+    33.75
+   ]
+  },
+  {
+   "id": "P1746",
+   "scan_id": "S0046",
+   "index_in_scan": 26,
+   "lote": 12,
+   "n_no_lote": 92,
+   "estado": "em_seccao",
+   "celula": null,
+   "theta_deg": null,
+   "seccao_id": "G0125",
+   "same_as": null,
+   "flags": {
+    "touches_frame": false,
+    "touches_strip": false,
+    "is_cluster": false,
+    "objeto_duplo": false
+   },
+   "area_mm2": 375.61,
+   "cls": "BTTT",
+   "n_flat": 0,
+   "chords_mm": [
+    18.149,
+    17.482,
+    17.113,
+    17.041
+   ],
+   "shape_ok": true,
+   "bbox": [
+    68,
+    1513,
+    356,
+    292
+   ],
+   "crop_path": "crops/P1746.png",
+   "mean_lab": [
+    45.61,
+    4.23,
+    29.57
+   ]
+  },
+  {
+   "id": "P1747",
+   "scan_id": "S0046",
+   "index_in_scan": 27,
+   "lote": 12,
+   "n_no_lote": 93,
+   "estado": "solta",
+   "celula": null,
+   "theta_deg": null,
+   "seccao_id": null,
+   "same_as": null,
+   "flags": {
+    "touches_frame": false,
+    "touches_strip": false,
+    "is_cluster": false,
+    "objeto_duplo": false
+   },
+   "area_mm2": 327.67,
+   "cls": "BBBB",
+   "n_flat": 0,
+   "chords_mm": [
+    20.25,
+    19.13,
+    18.311,
+    17.798
+   ],
+   "shape_ok": true,
+   "bbox": [
+    465,
+    1542,
+    256,
+    260
+   ],
+   "crop_path": "crops/P1747.png",
+   "mean_lab": [
+    64.97,
+    1.91,
+    46.07
+   ]
+  },
+  {
+   "id": "P1748",
+   "scan_id": "S0046",
+   "index_in_scan": 28,
+   "lote": 12,
+   "n_no_lote": 94,
+   "estado": "solta",
+   "celula": null,
+   "theta_deg": null,
+   "seccao_id": null,
+   "same_as": null,
+   "flags": {
+    "touches_frame": false,
+    "touches_strip": false,
+    "is_cluster": false,
+    "objeto_duplo": false
+   },
+   "area_mm2": 438.19,
+   "cls": "BTTT",
+   "n_flat": 0,
+   "chords_mm": [
+    17.827,
+    18.59,
+    18.57,
+    17.774
+   ],
+   "shape_ok": true,
+   "bbox": [
+    792,
+    1537,
+    374,
+    315
+   ],
+   "crop_path": "crops/P1748.png",
+   "mean_lab": [
+    57.73,
+    -4.29,
+    36.43
+   ]
+  },
+  {
+   "id": "P1749",
+   "scan_id": "S0046",
+   "index_in_scan": 29,
+   "lote": 12,
+   "n_no_lote": 95,
+   "estado": "solta",
+   "celula": null,
+   "theta_deg": null,
+   "seccao_id": null,
+   "same_as": null,
+   "flags": {
+    "touches_frame": false,
+    "touches_strip": false,
+    "is_cluster": false,
+    "objeto_duplo": false,
+    "contacto": {
+     "com": [
+      36
+     ],
+     "confianca": "alta",
+     "metodo": "conectividade",
+     "alterado": true
+    }
+   },
+   "area_mm2": 400.09,
+   "cls": "BTTT",
+   "n_flat": 0,
+   "chords_mm": [
+    18.49,
+    16.16,
+    18.117,
+    19.25
+   ],
+   "shape_ok": true,
+   "bbox": [
+    1238,
+    1548,
+    302,
+    354
+   ],
+   "crop_path": "crops/P1749.png",
+   "mean_lab": [
+    58.48,
+    -5.22,
+    38.08
+   ]
+  },
+  {
+   "id": "P1750",
+   "scan_id": "S0046",
+   "index_in_scan": 30,
+   "lote": 12,
+   "n_no_lote": 96,
+   "estado": "emparelhada",
+   "celula": null,
+   "theta_deg": null,
+   "seccao_id": null,
+   "same_as": null,
+   "flags": {
+    "touches_frame": false,
+    "touches_strip": false,
+    "is_cluster": false,
+    "objeto_duplo": false
+   },
+   "area_mm2": 386.09,
+   "cls": "BTBT",
+   "n_flat": 0,
+   "chords_mm": [
+    17.524,
+    17.95,
+    18.932,
+    19.722
+   ],
+   "shape_ok": true,
+   "bbox": [
+    1570,
+    1533,
+    260,
+    368
+   ],
+   "crop_path": "crops/P1750.png",
+   "mean_lab": [
+    69.47,
+    -3.8,
+    45.2
+   ]
+  },
+  {
+   "id": "P1751",
+   "scan_id": "S0046",
+   "index_in_scan": 31,
+   "lote": 12,
+   "n_no_lote": 97,
+   "estado": "solta",
+   "celula": null,
+   "theta_deg": null,
+   "seccao_id": null,
+   "same_as": null,
+   "flags": {
+    "touches_frame": false,
+    "touches_strip": false,
+    "is_cluster": false,
+    "objeto_duplo": false
+   },
+   "area_mm2": 344.15,
+   "cls": "BBBT",
+   "n_flat": 0,
+   "chords_mm": [
+    19.706,
+    18.987,
+    17.837,
+    19.337
+   ],
+   "shape_ok": true,
+   "bbox": [
+    1850,
+    1596,
+    280,
+    314
+   ],
+   "crop_path": "crops/P1751.png",
+   "mean_lab": [
+    62.24,
+    -2.63,
+    42.11
+   ]
+  },
+  {
+   "id": "P1752",
+   "scan_id": "S0046",
+   "index_in_scan": 32,
+   "lote": 12,
+   "n_no_lote": 98,
+   "estado": "solta",
+   "celula": null,
+   "theta_deg": null,
+   "seccao_id": null,
+   "same_as": null,
+   "flags": {
+    "touches_frame": false,
+    "touches_strip": false,
+    "is_cluster": false,
+    "objeto_duplo": false
+   },
+   "area_mm2": 434.03,
+   "cls": "BTTT",
+   "n_flat": 0,
+   "chords_mm": [
+    18.235,
+    16.357,
+    17.872,
+    19.432
+   ],
+   "shape_ok": true,
+   "bbox": [
+    2130,
+    1567,
+    313,
+    371
+   ],
+   "crop_path": "crops/P1752.png",
+   "mean_lab": [
+    58.67,
+    -0.96,
+    37.02
+   ]
+  },
+  {
+   "id": "P1753",
+   "scan_id": "S0046",
+   "index_in_scan": 50,
+   "lote": 12,
+   "n_no_lote": 99,
+   "estado": "solta",
+   "celula": null,
+   "theta_deg": null,
+   "seccao_id": null,
+   "same_as": null,
+   "flags": {
+    "touches_frame": false,
+    "touches_strip": false,
+    "is_cluster": false,
+    "objeto_duplo": false
+   },
+   "area_mm2": 362.18,
+   "cls": "BBTT",
+   "n_flat": 0,
+   "chords_mm": [
+    18.416,
+    16.551,
+    18.592,
+    18.173
+   ],
+   "shape_ok": true,
+   "bbox": [
+    21,
+    2806,
+    286,
+    312
+   ],
+   "crop_path": "crops/P1753.png",
+   "mean_lab": [
+    56.0,
+    3.47,
+    39.06
+   ]
+  },
+  {
+   "id": "P1754",
+   "scan_id": "S0046",
+   "index_in_scan": 39,
+   "lote": 12,
+   "n_no_lote": 100,
+   "estado": "solta",
+   "celula": null,
+   "theta_deg": null,
+   "seccao_id": null,
+   "same_as": null,
+   "flags": {
+    "touches_frame": false,
+    "touches_strip": false,
+    "is_cluster": false,
+    "objeto_duplo": false
+   },
+   "area_mm2": 413.08,
+   "cls": "BBTT",
+   "n_flat": 0,
+   "chords_mm": [
+    17.629,
+    19.615,
+    20.239,
+    18.491
+   ],
+   "shape_ok": true,
+   "bbox": [
+    42,
+    2129,
+    315,
+    332
+   ],
+   "crop_path": "crops/P1754.png",
+   "mean_lab": [
+    60.68,
+    1.23,
+    41.21
+   ]
+  },
+  {
+   "id": "P1755",
+   "scan_id": "S0046",
+   "index_in_scan": 43,
+   "lote": 12,
+   "n_no_lote": 101,
+   "estado": "solta",
+   "celula": null,
+   "theta_deg": null,
+   "seccao_id": null,
+   "same_as": null,
+   "flags": {
+    "touches_frame": false,
+    "touches_strip": false,
+    "is_cluster": false,
+    "objeto_duplo": false
+   },
+   "area_mm2": 338.64,
+   "cls": "BBBT",
+   "n_flat": 0,
+   "chords_mm": [
+    20.034,
+    18.144,
+    19.352,
+    17.032
+   ],
+   "shape_ok": true,
+   "bbox": [
+    51,
+    2507,
+    311,
+    260
+   ],
+   "crop_path": "crops/P1755.png",
+   "mean_lab": [
+    63.08,
+    -4.1,
+    40.15
+   ]
+  },
+  {
+   "id": "P1756",
+   "scan_id": "S0046",
+   "index_in_scan": 33,
+   "lote": 12,
+   "n_no_lote": 102,
+   "estado": "solta",
+   "celula": null,
+   "theta_deg": null,
+   "seccao_id": null,
+   "same_as": null,
+   "flags": {
+    "touches_frame": false,
+    "touches_strip": false,
+    "is_cluster": false,
+    "objeto_duplo": false
+   },
+   "area_mm2": 332.04,
+   "cls": "BBBT",
+   "n_flat": 0,
+   "chords_mm": [
+    18.814,
+    18.364,
+    18.761,
+    17.597
+   ],
+   "shape_ok": true,
+   "bbox": [
+    85,
+    1835,
+    301,
+    248
+   ],
+   "crop_path": "crops/P1756.png",
+   "mean_lab": [
+    65.86,
+    -2.24,
+    42.66
+   ]
+  },
+  {
+   "id": "P1757",
+   "scan_id": "S0046",
+   "index_in_scan": 40,
+   "lote": 12,
+   "n_no_lote": 103,
+   "estado": "solta",
+   "celula": null,
+   "theta_deg": null,
+   "seccao_id": null,
+   "same_as": null,
+   "flags": {
+    "touches_frame": false,
+    "touches_strip": false,
+    "is_cluster": false,
+    "objeto_duplo": false
+   },
+   "area_mm2": 317.58,
+   "cls": "BBBT",
+   "n_flat": 0,
+   "chords_mm": [
+    15.996,
+    18.485,
+    18.31,
+    18.193
+   ],
+   "shape_ok": true,
+   "bbox": [
+    374,
+    2295,
+    318,
+    254
+   ],
+   "crop_path": "crops/P1757.png",
+   "mean_lab": [
+    66.23,
+    -1.7,
+    44.95
+   ]
+  },
+  {
+   "id": "P1758",
+   "scan_id": "S0046",
+   "index_in_scan": 34,
+   "lote": 12,
+   "n_no_lote": 104,
+   "estado": "posicao_conhecida",
+   "celula": [
+    32,
+    56
+   ],
+   "theta_deg": null,
+   "seccao_id": null,
+   "same_as": null,
+   "flags": {
+    "touches_frame": false,
+    "touches_strip": false,
+    "is_cluster": false,
+    "objeto_duplo": false
+   },
+   "area_mm2": 382.67,
+   "cls": "BTBT",
+   "n_flat": 0,
+   "chords_mm": [
+    19.072,
+    19.355,
+    18.86,
+    17.883
+   ],
+   "shape_ok": true,
+   "bbox": [
+    443,
+    1863,
+    247,
+    387
+   ],
+   "crop_path": "crops/P1758.png",
+   "mean_lab": [
+    70.57,
+    -3.41,
+    48.0
+   ]
+  },
+  {
+   "id": "P1759",
+   "scan_id": "S0046",
+   "index_in_scan": 46,
+   "lote": 12,
+   "n_no_lote": 105,
+   "estado": "solta",
+   "celula": null,
+   "theta_deg": null,
+   "seccao_id": null,
+   "same_as": null,
+   "flags": {
+    "touches_frame": false,
+    "touches_strip": false,
+    "is_cluster": false,
+    "objeto_duplo": false
+   },
+   "area_mm2": 430.84,
+   "cls": "BTBT",
+   "n_flat": 0,
+   "chords_mm": [
+    21.181,
+    18.313,
+    19.744,
+    18.393
+   ],
+   "shape_ok": true,
+   "bbox": [
+    375,
+    2663,
+    393,
+    273
+   ],
+   "crop_path": "crops/P1759.png",
+   "mean_lab": [
+    67.6,
+    -0.94,
+    45.19
+   ]
+  },
+  {
+   "id": "P1760",
+   "scan_id": "S0046",
+   "index_in_scan": 35,
+   "lote": 12,
+   "n_no_lote": 106,
+   "estado": "solta",
+   "celula": null,
+   "theta_deg": null,
+   "seccao_id": null,
+   "same_as": null,
+   "flags": {
+    "touches_frame": false,
+    "touches_strip": false,
+    "is_cluster": false,
+    "objeto_duplo": false
+   },
+   "area_mm2": 431.17,
+   "cls": "TTTT",
+   "n_flat": 0,
+   "chords_mm": [
+    17.657,
+    16.972,
+    16.949,
+    17.019
+   ],
+   "shape_ok": true,
+   "bbox": [
+    740,
+    1881,
+    360,
+    341
+   ],
+   "crop_path": "crops/P1760.png",
+   "mean_lab": [
+    60.83,
+    3.38,
+    43.42
+   ]
+  },
+  {
+   "id": "P1761",
+   "scan_id": "S0046",
+   "index_in_scan": 41,
+   "lote": 12,
+   "n_no_lote": 107,
+   "estado": "solta",
+   "celula": null,
+   "theta_deg": null,
+   "seccao_id": null,
+   "same_as": null,
+   "flags": {
+    "touches_frame": false,
+    "touches_strip": false,
+    "is_cluster": false,
+    "objeto_duplo": false
+   },
+   "area_mm2": 339.54,
+   "cls": "BBTT",
+   "n_flat": 0,
+   "chords_mm": [
+    17.369,
+    17.754,
+    18.294,
+    15.031
+   ],
+   "shape_ok": true,
+   "bbox": [
+    788,
+    2308,
+    295,
+    305
+   ],
+   "crop_path": "crops/P1761.png",
+   "mean_lab": [
+    65.42,
+    -1.88,
+    44.09
+   ]
+  },
+  {
+   "id": "P1762",
+   "scan_id": "S0046",
+   "index_in_scan": 47,
+   "lote": 12,
+   "n_no_lote": 108,
+   "estado": "solta",
+   "celula": null,
+   "theta_deg": null,
+   "seccao_id": null,
+   "same_as": null,
+   "flags": {
+    "touches_frame": false,
+    "touches_strip": false,
+    "is_cluster": false,
+    "objeto_duplo": false,
+    "contacto": {
+     "com": [
+      55
+     ],
+     "confianca": "alta",
+     "metodo": "conectividade",
+     "alterado": false
+    }
+   },
+   "area_mm2": 441.29,
+   "cls": "TTTT",
+   "n_flat": 0,
+   "chords_mm": [
+    16.863,
+    17.854,
+    17.518,
+    17.659
+   ],
+   "shape_ok": true,
+   "bbox": [
+    796,
+    2670,
+    355,
+    365
+   ],
+   "crop_path": "crops/P1762.png",
+   "mean_lab": [
+    59.99,
+    2.95,
+    44.44
+   ]
+  },
+  {
+   "id": "P1763",
+   "scan_id": "S0046",
+   "index_in_scan": 36,
+   "lote": 12,
+   "n_no_lote": 109,
+   "estado": "emparelhada",
+   "celula": null,
+   "theta_deg": null,
+   "seccao_id": null,
+   "same_as": null,
+   "flags": {
+    "touches_frame": false,
+    "touches_strip": false,
+    "is_cluster": false,
+    "objeto_duplo": false,
+    "contacto": {
+     "com": [
+      29
+     ],
+     "confianca": "alta",
+     "metodo": "conectividade",
+     "alterado": true
+    }
+   },
+   "area_mm2": 386.16,
+   "cls": "BBTT",
+   "n_flat": 0,
+   "chords_mm": [
+    18.34,
+    17.702,
+    18.96,
+    18.353
+   ],
+   "shape_ok": true,
+   "bbox": [
+    1134,
+    1888,
+    307,
+    313
+   ],
+   "crop_path": "crops/P1763.png",
+   "mean_lab": [
+    60.56,
+    8.89,
+    42.64
+   ]
+  },
+  {
+   "id": "P1764",
+   "scan_id": "S0046",
+   "index_in_scan": 42,
+   "lote": 12,
+   "n_no_lote": 110,
+   "estado": "solta",
+   "celula": null,
+   "theta_deg": null,
+   "seccao_id": null,
+   "same_as": null,
+   "flags": {
+    "touches_frame": false,
+    "touches_strip": false,
+    "is_cluster": false,
+    "objeto_duplo": false
+   },
+   "area_mm2": 411.84,
+   "cls": "BTTT",
+   "n_flat": 0,
+   "chords_mm": [
+    18.243,
+    17.811,
+    20.223,
+    18.102
+   ],
+   "shape_ok": true,
+   "bbox": [
+    1118,
+    2256,
+    366,
+    301
+   ],
+   "crop_path": "crops/P1764.png",
+   "mean_lab": [
+    73.66,
+    -0.09,
+    49.06
+   ]
+  },
+  {
+   "id": "P1765",
+   "scan_id": "S0046",
+   "index_in_scan": 48,
+   "lote": 12,
+   "n_no_lote": 111,
+   "estado": "solta",
+   "celula": null,
+   "theta_deg": null,
+   "seccao_id": null,
+   "same_as": null,
+   "flags": {
+    "touches_frame": false,
+    "touches_strip": false,
+    "is_cluster": false,
+    "objeto_duplo": false,
+    "recuperado_mm2": 19.64
+   },
+   "area_mm2": 379.45,
+   "cls": "BTTT",
+   "n_flat": 0,
+   "chords_mm": [
+    18.189,
+    17.403,
+    18.451,
+    18.198
+   ],
+   "shape_ok": true,
+   "bbox": [
+    1165,
+    2621,
+    351,
+    296
+   ],
+   "crop_path": "crops/P1765.png",
+   "mean_lab": [
+    55.2,
+    4.61,
+    40.95
+   ]
+  },
+  {
+   "id": "P1766",
+   "scan_id": "S0046",
+   "index_in_scan": 37,
+   "lote": 12,
+   "n_no_lote": 112,
+   "estado": "posicao_conhecida",
+   "celula": [
+    30,
+    48
+   ],
+   "theta_deg": null,
+   "seccao_id": null,
+   "same_as": null,
+   "flags": {
+    "touches_frame": false,
+    "touches_strip": false,
+    "is_cluster": false,
+    "objeto_duplo": false
+   },
+   "area_mm2": 413.04,
+   "cls": "BTTT",
+   "n_flat": 0,
+   "chords_mm": [
+    17.389,
+    18.237,
+    17.871,
+    18.874
+   ],
+   "shape_ok": true,
+   "bbox": [
+    1557,
+    1987,
+    302,
+    363
+   ],
+   "crop_path": "crops/P1766.png",
+   "mean_lab": [
+    60.19,
+    2.69,
+    41.64
+   ]
+  },
+  {
+   "id": "P1767",
+   "scan_id": "S0046",
+   "index_in_scan": 44,
+   "lote": 12,
+   "n_no_lote": 113,
+   "estado": "colocada",
+   "celula": [
+    38,
+    55
+   ],
+   "theta_deg": null,
+   "seccao_id": "G0115",
+   "same_as": null,
+   "flags": {
+    "touches_frame": false,
+    "touches_strip": false,
+    "is_cluster": false,
+    "objeto_duplo": false
+   },
+   "area_mm2": 396.34,
+   "cls": "BTBT",
+   "n_flat": 0,
+   "chords_mm": [
+    18.438,
+    18.579,
+    19.479,
+    18.29
+   ],
+   "shape_ok": true,
+   "bbox": [
+    1585,
+    2358,
+    248,
+    377
+   ],
+   "crop_path": "crops/P1767.png",
+   "mean_lab": [
+    65.94,
+    -2.07,
+    45.56
+   ]
+  },
+  {
+   "id": "P1768",
+   "scan_id": "S0046",
+   "index_in_scan": 51,
+   "lote": 12,
+   "n_no_lote": 114,
+   "estado": "posicao_conhecida",
+   "celula": [
+    29,
+    52
+   ],
+   "theta_deg": -4.7,
+   "seccao_id": null,
+   "same_as": null,
+   "flags": {
+    "touches_frame": false,
+    "touches_strip": false,
+    "is_cluster": false,
+    "objeto_duplo": false
+   },
+   "area_mm2": 371.38,
+   "cls": "BBBT",
+   "n_flat": 0,
+   "chords_mm": [
+    18.67,
+    19.05,
+    18.061,
+    20.221
+   ],
+   "shape_ok": true,
+   "bbox": [
+    1547,
+    2834,
+    340,
+    261
+   ],
+   "crop_path": "crops/P1768.png",
+   "mean_lab": [
+    67.91,
+    -0.44,
+    45.16
+   ]
+  },
+  {
+   "id": "P1769",
+   "scan_id": "S0046",
+   "index_in_scan": 38,
+   "lote": 12,
+   "n_no_lote": 115,
+   "estado": "solta",
+   "celula": null,
+   "theta_deg": null,
+   "seccao_id": null,
+   "same_as": null,
+   "flags": {
+    "touches_frame": false,
+    "touches_strip": false,
+    "is_cluster": false,
+    "objeto_duplo": false
+   },
+   "area_mm2": 376.11,
+   "cls": "BTBT",
+   "n_flat": 0,
+   "chords_mm": [
+    19.853,
+    18.749,
+    17.04,
+    18.388
+   ],
+   "shape_ok": true,
+   "bbox": [
+    1905,
+    2018,
+    361,
+    263
+   ],
+   "crop_path": "crops/P1769.png",
+   "mean_lab": [
+    66.13,
+    -2.76,
+    43.07
+   ]
+  },
+  {
+   "id": "P1770",
+   "scan_id": "S0046",
+   "index_in_scan": 49,
+   "lote": 12,
+   "n_no_lote": 116,
+   "estado": "solta",
+   "celula": null,
+   "theta_deg": null,
+   "seccao_id": null,
+   "same_as": null,
+   "flags": {
+    "touches_frame": false,
+    "touches_strip": false,
+    "is_cluster": false,
+    "objeto_duplo": false
+   },
+   "area_mm2": 357.23,
+   "cls": "BBBB",
+   "n_flat": 0,
+   "chords_mm": [
+    18.392,
+    19.736,
+    18.164,
+    19.442
+   ],
+   "shape_ok": true,
+   "bbox": [
+    1955,
+    2729,
+    272,
+    263
+   ],
+   "crop_path": "crops/P1770.png",
+   "mean_lab": [
+    50.58,
+    7.43,
+    36.5
+   ]
+  },
+  {
+   "id": "P1771",
+   "scan_id": "S0046",
+   "index_in_scan": 45,
+   "lote": 12,
+   "n_no_lote": 117,
+   "estado": "solta",
+   "celula": null,
+   "theta_deg": null,
+   "seccao_id": null,
+   "same_as": null,
+   "flags": {
+    "touches_frame": false,
+    "touches_strip": false,
+    "is_cluster": false,
+    "objeto_duplo": false
+   },
+   "area_mm2": 366.19,
+   "cls": "BBTT",
+   "n_flat": 0,
+   "chords_mm": [
+    20.112,
+    18.79,
+    17.308,
+    17.714
+   ],
+   "shape_ok": true,
+   "bbox": [
+    1977,
+    2338,
+    306,
+    299
+   ],
+   "crop_path": "crops/P1771.png",
+   "mean_lab": [
+    66.45,
+    -1.55,
+    44.42
+   ]
+  },
+  {
+   "id": "P1772",
+   "scan_id": "S0046",
+   "index_in_scan": 52,
+   "lote": 12,
+   "n_no_lote": 118,
+   "estado": "solta",
+   "celula": null,
+   "theta_deg": null,
+   "seccao_id": null,
+   "same_as": null,
+   "flags": {
+    "touches_frame": false,
+    "touches_strip": false,
+    "is_cluster": false,
+    "objeto_duplo": false
+   },
+   "area_mm2": 379.52,
+   "cls": "BTBT",
+   "n_flat": 0,
+   "chords_mm": [
+    20.593,
+    17.008,
+    20.918,
+    16.994
+   ],
+   "shape_ok": true,
+   "bbox": [
+    62,
+    3148,
+    350,
+    271
+   ],
+   "crop_path": "crops/P1772.png",
+   "mean_lab": [
+    58.29,
+    1.21,
+    40.63
+   ]
+  },
+  {
+   "id": "P1773",
+   "scan_id": "S0046",
+   "index_in_scan": 53,
+   "lote": 12,
+   "n_no_lote": 119,
+   "estado": "solta",
+   "celula": null,
+   "theta_deg": null,
+   "seccao_id": null,
+   "same_as": null,
+   "flags": {
+    "touches_frame": false,
+    "touches_strip": false,
+    "is_cluster": false,
+    "objeto_duplo": false
+   },
+   "area_mm2": 398.25,
+   "cls": "BBTT",
+   "n_flat": 0,
+   "chords_mm": [
+    20.3,
+    18.531,
+    17.792,
+    19.159
+   ],
+   "shape_ok": true,
+   "bbox": [
+    432,
+    3014,
+    311,
+    335
+   ],
+   "crop_path": "crops/P1773.png",
+   "mean_lab": [
+    54.95,
+    -0.47,
+    36.25
+   ]
+  },
+  {
+   "id": "P1774",
+   "scan_id": "S0046",
+   "index_in_scan": 54,
+   "lote": 12,
+   "n_no_lote": 120,
+   "estado": "colocada",
+   "celula": [
+    40,
+    58
+   ],
+   "theta_deg": null,
+   "seccao_id": "G0124",
+   "same_as": null,
+   "flags": {
+    "touches_frame": false,
+    "touches_strip": false,
+    "is_cluster": false,
+    "objeto_duplo": false
+   },
+   "area_mm2": 378.0,
+   "cls": "BBTT",
+   "n_flat": 0,
+   "chords_mm": [
+    19.812,
+    17.839,
+    19.901,
+    17.19
+   ],
+   "shape_ok": true,
+   "bbox": [
+    759,
+    3098,
+    309,
+    313
+   ],
+   "crop_path": "crops/P1774.png",
+   "mean_lab": [
+    52.1,
+    0.53,
+    34.45
+   ]
+  },
+  {
+   "id": "P1775",
+   "scan_id": "S0046",
+   "index_in_scan": 55,
+   "lote": 12,
+   "n_no_lote": 121,
+   "estado": "solta",
+   "celula": null,
+   "theta_deg": null,
+   "seccao_id": null,
+   "same_as": null,
+   "flags": {
+    "touches_frame": false,
+    "touches_strip": false,
+    "is_cluster": false,
+    "objeto_duplo": false,
+    "contacto": {
+     "com": [
+      47
+     ],
+     "confianca": "alta",
+     "metodo": "conectividade",
+     "alterado": false
+    }
+   },
+   "area_mm2": 370.87,
+   "cls": "BTTT",
+   "n_flat": 0,
+   "chords_mm": [
+    17.605,
+    19.214,
+    16.783,
+    16.931
+   ],
+   "shape_ok": true,
+   "bbox": [
+    1135,
+    3030,
+    296,
+    337
+   ],
+   "crop_path": "crops/P1775.png",
+   "mean_lab": [
+    68.77,
+    1.31,
+    48.89
+   ]
+  },
+  {
+   "id": "P1776",
+   "scan_id": "S0046",
+   "index_in_scan": 56,
+   "lote": 12,
+   "n_no_lote": 122,
+   "estado": "solta",
+   "celula": null,
+   "theta_deg": null,
+   "seccao_id": null,
+   "same_as": null,
+   "flags": {
+    "touches_frame": false,
+    "touches_strip": false,
+    "is_cluster": false,
+    "objeto_duplo": false,
+    "recuperado_mm2": 22.64
+   },
+   "area_mm2": 403.48,
+   "cls": "BTTT",
+   "n_flat": 0,
+   "chords_mm": [
+    18.325,
+    18.657,
+    20.298,
+    17.248
+   ],
+   "shape_ok": true,
+   "bbox": [
+    1473,
+    3130,
+    358,
+    317
+   ],
+   "crop_path": "crops/P1776.png",
+   "mean_lab": [
+    63.57,
+    -4.01,
+    41.98
+   ]
+  },
+  {
+   "id": "P1777",
+   "scan_id": "S0046",
+   "index_in_scan": 57,
+   "lote": 12,
+   "n_no_lote": 123,
+   "estado": "solta",
+   "celula": null,
+   "theta_deg": null,
+   "seccao_id": null,
+   "same_as": null,
+   "flags": {
+    "touches_frame": false,
+    "touches_strip": false,
+    "is_cluster": false,
+    "objeto_duplo": false
+   },
+   "area_mm2": 394.28,
+   "cls": "BBTT",
+   "n_flat": 0,
+   "chords_mm": [
+    18.08,
+    18.216,
+    20.016,
+    19.022
+   ],
+   "shape_ok": true,
+   "bbox": [
+    1910,
+    3134,
+    304,
+    328
+   ],
+   "crop_path": "crops/P1777.png",
+   "mean_lab": [
+    48.33,
+    2.55,
+    34.82
+   ]
+  }
+ ]
+}

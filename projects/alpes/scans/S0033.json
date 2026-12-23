@@ -290,36 +290,29 @@
     "touches_strip": false,
     "is_cluster": false,
     "objeto_duplo": false,
-    "contacto": {
-     "com": [
-      6
-     ],
-     "confianca": "alta",
-     "metodo": "conectividade",
-     "alterado": false
-    }
+    "manual_override": true
    },
-   "area_mm2": 383.02,
+   "area_mm2": 367.58,
    "cls": "BBBT",
    "n_flat": 0,
    "chords_mm": [
-    18.548,
-    19.349,
-    18.762,
-    19.454
+    18.242,
+    19.506,
+    18.592,
+    19.261
    ],
    "shape_ok": true,
    "bbox": [
-    529,
-    1395,
-    330,
-    321
+    532,
+    1396,
+    327,
+    320
    ],
    "crop_path": "crops/P1179.png",
    "mean_lab": [
-    61.08,
-    -9.09,
-    26.7
+    61.2,
+    -7.68,
+    26.35
    ]
   },
   {

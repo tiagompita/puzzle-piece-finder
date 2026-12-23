@@ -2823,24 +2823,16 @@
     "touches_strip": false,
     "is_cluster": false,
     "objeto_duplo": false,
-    "contacto": {
-     "com": [
-      51,
-      52
-     ],
-     "confianca": "alta",
-     "metodo": "conectividade",
-     "alterado": true
-    }
+    "manual_override": true
    },
-   "area_mm2": 407.25,
+   "area_mm2": 408.11,
    "cls": "BTTT",
    "n_flat": 0,
    "chords_mm": [
-    18.712,
-    17.602,
-    17.723,
-    16.953
+    18.682,
+    17.658,
+    17.706,
+    16.94
    ],
    "shape_ok": true,
    "bbox": [
@@ -2851,9 +2843,9 @@
    ],
    "crop_path": "crops/P1392.png",
    "mean_lab": [
-    56.35,
-    1.93,
-    30.45
+    56.41,
+    1.88,
+    30.47
    ]
   },
   {
@@ -2914,9 +2906,12 @@
    "index_in_scan": 60,
    "lote": 9,
    "n_no_lote": 61,
-   "estado": "solta",
-   "celula": null,
-   "theta_deg": null,
+   "estado": "colocada",
+   "celula": [
+    16,
+    18
+   ],
+   "theta_deg": -0.7613735286337544,
    "seccao_id": null,
    "same_as": null,
    "flags": {

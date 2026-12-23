@@ -1,0 +1,94 @@
+{
+ "id": "G0137",
+ "scan_id": null,
+ "kind": "seccao",
+ "cells_local": {
+  "P2550": [
+   0,
+   1
+  ],
+  "P2461": [
+   1,
+   0
+  ],
+  "P2590": [
+   1,
+   1
+  ],
+  "P2503": [
+   2,
+   0
+  ],
+  "P2483": [
+   2,
+   1
+  ],
+  "P2591": [
+   3,
+   0
+  ],
+  "P2552": [
+   3,
+   1
+  ],
+  "P2192": [
+   4,
+   1
+  ]
+ },
+ "anchor": {
+  "anchored": false,
+  "l0": null,
+  "c0": null,
+  "rot": 0,
+  "mirror": false,
+  "fonte": null,
+  "confianca": null,
+  "margin": null
+ },
+ "candidates": [
+  {
+   "cell0": [
+    26,
+    4
+   ],
+   "rot": 270,
+   "mirror": false,
+   "score": 2.874,
+   "margin": 99.0
+  },
+  {
+   "cell0": [
+    26,
+    5
+   ],
+   "rot": 270,
+   "mirror": false,
+   "score": 18.393,
+   "margin": 99.0
+  },
+  {
+   "cell0": [
+    27,
+    8
+   ],
+   "rot": 270,
+   "mirror": false,
+   "score": 45.657,
+   "margin": 1.579
+  }
+ ],
+ "notes": "montado pelo Tiago (tenho assim)",
+ "rot_local": {
+  "P2550": 0,
+  "P2461": 3,
+  "P2590": 1,
+  "P2503": 2,
+  "P2483": 1,
+  "P2591": 3,
+  "P2552": 0,
+  "P2192": 0
+ },
+ "proposta": "J-P2192.0-P2552.2~P2461.0-P2590.0~P2461.1-P2503.2~P2483.0-P2503.3~P2483.1-P2590.3~P2483.3-P2552.0~P2503.0-P2591.3~P2550.2-P2590.1~P2552.3-P2591.0",
+ "fonte": "tiago"
+}

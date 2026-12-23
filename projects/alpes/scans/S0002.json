@@ -332,29 +332,30 @@
     "touches_frame": false,
     "touches_strip": false,
     "is_cluster": false,
-    "objeto_duplo": false
+    "objeto_duplo": false,
+    "manual_override": true
    },
-   "area_mm2": 418.86,
+   "area_mm2": 420.48,
    "cls": "BTFT",
    "n_flat": 1,
    "chords_mm": [
-    18.838,
-    19.141,
-    18.515,
-    19.185
+    18.982,
+    19.097,
+    18.562,
+    19.109
    ],
    "shape_ok": true,
    "bbox": [
     1044,
-    906,
+    905,
     381,
-    261
+    262
    ],
    "crop_path": "crops/P0028.png",
    "mean_lab": [
-    35.93,
-    -15.32,
-    22.4
+    36.09,
+    -15.37,
+    22.45
    ]
   },
   {

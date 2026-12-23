@@ -447,29 +447,30 @@
     "touches_frame": false,
     "touches_strip": false,
     "is_cluster": false,
-    "objeto_duplo": false
+    "objeto_duplo": false,
+    "manual_override": true
    },
-   "area_mm2": 386.83,
+   "area_mm2": 392.65,
    "cls": "BTBT",
    "n_flat": 0,
    "chords_mm": [
-    19.478,
-    19.022,
-    18.673,
-    16.949
+    19.602,
+    19.018,
+    19.203,
+    16.724
    ],
    "shape_ok": true,
    "bbox": [
     1731,
-    401,
-    361,
-    266
+    399,
+    362,
+    268
    ],
    "crop_path": "crops/P0355.png",
    "mean_lab": [
-    33.22,
-    -17.18,
-    20.47
+    33.8,
+    -17.38,
+    20.61
    ]
   },
   {
@@ -610,29 +611,30 @@
     "touches_frame": false,
     "touches_strip": false,
     "is_cluster": false,
-    "objeto_duplo": false
+    "objeto_duplo": false,
+    "manual_override": true
    },
-   "area_mm2": 402.26,
+   "area_mm2": 405.78,
    "cls": "BTBT",
    "n_flat": 0,
    "chords_mm": [
-    17.419,
-    20.619,
-    18.415,
-    19.285
+    17.395,
+    20.664,
+    18.368,
+    19.302
    ],
    "shape_ok": true,
    "bbox": [
     866,
     757,
-    262,
+    263,
     373
    ],
    "crop_path": "crops/P0359.png",
    "mean_lab": [
-    32.62,
-    -18.43,
-    20.23
+    32.94,
+    -18.51,
+    20.3
    ]
   },
   {
@@ -650,29 +652,30 @@
     "touches_frame": false,
     "touches_strip": false,
     "is_cluster": false,
-    "objeto_duplo": false
+    "objeto_duplo": false,
+    "manual_override": true
    },
-   "area_mm2": 382.65,
+   "area_mm2": 387.71,
    "cls": "BTBT",
    "n_flat": 0,
    "chords_mm": [
-    19.266,
-    16.904,
-    18.543,
-    17.182
+    19.157,
+    17.034,
+    18.491,
+    17.293
    ],
    "shape_ok": true,
    "bbox": [
     1259,
-    830,
-    364,
-    250
+    829,
+    365,
+    251
    ],
    "crop_path": "crops/P0360.png",
    "mean_lab": [
-    34.19,
-    -19.83,
-    22.52
+    34.64,
+    -19.94,
+    22.63
    ]
   },
   {
@@ -1224,16 +1227,17 @@
     "touches_frame": false,
     "touches_strip": false,
     "is_cluster": false,
-    "objeto_duplo": false
+    "objeto_duplo": false,
+    "manual_override": true
    },
-   "area_mm2": 347.22,
+   "area_mm2": 349.05,
    "cls": "BBTF",
    "n_flat": 1,
    "chords_mm": [
-    18.063,
-    18.68,
-    18.16,
-    18.948
+    18.087,
+    18.696,
+    18.129,
+    18.921
    ],
    "shape_ok": true,
    "bbox": [
@@ -1244,9 +1248,9 @@
    ],
    "crop_path": "crops/P0374.png",
    "mean_lab": [
-    32.89,
-    -16.38,
-    18.64
+    33.12,
+    -16.45,
+    18.69
    ]
   },
   {
