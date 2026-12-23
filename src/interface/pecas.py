@@ -100,7 +100,7 @@ def vista(lots: list, fila_itens: Iterable[dict], soltos: Iterable[str], reporta
 			sacos.append({"id": f"saco-{L['lote']}", "lote": L["lote"], "legado": False, "titulo": f"Saco {L['lote']}",
 						  "subtitulo": f"{n} peça{'s' if n != 1 else ''}" + (f" · {n_b} para ir buscar" if n_b else ""),
 						  "n": n, "n_buscar": n_b,
-						  "folhas": [{"scan_id": f["scan_id"], "n": f.get("n"), "url": f.get("url")} for f in L.get("folhas") or []],
+						  "folhas": [{"scan_id": f["scan_id"], "n": f.get("n"), "kind": f.get("kind"), "url": f.get("url")} for f in L.get("folhas") or []],
 						  "pecas": pecas})
 			continue
 		# sem saco: um bloco por folha, pela ordem dos scans

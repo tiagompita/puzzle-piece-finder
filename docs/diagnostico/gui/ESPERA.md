@@ -35,3 +35,37 @@ imitar o Windows, 0,5 ms → 3,7 s e 4,8 s com a imagem (8 cliques).
 
 `GIL_SWITCH_S` passa a 1 ms; no Windows nunca menos do que isso (`apply_gil_interval`), e o relógio do processo passa a 1 ms
 (`timeBeginPeriod(1)`: o do Windows é de cerca de 15 ms, e uma espera de 1 ms demoraria isso).
+
+## 4. O cartão seguinte no clique (2026-12-23)
+
+Com a causa corrigida, gravar e refazer a lista ainda são segundos, e o cartão seguinte esperava por isso quando a lista
+calculada à frente não tinha chegado a tempo. Agora não espera (`avancar` em `novo.js`): no clique mostra-se a lista que o
+browser já tem, sem
+
+- as peças clicadas (num cartão de grupo, todas as do grupo);
+- as casas de cada clique e, num «Encaixa», as casas ao lado (a peça nova muda as contas delas);
+- os outros cartões de grupo e de «juntar».
+
+Os cartões de grupo passam pela mesma fila: antes o painel ficava em «A pôr o grupo…» até a gravação acabar e depois voltava
+a mostrar o mesmo cartão até chegar a lista nova.
+
+Quando a lista nova chega, o cartão que o Tiago já tem à frente fica, mesmo que a ordem tenha mudado. Se a peça deixou de ser
+sugerida, o ecrã muda e uma linha diz qual era («Saco 3 · nº 33: deixou de ser sugerida…»). Aconteceu uma vez em 21 cliques.
+Se não sobra nenhum cartão, aparece «A preparar a próxima peça», como antes; se uma gravação falha, tudo pára nesse cartão.
+
+As imagens dos quatro cartões seguintes são pedidas antes do clique (`adiantarImagens`).
+
+Contas que deixaram de se fazer:
+
+- a lista calculada à frente (`/api/especular`) só para «Encaixa» e só 3 s depois de o cartão aparecer: num cartão
+  respondido logo, era trabalho deitado fora que atrasava a gravação;
+- o endereço da imagem de um grupo levava a versão do tabuleiro: cada peça posta fazia cada janela pedir outra vez todas as
+  imagens de grupos. Leva agora o conteúdo da imagem (`a=`), e só muda quando ela muda.
+
+`espera_real.py`, dados reais, duas janelas, espera do Windows imitada, 12 s entre cliques, 8 cliques: cartão com imagem em
+20 a 24 ms em todos; gravação 1,7 a 5,9 s (mediana 3,3 s), em fundo. **[NT] no PC do Tiago.**
+
+## 5. O que falta
+
+A peça acabada de pôr ainda demora a aparecer desenhada no tabuleiro (4 a 12 s na imitação do Windows): cada escrita encosta
+outra vez as peças às vizinhas (`sombra.offsets`, 1 a 2 s) e o tabuleiro refaz-se atrás do resto. Não atrasa o cartão seguinte.

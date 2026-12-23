@@ -51,9 +51,19 @@ async (limite) => {
     if (c && tc !== null) { const im = c.querySelector('.pimg img'); if (im && im.complete && im.naturalWidth) { ti = performance.now() - t0; break; } }
     await new Promise((r) => setTimeout(r, 20));
   }
-  return { de: p0, para: p1, cartao: tc, imagem: ti, t0 };
+  return { de: p0, para: p1, cartao: tc, imagem: ti, t0, avanco: !!(S.montar && S.montar.avanco) };
 }
 """
+
+
+def _cpu(pid):
+	"""Segundos de processador gastos pelo servidor (só Linux; None fora)."""
+	try:
+		with open(f"/proc/{pid}/stat") as fh:
+			x = fh.read().rsplit(")", 1)[1].split()
+		return (int(x[11]) + int(x[12])) / os.sysconf("SC_CLK_TCK")
+	except OSError:
+		return None
 
 
 def _get(base, path, timeout=60):
@@ -101,7 +111,11 @@ def corrida(a, porta):
 			if a.janelas > 1 and a.painel:
 				pgs[1].evaluate("([l, c]) => openPainel(l, c)", a.painel)
 			pg = pgs[0]
+			if a.sem_espec:
+				for x in pgs:
+					x.evaluate("() => { especular = () => {}; }")
 			pg.wait_for_timeout(int(a.assentar * 1000))
+			c0, t1 = _cpu(srv.pid), time.time()
 			for k in range(a.cliques):
 				r = pg.evaluate(CLIQUE, 90_000)
 				if r.get("erro"):
@@ -113,7 +127,11 @@ def corrida(a, porta):
 				r["post"] = round(ps[0]["t1"] - ps[0]["t0"]) if ps else None
 				out["cliques"].append(r)
 				print(k, {x: (round(v) if isinstance(v, float) else v) for x, v in r.items() if x != "t0"}, flush=True)
-			pg.wait_for_timeout(3000)
+			c1 = _cpu(srv.pid)
+			if c0 is not None and c1 is not None and out["cliques"]:
+				out["cpu_por_clique_s"] = round((c1 - c0) / len(out["cliques"]), 2)
+				out["cpu_ocupacao"] = round((c1 - c0) / (time.time() - t1), 2)
+			pg.wait_for_timeout(1000)
 			br.close()
 	finally:
 		srv.terminate()
@@ -140,6 +158,7 @@ def main():
 	ap.add_argument("--assentar", type=float, default=15.0, help="s entre as janelas abertas e o 1.º clique")
 	ap.add_argument("--painel", type=int, nargs=2, default=[38, 35])
 	ap.add_argument("--gil", type=float, default=None, help="--gil-intervalo do servidor")
+	ap.add_argument("--sem-espec", action="store_true", help="sem o cálculo do cartão seguinte antes do clique")
 	ap.add_argument("--preload", default=None, help="biblioteca a pré-carregar só no servidor (espera do GIL como no Windows)")
 	ap.add_argument("--porta", type=int, default=8797)
 	ap.add_argument("--guardar-log", action="store_true")

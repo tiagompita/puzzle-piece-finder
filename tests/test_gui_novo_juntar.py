@@ -85,9 +85,11 @@ def test_cartao_juntar_encaixa_e_desfazer(gb, browser):
 		assert pg.locator(f"{sel} #b-encaixa").inner_text().strip() == "Encaixa"
 		assert pg.locator(f"{sel} #b-nao").inner_text().strip() == "Não encaixa"
 		pg.click(f"{sel} #b-encaixa")
-		pg.wait_for_function(f"!document.querySelector(\"{sel}\")", timeout=20_000)
+		pg.wait_for_function(f"!document.querySelector(\"{sel}\")", timeout=20_000)       # o cartão seguinte no clique; a gravação depois
+		pg.wait_for_function("() => !S.busy && !S.fila.length", timeout=20_000)
 		assert set(gui.pr.sections[gid].cells_local) == {ids["W"], ids["W2"]}
 		pg.click("#b-desfazer-ultimo")
+		pg.wait_for_function("() => !S.busy && !S.pendente && !S.undo", timeout=20_000)
 		pg.wait_for_function(f"() => {{ S.pick = {prop['id']!r}; renderMontar(); return !!document.querySelector(\"{sel}\"); }}", timeout=20_000)
 		b = _snap(gui.pr)
 		assert b[0] == before[0] and b[2] == before[2]

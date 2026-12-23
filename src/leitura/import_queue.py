@@ -8,7 +8,8 @@ calls (one lock); every call appends one event and applies it, so ``snapshot()``
 the same file is identical.
 
 Events (``t`` = ISO time): ``job_added {id, lote, ficheiros, folhas: [{origem, pagina, caminho, ...}], dpi, tipo,
-pagina_legado, auto_anchor}`` (``tipo`` soltas | montado | blocos, 2026-11-30; an older event without it is soltas),
+pagina_legado, auto_anchor}`` (``tipo`` soltas | montado | blocos, 2026-11-30; an older event without it is soltas; ``reler``,
+2026-12-22: ``folhas`` = the one sheet already imported, ``{scan_id, n_folha, …}``, to be read again),
 ``job_started {id}``, ``job_sheet {id, k, n, caminho, estado: ok|ignorada|erro, scan_id, n_pecas, avisos, erro}``,
 ``job_done {id, n_folhas, n_pecas, propostas, segundos}``, ``job_failed {id, erro}``, ``job_cancelled {id}``,
 ``job_retried {id, motivo, cabeca}``, ``job_moved {id, posicao}``, ``job_stop_requested {id}`` («Parar» a job that
@@ -73,6 +74,8 @@ def apply_event(state: dict, ev: dict) -> None:
 		j["tentativas"] += 1
 	elif a == "job_sheet":
 		r = {k: ev.get(k) for k in ("k", "n", "caminho", "estado", "scan_id", "n_pecas", "avisos", "erro", "numeros", "t")}
+		if ev.get("texto"):
+			r["texto"] = ev["texto"]
 		j["resultados"] = [x for x in j["resultados"] if x.get("k") != r["k"]] + [r]
 		j["n_pecas"] = sum(int(x.get("n_pecas") or 0) for x in j["resultados"])
 	elif a == "job_done":
@@ -250,11 +253,13 @@ class ImportQueue:
 		return self._emit("job_started", id=jid)
 
 	def sheet(self, jid: str, k: int, n: int, *, caminho=None, estado: str, scan_id=None, n_pecas: int = 0, avisos=None,
-			  erro=None, numeros=None) -> dict:
+			  erro=None, numeros=None, texto: Optional[str] = None) -> dict:
+		"""One sheet finished. ``texto`` (only in the event when given): the result in words (a «reler» job)."""
 		if estado not in ("ok", "ignorada", "erro"):
 			raise QueueError(f"estado de folha inválido {estado!r}")
 		return self._emit("job_sheet", id=jid, k=int(k), n=int(n), caminho=caminho, estado=estado, scan_id=scan_id,
-						  n_pecas=int(n_pecas or 0), avisos=list(avisos or []), erro=erro, numeros=numeros)
+						  n_pecas=int(n_pecas or 0), avisos=list(avisos or []), erro=erro, numeros=numeros,
+						  **({"texto": texto} if texto else {}))
 
 	def done(self, jid: str, *, n_folhas: int, n_pecas: int, propostas=None, segundos=None, **extra) -> dict:
 		"""``extra``: measurements kept in the event (the server: ``wlock_folhas_s``, ``wlock_consulta_s``)."""

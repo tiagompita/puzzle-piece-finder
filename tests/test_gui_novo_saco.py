@@ -86,7 +86,7 @@ def test_encaixa_segue_o_mesmo_saco_com_especulacao(sacos, browser):
 	url, gui, ids = sacos
 	pg, errs = _open(browser, url)
 	try:
-		pg.wait_for_function("() => Object.values(S.espec).filter((e) => e.montar).length === 2", timeout=60_000)
+		pg.wait_for_function("() => Object.values(S.espec).filter((e) => e.montar).length === 1", timeout=60_000)
 		# a fila calculada em fundo para «Encaixa» já diz o saco 1 e a peça D
 		assert pg.evaluate(f"() => Object.entries(S.espec).some(([k, e]) => k.includes('confirmar') && e.montar.saco === 1)")
 		_seguinte_mesmo_saco(pg, gui, ids)

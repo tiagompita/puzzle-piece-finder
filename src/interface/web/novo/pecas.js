@@ -183,10 +183,11 @@ function renderPecas() {
     const grid = h("div", { class: "pc-grid" });
     for (const p of b.pecas) grid.append(pcTile(p));
     const folhas = (b.folhas || []).filter((f) => f.scan_id);
+    const reler = (f, i) => (b.lote !== null && b.lote !== undefined && f.kind === "soltas" ? relerBotao(b, f, i) : null);     // 2026-12-22
     const fl = !folhas.length ? null : (folhas.length === 1
-      ? h("button", { type: "button", class: "linkish pc-folha", onclick: () => pcFolha(b, folhas[0], 0) }, ico("scan-line"), "Ver a folha")
+      ? h("span", { class: "pc-folha-u" }, h("button", { type: "button", class: "linkish pc-folha", onclick: () => pcFolha(b, folhas[0], 0) }, ico("scan-line"), "Ver a folha"), reler(folhas[0], 0))
       : h("details", { class: "pc-folhas" }, h("summary", {}, `Folhas (${folhas.length})`),
-        h("div", { class: "pc-folhas-l" }, folhas.map((f, i) => h("button", { type: "button", class: "btn", onclick: () => pcFolha(b, f, i) }, `Folha ${i + 1} · ${plural(f.n || 0, "peça", "peças")}`)))));
+        h("div", { class: "pc-folhas-l" }, folhas.map((f, i) => h("span", { class: "pc-folha-u" }, h("button", { type: "button", class: "btn", onclick: () => pcFolha(b, f, i) }, `Folha ${i + 1} · ${plural(f.n || 0, "peça", "peças")}`), reler(f, i))))));
     const cnt = {};
     for (const p of b.pecas) {
       cnt[p.filtro] = (cnt[p.filtro] || 0) + 1;

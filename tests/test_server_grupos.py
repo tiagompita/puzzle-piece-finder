@@ -21,6 +21,7 @@ tabuleiro» (``oculto``), the PNG of the group, and a
 """
 
 import os
+import re
 import threading
 
 import cv2
@@ -748,7 +749,7 @@ def test_group_png_rule_in_url_and_cache_key(env, monkeypatch):
 	from src.encaixe import grupos as GR
 	gui, cl, ids = env
 	url = _grupo(cl, ids["G2"])["imagem"]["url"]
-	assert url == f"/api/grupos/{ids['G2']}.png?rot=0&r={GR.PNG_REGRA}"
+	assert re.fullmatch(rf"/api/grupos/{ids['G2']}\.png\?rot=0&r={re.escape(GR.PNG_REGRA)}&a=[0-9a-f]{{10}}", url), url
 	r = cl.get(url)
 	assert r.status_code == 200
 	n = len(gui._grupo_pngs)
@@ -756,7 +757,23 @@ def test_group_png_rule_in_url_and_cache_key(env, monkeypatch):
 	monkeypatch.setattr(GR, "PNG_REGRA", GR.PNG_REGRA + "-outra")
 	assert cl.get(url).status_code == 200
 	assert len(gui._grupo_pngs) == n + 1                                         # another rule = another key
-	assert _grupo(cl, ids["G2"])["imagem"]["url"].endswith("-outra")
+	assert "-outra&a=" in _grupo(cl, ids["G2"])["imagem"]["url"]
+
+
+def test_group_png_url_only_changes_with_the_image(env):
+	"""2026-12-22: the address of a group image is the same after a write that does not touch the group (before, it carried
+	the board version: every piece placed made every window download every group image again) and another one after a
+	new crop of one of its pieces."""
+	gui, cl, ids = env
+	url = lambda: _grupo(cl, ids["G2"])["imagem"]["url"]  # noqa: E731
+	u0, v0 = url(), gui.version()
+	assert cl.post("/api/confirm", json={"acao": "cell_full", "cell": [1, 1]}).json().get("ok")
+	assert gui.version() != v0 and url() == u0
+	p = gui.pr.piece(sorted(gui.pr.sections[ids["G2"]].cells_local)[0])
+	fp = gui.pr.p(p.crop_path)
+	st = os.stat(fp)
+	os.utime(fp, ns=(st.st_atime_ns, st.st_mtime_ns + 10 ** 9))
+	assert url() != u0
 
 
 def test_group_png_seam_has_no_transparent_stripe(env):

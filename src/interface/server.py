@@ -81,6 +81,7 @@ import asyncio
 import collections
 import contextlib
 import datetime as _dt
+import hashlib
 import json
 import math
 import logging
@@ -105,7 +106,7 @@ from src.projeto.state import Project, StateError
 
 __all__ = [
 	"LEGEND", "legend_for", "BOARD_PPC", "DEFAULT_PORT", "SPAN_CELLS", "missing_assets", "changed_cells", "patch_regions",
-	"plain_reasons", "cell_text", "undo_anchor_meta", "UNDO_ANCHOR_KEYS", "LEGACY_KINDS", "job_name", "Gui", "create_app", "main",
+	"plain_reasons", "cell_text", "undo_anchor_meta", "UNDO_ANCHOR_KEYS", "LEGACY_KINDS", "RELER_KIND", "job_name", "Gui", "create_app", "main",
 	"cli_err_alheio", "Idempotent", "ClientClosed", "make_server",
 ]
 
@@ -317,7 +318,6 @@ def placement_digest(entry: Optional[dict]) -> Optional[str]:
 	:meth:`Gui._region_parts`); None without an entry."""
 	if not entry:
 		return None
-	import hashlib
 	pose = (tuple(entry.get("cell") or ()), entry.get("theta_deg"), tuple(entry.get("pivot_mm") or ()),
 			entry.get("dx_mm"), entry.get("dy_mm"))
 	return hashlib.sha1(repr(pose).encode("utf-8")).hexdigest()[:10]
@@ -778,12 +778,16 @@ class Superseded(RuntimeError):
 
 
 LEGACY_KINDS = ("montado", "blocos")          # legacy pages through the import queue (2026-11-30)
+RELER_KIND = "reler"                          # «Ler de novo esta folha» (2026-12-22, src.leitura.reler): a job of one sheet already imported
 LEGACY_KIND_TXT = {"montado": "folha de montadas", "blocos": "folha de blocos"}
 
 
 def job_name(job: dict) -> str:
 	"""«saco 9» for a bag, «folha de montadas p05» for a legacy page (labels of the import queue)."""
 	t = (job or {}).get("tipo") or "soltas"
+	if t == RELER_KIND:
+		n = ((job or {}).get("folhas") or [{}])[0].get("n_folha")
+		return f"saco {(job or {}).get('lote')}" + (f", folha {n}" if n else "")
 	if t in LEGACY_KINDS:
 		return f"{LEGACY_KIND_TXT[t]} {(job or {}).get('pagina_legado') or ''}".strip()
 	return f"saco {(job or {}).get('lote')}"
@@ -1025,7 +1029,6 @@ class Gui:
 		rule (:func:`src.desenho.render.draw_params`). The GUI appends it to the ``v=`` of every image URL, so a browser that kept
 		``/api/board.jpg?v=<log version>`` from a server with the old drawing (the zoomed-out board with the scanner's
 		shadow after the change of 2026-12-10, same log) asks again."""
-		import hashlib
 		from src.desenho import render as _render
 		return hashlib.sha1(repr((self.boot, tuple(_render.draw_params(self.pr)))).encode("utf-8")).hexdigest()[:8]
 
@@ -2409,7 +2412,6 @@ class Gui:
 
 	def _region_sig(self, region: tuple) -> str:
 		"""sha1 of :meth:`_region_parts` (the content key of a detail region)."""
-		import hashlib
 		return hashlib.sha1(repr(self._region_parts(region)).encode("utf-8")).hexdigest()
 
 	def _region_parts(self, region: tuple) -> list:
@@ -2466,7 +2468,6 @@ class Gui:
 		(:class:`Superseded`, HTTP 409) before it starts composing, so a burst of jumps leaves one composition."""
 		self._last_region = tuple(region)    # E: the warm-up of the pieces starts around the last region asked for
 		s0 = self.wlock.seq
-		import hashlib
 		parts = self._region_parts(region)
 		ver = hashlib.sha1(repr(parts).encode("utf-8")).hexdigest()   # the content of the region (DETALHE.md §13)
 		key = (round(ppc, 1), region) if contorno else (round(ppc, 1), region, "sem_contorno")
@@ -2615,7 +2616,6 @@ class Gui:
 	def _thumb_path(self, key: tuple) -> Optional[str]:
 		"""``render/gui/miniaturas/<pid>_<sha1 of the key>.png`` (see :meth:`piece_png`); an old file of the same piece
 		under another key is simply not read again (a re-cut gives a new key)."""
-		import hashlib
 		try:
 			h = hashlib.sha1(repr(key).encode("utf-8")).hexdigest()[:20]
 		except Exception:  # noqa: BLE001 - an odd key: no disk cache
@@ -3202,7 +3202,7 @@ class Gui:
 		return {"origin": "grupo", "gid": gid, "piece": pid, "cell": [l, c], "decision": regra, "anchor": a,
 				"footprint": [list(x) for x in fp], "pecas": pecas, "n_pecas": len(pecas), "proposta": s.proposta,
 				"vizinhas": viz, "hole": hole, "margin": margin, "lote": None, "n_no_lote": None, "theta_deg": None,
-				"png": f"/api/grupos/{gid}.png?rot={a['rot']}&r={GR.png_rule(self.pr)}",
+				"png": self._grupo_png_url(gid, a["rot"]),
 				"origem_txt": "Grupo que montaste", "razoes_txt": txt}
 
 	def cell_json(self, l: int, c: int) -> dict:
@@ -3538,7 +3538,7 @@ class Gui:
 							   if sob else None),
 				"rodado": bool(pos.get("rodado")) if pos is not None else False,
 				"lugar_provavel": lp,
-				"imagem": {"url": f"/api/grupos/{gid}.png?rot={rot}&r={GR.png_rule(self.pr)}", "ppc": GRUPO_PPC, "margem": fr["margem"],
+				"imagem": {"url": self._grupo_png_url(gid, rot), "ppc": GRUPO_PPC, "margem": fr["margem"],
 						   "rot": rot, "origem_local": list(fr["origem_local"]), "celulas_n": list(fr["celulas_n"])}}
 
 	def grupos_json(self) -> dict:
@@ -3933,6 +3933,31 @@ class Gui:
 			self._grupo_pngs.popitem(last=False)
 		return data
 
+	def _grupo_png_sig(self, gid: str) -> tuple:
+		"""What the image of a group is made of (key of :meth:`grupo_png` and, hashed, the ``a=`` of its URL): the pieces
+		and their crops, the drawing rule (``GR.PNG_REGRA``: corner poses, 2026-11-29b), the cell and the silhouette
+		offset the poses use, and a manual pose (only in an anchored group)."""
+		from src.encaixe import grupos as GR
+		from src.desenho import render
+		pr = self.pr
+		s = pr.sections[gid]
+		pm = {pid: render.manual_pose(pr, pid) for pid in s.cells_local}
+		return (tuple(sorted((pid, tuple(rc)) for pid, rc in s.cells_local.items())),
+				tuple((pid, render.piece_asset_sig(pr, pid), tuple(pr.piece(pid).chords_mm or ()),
+					   None if pm[pid] is None else (float(pm[pid]["theta_deg"]), float(pm[pid]["dx_mm"]),
+													  float(pm[pid]["dy_mm"])))
+					  for pid in sorted(s.cells_local)), render.display_params(), GR.png_rule(pr),
+				(float(pr.profile.cell_mm["w"]), float(pr.profile.cell_mm["h"]), render._grow(pr.profile)),
+				s.anchor.get("rot") if s.anchor.get("anchored") else None)
+
+	def _grupo_png_url(self, gid: str, rot: int) -> str:
+		"""The address of the image of a group: the same while the image is the same. 2026-12-22: the browser used to add
+		the board version, so every piece placed made every window download every group image again (half of the
+		requests of a click with two windows open)."""
+		from src.encaixe import grupos as GR
+		a = hashlib.sha1(repr(self._grupo_png_sig(gid)).encode("utf-8")).hexdigest()[:10]
+		return f"/api/grupos/{gid}.png?rot={rot}&r={GR.png_rule(self.pr)}&a={a}"
+
 	def grupo_png(self, gid: str, rot: int = 0, ppc: Optional[float] = None) -> bytes:
 		"""``GET /api/grupos/{gid}.png?rot=``: the assembled group (:func:`src.encaixe.grupos.group_rgba`, RGBA, transparent
 		around the pieces) at ``ppc`` px per cell (default :data:`GRUPO_PPC`); LRU per (group, rot, ppc, pieces'
@@ -3947,16 +3972,7 @@ class Gui:
 			raise ValueError("rot tem de ser múltiplo de 90")
 		rot = int(rot) % 360
 		ppc = float(min(max(float(ppc or GRUPO_PPC), 16.0), 240.0))
-		# the rule of the image (GR.PNG_REGRA: corner poses, 2026-11-29b), the cell and the silhouette offset the poses
-		# use, and a manual pose (only in an anchored group) are in the key too
-		pm = {pid: render.manual_pose(pr, pid) for pid in s.cells_local}
-		sig = (tuple(sorted((pid, tuple(rc)) for pid, rc in s.cells_local.items())),
-			   tuple((pid, render.piece_asset_sig(pr, pid), tuple(pr.piece(pid).chords_mm or ()),
-					  None if pm[pid] is None else (float(pm[pid]["theta_deg"]), float(pm[pid]["dx_mm"]),
-													 float(pm[pid]["dy_mm"])))
-					 for pid in sorted(s.cells_local)), render.display_params(), GR.png_rule(pr),
-			   (float(pr.profile.cell_mm["w"]), float(pr.profile.cell_mm["h"]), render._grow(pr.profile)),
-			   s.anchor.get("rot") if pr.sections[gid].anchor.get("anchored") else None)
+		sig = self._grupo_png_sig(gid)
 		key = (gid, rot, ppc, sig)
 		c = self._grupo_pngs.get(key)
 		if c is not None:
@@ -4683,9 +4699,10 @@ class Gui:
 					   theta_force=th is not None and body.get("origin") == "manual",
 					   reposicao=bool(body.get("reposicao")), use_image=self.use_image)
 
-	def confirm(self, body: dict, anchor_meta: Optional[dict] = None) -> dict:
+	def confirm(self, body: dict, anchor_meta: Optional[dict] = None, leitura: Optional[dict] = None) -> dict:
 		"""Apply one action of the GUI (see ``POST /api/confirm``). ``anchor_meta``: only from :meth:`grupo_fixar`
-		(the anchor's ``confianca`` / ``rot_fonte`` / ``vizinhas``, decided here, never by the request body)."""
+		(the anchor's ``confianca`` / ``rot_fonte`` / ``vizinhas``, decided here, never by the request body).
+		``leitura``: only from :meth:`_run_reler` (the new segmentation of the sheet of ``acao: reler``)."""
 		from src.projeto.confirm import _around, confirm
 		acao = str(body.get("acao") or "")
 		pid = body.get("piece")
@@ -4800,6 +4817,8 @@ class Gui:
 				r, inversa = self._relot(pr, body)
 			elif acao in ("apagar_importacao", "repor_importacao"):
 				r, inversa = self._apagar_importacao(pr, body, acao)
+			elif acao in ("reler", "reler_desfazer"):
+				r, inversa = self._reler(pr, body, acao, leitura)
 			elif acao in TESTE_ACTIONS:
 				r = self._teste(pr, acao, body, kw)
 			elif acao in HINT_ACTIONS:
@@ -4850,6 +4869,12 @@ class Gui:
 				extra["pecas"] = r.get("pieces")
 				self._emit_queue()
 				self.emit("grupos_changed", {"grupo": None, "acao": acao})
+			if acao in ("reler", "reler_desfazer"):
+				extra["releitura"] = r["releitura"]
+				self._emit_queue()
+				self.emit("grupos_changed", {"grupo": None, "acao": acao})
+				# ``externo``: every card image is asked again (their addresses do not follow the log version)
+				self.emit("board_changed", {"versao": self.version(), "celulas": r["celulas"], "externo": True})
 			if acao in TESTE_ACTIONS:
 				extra["inversa"] = r.get("inversa")
 				self.emit("testes_changed", {"conjunto": body.get("conjunto"), "celula": cell})
@@ -6152,6 +6177,13 @@ class Gui:
 		them removed, n_vivas: their pieces not set aside}`` (read only; the sheets the job found already imported are not
 		its own)."""
 		scans = self.pr.model.scans
+		if j.get("tipo") == RELER_KIND:              # it imported nothing: no «Apagar»; the undo only for the last reading of the sheet
+			from src.leitura import reler
+			sid = (j.get("folhas") or [{}])[0].get("scan_id")
+			ult = reler.ultima(self.pr, sid) if j.get("estado") == "concluido" else None
+			txt = next((r.get("texto") for r in j.get("resultados") or [] if r.get("texto")), None)
+			return {"scans": [], "apagada": False, "n_vivas": 0, "folha": sid, "folha_n": (j.get("folhas") or [{}])[0].get("n_folha"),
+					"texto": txt, "desfazer": bool(ult and str(j.get("t_inicio") or "") <= ult["t"] <= str(j.get("t_fim") or "~"))}
 		sids = [r.get("scan_id") for r in j.get("resultados") or [] if r.get("estado") == "ok" and r.get("scan_id") in scans]
 		vivas = sum(1 for p in list(self.pr.pieces.values()) if p.scan_id in set(sids) and p.estado != "descartada")
 		return {"scans": sids, "apagada": bool(sids) and all(scans[x].get("removida") for x in sids), "n_vivas": vivas}
@@ -6191,6 +6223,107 @@ class Gui:
 			inv_body["job"] = jid
 		return {"messages": [f"importação {nome}: {len(r['pieces'])} peças"], "invariants": bad, "entries": entries,
 				"pieces": r["pieces"]}, {"url": "/api/confirm", "body": inv_body}
+
+	# ------------------------------------------------------------ «Ler de novo esta folha» (2026-12-22)
+	def folha_n(self, sid: str) -> Optional[int]:
+		"""The number of a sheet inside its bag as «Peças» shows it («Folha 1»): order of the sheets not removed."""
+		for L in self.lots_json():
+			ids = [f["scan_id"] for f in L["folhas"] if not self.pr.scan_removed(f["scan_id"])]
+			if sid in ids:
+				return ids.index(sid) + 1
+		return None
+
+	def reler_pedir(self, sid: str) -> dict:
+		"""``POST /api/scans/{sid}/reler``: queue a job that cuts the pieces of the sheet again from its own image
+		(:mod:`src.leitura.reler`). Refused when the sheet cannot (removed, legacy page, image missing) or is queued."""
+		from src.leitura import reler
+		if self.iq is None:
+			raise Busy("fila de importação desligada")
+		bad = reler._recusa(self.pr, sid)
+		if bad:
+			return {"error": bad}
+		sc = self.pr.model.scans[sid]
+		with self._qcond:
+			for x in self.iq.state["jobs"].values():
+				if x.get("tipo") == RELER_KIND and x["estado"] in ("em_fila", "a_correr") and x["folhas"][0].get("scan_id") == sid:
+					return {"error": "esta folha já está a ser lida de novo"}
+			jid = self.iq.add(sc.get("lote"), [sc.get("file")], [{"scan_id": sid, "caminho": sc.get("file"), "origem": sc.get("file"),
+																  "pagina": None, "n_folha": self.folha_n(sid)}], tipo=RELER_KIND)
+			if not self.iq.running():
+				self._queue_label_locked()
+			self._qcond.notify_all()
+			nome = job_name(self.iq.job(jid))
+		activity.get("importar").info(f"{jid}: ler de novo {nome} ({sid})")
+		self._emit_queue()
+		return {"ok": True, "job": jid, "nome": nome}
+
+	def _run_reler(self, job: dict) -> None:
+		"""The job of :meth:`reler_pedir`: segmented outside the lock, written by :meth:`confirm` (``acao: reler``)."""
+		from src.leitura import reler
+		jid, sh, nome = job["id"], job["folhas"][0], job_name(job)
+		sid, t0 = sh["scan_id"], time.time()
+		self._set_job_label(f"a ler de novo: {nome}")
+		self._jp(f"a ler de novo {nome}", etapa="segmentar", job=jid, k=1, n=1)
+		r = reler.ler(self.pr, sid, segment=self.ingest_segment)
+		if "error" not in r:
+			r = self.confirm({"acao": "reler", "scan": sid}, leitura=r["seg"])
+		if "error" in r:
+			with self._qcond:
+				self.iq.fail(jid, r["error"])
+			activity.get("importar").error(f"{jid}: {nome} não foi lida de novo: {r['error']}")
+			self._jp(f"ERRO: {r['error']}", etapa="erro", fim=True, job=jid)
+			return
+		e, secs = r["releitura"], time.time() - t0
+		with self._qcond:
+			self.iq.sheet(jid, 1, 1, caminho=sh.get("caminho"), estado="ok", scan_id=sid, n_pecas=e["n"], texto=e["texto"])
+			self.iq.done(jid, n_folhas=1, n_pecas=e["n"], segundos=secs)
+		activity.get("importar").info(f"{jid}: {nome} lida de novo em {secs:.0f} s: {e['texto']} ({e['n_mudadas']} silhuetas mudaram)")
+		self._jp(f"{nome}: {e['texto']}", etapa="pronto", fim=True, job=jid, n=e["n"])
+
+	def _reler(self, pr, body: dict, acao: str, leitura: Optional[dict]):
+		"""``acao: reler`` (only with ``leitura``, from the queue) | ``reler_desfazer`` of :meth:`confirm` {scan} (under
+		``wlock``): :func:`src.leitura.reler.aplicar` / ``desfazer``, the caches of those pieces, an incremental re-query
+		of the pieces and of the places around the ones on the board. Returns ``(r, inversa)``."""
+		from src.encaixe.query import run_query
+		from src.leitura import reler
+		from src.projeto.confirm import _around
+		from src.projeto.state import LOOSE_STATES
+		sid = str(body.get("scan") or "")
+		if acao == "reler" and leitura is None:
+			return {"error": "usa POST /api/scans/{folha}/reler"}, None
+		r = reler.aplicar(pr, sid, leitura) if acao == "reler" else reler.desfazer(pr, sid)
+		if "error" in r:
+			return r, None
+		ids = set(r["pecas"]) | set(r["novas"])
+		for pid in ids:
+			self.ready.forget(pid)
+			(getattr(self, "_susp_pl", None) or {}).pop(pid, None)
+		self._pieces.clear()
+		self._sheets.clear()
+		self._ghosts = None
+		b, cells, around = self._board, [], set()
+		for pid in ids:
+			p = pr.piece(pid)
+			if p.estado != "colocada" or p.celula is None:
+				continue
+			cells.append(list(p.celula))
+			around |= set(_around(pr, p.celula))
+			if b is not None and b.get("snap") is not None:            # force a re-composition of the cell
+				b["snap"] = list(b["snap"])
+				b["snap"][(p.celula[0] - 1) * pr.profile.cols + p.celula[1] - 1] = ("__releitura__", None)
+		bad = pr.check_invariants(disk=True)
+		soltas = {pid for pid in ids if pr.piece(pid).estado in LOOSE_STATES or pr.piece(pid).estado == "posicao_conhecida"}
+		entries = [] if bad else run_query(pr, only_pieces=soltas, only_cells=around, use_image=self.use_image)
+		if acao == "reler":
+			n, k = len(r["pecas"]), len(r["novas"])
+			txt = f"{n} peça{'s' if n != 1 else ''} com o mesmo número" + (
+				f", mais {k} que faltava{'m' if k != 1 else ''}: {reler.numeros_txt(r['numeros_novas'])}" if k else "")
+			info = {"scan": sid, "n": n + k, "n_mudadas": len(r["mudadas"]), "novas": r["novas"], "texto": txt}
+			inversa = {"url": "/api/confirm", "body": {"acao": "reler_desfazer", "scan": sid}}
+		else:
+			info = {"scan": sid, "n": len(r["pecas"]), "novas": r["novas"], "texto": "voltou à leitura anterior"}
+			inversa = None
+		return {"messages": [info["texto"]], "invariants": bad, "entries": entries, "releitura": info, "celulas": cells}, inversa
 
 	def _emit_queue(self) -> None:
 		self.emit("queue_changed", self.queue_json())
@@ -6271,6 +6404,14 @@ class Gui:
 		sheets = expand_sources([path], out_dir=os.path.dirname(os.path.abspath(path)))
 		return self.enqueue(int(lote), [path], sheets, dpi)
 
+	def _reencontrar(self, fp: Optional[str]) -> Optional[str]:
+		"""The image of a queued sheet where it is now. The queue keeps full paths: after the whole folder of the program
+		moved (D: to E:, 2026-12-21) «Importar de novo» looked for it in the old one; it is in the folder of the imports."""
+		if not fp or os.path.exists(fp):
+			return fp
+		c = os.path.join(self.uploads, re.split(r"[\\/]", fp)[-1])
+		return c if os.path.exists(c) else fp
+
 	def _rel(self, fp: Optional[str]) -> Optional[str]:
 		if not fp:
 			return fp
@@ -6332,10 +6473,10 @@ class Gui:
 				job = self.iq.next_job()
 				self.iq.start(job["id"])
 				self.job_log = []
-			self._set_job_label(f"a importar {job_name(job)}")
+			self._set_job_label(f"{'a ler de novo:' if job.get('tipo') == RELER_KIND else 'a importar'} {job_name(job)}")
 			self._emit_queue()
 			try:
-				self._run_job(job)
+				(self._run_reler if job.get("tipo") == RELER_KIND else self._run_job)(job)
 			except Exception as e:  # noqa: BLE001 - the queue goes on
 				self.log(traceback.format_exc())
 				with self._qcond:
@@ -6360,6 +6501,8 @@ class Gui:
 		alog = activity.get("importar")
 		keys = set(Sheet.__dataclass_fields__)
 		sheets = [Sheet(**{k: v for k, v in f.items() if k in keys}) for f in job["folhas"]]
+		for sh in sheets:
+			sh.caminho = self._reencontrar(sh.caminho)
 		n = len(sheets)
 		t0 = time.time()
 		alog.info(f"{jid}: {nome}, {n} folha{'s' if n != 1 else ''}: a começar")
@@ -7396,6 +7539,12 @@ def create_app(gui: Gui):
 		return JSON(dict(r, ficheiro=rel[0], ficheiros=rel,
 						 paginas=[{"origem": gui._rel(sh.origem), "pagina": sh.pagina, "caminho": gui._rel(sh.caminho),
 								   "dpi": sh.dpi, "dpi_fontes": sh.dpi_fontes, "erro": sh.erro} for sh in sheets]))
+
+	@app.post("/api/scans/{sid}/reler")
+	def post_reler(sid: str):
+		ready()
+		r = guard(lambda: gui.reler_pedir(sid))
+		return JSON(r, status_code=400 if "error" in r else 200)
 
 	@app.get("/api/import_queue")
 	def get_import_queue():

@@ -31,6 +31,7 @@ function filaMudou(d) {
   if (!S.imp.editado && d && d.proximo_saco) S.imp.lote = d.proximo_saco;
   if (S.tab === "importar") { drawImpFila(); drawImpLote(); drawImpFim(); }
   if (S.tab === "diagnostico" && typeof drawDgFila === "function") drawDgFila();
+  relerFim(d.fila);
   if ((d.fila || []).some((j) => j.estado === "concluido" && S.imp.enviados.some((x) => x.job === j.id && !x.visto))) pecasMudou();
 }
 /** SSE ``ingest_progress``: o passo de agora de um trabalho a correr (folha k de n). */
@@ -188,6 +189,8 @@ async function doImportar() {
 }
 // ------------------------------------------------------------ a fila
 function impEstadoTxt(j) {
+  if (j.tipo === "reler") return { em_fila: "à espera para ser lida de novo", a_correr: "a ler de novo…", concluido: j.texto ? `lida de novo: ${j.texto}` : "lida de novo",
+    falhado: `não foi lida de novo: ${j.erro || "erro"}`, cancelado: "cancelada" }[j.estado] || j.estado;
   if (j.apagada) return "apagada (peças postas de lado)";
   if (j.estado === "a_correr" && j.parar) return "a parar depois desta folha…";
   if (j.estado === "cancelado" && j.parado) return `parada: ${plural(j.n_pecas || 0, "peça importada", "peças importadas")}`;
@@ -212,8 +215,8 @@ function drawImpFila() {
   ul.replaceChildren(...impFilaLinhas(js, false));
 }
 const IMP_LEG_TXT = { montado: "Folha de montadas", blocos: "Folha de blocos" };
-/** O nome de um trabalho: «Saco 9» ou «Folha de montadas p05». */
-const impJobNome = (j) => (IMP_LEG_TXT[j.tipo] ? `${IMP_LEG_TXT[j.tipo]} ${j.pagina_legado || ""}`.trim() : `Saco ${j.lote}`);
+/** O nome de um trabalho: «Saco 9», «Folha de montadas p05» ou «Saco 2, folha 1» (ler de novo uma só folha). */
+const impJobNome = (j) => (j.tipo === "reler" ? `Saco ${j.lote}` + (j.folha_n ? `, folha ${j.folha_n}` : "") : IMP_LEG_TXT[j.tipo] ? `${IMP_LEG_TXT[j.tipo]} ${j.pagina_legado || ""}`.trim() : `Saco ${j.lote}`);
 /** As linhas da fila (aqui e no Diagnóstico › Atividade): Cancelar / Repetir e, nos trabalhos em fila, ▲/▼ (mudar a
  *  ordem: POST …/mover {posicao}, 0 = a seguir). ``full``: com a hora e o erro por extenso. */
 function impFilaLinhas(js, full) {
@@ -229,9 +232,12 @@ function impFilaLinhas(js, full) {
     }
     if (j.estado === "em_fila") acoes.push(h("button", { type: "button", class: "btn", "data-acao": "cancelar", onclick: () => impAcao(j, "cancelar") }, ico("x"), "Cancelar"));
     // 2026-12-15: «Parar» uma importação a correr (pára no fim da folha em que vai; as folhas feitas ficam)
-    if (j.estado === "a_correr" && !j.parar) acoes.push(h("button", { type: "button", class: "btn", "data-acao": "parar", onclick: () => impAcao(j, "parar") }, ico("square"), "Parar"));
+    if (j.estado === "a_correr" && !j.parar && j.tipo !== "reler") acoes.push(h("button", { type: "button", class: "btn", "data-acao": "parar", onclick: () => impAcao(j, "parar") }, ico("square"), "Parar"));
     const conf = S.imp.apagar === j.id;
-    if (conf) {
+    if (j.tipo === "reler") {
+      if (j.desfazer) acoes.push(h("button", { type: "button", class: "btn", "data-acao": "reler-desfazer", onclick: () => relerDesfazer(j) }, ico("undo-2"), "Desfazer"));
+      if (j.estado === "falhado") acoes.push(h("button", { type: "button", class: "btn", "data-acao": "repetir", onclick: () => impAcao(j, "repetir") }, ico("rotate-cw"), "Repetir"));
+    } else if (conf) {
       // «Apagar esta importação»: confirmação na própria linha
       acoes.push(h("span", { class: "small imp-apagar-q" }, `Pôr de lado ${plural(j.n_vivas || 0, "peça", "peças")}?`),
         h("button", { type: "button", class: "btn primary", "data-acao": "apagar-sim", onclick: () => impApagar(j, "apagar_importacao") }, "Sim, apagar"),
@@ -246,7 +252,7 @@ function impFilaLinhas(js, full) {
     }
     return h("li", { class: "imp-job", "data-job": j.id, "data-estado": j.estado, "data-posicao": j.posicao ?? "" },
       h("span", { class: "imp-job-saco" }, impJobNome(j)),
-      h("span", { class: "small muted" }, `folhas ${j.folhas_feitas}/${j.folhas_total}` + (full && j.t_adicionado ? ` · ${String(j.t_adicionado).replace("T", " ").slice(0, 16)}` : "")),
+      h("span", { class: "small muted" }, (j.tipo === "reler" ? "ler de novo" : `folhas ${j.folhas_feitas}/${j.folhas_total}`) + (full && j.t_adicionado ? ` · ${String(j.t_adicionado).replace("T", " ").slice(0, 16)}` : "")),
       h("span", { class: "imp-job-est" }, j.estado === "a_correr" ? h("span", { class: "spin", "aria-hidden": "true" }) : null, impEstadoTxt(j)),
       h("span", { class: "imp-job-acoes" }, acoes));
   });
@@ -270,6 +276,62 @@ async function impApagar(j, acao) {
       : `${nome}: importação reposta (${plural(n, "peça volta", "peças voltam")}).`;
     S.undo = { tipo: acao, painel: true, msg, inversa: r.inversa }; S.fixado = null;
     toastUndo(msg);
+    await loadFila();
+    pecasMudou();
+    await afterWrite(r);
+  } catch (e) { toast(e.message, true); }
+  finally { S.imp.aGravar = false; impRedesenhar(); }
+}
+// ------------------------------------------------------------ «Ler de novo» uma folha já importada (2026-12-22)
+/** O botão «Ler de novo» de uma folha (em «Peças»): pergunta na própria linha e põe o trabalho na fila. As peças ficam com
+ *  o mesmo número, saco e lugar; só o recorte muda, e entram as que faltavam (src/leitura/reler.py). */
+function relerBotao(b, f, i) {
+  const box = h("span", { class: "pc-reler", "data-folha": f.scan_id });
+  const aCorrer = () => ((S.imp.fila && S.imp.fila.fila) || []).some((j) => j.tipo === "reler" && j.folha === f.scan_id && ["em_fila", "a_correr"].includes(j.estado));
+  const espera = () => box.replaceChildren(h("span", { class: "small muted", role: "status" }, h("span", { class: "spin", "aria-hidden": "true" }), "A ler de novo…"));
+  const normal = () => {
+    if (aCorrer()) { espera(); return; }
+    box.replaceChildren(h("button", { type: "button", class: "linkish", "data-acao": "reler", title: "Volta a recortar as peças desta folha, com a mesma imagem", onclick: pergunta },
+      ico("rotate-cw"), "Ler de novo"));
+  };
+  const pergunta = () => {
+    box.replaceChildren(h("span", { class: "small" }, "Recortar outra vez as peças desta folha? Os números e o que já montaste ficam como estão."),
+      h("button", { type: "button", class: "btn primary", "data-acao": "reler-sim", onclick: async () => {
+        espera();
+        try {
+          const r = await post(`/api/scans/${f.scan_id}/reler`, {});
+          relidasDaqui().add(r.job);
+          toast(`${b.titulo}, folha ${i + 1}: a ler de novo. Aviso quando acabar.`);
+        } catch (e) { toast(e.message, true); normal(); }
+      } }, "Ler de novo"),
+      h("button", { type: "button", class: "btn", "data-acao": "reler-nao", onclick: normal }, "Não"));
+    box.querySelector('[data-acao="reler-sim"]').focus();
+  };
+  normal();
+  return box;
+}
+const relidasDaqui = () => S.imp.relidas || (S.imp.relidas = new Set());   // trabalhos pedidos nesta página, ainda por anunciar
+/** O fim de uma leitura pedida nesta página: a faixa com o resultado e «Desfazer». */
+function relerFim(fila) {
+  for (const j of fila || []) {
+    if (j.tipo !== "reler" || !relidasDaqui().has(j.id) || !["concluido", "falhado", "cancelado"].includes(j.estado)) continue;
+    S.imp.relidas = new Set([...S.imp.relidas].filter((x) => x !== j.id));
+    pecasMudou();
+    if (j.estado !== "concluido") { toast(`${impJobNome(j)}: ${impEstadoTxt(j)}`, true); continue; }
+    const msg = `${impJobNome(j)} lida de novo: ${j.texto}.`;
+    S.undo = { tipo: "reler", painel: true, msg, inversa: { url: "/api/confirm", body: { acao: "reler_desfazer", scan: j.folha } } };
+    S.fixado = null;
+    toastUndo(msg);
+  }
+}
+async function relerDesfazer(j) {
+  if (S.imp.aGravar) return;
+  S.imp.aGravar = true;
+  $$(".imp-job button").forEach((b) => { b.disabled = true; });
+  try {
+    const r = await post("/api/confirm", { acao: "reler_desfazer", scan: j.folha });
+    writeFailed(r);
+    toast(`${impJobNome(j)}: voltou à leitura anterior.`);
     await loadFila();
     pecasMudou();
     await afterWrite(r);

@@ -1,5 +1,5 @@
 """O cartão seguinte calculado antes do clique (ronda 2026-12-01, ponto A), no browser: com um cartão de buraco aberto a
-página pede ``POST /api/especular`` (Encaixa e Não encaixa); no clique «Encaixa», com a mesma versão do registo, o
+página pede ``POST /api/especular`` (só o «Encaixa» desde 2026-12-22, 3 s depois de o cartão aparecer); no clique «Encaixa», com a mesma versão do registo, o
 cartão seguinte aparece antes de a gravação acabar (a gravação fica presa no teste pelo bloqueio das escritas), e a
 fila que a recarga traz depois é a mesma."""
 import pytest
@@ -31,8 +31,8 @@ def test_cartao_seguinte_antes_da_gravacao(alta, browser):
 	pg, errs = _open(browser, url)
 	try:
 		assert pg.locator("#tab-montar .card").get_attribute("data-piece") == ids["A"]
-		# as duas especulações do cartão (Encaixa e Não encaixa) chegam à página
-		pg.wait_for_function("() => Object.values(S.espec).filter((e) => e.montar).length === 2", timeout=60_000)
+		# a especulação do cartão («Encaixa») chega à página
+		pg.wait_for_function("() => Object.values(S.espec).filter((e) => e.montar).length === 1", timeout=60_000)
 		gui.wlock.acquire()                     # a gravação fica à espera: só a especulação pode mudar o cartão
 		try:
 			pg.click("#b-encaixa")

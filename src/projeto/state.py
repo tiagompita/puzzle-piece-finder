@@ -707,6 +707,8 @@ def apply(m: Model, ev: dict) -> None:
 		for k in RESEGMENT_FIELDS:
 			if k in ev:
 				setattr(p, k, _copy(ev[k]))
+		if ev.get("index_in_scan") is not None:
+			p.index_in_scan = int(ev["index_in_scan"])       # always the current one until «Ler de novo esta folha» (2026-12-22)
 		p.pose_manual = None     # the pivot and the contour changed: the manual pose no longer applies
 	elif a == "pose_set":
 		p = _piece(m, ev["piece"])
@@ -1871,8 +1873,10 @@ class Project:
 		silhouette was re-segmented from the same scan (:func:`src.desenho.render.rebuild_assets`) or replaced
 		by a manual contour (``motivo="manual"``, ``nota`` = the user's note, informative only). The
 		caller writes the new arrays in ``pieces/<scan>.npz`` and the crop; the JSON views follow on
-		:meth:`save`."""
+		:meth:`save`. ``index_in_scan`` in ``static``: the place of the piece in the new reading of the sheet
+		(:mod:`src.leitura.reler`; the event always carries it, before 2026-12-22 it was always the current one)."""
 		p = self.piece(piece_id)
+		idx = int(static.pop("index_in_scan", p.index_in_scan))
 		bad = sorted(set(static) - set(RESEGMENT_FIELDS))
 		if bad:
 			raise StateError(f"campos não estáticos em piece_resegmented: {bad}")
@@ -1880,7 +1884,7 @@ class Project:
 		extra = {"nota": str(nota)} if nota else {}
 		if p.pose_manual is not None:
 			extra["pose_manual_limpa"] = True     # informative: apply clears the manual pose anyway
-		return self._emit("piece_resegmented", piece=piece_id, scan_id=p.scan_id, index_in_scan=p.index_in_scan,
+		return self._emit("piece_resegmented", piece=piece_id, scan_id=p.scan_id, index_in_scan=idx,
 						  motivo=motivo, **extra, **static)
 
 	def rescan_piece(self, piece_id: str, antes: dict, depois: dict, *, desfaz: bool = False, **info) -> dict:

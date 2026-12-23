@@ -36,6 +36,8 @@ const S = {
   // frente B (2026-12-02): os cliques do cartão numa fila (ver «cliques nunca perdidos»); S.montar é o que se mostra,
   // S.montarReal a última resposta de GET /api/montar; S.aEspera = há cliques que a lista mostrada ainda não conhece
   fila: [], montarReal: null, montarRealT: -1, aEspera: false, naoAcao: null, seguir: false, _busy: false,
+  // 2026-12-22: o cartão mostrado logo no clique (``avancar``), que fica até ao clique seguinte; ``mudou`` = o que saiu da lista
+  avanco: null, mudou: null, adiantadas: new Map(),
 };
 // frente B: «ocupado» = uma ação fora da fila com os botões presos (``lockButtons``, ``S._busy``) OU cliques da fila que a
 // lista do Montar ainda não mostra (por gravar, ou gravados à espera da recarga). Quem só lê (recargas, painéis) vê os
@@ -485,6 +487,22 @@ function renderMontar() {
   drawTrabalho();
   if (typeof drawPcUltimo === "function") drawPcUltimo();                          // F3: a faixa «Desfazer» também em «Peças»
   especular();                                                                     // 2026-12-01: o cartão seguinte, em fundo
+  adiantarImagens();
+}
+/** As imagens dos próximos cartões, pedidas antes de serem precisas (2026-12-22): no clique a peça seguinte aparece inteira,
+ *  mesmo com o servidor ocupado. O endereço não muda com cada peça posta (``cardUrl``), por isso cada uma pede-se uma vez. */
+const ADIANTAR_N = 4, ADIANTAR_MAX = 24;
+function adiantarImagens() {
+  if (S.tab !== "montar" || S.vista === "grupos" || S.aEspera) return;
+  for (const it of queue().filter((x) => !deGrupo(x)).slice(0, ADIANTAR_N + 1)) {
+    const u = cardUrl(it);
+    if (S.adiantadas.has(u)) continue;
+    const im = new Image();
+    im.fetchPriority = "low";
+    im.src = u;
+    S.adiantadas.set(u, im);
+    while (S.adiantadas.size > ADIANTAR_MAX) S.adiantadas.delete(S.adiantadas.keys().next().value);
+  }
 }
 // ------------------------------------------------------------ F2e: transições (≈ 180 ms, ease-out; sem animação com prefers-reduced-motion)
 // A entrada é CSS (``@keyframes entra-lado``). A saída é só visual: o elemento já foi escondido ou trocado (o estado lógico
@@ -602,6 +620,9 @@ function renderMontar2(T) {
     return;
   }
   const g = isGuardar(cur);
+  if (m.avanco) S.avanco = cur;                          // 2026-12-22: mostrado antes de a lista nova chegar: fica até ao clique seguinte
+  if (S.mudou) T.append(h("p", { class: "small muted", id: "m-mudou", role: "status" },
+    `${quem(S.mudou)}: deixou de ser sugerida com a última que puseste. Se já a foste buscar, põe-na de lado.`));
   S.compacto = cartaoCompacto(cur);
   const curto = S.compacto && TEL_MQ.matches;           // telemóvel em faixa: os botões das duas maneiras com texto curto
   const inBag = g ? q.filter(isGuardar) : q.filter((it) => !isGuardar(it) && String(it.lote) === String(cur.lote));
@@ -796,11 +817,13 @@ async function act(it, req, pend, undo, after) {
 }
 // ------------------------------------------------------------ frente B (2026-12-02): cliques do cartão nunca perdidos
 // «Encaixa» / «Não encaixa» / «Colocar aqui» ficam registados no clique (o cartão muda logo) e entram em ``S.fila``,
-// gravada por ordem, uma de cada vez (``drenar``), sem prender os botões. O cartão seguinte mostra-se logo que exista:
-// a fila calculada em fundo para este clique (``S.espec``, só quando é o único clique que a lista ainda não conhece) ou a
-// resposta de GET /api/montar que já conhece todos os cliques (``coberta``: a versão do registo da resposta >= a que a
-// escrita deixou). Entretanto o painel diz «Registado… a preparar a próxima» (``renderEspera``), nunca um cartão que
-// os cliques já tornaram velho. Um pedido que falha por rede repete-se sozinho com o mesmo ``X-Pedido`` (core.js); se
+// gravada por ordem, uma de cada vez (``drenar``), sem prender os botões. O cartão seguinte mostra-se no próprio clique:
+// a fila calculada em fundo para este clique (``S.espec``, só quando é o único clique que a lista ainda não conhece) ou,
+// sem ela, a lista que já cá está sem o que os cliques tornaram velho (``avancar``, 2026-12-22: antes o Tiago esperava
+// pela gravação e pela lista nova, 15 a 24 s no PC dele). A lista nova é a resposta de GET /api/montar que já conhece todos
+// os cliques (``coberta``: a versão do registo da resposta >= a que a escrita deixou); quando chega, o cartão que ele já
+// tem à frente fica (``S.avanco``) e só muda se deixou de ser sugerido, com um aviso (``S.mudou``). «Registado… a preparar
+// a próxima» (``renderEspera``) só quando não sobra nenhum cartão. Um pedido que falha por rede repete-se sozinho com o mesmo ``X-Pedido`` (core.js); se
 // falhar de vez, a ação fica «falhou», trava as seguintes e o cartão diz porquê, com «Tentar de novo».
 let filaSeq = 0, filaP = null;
 const TOQUE_DUPLO_MS = 350;
@@ -814,7 +837,31 @@ function coberta(a) {
   if (!real) return false;
   return a.versao !== null ? real.versao >= a.versao : S.montarRealT >= a.tFeita;
 }
-/** O que o Montar mostra: a resposta real, a especulativa do único clique por mostrar, ou nada (``S.aEspera``). */
+const mesmaCasa = (a, b) => !!a && !!b && a[0] === b[0] && a[1] === b[1];
+const deGrupo = (it) => it.tipo === "grupo" || it.tipo === "juntar";
+/** As peças e as casas de um cartão (um de grupo tem várias). */
+const pecasDe = (it) => [it.piece, ...(deGrupo(it) ? (it.pecas || []).map((p) => p.piece || p.peca) : [])];
+const casasDe = (it) => (it.tipo === "grupo" && it.footprint ? it.footprint : it.cell ? [it.cell] : []);
+/** A lista do Montar depois de cliques que ela ainda não conhece (2026-12-22): a mesma, sem as peças clicadas, sem as casas de
+ *  cada clique e, quando a peça lá ficou, sem as casas ao lado (a peça nova muda as contas delas: voltam com a lista a sério).
+ *  Os outros cartões de grupo também esperam por ela. null quando não sobra nenhum cartão para mostrar. */
+function avancar(m, acoes) {
+  if (!m) return null;
+  const pecas = new Set(acoes.flatMap((a) => pecasDe(a.it))), casas = new Set();
+  let postas = 0;
+  for (const a of acoes) {
+    if (a.tipo === "encaixa") postas += a.it.tipo === "grupo" ? a.it.pecas.filter((p) => !p.colocada).length : a.it.tipo === "juntar" ? 0 : 1;
+    for (const [l, c] of casasDe(a.it)) {
+      for (const [dl, dc] of a.tipo === "nao" ? [[0, 0]] : [[0, 0], [-1, 0], [1, 0], [0, -1], [0, 1]]) casas.add(`${l + dl},${c + dc}`);
+    }
+  }
+  const itens = m.itens.filter((x) => !deGrupo(x) && !pecas.has(x.piece) && !(x.cell && casas.has(`${x.cell[0]},${x.cell[1]}`)));
+  if (!itens.some((x) => x.tipo !== "guardar" || !soEncaixe())) return null;
+  return { ...m, versao: -1, avanco: true, itens, total: Math.max(0, (m.total || 0) - acoes.length),
+    progresso: { ...m.progresso, n: m.progresso.n + postas } };
+}
+/** O que o Montar mostra: a resposta real, a especulativa do único clique por mostrar, a lista de antes sem o que os cliques
+ *  gastaram (``avancar``), ou nada (``S.aEspera``: não sobra nenhum cartão, ou uma gravação falhou). */
 function aplicarMontar() {
   S.fila = S.fila.filter((a) => !coberta(a));
   const real = S.montarReal, abertas = S.fila;
@@ -822,9 +869,16 @@ function aplicarMontar() {
   if (abertas.length) {
     const a = abertas[0];
     if (abertas.length === 1 && a.estado !== "falhou" && a.espec && real && a.especBase === real.versao) vis = a.espec;
-    else espera = true;
+    else {
+      const av = abertas.some((x) => x.estado === "falhou") ? null : avancar(real, abertas);
+      if (av) vis = av; else espera = true;
+    }
   }
   S.montar = vis; S.aEspera = espera;
+  if (S.avanco && vis && !espera) {              // o cartão que o Tiago já foi buscar não muda debaixo dele
+    if (vis.itens.some((x) => x.piece === S.avanco.piece && mesmaCasa(x.cell, S.avanco.cell))) S.pick = S.pick || S.avanco.piece;
+    else { if (!S.pick || S.pick === S.avanco.piece) S.mudou = S.avanco; S.avanco = null; }
+  }
 }
 function clicar(it, req, tipo, undo, after) {
   if (!it || !req) return null;
@@ -843,6 +897,7 @@ function clicar(it, req, tipo, undo, after) {
   }
   S.espec = {};
   S.fila.push(a);
+  S.avanco = null; S.mudou = null;
   S.pick = null; S.modo = after || "cartao"; S.seguir = true;
   if (S.modo === "nao") S.naoAcao = a;
   aplicarMontar();
@@ -908,9 +963,10 @@ function esquecerFalhada() {
 function renderEspera(T) {
   const f = S.fila.find((a) => a.estado === "falhou");
   S.compacto = true;                                // no telemóvel, a faixa (o mesmo lugar dos botões do cartão)
-  const quemEl = (it, extra) => h("div", { class: "card-top" }, pieceImg(it, 120), h("div", { class: "who" },
+  const quemEl = (it, extra) => (deGrupo(it) ? h("p", { class: "num" }, `${quem(it)}${extra ? ` · ${extra}` : ""}`)
+    : h("div", { class: "card-top" }, pieceImg(it, 120), h("div", { class: "who" },
     h("div", { class: "bag" }, it.lote !== null && it.lote !== undefined ? `Saco ${it.lote}` : "Peça sem saco"),
-    h("div", { class: "num" }, `peça nº ${it.n_no_lote ?? "?"}${extra ? ` · ${extra}` : ""}`)));
+    h("div", { class: "num" }, `peça nº ${it.n_no_lote ?? "?"}${extra ? ` · ${extra}` : ""}`))));
   if (f) {
     const it = f.it;
     T.append(h("div", { class: "card espera falhou", "data-estado": "falhou", role: "alert" },
@@ -925,21 +981,29 @@ function renderEspera(T) {
   }
   const ult = S.fila[S.fila.length - 1];
   if (!ult) return;
-  const feito = ult.tipo === "nao" ? (isGuardar(ult.it) ? "não pertence aqui" : "não encaixa") : "no lugar";
+  const feito = ult.it.tipo === "juntar" ? (ult.tipo === "nao" ? "não encaixa" : "num só grupo") : ult.tipo === "nao" ? (isGuardar(ult.it) ? "não pertence aqui" : "não encaixa") : "no lugar";
   T.append(h("div", { class: "card espera", "data-estado": "registado", role: "status" },
     h("div", { class: "card-head" }, h("span", { class: "kicker" }, "Registado")),
     quemEl(ult.it, feito),
     h("div", { class: "actions" }, h("span", { class: "a-preparar" }, h("span", { class: "spin", "aria-hidden": "true" }), "A preparar a próxima peça…"))));
 }
 // ------------------------------------------------------------ 2026-12-01 (ponto A): o cartão seguinte calculado antes do clique
-// Com um cartão aberto (2026-12-22: qualquer um menos os de grupo; antes só os de buraco), o servidor calcula em fundo, só em memória, a fila do Montar depois de «Encaixa» e
-// depois de «Não encaixa» (src/encaixe/especular.py; igual ao cálculo normal, tests/test_especular.py). No clique, se a versão
-// do registo ainda é a mesma, o cartão seguinte aparece logo (``clicar``); a gravação segue na fila e a recarga traz a
-// mesma fila (o servidor guarda-a para essa recarga, frente B).
+// Com um cartão aberto há ``ESPEC_ESPERA_MS`` (qualquer um menos os de grupo), o servidor calcula em fundo, só em memória, a
+// fila do Montar depois de «Encaixa» (src/encaixe/especular.py; igual ao cálculo normal, tests/test_especular.py). No clique,
+// se a versão do registo ainda é a mesma, a fila a sério aparece logo (``clicar``) e a gravação aproveita as contas; a recarga
+// traz a mesma fila (o servidor guarda-a, frente B). 2026-12-22: só depois da espera (um clique rápido já tem o cartão
+// seguinte por ``avancar``: contas que o clique ia deitar fora só atrasavam a gravação) e já não para «Não encaixa», em que a
+// lista que cá está sem essa peça é quase sempre a mesma.
 const ESPEC_URL = /^\/api\/(holes\/\d+\/\d+\/(confirmar|rejeitar)|confirm)$/;
 const especSaco = () => (sess.saco !== null && sess.saco !== undefined ? sess.saco : null);
 const especChave = (req, versao) => JSON.stringify([req.url, req.body, versao, especSaco()]);
+const ESPEC_ESPERA_MS = 3000;
+let especT = null;
 function especular() {
+  clearTimeout(especT);
+  especT = setTimeout(especularJa, ESPEC_ESPERA_MS);
+}
+function especularJa() {
   const m = S.montar;
   // a fila especulativa (versao < 0) espera pela verdadeira, que chega com a recarga da escrita; com cliques por gravar a
   // versão vai mudar: nada a calcular ainda
@@ -948,7 +1012,7 @@ function especular() {
   const cur = current();
   if (!cur) return;
   for (const k of Object.keys(S.espec)) if (S.espec[k].versao !== m.versao) delete S.espec[k];
-  for (const req of [cur.encaixa, cur.guardar, cur.nao_encaixa]) {
+  for (const req of [cur.encaixa, cur.guardar]) {
     if (!req || !ESPEC_URL.test(req.url)) continue;
     const chave = especChave(req, m.versao);
     if (S.espec[chave]) continue;
@@ -1011,6 +1075,7 @@ function doSaltar(it) {
   outraAcao();
   sess.saltos[it.piece] = (sess.saltos[it.piece] || 0) + 1;
   saveSess();
+  S.avanco = null; S.mudou = null;
   S.pick = null; S.modo = "cartao";
   porAcao(renderMontar);
 }
@@ -1100,7 +1165,7 @@ async function doUndo() {
   try {
     r = await desfazerUm(u);
     S.undo = null; S.pendente = null;
-    if (!u.painel) { S.modo = "cartao"; S.naoAcao = null; S.pick = u.item ? u.item.piece : null; }
+    if (!u.painel) { S.modo = "cartao"; S.naoAcao = null; S.pick = u.item ? u.item.piece : null; S.avanco = null; S.mudou = null; }
     $$("#toast .undo-toast").forEach((x) => x.remove());
     renderMontar();
     toast(`Desfeito: ${u.item ? quem(u.item) : u.msg}`);
@@ -2136,7 +2201,8 @@ function connectEvents() {
   });
   es.addEventListener("ingest_progress", (e) => {
     const d = JSON.parse(e.data);
-    if (d.fim && S.tab !== "importar") toast(d.etapa === "erro" ? "A importação falhou (ver «Importar scan»)." : "Importação acabada (ver «Importar scan»).", d.etapa === "erro");
+    const reler = ((S.imp.fila && S.imp.fila.fila) || []).some((j) => j.id === d.job && j.tipo === "reler");   // tem o seu próprio aviso (relerFim)
+    if (d.fim && S.tab !== "importar" && !reler) toast(d.etapa === "erro" ? "A importação falhou (ver «Importar scan»)." : "Importação acabada (ver «Importar scan»).", d.etapa === "erro");
     impProgresso(d);
   });
   es.addEventListener("prepare_progress", (e) => { const d = JSON.parse(e.data); if (d.texto) { S.prep = d; if (S.preparando) renderPrep(); } });

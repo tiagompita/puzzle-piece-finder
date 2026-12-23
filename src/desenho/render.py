@@ -2561,6 +2561,26 @@ def _jsonable(v):
 	return json.loads(json.dumps(v))
 
 
+REMATCH_IOU_MIN = 0.4           # rematch_pieces: bbox IoU of the same piece in two segmentations of one image (measured on S0051,
+								# read the first time with the wrong background: the same piece 0.62-0.88, a neighbour <= 0.04)
+
+
+def rematch_pieces(novas: list, antigas: list) -> tuple:
+	"""Pure: which piece of a new segmentation of the same image is each piece of the old one. ``novas`` ``[(index,
+	bbox)]``, ``antigas`` ``[(piece id, bbox)]``; a pair = each the best of the other by bbox IoU, >= :data:`REMATCH_IOU_MIN`.
+	Returns ``({piece id: index}, [indices of the new pieces without a pair], [piece ids without a pair])``."""
+	if not novas or not antigas:
+		return {}, [i for i, _ in novas], [pid for pid, _ in antigas]
+	M = np.array([[_bbox_iou(b, o) for _, o in antigas] for _, b in novas])
+	par = {}
+	for j, (pid, _) in enumerate(antigas):
+		i = int(np.argmax(M[:, j]))
+		if M[i, j] >= REMATCH_IOU_MIN and int(np.argmax(M[i])) == j:
+			par[pid] = int(novas[i][0])
+	usados = set(par.values())
+	return par, [int(i) for i, _ in novas if int(i) not in usados], [pid for pid, _ in antigas if pid not in par]
+
+
 def _drop_stale_caches(project, sid: str, pids: list) -> None:
 	"""Display caches that depend on a piece's crop/contour (all regenerated on demand)."""
 	import glob
@@ -2620,7 +2640,7 @@ def rebuild_piece(project, piece: str, *, progress=None) -> dict:
 
 def rebuild_assets(project, *, progress=print, scans=None, clean: bool = True, register: bool = True,
 				   force_scans=None, motivo: str = "recover_bays", segment=None, dry_run: bool = False,
-				   refresh_crops=None) -> dict:
+				   refresh_crops=None, rematch: bool = False) -> dict:
 	"""Regenerate ``pieces/S####.npz`` and ``crops/P####.png`` from the scans (missing ones, or ``force_scans``).
 
 	For each scan of ``project.model.scans`` (or only ``scans``) with a missing npz or crop, and for
@@ -2644,6 +2664,12 @@ def rebuild_assets(project, *, progress=print, scans=None, clean: bool = True, r
 	``refresh_crops`` (piece ids): crops rewritten as if missing (a crop of another size than its bbox,
 	:func:`stale_assets`), even when the contour is unchanged.
 
+	``rematch`` («Ler de novo esta folha», :mod:`src.leitura.reler`, 2026-12-22): the pieces of the project are matched to the
+	new segmentation by where they are on the sheet (:func:`rematch_pieces`) instead of by ``index_in_scan``, so a new
+	count or order does not abort: each piece keeps its id and number and its event carries the new
+	``index_in_scan``; the new pieces nobody had are only returned (``out["novas"][sid]``: the segmentation records), the
+	caller adds them. Still aborted when a piece of the project (not set aside) is not in the new segmentation.
+
 	Manual overrides (:func:`src.desenho.overrides.latest_overrides`): for a piece with one, the drawn polygon
 	replaces the segmented contour (npz arrays, crop cut from the scan by the polygon, bbox of the
 	polygon padded like ``segment_scan``), its flags become :func:`src.desenho.overrides.manual_flags`
@@ -2656,7 +2682,7 @@ def rebuild_assets(project, *, progress=print, scans=None, clean: bool = True, r
 
 	Returns ``{scans: {sid: {n, written, changed, seconds}}, changed: [{piece, scan_id, bbox_old,
 	bbox_new, cls_old, cls_new, chords_old, chords_new, area_old, area_new, flags_new}],
-	overlays: [paths], errors: [...]}``.
+	overlays: [paths], errors: [...], novas: {sid: [records]}}``.
 	"""
 	from PIL import Image
 	from src.leitura.ingest import MIN_PIECE_MM2, SEG_FLAG_KEYS, _mean_lab, seg_flags
@@ -2665,7 +2691,7 @@ def rebuild_assets(project, *, progress=print, scans=None, clean: bool = True, r
 	from src.projeto.state import file_sha256
 	if segment is None:
 		from src.leitura.segmentation import segment_scan as segment
-	out = {"scans": {}, "changed": [], "errors": [], "overlays": []}
+	out = {"scans": {}, "changed": [], "errors": [], "overlays": [], "novas": {}}
 	force = set(force_scans or ())
 	unknown = sorted(force - set(project.model.scans))
 	if unknown:
@@ -2716,6 +2742,7 @@ def rebuild_assets(project, *, progress=print, scans=None, clean: bool = True, r
 		dpi = float(scan.get("dpi") or project.profile.dpi)
 		need_seg = sid in force or not have_npz or bool(missing_crop - set(manual))
 		raw = None
+		new_idx = {}                                          # piece id -> its index in the new segmentation (rematch only)
 		if need_seg:
 			res = segment(photo, dpi=dpi, normalize_rotation=False)
 			if "error" in res:
@@ -2726,14 +2753,29 @@ def rebuild_assets(project, *, progress=print, scans=None, clean: bool = True, r
 			# slots of the sheet not held by its pieces: pieces rescanned to another sheet, and the other pieces of a
 			# «Digitalizei esta peça de novo» sheet that were not used (piece_rescanned, 2026-12-03)
 			fora = set(project.model.away.get(sid, {})) | {int(i) for i in (scan.get("meta") or {}).get("indices_ignorados") or ()}
-			if len(kept) != len(pcs) + len(fora - {int(q.index_in_scan) for q in pcs}):
+			if rematch:
+				if fora:
+					_err(f"{sid}: a folha tem peças digitalizadas de novo noutra folha; nada escrito")
+					continue
+				new_idx, novas, sem = rematch_pieces([(int(p["index"]), p["bbox"]) for p in kept],
+													 [(q.id, q.bbox) for q in pcs if q.bbox is not None])
+				sem = [pid for pid in sem if project.piece(pid).estado != "descartada"]
+				if sem:
+					_err(f"{sid}: {len(sem)} peças da folha não aparecem na nova segmentação ({', '.join(sem[:6])}); nada escrito")
+					continue
+				pcs = [q for q in pcs if q.id in new_idx]
+				by_index = {int(p["index"]): p for p in kept}
+				out["novas"][sid] = [by_index[i] for i in novas]
+			elif len(kept) != len(pcs) + len(fora - {int(q.index_in_scan) for q in pcs}):
 				_err(f"{sid}: a contagem mudou ({len(kept)} peças na nova segmentação, {len(pcs)} no projeto"
 					 + (f" + {len(fora)} fora da folha" if fora else "") + "); nada escrito")
 				continue
 			raw = {int(p["index"]): p for p in kept}
 			bad = []
 			for q in pcs:
-				r = raw.get(int(q.index_in_scan))
+				r = raw.get(new_idx.get(q.id, int(q.index_in_scan)))
+				if q.id in new_idx:
+					continue                                  # matched by position: nothing left to check
 				if r is None:
 					bad.append(f"{q.id}: índice {q.index_in_scan} não existe na nova segmentação")
 				elif q.id not in manual and q.bbox is not None and _bbox_iou(r["bbox"], q.bbox) < REBUILD_IOU_MIN:
@@ -2757,7 +2799,7 @@ def rebuild_assets(project, *, progress=print, scans=None, clean: bool = True, r
 		written, changes, crops = [], [], {}
 		for q in pcs:
 			ov = manual.get(q.id)
-			seg_r = raw.get(int(q.index_in_scan)) if raw is not None else None
+			seg_r = raw.get(new_idx.get(q.id, int(q.index_in_scan))) if raw is not None else None
 			if ov is not None:
 				# the manual contour replaces the segmented one (its index read against the painted edge, R0036)
 				r = OV.polygon_record(rgb, OV.index_contour(project, ov, rgb))
@@ -2780,6 +2822,9 @@ def rebuild_assets(project, *, progress=print, scans=None, clean: bool = True, r
 					diff.append("flags" if _jsonable(flags) != _jsonable(q.flags or {}) else "contorno")
 			elif (q.flags or {}).get(OV.MANUAL_FLAG) and "flags" not in diff:
 				diff.append("flags")                          # reposição (src.desenho.overrides): the manual mark goes
+			if new_idx.get(q.id, int(q.index_in_scan)) != int(q.index_in_scan):
+				static["index_in_scan"] = new_idx[q.id]
+				diff.append("index_in_scan")
 			if not same_cnt:
 				for k in [k for k in arrs if k.startswith(pre)]:
 					del arrs[k]

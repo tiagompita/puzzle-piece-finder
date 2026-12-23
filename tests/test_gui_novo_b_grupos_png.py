@@ -7,6 +7,7 @@ Assercao comum: o ``<image class="grupo-img">`` do grupo acaba com ``href`` igua
 (``naturalWidth`` > 0) em <= 5 s. Projeto sintetico de ``tests/test_server_grupos.py`` (G2 sem lugar provavel)."""
 
 import json
+import os
 import urllib.parse
 import urllib.request
 
@@ -189,20 +190,24 @@ def test_b2_carregar_sem_nada_a_pedir_nao_fica_em_voo(gr, browser):
 def test_b3_falha_da_descarga_tenta_de_novo_e_vai_para_o_registo(gr, browser):
 	"""Uma falha nao e silenciosa: 2 novas tentativas com recuo; a 3.a falha vai para ``/api/cliente/erro``.
 
-	2026-11-26: o route so apanha a imagem de G2 de uma versao do tabuleiro ainda nunca descarregada (``v`` != a de
-	abertura). Antes apanhava tambem a de abertura, que a miniatura da lista (IntersectionObserver) por vezes ja tinha
-	descarregado: as 2 falhas iam entao para os carregamentos dos proprios elementos (com route ativo o Playwright nao usa
-	a cache HTTP) e o ``decode`` do teste partilhava um desses pedidos com 500 (``EncodingError``)."""
+	2026-12-23: o endereco so muda com a imagem (``a=``): cada escrita do teste mexe tambem no recorte de uma peca de G2, e o
+	route so apanha os enderecos que nao sao o da abertura (essa imagem a miniatura da lista ja a descarregou). Uma imagem
+	que falhou de vez volta a pedir-se quando o tabuleiro muda."""
 	url, gui, ids = gr
 	pg, errs = _abrir(browser, url)
 	try:
 		_pronto(pg)
 		g2 = ids["G2"]
 		pg.wait_for_function("pngsP === null", timeout=10_000)              # as miniaturas de abertura ja chegaram
-		v0 = pg.evaluate("S.ver")
+		v0, a0 = pg.evaluate("(g) => [S.ver, new URL(grupo(g).imagem.url, location).searchParams.get('a')]", g2)
+		assert a0
+		crop = gui.pr.p(gui.pr.piece(sorted(gui.pr.sections[g2].cells_local)[0]).crop_path)
+		def imagem_nova():
+			st = os.stat(crop)
+			os.utime(crop, ns=(st.st_atime_ns, st.st_mtime_ns + 10 ** 9))
 		def nova_versao(u):
 			pr = urllib.parse.urlparse(u)
-			return pr.path.endswith(f"/api/grupos/{g2}.png") and urllib.parse.parse_qs(pr.query).get("v") != [str(v0)]
+			return pr.path.endswith(f"/api/grupos/{g2}.png") and urllib.parse.parse_qs(pr.query).get("a") != [a0]
 		falhas = {"n": 0, "todas": False}
 		def rota(route):
 			if falhas["todas"] or falhas["n"] < 2:
@@ -213,7 +218,8 @@ def test_b3_falha_da_descarga_tenta_de_novo_e_vai_para_o_registo(gr, browser):
 		pg.route(nova_versao, rota)
 		erros = []
 		pg.on("request", lambda r: erros.append(r.post_data) if r.url.endswith("/api/cliente/erro") else None)
-		st, r = _post(url, "/api/confirm", {"acao": "cell_full", "cell": [4, 1]})   # outra versao: endereco nunca pedido
+		imagem_nova()
+		st, r = _post(url, "/api/confirm", {"acao": "cell_full", "cell": [4, 1]})   # outra imagem: endereco nunca pedido
 		assert st == 200, r
 		pg.wait_for_function("(v) => S.ver !== v", arg=v0, timeout=10_000)
 		pg.locator("#tab-montar .grp-row").nth(1).locator(".grp-mostrar").click()
@@ -223,6 +229,7 @@ def test_b3_falha_da_descarga_tenta_de_novo_e_vai_para_o_registo(gr, browser):
 		falhas["todas"] = True                                               # agora falha sempre: outra versao, 3 tentativas, 1 erro
 		v1 = pg.evaluate("S.ver")
 		n0 = falhas["n"]
+		imagem_nova()
 		st, r = _post(url, "/api/confirm", {"acao": "cell_empty", "cell": [4, 1]})
 		assert st == 200, r
 		pg.wait_for_function("(v) => S.ver !== v", arg=v1, timeout=10_000)
@@ -233,6 +240,12 @@ def test_b3_falha_da_descarga_tenta_de_novo_e_vai_para_o_registo(gr, browser):
 				break
 			pg.wait_for_timeout(100)
 		assert any(g2 in (e or "") for e in erros), erros
+		falhas["todas"] = False                                              # o servidor voltou: a escrita seguinte pede-a outra vez
+		v2 = pg.evaluate("S.ver")
+		st, r = _post(url, "/api/confirm", {"acao": "cell_full", "cell": [4, 1]})
+		assert st == 200, r
+		pg.wait_for_function("(v) => S.ver !== v", arg=v2, timeout=10_000)
+		_imagem_ok(pg, g2)
 		assert not errs, errs
 	finally:
 		pg.close()

@@ -134,9 +134,10 @@ function deslocar(el, dl, dc) {
   if (!dl && !dc) el.removeAttribute("transform");
   else el.setAttribute("transform", `translate(${dc} ${(dl * S.hr).toFixed(4)})`);
 }
-/** O endereço da imagem de um grupo (F4b b): com a versão do tabuleiro, como sempre. */
+/** O endereço da imagem de um grupo: só muda quando a imagem muda (``a=`` do servidor, 2026-12-22). Antes levava a versão do
+ *  tabuleiro: cada peça posta descarregava de novo as imagens de todos os grupos, em todas as janelas. */
 // F5: mais o contador das peças do grupo (S.pecaV): um recorte gravado numa peça muda só a imagem dos grupos dela
-const pngUrl = (g) => `${g.imagem.url}&v=${S.ver}${S.dv || ""}` + ((g.pecas || []).some((p) => S.pecaV[p.id]) ? `.${(g.pecas || []).reduce((a, p) => a + (S.pecaV[p.id] || 0), 0)}` : "");
+const pngUrl = (g) => `${g.imagem.url}${S.dv ? `&v=${S.dv}` : ""}` + ((g.pecas || []).some((p) => S.pecaV[p.id]) ? `.${(g.pecas || []).reduce((a, p) => a + (S.pecaV[p.id] || 0), 0)}` : "");
 /** F5: uma peça mudou: os grupos que a têm redesenham-se e as imagens deles pedem-se de novo (as outras ficam). */
 function gruposPecaMudou(pid) {
   const gs = ((S.grupos && S.grupos.grupos) || []).filter((g) => (g.pecas || []).some((p) => p.id === pid));
@@ -153,7 +154,11 @@ let pngsP = null, pngsDeNovo = false;
  *  no tabuleiro não pede nada. Cada uma que chega liga-se ao seu ``<image>``/``<img>`` no sítio, sem redesenhar a camada
  *  (um arrasto em curso não perde o elemento). */
 const thumbsVis = () => S.thumbsVis || (S.thumbsVis = new Set());   // ids dos grupos cuja miniatura está na área visível
-const pngsFalhou = () => S.pngsFalhou || (S.pngsFalhou = new Set()); // endereços que falharam 3 vezes (não se repetem; outro v = outro endereço)
+/** Endereços que falharam 3 vezes: não se repetem até o tabuleiro mudar (2026-12-23: o endereço já não muda com ele). */
+function pngsFalhou() {
+  if (S.pngsFalhouV !== S.ver || !S.pngsFalhou) { S.pngsFalhou = new Set(); S.pngsFalhouV = S.ver; }
+  return S.pngsFalhou;
+}
 const PNG_RECUO_MS = [500, 1500];                                      // B3: 2 novas tentativas com recuo, depois erro para o registo
 /** Uma imagem: descarrega e descodifica, com 2 novas tentativas; a falha final vai para o registo (``console.error`` →
  *  ``erro_cliente``) e o endereço fica em ``pngsFalhou``. Devolve true se chegou. */
@@ -1106,7 +1111,7 @@ function grupoCartao(cur, q) {
     "aria-label": "Mostrar o lugar no tabuleiro", onclick: () => showCell(cur.cell[0], cur.cell[1], true) }, ico("locate-fixed"));
   card.append(h("div", { class: "card-head" }, h("span", { class: "kicker" }, "Grupo que montaste"),
     h("span", { class: "count", id: "m-count" }, `${k} de ${nG} ${nG === 1 ? "grupo" : "grupos"} · ${q.length} no total`), botaoMais(cur, loc)));
-  const u = `${cur.png}&v=${S.ver}${S.dv || ""}`;
+  const u = `${cur.png}${S.dv ? `&v=${S.dv}` : ""}`;                                     // só muda com a imagem (``a=``)
   const im = h("img", { class: "grp-cartao-png", "data-url": u, alt: `O grupo de ${plural(cur.n_pecas, "peça", "peças")}, rodado como vai no tabuleiro` });
   if (pngsOk().has(u)) im.setAttribute("src", u);           // senão chega em fundo, depois do 1.º detalhe (carregarPngs)
   const img = h("button", { type: "button", class: "pimg grp-cartao-img", "aria-label": "Ver o grupo maior",
@@ -1138,22 +1143,22 @@ function grupoCartao(cur, q) {
     h("button", { class: "linkish", type: "button", id: "b-saltar", onclick: () => doSaltar(cur) }, ico("skip-forward"), "Saltar por agora")));
   return card;
 }
-async function doEncaixaGrupo(it) {
-  if (S._busy || !it || !it.encaixa) return;              // frente B: com cliques da fila por gravar, «act» espera por eles
+// 2026-12-23: pela fila dos cliques, como os outros cartões (``clicar``): o cartão seguinte aparece logo. Antes o painel ficava
+// em «A pôr o grupo…» até à gravação acabar e, até chegar a lista nova, voltava a mostrar este mesmo cartão
+function doEncaixaGrupo(it) {
+  if (S._busy || !it || !it.encaixa) return;
   S.grupoConf = null;
-  let aviso = null;
-  await act(it, it.encaixa, `A pôr o grupo de ${pecasTxt(it.n_pecas)} no lugar…`, (r) => {
-    if (r && r.vizinhas === "discordam") aviso = r.aviso || AVISO_GRUPO_DISCORDA;
+  clicar(it, it.encaixa, "encaixa", (r) => {
+    if (r && r.vizinhas === "discordam") toast(r.aviso || AVISO_GRUPO_DISCORDA, true);
+    loadGrupos();
     return { tipo: "encaixa_grupo", msg: `Grupo de ${pecasTxt(it.n_pecas)} no lugar.`, inversa: r.inversa, depois: () => loadGrupos() };
   });
-  if (aviso) toast(aviso, true);
-  loadGrupos();
 }
 const AVISO_GRUPO_DISCORDA = "Atenção: uma peça ao lado diz outra rotação. Confirma na mesa.";
-async function doNaoGrupo(it) {
+function doNaoGrupo(it) {
   if (S._busy || !it || !it.nao_encaixa) return;
-  await act(it, it.nao_encaixa, "A gravar…", (r) => ({ tipo: "nao_grupo", msg: `O grupo de ${pecasTxt(it.n_pecas)} não vai na ${lugarTxt(it.cell).toLowerCase()}.`,
-    inversa: r.inversa }), "cartao");
+  clicar(it, it.nao_encaixa, "nao", (r) => ({ tipo: "nao_grupo", msg: `O grupo de ${pecasTxt(it.n_pecas)} não vai na ${lugarTxt(it.cell).toLowerCase()}.`,
+    inversa: r.inversa }));
 }
 // ------------------------------------------------------------ 2026-12-17: crescer e juntar grupos soltos (src/encaixe/juntar.py)
 // Cartão do Montar «peça a peça»: uma peça solta que encaixa num grupo solto, uma que liga dois grupos (conectora), ou dois
@@ -1207,13 +1212,14 @@ function juntarCartao(cur, q) {
     h("button", { class: "linkish", type: "button", id: "b-saltar", onclick: () => doSaltar(cur) }, ico("skip-forward"), "Saltar por agora")));
   return card;
 }
-async function doJuntar(it) {
+function doJuntar(it) {
   if (S._busy || !it || !it.encaixa) return;
-  await act(it, it.encaixa, "A juntar…", (r) => ({ tipo: "juntar", msg: `Agora é um grupo de ${pecasTxt(it.n_pecas)}.`, inversa: r.inversa,
-    depois: () => loadGrupos() }));
-  loadGrupos();
+  clicar(it, it.encaixa, "encaixa", (r) => {
+    loadGrupos();
+    return { tipo: "juntar", msg: `Agora é um grupo de ${pecasTxt(it.n_pecas)}.`, inversa: r.inversa, depois: () => loadGrupos() };
+  });
 }
-async function doNaoJuntar(it) {
+function doNaoJuntar(it) {
   if (S._busy || !it || !it.nao_encaixa) return;
-  await act(it, it.nao_encaixa, "A gravar…", (r) => ({ tipo: "nao_juntar", msg: "Fica registado que não encaixa.", inversa: r.inversa }));
+  clicar(it, it.nao_encaixa, "nao", (r) => ({ tipo: "nao_juntar", msg: "Fica registado que não encaixa.", inversa: r.inversa }));
 }

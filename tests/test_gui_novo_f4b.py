@@ -168,8 +168,15 @@ def test_cartao_de_grupo_no_montar(gb, browser):
 		pg.click("#b-encaixa")
 		pg.wait_for_selector("#m-grupo-confirma", timeout=5_000)
 		assert "Confirma na mesa que está nesta rotação" in pg.inner_text("#m-grupo-confirma")
-		pg.click("#b-grupo-sim")
+		gui.wlock.acquire()                                    # 2026-12-23: o cartão sai no próprio clique, com a gravação ainda presa
+		try:
+			r = pg.evaluate("""() => { document.querySelector('#b-grupo-sim').click();
+				const c = document.querySelector('#tab-montar .card'); return [c && c.dataset.tipo, c && c.dataset.piece, S.fila.length, S._busy]; }""")
+			assert r[0] != "grupo" and r[2] == 1 and not r[3], r
+		finally:
+			gui.wlock.release()
 		pg.wait_for_function(f"!document.querySelector(\"#tab-montar .card-grupo[data-grupo='{ids['G1']}']\")", timeout=20_000)
+		pg.wait_for_function("() => !S.busy && !S.fila.length", timeout=20_000)                     # o cartão sai no clique, a gravação segue
 		a = gui.pr.sections[ids["G1"]].anchor
 		assert a["anchored"] and a.get("origem") == "grupo"
 		pg.click("#b-desfazer-ultimo")
