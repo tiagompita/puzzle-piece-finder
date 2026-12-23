@@ -11,7 +11,7 @@ pytest.importorskip("httpx")
 
 from src.interface import server as S  # noqa: E402
 from test_ingest_multi import _scan  # noqa: E402
-from test_reler import leitura_ma  # noqa: E402
+from test_reler import com_papel, leitura_ma, papel_mau  # noqa: E402
 from test_server_queue import _ok_on_disk, _post, _wait_idle, env  # noqa: E402,F401
 
 
@@ -44,12 +44,33 @@ def test_reler_e_desfazer(env):
 	assert len(pcs) == 4 and all(pcs[k].n_no_lote == n and pcs[k].area_mm2 < 0.9 * a for k, (n, a) in antes.items())
 	evs = [(k, d) for _, k, d in gui.events_after(seq)]
 	assert any(k == "board_changed" and d.get("externo") for k, d in evs)          # as imagens dos cartões pedem-se de novo
+	assert [sorted(d["pieces"]) for k, d in evs if k == "piece_changed"] == [sorted(pcs)]   # e as miniaturas de «Peças»
 	_ok_on_disk(gui.path)
 	r = cl.post("/api/confirm", json={"acao": "reler_desfazer", "scan": sid}).json()
 	assert r["ok"] and r["releitura"]["texto"] == "voltou à leitura anterior"
 	assert {p.id: (p.n_no_lote, p.area_mm2) for p in gui.pr.pieces.values() if p.scan_id == sid and p.estado != "descartada"} == antes
 	assert _job(gui, j["id"])["desfazer"] is False
 	assert "não foi lida de novo" in cl.post("/api/confirm", json={"acao": "reler_desfazer", "scan": sid}).json()["error"]
+	_ok_on_disk(gui.path)
+
+
+def test_arranque_mede_o_papel_das_folhas_antigas(env):
+	"""2026-12-23: uma folha relida antes da correção ficou com a cor do papel errada; o arranque mede-a uma vez, e a miniatura
+	guardada em disco com a cor velha deixa de servir (a cor está na chave)."""
+	gui, cl, _, tmp = env
+	com_papel(gui.pr)
+	gui.ingest_segment = papel_mau(leitura_ma())
+	jid = _post(cl, [_scan(tmp / "a.png", 4, seed=31)], 6).json()["job"]
+	_wait_idle(gui)
+	gui.ingest_segment = None
+	sid = _job(gui, jid)["scans"][0]
+	pid = next(p.id for p in gui.pr.pieces.values() if p.scan_id == sid)
+	assert gui._medir_papel() == set()
+	gui.pr.model.scans[sid]["meta"]["fundo"].pop("v")
+	k = S.ReadyCache.key(gui.pr, pid)
+	ids = gui._medir_papel()
+	assert pid in ids and gui.pr.model.scans[sid]["meta"]["fundo"]["dE"] < 5 and S.ReadyCache.key(gui.pr, pid) != k
+	assert gui._medir_papel() == set()
 	_ok_on_disk(gui.path)
 
 

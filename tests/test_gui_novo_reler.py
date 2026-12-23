@@ -40,12 +40,18 @@ def test_ler_de_novo_e_desfazer(f3, browser):
 		pg.click(f"{box} [data-acao='reler']")
 		pg.click(f"{box} [data-acao='reler-sim']")
 		pg.wait_for_function(f"document.querySelector(\"{box}\").innerText.includes('A ler de novo')", timeout=15_000)
+		mini = f".pc-tile[data-piece='{pcs[0]}'] img"
+		pg.wait_for_function(f"(document.querySelector(\"{mini}\").getAttribute('src') || '').includes('/api/pieces/')", timeout=30_000)
+		velha = pg.get_attribute(mini, "src")
 		porta.set()                                                               # a segmentação corre agora
 		pg.wait_for_function("(document.querySelector('#toast .undo-toast') || {innerText: ''}).innerText.includes('lida de novo')", timeout=120_000)
 		assert "Saco 9, folha 1 lida de novo: 3 peças com o mesmo número, mais 1 que faltava: nº 4." in pg.inner_text("#toast .undo-toast")
 		assert all(gui.pr.piece(p).area_mm2 < 0.9 * a for p, a in area.items())
 		pg.wait_for_function("document.querySelectorAll('#pc-saco-9 .pc-tile').length === 4", timeout=30_000)
 		pg.wait_for_selector(f"{box} [data-acao='reler']", timeout=30_000)
+		# 2026-12-23: a miniatura muda sozinha, sem recarregar a página
+		pg.wait_for_function(f"document.querySelector(\"{mini}\").getAttribute('src') !== '{velha}'", timeout=30_000)
+		assert pg.evaluate(f"document.querySelector(\"{mini}\").naturalWidth") > 0
 		_sem_proibido(pg.evaluate("document.body.innerText"))
 		# a linha na fila: o resultado e «Desfazer», nada de «Apagar» ou «Parar»
 		pg.click("[data-tab='importar']")

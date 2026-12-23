@@ -16,7 +16,7 @@ from src.leitura import reler
 from src.leitura.ingest import ingest_scan
 from src.leitura.segmentation import segment_scan
 from src.projeto.state import Project, replay
-from test_ingest_multi import _scan
+from test_ingest_multi import BG, _bg_lab, _scan
 from test_query import _project
 
 
@@ -37,6 +37,26 @@ def leitura_ma(falta=(1,), mm=1.0):
 			out.append(dict(p, **OV.polygon_record(rgb, c.reshape(-1, 2)), index=len(out)))
 		return dict(r, pieces=out, count=len(out))
 	return seg
+
+
+PECA = (110, 90, 60)                    # a cor (RGB) de uma peça, lida como papel (no saco 2: o verde escuro da relva)
+PAPEL_MAU = tuple(float(v) for v in cv2.cvtColor(np.array([[PECA]], np.uint8), cv2.COLOR_RGB2LAB)[0, 0])
+
+
+def papel_mau(seg):
+	"""``seg`` com a cor do papel errada (o que ficou escrito na folha do saco 2)."""
+	return lambda photo, **kw: dict(seg(photo, **kw), scan_background_lab=PAPEL_MAU)
+
+
+def com_papel(pr):
+	"""O papel das folhas de :func:`test_ingest_multi._scan` como papel do perfil."""
+	pr.profile.background_lab = _bg_lab(BG)
+	pr.profile.save(pr.p("puzzle.json"))
+	return pr
+
+
+def _fundo(pr, sid):
+	return pr.model.scans[sid]["meta"]["fundo"]
 
 
 def _ok(path):
@@ -137,6 +157,63 @@ def test_contorno_manual_e_peca_no_tabuleiro_ficam(folha):
 	assert reler.desfazer(pr, sid).get("pecas") == ids
 	pr = _ok(pr.path)
 	assert pr.piece(posta).pose_manual is not None and _foto(pr, sid)[posta]["contorno"] == antes[posta]["contorno"]
+
+
+def test_ler_de_novo_corrige_a_cor_do_papel(tmp_path):
+	"""2026-12-23 (o Tiago: «as miniaturas estão todas comidas» e «Corrigir recorte» bom): a folha relida ficava com a cor do
+	papel da leitura má, e o desenho apagava da peça tudo o que tivesse essa cor."""
+	pr = com_papel(_project(tmp_path)[0])
+	r = ingest_scan(pr, _scan(tmp_path / "f.png", 5, seed=31), 6, segment=papel_mau(leitura_ma()))
+	sid, ids = r["scan_id"], r["pieces"]
+	assert _fundo(pr, sid)["dE"] > 15 and render.piece_background_lab(pr, ids[0]) == _fundo(pr, sid)["lab"]
+	mau = dict(pr.model.scans[sid]["meta"])
+	n = reler.aplicar(pr, sid, reler.ler(pr, sid)["seg"])["novas"]
+	pr = _ok(pr.path)
+	m = pr.model.scans[sid]["meta"]
+	assert m["fundo"]["dE"] < 5 and m["n_segmented"] == 5 and m["avisos"] == [a for a in [m["escala"]["aviso"]] if a]
+	assert render.piece_background_lab(pr, ids[0]) == pr.profile.background_lab                       # o papel do perfil
+	ev = [e for e in pr.events() if e["action"] == "scan_measured"]
+	assert len(ev) == 1 and ev[0]["antes"]["fundo"] == mau["fundo"]
+	# o desenho de uma peça da cor do papel mau: comida com a cor velha, inteira com a de agora
+	pid = ids[0]
+	rgba = np.array(pr.crop_rgba(pid))
+	rgba[..., :3] = PECA
+	resto = [int((render.clean_crop(rgba, bg, 25.4 / 300)[..., 3] > 0).sum()) / int((rgba[..., 3] > 0).sum())
+			 for bg in (mau["fundo"]["lab"], render.piece_background_lab(pr, pid))]
+	assert resto[0] < 0.95 and resto[1] > 0.99, resto
+	# desfazer: os números da leitura voltam, a cor do papel (que é da imagem) fica a certa
+	assert reler.desfazer(pr, sid)["novas"] == n
+	pr = _ok(pr.path)
+	m2 = pr.model.scans[sid]["meta"]
+	assert m2["fundo"] == m["fundo"] and m2["escala"] == mau["escala"] and m2["n_segmented"] == mau["n_segmented"]
+
+
+def test_medir_papel_repara_uma_vez(tmp_path):
+	pr = com_papel(_project(tmp_path)[0])
+	r = ingest_scan(pr, _scan(tmp_path / "f.png", 5, seed=31), 6, segment=papel_mau(leitura_ma()))
+	sid, ids = r["scan_id"], r["pieces"]
+	assert reler.medir_papel(pr) == []                                                                # escrita por hoje: não se repete
+	pr.model.scans[sid]["meta"]["fundo"].pop("v")                                                     # escrita antes da regra
+	os.makedirs(pr.p("render", "clean"), exist_ok=True)
+	open(pr.p("render", "clean", f"{ids[0]}.png"), "wb").close()
+	m = reler.medir_papel(pr)
+	assert [(x["scan"], x["mudou"], x["pecas"]) for x in m] == [(sid, True, ids)]
+	assert _fundo(pr, sid)["dE"] < 5 and not os.path.exists(pr.p("render", "clean", f"{ids[0]}.png"))
+	pr.save()
+	assert reler.medir_papel(_ok(pr.path)) == []
+
+
+def test_medir_papel_deixa_outro_papel_como_esta(tmp_path, monkeypatch):
+	"""Uma folha mesmo noutro papel: a cor medida é a que já lá estava, nada muda no desenho e não se volta a medir."""
+	from src.leitura import segmentation
+	pr = com_papel(_project(tmp_path)[0])
+	r = ingest_scan(pr, _scan(tmp_path / "f.png", 5, seed=31), 6, segment=papel_mau(segment_scan))
+	sid = r["scan_id"]
+	lab = list(_fundo(pr, sid)["lab"])
+	pr.model.scans[sid]["meta"]["fundo"].pop("v")
+	monkeypatch.setattr(segmentation, "_rim_background", lambda *a: np.array(PAPEL_MAU, np.float32))
+	assert [x["mudou"] for x in reler.medir_papel(pr)] == [False] and _fundo(pr, sid)["lab"] == lab
+	assert reler.medir_papel(pr) == []
 
 
 def test_recusas_sem_escrever_nada(folha):

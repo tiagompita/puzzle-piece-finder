@@ -28,6 +28,7 @@ from PIL import Image
 __all__ = [
 	"segment_pieces",
 	"segment_scan",
+	"scan_background",
 	"segment_pieces_from_file",
 	"save_pieces",
 	"piece_to_rgba",
@@ -1845,6 +1846,13 @@ _SCAN_LAB_WEIGHTS = (0.5, 1.0, 1.0)
 # contour resampled to this many points, then smoothed with this sigma (in samples).
 _ROUGH_SAMPLES = 1200
 _ROUGH_SIGMA = 6.0
+
+
+def scan_background(photo, dpi: float = 300.0) -> tuple:
+	"""The paper colour of a sheet (OpenCV 8-bit Lab), as :func:`segment_scan` measures it (``scan_background_lab``), without
+	segmenting: about one second for an A4 sheet at 300 dpi."""
+	lab = cv2.cvtColor(np.asarray(photo.convert("RGB")), cv2.COLOR_RGB2LAB).astype(np.float32)
+	return tuple(float(v) for v in _rim_background(lab, 25.4 / float(dpi)))
 
 
 def _rim_background(lab: np.ndarray, mm_per_px: float) -> np.ndarray:

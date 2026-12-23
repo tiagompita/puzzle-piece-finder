@@ -88,6 +88,7 @@ def test_comutador_e_lista(gr, browser):
 		_vista(pg, "grupos")
 		assert pg.get_attribute("#vista-grupos", "aria-pressed") == "true"
 		rows = pg.locator("#tab-montar .grp-row")
+		rows.nth(1).locator(".grp-open").wait_for(timeout=30_000)
 		assert rows.count() == 2
 		txt = [rows.nth(i).inner_text() for i in range(2)]
 		assert "1 peça" in txt[0] and "2 peças" in txt[1]
@@ -1391,6 +1392,7 @@ def test_m1_o_aviso_ambar_so_na_vista_dos_grupos_e_some_se_o_grupo_for_solto(gr9
 	pg, errs = _abrir(browser, url)
 	try:
 		_fixar_g(pg, ids["G1"])
+		pg.wait_for_selector("#lyr-grupos .grupo-aviso", state="attached", timeout=30_000)
 		assert pg.locator("#lyr-grupos .grupo-aviso").count() == 1
 		_vista(pg, "pecas")
 		assert pg.locator("#lyr-grupos .grupo-aviso").count() == 0         # na vista «Peca a peca» nao fica contorno nenhum

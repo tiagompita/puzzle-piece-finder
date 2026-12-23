@@ -50,8 +50,11 @@ async function loadPecas() {
         loadPecas.deNovo = false;
         try { S.pecas = await api("/api/pecas"); S.pecasErro = null; S.pecasSujo = false; } catch (e) { S.pecasErro = e.message; }
       } while (loadPecas.deNovo);
-      if (S.pecasV === undefined && S.pecas) S.pecasV = S.pecas.versao;       // versão das miniaturas: a desta sessão
-      if (S.tab === "pecas") renderPecas();
+      if (S.pecasV === undefined && S.pecas) {       // versão das miniaturas: a desta sessão (outra depois de uma religação)
+        S.pecasV = S.pecas.versao;
+        pcFila.push(...pcVis);
+      }
+      if (S.tab === "pecas") { renderPecas(); pcBomba(); }
     } finally { pecasP = null; }
   })();
   return pecasP;

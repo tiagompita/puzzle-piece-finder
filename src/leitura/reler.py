@@ -8,6 +8,11 @@ and may give them new numbers. Here each piece keeps its id, bag, number, state 
 changes; a piece the first reading had missed is added after the last number of the bag. Contours drawn by hand stay as
 drawn, and a pose set by hand stays (it is written in the coordinates of the same image).
 
+What the import wrote about the SHEET is measured again too (``scan.meta``: paper colour, scale, counts). 2026-12-23: it was
+not, and the paper colour of the bad reading (dark green, the colour of the grass) stayed: the drawing rule that erases the
+paper around a piece erased the grass of the pieces just read well («Peças» showed them eaten, «Corrigir recorte» whole), and
+the learned cut was off for the sheet. :func:`medir_papel` mends the sheets that still carry such a colour.
+
 Two phases, like :mod:`src.leitura.ingest`: :func:`ler` segments, outside any lock, and writes nothing; :func:`aplicar` runs
 under the caller's write lock. :func:`desfazer` puts back the silhouettes, crops and order of before, from the copy
 :func:`aplicar` left in ``releituras/<sheet>-<n>/`` of the project (outside git, like ``pieces/`` and ``crops/``).
@@ -23,7 +28,7 @@ import numpy as np
 
 from src.projeto.state import RESEGMENT_FIELDS, StateError, write_atomic
 
-__all__ = ["PASTA", "MOTIVO", "MOTIVO_DESFAZ", "ler", "aplicar", "desfazer", "ultima", "numeros_txt"]
+__all__ = ["PASTA", "MOTIVO", "MOTIVO_DESFAZ", "ler", "aplicar", "desfazer", "ultima", "numeros_txt", "medir_papel"]
 
 PASTA = "releituras"
 MOTIVO = "releitura"
@@ -172,6 +177,56 @@ def _juntar_novas(project, sid: str, recs: list, mmpp: float, mediana: float) ->
 	return out
 
 
+def _medidas(project, sid: str, seg: dict) -> dict:
+	"""``scan.meta`` of the reading ``seg`` just applied: what an import of today writes (:func:`src.leitura.ingest.sheet_meta`)."""
+	from src.leitura import ingest
+	mmpp = float(seg.get("mm_per_px") or 25.4 / float(project.model.scans[sid].get("dpi") or project.profile.dpi))
+	bg = seg.get("scan_background_lab")
+	areas = [float(p["area_px"]) * mmpp * mmpp for p in seg["pieces"]]
+	res = ingest.SheetResult(
+		scan_path="", dpi=float(project.model.scans[sid].get("dpi") or project.profile.dpi), mm_per_px=mmpp,
+		method=seg.get("method"), n_segmented=len(areas), background_lab8=None if bg is None else [float(v) for v in bg],
+		pieces=[{"shape": project.shape(p.id)} for p in sorted(project.pieces.values(), key=lambda q: q.id)
+				if p.scan_id == sid and p.estado != "descartada"],
+		rejected=[{"area_mm2": round(a, 1)} for a in areas if a < ingest.MIN_PIECE_MM2])
+	ingest._checks(res, project.profile)
+	return ingest.sheet_meta(res)
+
+
+def medir_papel(project) -> list:
+	"""Measure again the paper colour of the sheets whose stored one is far from the profile's paper and was written by an
+	older rule (``fundo.v`` < :data:`src.leitura.ingest.FUNDO_V`), once per sheet and without segmenting (≈ 1 s each); most
+	projects have none. ``[{scan, antes, depois, mudou, pecas}]`` (``mudou``: the colour is another one, so the drawing of
+	``pecas`` changes). The caller holds the write lock."""
+	from PIL import Image
+	from src.desenho.render import REPO
+	from src.leitura.ingest import BG_DE_WARN, FUNDO_V, background_check, scale_check
+	from src.leitura.segmentation import scan_background
+	from src.projeto.state import remove_file
+	out = []
+	for sid, sc in sorted(project.model.scans.items()):
+		meta = sc.get("meta") or {}
+		fu, f = meta.get("fundo") or {}, sc.get("file") or ""
+		if fu.get("lab") is None or float(fu.get("dE") or 0) < BG_DE_WARN or int(fu.get("v") or 1) >= FUNDO_V or sc.get("removida"):
+			continue
+		ap = f if os.path.isabs(f) else os.path.join(REPO, f)
+		try:
+			with Image.open(ap) as im:
+				novo = background_check(scan_background(im, float(sc.get("dpi") or project.profile.dpi)), project.profile.background_lab)
+		except (OSError, ValueError):
+			continue                                                # no image here: asked again at the next start
+		pecas = sorted(p.id for p in project.pieces.values() if p.scan_id == sid)
+		esc = scale_check([project.shape(q) for q in pecas if project.piece(q).estado != "descartada"], project.profile.cell_mm,
+						  float(sc.get("dpi") or project.profile.dpi))       # of the silhouettes of today (the sheet may be re-read)
+		avisos = [a for a in (esc.get("aviso"), novo.get("aviso")) if a]
+		project.measure_scan(sid, {"fundo": dict(novo, v=FUNDO_V), "escala": esc, "avisos": avisos}, motivo="papel")
+		mudou = novo["lab"] != fu["lab"]
+		for pid in pecas if mudou else ():
+			remove_file(project.p("render", "clean", f"{pid}.png"))        # cleaned with the other colour
+		out.append({"scan": sid, "antes": fu["lab"], "depois": novo["lab"], "mudou": mudou, "pecas": pecas})
+	return out
+
+
 def aplicar(project, sid: str, seg: dict) -> dict:
 	"""Write the reading ``seg`` of :func:`ler` (the caller holds the write lock): ``{scan, pecas: [ids kept], mudadas:
 	[ids whose silhouette changed], novas: [ids], numeros_novas}`` or ``{"error"}`` with nothing written (a piece of the
@@ -194,6 +249,8 @@ def aplicar(project, sid: str, seg: dict) -> dict:
 	novas = _juntar_novas(project, sid, r["novas"].get(sid) or [], mmpp, float(np.median(areas)) if areas else 0.0)
 	for pid in repor:
 		project.undiscard(pid)
+	d["meta"] = copy.deepcopy(project.model.scans[sid].get("meta") or {})
+	project.measure_scan(sid, _medidas(project, sid, seg), motivo=MOTIVO)
 	_repor_poses(project, poses)
 	project.save()
 	d["novas"] = novas + repor
@@ -206,8 +263,9 @@ def aplicar(project, sid: str, seg: dict) -> dict:
 
 def desfazer(project, sid: str) -> dict:
 	"""Undo the last :func:`aplicar` of ``sid`` (under the write lock): silhouettes, crops and order of before; the pieces it
-	added are set aside. Refused, with nothing written, when a contour of the sheet was drawn by hand since, or an added
-	piece is on the board or in a group. ``{scan, pecas, novas}`` or ``{"error"}``."""
+	added are set aside; the paper colour stays the one measured last (it is of the image). Refused, with nothing written,
+	when a contour of the sheet was drawn by hand since, or an added piece is on the board or in a group.
+	``{scan, pecas, novas}`` or ``{"error"}``."""
 	from src.desenho import overrides as OV
 	from src.desenho import render
 	from src.leitura.ingest import write_overlay
@@ -240,6 +298,12 @@ def desfazer(project, sid: str) -> dict:
 	for pid, campos in sorted(d["pecas"].items()):
 		if pid in project.pieces and json.loads(json.dumps(_campos(project.piece(pid)))) != campos:
 			project.resegment_piece(pid, motivo=MOTIVO_DESFAZ, **campos)
+	if d.get("meta"):
+		# the counts and the scale are of the reading undone; the paper colour is of the image: the one just measured stays
+		m = {k: v for k, v in d["meta"].items() if k != "fundo"}
+		fu = (project.model.scans[sid].get("meta") or {}).get("fundo") or {}
+		m["avisos"] = [a for a in ((m.get("escala") or {}).get("aviso"), fu.get("aviso")) if a]
+		project.measure_scan(sid, m, motivo=MOTIVO_DESFAZ)
 	_repor_poses(project, poses)
 	for q in d["novas"]:
 		try:

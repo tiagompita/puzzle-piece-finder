@@ -46,9 +46,9 @@ from typing import Optional
 
 import numpy as np
 
-__all__ = ["MIN_PIECE_MM2", "DOUBLE_AREA_FACTOR", "SEG_FLAG_KEYS", "SCALE_OK", "SCALE_MIN_SIDES", "AREA_PER_CELL", "BG_DE_WARN", "BG_CHROMA_OK",
+__all__ = ["MIN_PIECE_MM2", "DOUBLE_AREA_FACTOR", "SEG_FLAG_KEYS", "SCALE_OK", "SCALE_MIN_SIDES", "AREA_PER_CELL", "BG_DE_WARN", "BG_CHROMA_OK", "FUNDO_V",
 		   "SheetResult", "grid_order", "local_mean_lab", "seg_flags", "scale_check", "lab8_to_cie", "background_check",
-		   "segment_sheet", "commit_sheet", "prepare_sheet", "sheet_outcome", "ingest_scan", "ingest_sheets", "draw_overlay", "fit_overlay", "sheet_base", "sheet_overlay", "write_overlay",
+		   "segment_sheet", "sheet_meta", "commit_sheet", "prepare_sheet", "sheet_outcome", "ingest_scan", "ingest_sheets", "draw_overlay", "fit_overlay", "sheet_base", "sheet_overlay", "write_overlay",
 		   "open_project", "add_project_args", "main"]
 
 MIN_PIECE_MM2 = 150.0        # below this a component is a fragment (strip remnant, dust), never a piece
@@ -66,6 +66,9 @@ AREA_PER_CELL = 1.12         # median piece area / cell area (Alpes: 370 mm2 / (
 BG_DE_WARN = 15.0            # dE76 of the scan background to the profile's background_lab above this -> warning
 BG_CHROMA_OK = 40.0          # ...unless the sheet's own paper is this saturated (C*ab): another saturated paper
                              # (orange, 2026-12-18) segments as well, measured against its own background; only a note
+FUNDO_V = 2                  # version of the paper colour written in scan.meta.fundo (``v``): 2 = with the dense-sheet rule of 2026-12-17
+                             # (segmentation._rim_background); an older one far from the profile's paper is measured again
+                             # (reler.medir_papel): the wrong one of S0051 made the drawing erase the grass (2026-12-23)
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 DEFAULT_PROJECT = os.path.join("projects", "alpes")
 DEFAULT_PROFILE = os.path.join(REPO, "projects", "alpes", "puzzle.json")
@@ -450,11 +453,17 @@ def _checks(res: SheetResult, profile) -> None:
 			res.escala["aviso"] = (f"escala: todas as {len(res.rejected)} componentes ficaram abaixo de {MIN_PIECE_MM2:g} mm² "
 								   f"(mediana {am:.0f} mm² = {am / an:.2f} da área esperada, {an:.0f} mm²); dpi {res.dpi:g} "
 								   f"declarado pode estar errado; dpi compatível ≈ {round(res.dpi * r)}").replace(".", ",")
-	res.fundo = background_check(res.background_lab8, profile.background_lab)
+	res.fundo = dict(background_check(res.background_lab8, profile.background_lab), v=FUNDO_V)
 	for k in ("escala", "fundo"):
 		av = (getattr(res, k) or {}).get("aviso")
 		if av and av not in res.avisos:
 			res.avisos.append(av)
+
+
+def sheet_meta(result: SheetResult) -> dict:
+	"""What ``scan.meta`` keeps of a reading (:func:`_checks` done): counts, method, scale, paper colour, warnings."""
+	return {"n_segmented": result.n_segmented, "n_rejected": len(result.rejected), "method": result.method,
+			"mm_per_px": result.mm_per_px, "escala": result.escala, "fundo": result.fundo, "avisos": list(result.avisos)}
 
 
 def commit_sheet(project, result: SheetResult, lote: Optional[int], *, known_cells: Optional[dict] = None) -> dict:
@@ -476,8 +485,7 @@ def commit_sheet(project, result: SheetResult, lote: Optional[int], *, known_cel
 		return _skipped(project, old)
 	if result.escala is None:
 		_checks(result, project.profile)
-	meta = {"n_segmented": result.n_segmented, "n_rejected": len(result.rejected), "method": result.method,
-			"mm_per_px": result.mm_per_px, "escala": result.escala, "fundo": result.fundo, "avisos": list(result.avisos)}
+	meta = sheet_meta(result)
 	if result.fonte:
 		meta["fonte"] = result.fonte
 	try:

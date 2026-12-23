@@ -2174,12 +2174,12 @@ function scheduleReload(board) {
 function connectEvents() {
   const es = new EventSource("/api/events");
   // F2b: ligação perdida → faixa; ao voltar (o servidor pode ter reiniciado) recarrega o tabuleiro e as sugestões
-  if (typeof watchConnection === "function") watchConnection(es, () => { cardEpoch = Date.now(); S.lots = null; S.holesProgress = null; if (document.body.dataset.ready === "1") { loadAll().catch(() => {}); loadGrupos().catch(() => {}); pecasMudou(); if (S.tab === "importar") loadFila(); } });
+  if (typeof watchConnection === "function") watchConnection(es, () => { cardEpoch = Date.now(); S.pecasV = undefined; S.lots = null; S.holesProgress = null; if (document.body.dataset.ready === "1") { loadAll().catch(() => {}); loadGrupos().catch(() => {}); pecasMudou(); if (S.tab === "importar") loadFila(); } });
   es.addEventListener("board_changed", (e) => { const d = JSON.parse(e.data); if (d.externo) cardEpoch = Date.now(); pecasMudou(); if (d.versao !== S.ver) boardChanged(d.versao); });
   // o «fetch_changed» de uma escrita chega logo a seguir ao «board_changed»: a recarga dessa escrita já o cobre
   es.addEventListener("fetch_changed", () => { pecasMudou(); if (!(reloadV === S.ver && performance.now() - reloadT < 400)) scheduleReload(false); });
   // F5: um recorte gravado, reposto ou desfeito (ou uma pose): só as imagens dessa peça e dos grupos dela
-  es.addEventListener("piece_changed", (e) => { const d = JSON.parse(e.data); pecaMudou(d.piece); pecasMudou(); });
+  es.addEventListener("piece_changed", (e) => { const d = JSON.parse(e.data); for (const p of d.pieces || [d.piece]) pecaMudou(p); pecasMudou(); });
   es.addEventListener("grupos_changed", () => { loadGrupos(); pecasMudou(); });
   // 2026-12-01 (ponto 4): o filtro «Reportadas» segue os reports (abrir, fechar, eliminar, desfazer)
   for (const ev of ["report_added", "report_changed"]) es.addEventListener(ev, () => pecasMudou());

@@ -1141,6 +1141,7 @@ class Gui:
 		from src.desenho import render
 		t0 = time.time()
 		self._prep_now("ativos", "A verificar as imagens…")
+		papel = self._medir_papel()
 		st = render.stale_assets(self.pr)
 		info = {"desatualizados_antes": st["n_pecas"], "folhas": sorted(st["sheets"]), "refeitos": 0, "eventos": 0,
 				"restantes": st["n_pecas"], "segundos": None, "aviso": None, "erros": []}
@@ -1151,6 +1152,8 @@ class Gui:
 			# the rebuild drops the board on disk and writes placements.json: read before it, the board only needs the
 			# pieces made again (2026-12-22: before, the whole board was drawn anew, minutes with 1200 pieces)
 			board = self._board_from_disk(_json_rule(render.draw_params(self.pr)))
+			if board is None and self._board_carry is not None:
+				board = self._board_carry[0]                         # :meth:`_medir_papel` already took it off the disk
 			with self.wlock:
 				r = render.rebuild_stale(self.pr, progress=self._sheet_counter("imagens", "A refazer imagens: folha", st["n_folhas"]))
 				self.ready.clear()
@@ -1160,13 +1163,39 @@ class Gui:
 			info.update(refeitos=st["n_pecas"] - left, restantes=left, eventos=int(r.get("eventos") or 0),
 						aviso=r.get("aviso"), erros=list(r.get("errors") or []))
 			self._placements = None
-			self._board_carry = (board, set(st["pecas"]) | {c["piece"] for c in r.get("changed") or []})
+			self._board_carry = (board, set(st["pecas"]) | {c["piece"] for c in r.get("changed") or []} | papel)
 			for e in info["erros"]:
 				self._prep(f"ERRO: {e}")
 			self._prep(info["aviso"] or f"ativos refeitos: {info['refeitos']} peças, 0 eventos"
 					   + (f"; {left} ainda desatualizadas" if left else ""))
 		info["segundos"] = round(time.time() - t0, 1)
 		self.stale_info = info
+
+	def _medir_papel(self) -> set:
+		"""The paper colour of the sheets that carry one of an older rule, measured again (:func:`src.leitura.reler.medir_papel`,
+		2026-12-23): ``{piece ids}`` drawn otherwise from now on. Their cells are the only ones the board composes again."""
+		from src.desenho import render
+		from src.leitura import reler
+		from src.projeto.state import remove_file
+		try:
+			with self.wlock:
+				r = reler.medir_papel(self.pr)
+				if r:
+					self.pr.save()
+					self._known_stat = self._log_stat()          # our own events are not an outside change
+		except Exception as e:  # noqa: BLE001 - a sheet that cannot be measured never stops the start-up
+			self.log(f"[servidor] cor do papel não medida: {type(e).__name__}: {e}")
+			return set()
+		ids = {pid for x in r if x["mudou"] for pid in x["pecas"]}
+		for x in r:
+			activity.get("ativos").info(f"{x['scan']}: cor do papel medida de novo, Lab {x['antes']} → {x['depois']}"
+										+ (f"; {len(x['pecas'])} peças desenhadas de novo" if x["mudou"] else ""))
+		if any(self.pr.piece(pid).estado == "colocada" for pid in ids):
+			board = self._board_from_disk(_json_rule(render.draw_params(self.pr)))
+			for fp in self._disk_cache(BOARD_PPC):
+				remove_file(fp)                                  # drawn with the other colour: only through _board_carry
+			self._board_carry = (board, set(ids))
+		return ids
 
 	def _prepare(self) -> None:
 		miss = missing_assets(self.pr)
@@ -4875,6 +4904,9 @@ class Gui:
 				self.emit("grupos_changed", {"grupo": None, "acao": acao})
 				# ``externo``: every card image is asked again (their addresses do not follow the log version)
 				self.emit("board_changed", {"versao": self.version(), "celulas": r["celulas"], "externo": True})
+				# 2026-12-23: the thumbnails of «Peças» follow the counter of each piece, not ``externo``: without this they
+				# stayed the old ones until the page was reloaded
+				self.emit("piece_changed", {"pieces": r["pecas"]})
 			if acao in TESTE_ACTIONS:
 				extra["inversa"] = r.get("inversa")
 				self.emit("testes_changed", {"conjunto": body.get("conjunto"), "celula": cell})
@@ -6323,7 +6355,8 @@ class Gui:
 		else:
 			info = {"scan": sid, "n": len(r["pecas"]), "novas": r["novas"], "texto": "voltou à leitura anterior"}
 			inversa = None
-		return {"messages": [info["texto"]], "invariants": bad, "entries": entries, "releitura": info, "celulas": cells}, inversa
+		return {"messages": [info["texto"]], "invariants": bad, "entries": entries, "releitura": info, "celulas": cells,
+				"pecas": sorted(ids)}, inversa
 
 	def _emit_queue(self) -> None:
 		self.emit("queue_changed", self.queue_json())

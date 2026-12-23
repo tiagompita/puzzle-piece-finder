@@ -173,6 +173,7 @@ ACTIONS = (
 	"rejection_undone", "pair_unrejected", "rejection_noted", "position_cleared", "pair_unconfirmed",
 	"same_as_cleared", "piece_undiscarded", "section_dissolved", "group_proposal_declined", "group_proposal_restored",
 	"piece_rotated", "piece_rescanned", "scan_removed", "scan_restored", "section_reshaped",
+	"scan_measured",
 )
 REJECTION_MOTIVES = ("forma", "imagem", "nao_sei")   # rejection_noted: «Porquê?» after «Não encaixa» (ESPEC §4.2)
 RESEGMENT_FIELDS = ("bbox", "cls", "n_flat", "chords_mm", "area_mm2", "shape_ok", "flags", "mean_lab")  # piece_resegmented
@@ -675,6 +676,11 @@ def apply(m: Model, ev: dict) -> None:
 		sc = m.scans.get(ev["scan"])
 		if sc is not None:
 			sc.pop("removida", None)
+	elif a == "scan_measured":
+		# what the import wrote about the sheet (paper colour, scale, counts), measured again (2026-12-23)
+		sc = m.scans.get(ev["scan"])
+		if sc is not None:
+			sc["meta"] = {**(sc.get("meta") or {}), **_copy(ev["meta"])}
 	elif a == "suspect_dismissed":
 		_piece(m, ev["piece"])
 		m.falsos_alarmes[(ev["piece"], ev["grau"])] = {"assinatura": ev["assinatura"], "cell": _cell_list(ev.get("cell")),
@@ -1263,6 +1269,20 @@ class Project:
 				"date": _now(), "meta": meta or {}}
 		self._emit("scan_added", scan=scan)
 		return sid
+
+	def measure_scan(self, scan_id: str, meta: dict, **info) -> Optional[dict]:
+		"""Correct what ``scan.meta`` says of a sheet: the keys of ``meta`` replace the stored ones (event ``scan_measured``
+		with ``antes`` = the values replaced); None, and nothing logged, when they already say the same. 2026-12-23: the
+		paper colour of a sheet read again with «Ler de novo» stayed the one of the first, bad reading. A new action: an old
+		checkout no longer reads a log that has it (same price as ``scan_removed``)."""
+		sc = self.model.scans.get(scan_id)
+		if sc is None:
+			raise StateError(f"folha desconhecida {scan_id}")
+		old = sc.get("meta") or {}
+		meta = json.loads(json.dumps(meta, ensure_ascii=False))
+		if all(k in old and old[k] == v for k, v in meta.items()):
+			return None
+		return self._emit("scan_measured", scan=scan_id, meta=meta, antes={k: old[k] for k in meta if k in old}, **info)
 
 	def scan_by_sha256(self, sha: Optional[str]) -> Optional[str]:
 		"""Id of the first registered scan whose file has this sha256 (None if none / ``sha`` empty). A sheet removed by

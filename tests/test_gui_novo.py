@@ -178,6 +178,7 @@ def test_nao_encaixa_reason_and_ctrl_z(base, browser):
 		assert pg.locator(f"#tab-montar .card[data-piece='{tw}']").count() == 1      # é a única: volta a ela
 		pg.keyboard.press("n")
 		pg.wait_for_selector("#b-desfazer", timeout=60_000)
+		pg.wait_for_function("!S._busy && !filaPorGravar().length", timeout=60_000)      # a gravar, «Desfazer» só pede para esperar
 		pg.click("#b-desfazer")
 		pg.wait_for_selector(f"#tab-montar .card[data-tipo][data-piece='{tw}']", timeout=60_000)
 		assert not gui.pr.model.rejections
